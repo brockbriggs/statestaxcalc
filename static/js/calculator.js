@@ -70,13 +70,17 @@ async function calculateTaxes() {
 }
 
 function formatCurrency(amount) {
-    return '$' + parseFloat(amount).toLocaleString('en-US');
+    return '$' + parseFloat(amount).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0});
 }
 
 function updateResults(data, income) {
     document.getElementById('takehome').textContent = formatCurrency(data.take_home);
     document.getElementById('federal_tax').textContent = formatCurrency(data.federal_tax);
     document.getElementById('state_tax').textContent = formatCurrency(data.state_tax);
+    const fica = document.getElementById('fica_tax');
+    if (fica) fica.textContent = formatCurrency(data.fica_tax);
+    const ficaLabel = document.getElementById('fica_label');
+    if (ficaLabel) ficaLabel.textContent = data.is_1099 ? 'Self-Employment Tax' : 'FICA (Social Security + Medicare)';
 
     renderTaxChart(data, income);
 }
@@ -89,15 +93,16 @@ function renderTaxChart(data, income) {
 
     const federal = parseFloat(data.federal_tax);
     const stateTax = parseFloat(data.state_tax);
+    const ficaTax = parseFloat(data.fica_tax);
     const takeHome = parseFloat(data.take_home);
 
     window.taxChart = new Chart(ctx, {
         type: 'doughnut',
         data: {
-            labels: ['Take-Home Pay', 'Federal Tax', 'State Tax'],
+            labels: ['Take-Home Pay', 'Federal Income Tax', 'State Tax', data.is_1099 ? 'Self-Employment Tax' : 'FICA'],
             datasets: [{
-                data: [takeHome, federal, stateTax],
-                backgroundColor: ['#10b981', '#ef4444', '#f59e0b'],
+                data: [takeHome, federal, stateTax, ficaTax],
+                backgroundColor: ['#10b981', '#ef4444', '#f59e0b', '#6366f1'],
                 borderColor: '#1e2937',
                 borderWidth: 6,
             }]
