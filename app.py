@@ -63,6 +63,61 @@ def calculate():
     r['se_tax_only'] = r['payroll']['total'] if r['is_1099'] else 0.0
     return jsonify(r)
 
+def _num(args, key, default, lo=0.0, hi=10_000_000.0):
+    """Read a non-negative number from query args; fall back to default."""
+    try:
+        v = float(str(args.get(key, '')).replace(',', '').replace('$', ''))
+    except (TypeError, ValueError):
+        return default
+    return min(max(v, lo), hi)
+
+
+# Worked example shown when the page loads (server-rendered for Google and
+# for anyone without JS). Fictional worker: $28/hr, 6 OT hours a week.
+OT_EXAMPLE = {'filing': 'single', 'wages': 70840.0, 'rate': 28.0,
+              'hours': 6.0, 'weeks': 50.0, 'qualified': 0.0}
+
+
+@app.route('/no-tax-on-overtime-calculator')
+def overtime_calculator():
+    a = request.args
+    is_example = 'wages' not in a
+    inp = dict(OT_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {
+            'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+            'wages': _num(a, 'wages', 0.0),
+            'rate': _num(a, 'rate', 0.0, hi=10_000.0),
+            'hours': _num(a, 'hours', 0.0, hi=100.0),
+            'weeks': _num(a, 'weeks', 0.0, hi=53.0),
+            'qualified': _num(a, 'qualified', 0.0),
+        }
+    from_hours = round(inp['rate'] * 0.5 * inp['hours'] * inp['weeks'], 2)
+    premium = inp['qualified'] if inp['qualified'] > 0 else from_hours
+    r = taxcalc.calculate(inp['wages'], inp['filing'], overtime_premium=premium)
+    rules = taxcalc.RULES
+    o = rules['no_tax_on_overtime']
+    f = inp['filing']
+    magi = r['agi']
+    excess = max(0.0, magi - o['phaseout_start'][f])
+    capped = min(premium, inp['wages'], o['cap'][f])
+    steps = {
+        'premium': premium,
+        'from_hours': from_hours,
+        'used_override': inp['qualified'] > 0,
+        'cap': o['cap'][f],
+        'capped': capped,
+        'phaseout_start': o['phaseout_start'][f],
+        'excess': excess,
+        'reduction': capped - r['overtime_deduction'],
+        'taxable_without': max(0.0, r['agi'] - r['standard_deduction']),
+        'tax_without': round(r['federal_income_tax'] + r['new_law_savings'], 2),
+    }
+    return render_template('overtime_calculator.html', r=r, inp=inp, s=steps,
+                           rules=rules, is_example=is_example)
+
+
 @app.route('/blog')
 def blog_index():
     return render_template('blog_index.html', blogs=blogs)
@@ -125,7 +180,10 @@ def sitemap():
 
     # Add this inside the sitemap() route in app.py
     xml += f'  <url><loc>{domain}/compare</loc><priority>0.9</priority></url>\n'
-    
+
+    # New-law calculators
+    xml += f'  <url><loc>{domain}/no-tax-on-overtime-calculator</loc><priority>0.9</priority></url>\n'
+
     # 4. Add State Calculator Pages
     for s in STATES:
         xml += f'  <url><loc>{domain}/tax-calculator/{s["slug"]}</loc><priority>0.8</priority></url>\n'

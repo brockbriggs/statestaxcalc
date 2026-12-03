@@ -7,7 +7,7 @@ Every task: `python -m pytest -q tests` passes; new math gets hand-checked tests
 
 - [x] T2 — Primary-source rules for overtime, tips, senior deductions, SE tax. Evidence: data/rules_2026.json + taxcalc.py + 13 passing tests (5aec93a).
 
-- [ ] P1 T3 — No tax on overtime calculator (14k) + overtime tax refund calculator (3.1k): page, server-rendered worked example, math + sources shown, in sitemap. Done when route renders numbers in raw HTML and tests cover the deduction cap/phase-out.
+- [x] P1 T3 — No tax on overtime calculator (14k) + overtime tax refund calculator (3.1k): page, server-rendered worked example, math + sources shown, in sitemap. Done when route renders numbers in raw HTML and tests cover the deduction cap/phase-out. Evidence: /no-tax-on-overtime-calculator (app.py overtime_calculator, templates/overtime_calculator.html). One URL serves both keywords (refund section on same page, no duplicate). GET form = server-rendered results for any input. tests/test_pages.py checks raw HTML for worked-example numbers ($4,200 / $6,754.80 / $5,830.80 / $924.00) + sitemap; tests/test_taxcalc.py adds cap/phase-out/FICA cases. 21 tests pass (2026-12-03).
 
 - [ ] P1 T4 — No tax on tips calculator (1.1k) + new senior deduction calculator (1.5k). Same done-when as T3.
 

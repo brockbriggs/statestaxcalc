@@ -81,3 +81,26 @@ def test_monotonic_take_home(filing):
         th = calculate(inc, filing)['take_home']
         assert th >= prev
         prev = th
+
+
+def test_overtime_phaseout_single_rounds_down_per_1000():
+    # MAGI 160500 -> excess 10500 -> 10 whole thousands -> 12500 - 1000
+    assert calculate(160500, 'single', overtime_premium=20000)['overtime_deduction'] == 11500
+
+
+def test_overtime_phaseout_fully_gone_single():
+    # 150000 + 12500/100*1000 = 275000 -> zero; 274999 -> 124 -> 100 left
+    assert calculate(275000, 'single', overtime_premium=12500)['overtime_deduction'] == 0
+    assert calculate(274999, 'single', overtime_premium=12500)['overtime_deduction'] == 100
+
+
+def test_overtime_phaseout_joint_starts_at_300k():
+    assert calculate(300000, 'married', overtime_premium=25000)['overtime_deduction'] == 25000
+    # excess 10000 -> -1000
+    assert calculate(310000, 'married', overtime_premium=25000)['overtime_deduction'] == 24000
+
+
+def test_overtime_does_not_reduce_fica():
+    a = calculate(70840, 'single')
+    b = calculate(70840, 'single', overtime_premium=4200)
+    assert a['payroll']['total'] == b['payroll']['total'] == 5419.26  # 70840 * 7.65%
