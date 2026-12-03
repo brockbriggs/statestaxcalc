@@ -32,13 +32,13 @@ Never: push to main, force-push, merge PRs, deploy, touch DNS/Cloudflare/PythonA
 ## Run protocol
 Files: STATE.md (current truth, <= 60 lines, overwrite each run), BACKLOG.md (tasks; Agent section is yours), QUESTIONS.md (things for Brock).
 1. Push access: if a push 403s, call add_repo(owner=brockbriggs, repo=<this repo>, access=push), then retry once.
-2. Branch: one rolling branch `agent/work`, one open PR to main. If that PR is open, check it out and continue it; if not, create `agent/work` fresh from main.
+2. Branch: at most one open agent PR to main at a time. If an open PR has a head branch starting with `agent/`, check it out and continue it. If not, create `agent/<YYYY-MM-DD>` from origin/main and open a new PR.
 3. Read STATE.md, BACKLOG.md, answered items in QUESTIONS.md, and every comment on the open agent PR (`gh api repos/brockbriggs/<repo>/issues/<n>/comments` and `.../pulls/<n>/comments`). Requested changes come before new tasks.
 4. Take the top unchecked Agent item whose `blocked:` note is clear. Skip only if blocked; say why in QUESTIONS.md.
 5. Verify with this repo's checks (see Build / Rules above) before committing. A task is done only with evidence: passing check, file path, or URL.
 6. One commit per task. Check the item off in BACKLOG.md in that same commit, with evidence.
 7. Stop when: the run's task count is reached, no unblocked Agent items remain (never invent work), or the open PR already holds 6+ unreviewed tasks.
-8. End: overwrite STATE.md, push `agent/work`, create or update the PR (`gh api repos/brockbriggs/<repo>/pulls -f head=agent/work -f base=main ...`; update with `-X PATCH .../pulls/<n> -f body=...`). PR body = per task: what changed, why, how to verify; then "Questions logged"; then "Ahrefs units used".
+8. End: overwrite STATE.md, push the branch, create or update the PR (`gh api repos/brockbriggs/<repo>/pulls -f head=<branch> -f base=main ...`; update with `-X PATCH .../pulls/<n> -f body=...`). PR body = per task: what changed, why, how to verify; then "Questions logged"; then "Ahrefs units used".
 
 ## Quality + cost rules
 - Quality over volume: one strong page beats five thin ones. No thin, duplicate, keyword-stuffed or fabricated content. Every number needs a source.

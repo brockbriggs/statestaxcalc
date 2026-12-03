@@ -17,7 +17,7 @@ New federal deductions (overtime, tips, seniors) and gig/1099 taxes create calcu
 - SEO problems: results JS-only; 51 thin state pages.
 
 ## Decisions (newest first, keep)
-- 2026-12-02: Unattended mode. Agent works on rolling branch agent/work; Brock merges + PA pull = deploy.
+- 2026-12-02: Unattended mode. Agent works on one open agent/* PR at a time; Brock merges + PA pull = deploy.
 - 2026-11-30: All tax numbers live in data/rules_2026.json with a primary-source URL.
 - 2026-11-30: Pivot from head-term state calculators + blog to new-law and gig calculators (research/portfolio-audit-001.md).
 - 2026-11-30: Every calculator cites the source for each rule, shows its math, and server-renders a worked example.
