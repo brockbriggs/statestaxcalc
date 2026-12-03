@@ -118,6 +118,37 @@ def overtime_calculator():
                            rules=rules, is_example=is_example)
 
 
+TIPS_EXAMPLE = {'filing': 'single', 'wages': 38000.0, 'tips': 16000.0}
+
+
+@app.route('/no-tax-on-tips-calculator')
+def tips_calculator():
+    a = request.args
+    is_example = 'wages' not in a
+    inp = dict(TIPS_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'wages': _num(a, 'wages', 0.0), 'tips': _num(a, 'tips', 0.0)}
+    r = taxcalc.calculate(inp['wages'], inp['filing'], tips=inp['tips'])
+    rules = taxcalc.RULES
+    t = rules['no_tax_on_tips']
+    f = inp['filing']
+    capped = min(inp['tips'], inp['wages'], t['cap'])
+    steps = {
+        'tips': min(inp['tips'], inp['wages']),
+        'cap': t['cap'],
+        'capped': capped,
+        'phaseout_start': t['phaseout_start'][f],
+        'excess': max(0.0, r['agi'] - t['phaseout_start'][f]),
+        'reduction': capped - r['tips_deduction'],
+        'taxable_without': max(0.0, r['agi'] - r['standard_deduction']),
+        'tax_without': round(r['federal_income_tax'] + r['new_law_savings'], 2),
+    }
+    return render_template('tips_calculator.html', r=r, inp=inp, s=steps,
+                           rules=rules, is_example=is_example)
+
+
 @app.route('/blog')
 def blog_index():
     return render_template('blog_index.html', blogs=blogs)
@@ -183,6 +214,7 @@ def sitemap():
 
     # New-law calculators
     xml += f'  <url><loc>{domain}/no-tax-on-overtime-calculator</loc><priority>0.9</priority></url>\n'
+    xml += f'  <url><loc>{domain}/no-tax-on-tips-calculator</loc><priority>0.9</priority></url>\n'
 
     # 4. Add State Calculator Pages
     for s in STATES:
