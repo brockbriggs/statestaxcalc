@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% set o = rules.no_tax_on_overtime %}
+{% set fs = rules.filing_status_keys %}
+
+{% block title %}No Tax on Overtime Calculator (2026): Estimate Your Refund | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="Free 2026 no tax on overtime calculator. Enter your pay and overtime hours to estimate your overtime deduction (up to $12,500, or $25,000 joint) and how much lower your federal income tax will be. Math and IRS sources shown.">
+<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-overtime-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">No Tax on Overtime Calculator (2026)</h1>
+    <p>Estimate your new federal overtime deduction and how much it lowers your federal income tax for the {{ rules.tax_year }} tax year. It uses the IRS 2026 brackets and standard deduction, and shows every step of the math.</p>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-5">
+            <form class="ot-card" method="get" action="/no-tax-on-overtime-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="wages" class="form-label">Total yearly pay, including overtime ($)</label>
+                    <input id="wages" name="wages" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.wages }}" required>
+                    <div class="form-text">W-2 wages for the year (all jobs).</div>
+                </div>
+                <div class="mb-3">
+                    <label for="rate" class="form-label">Regular hourly rate ($)</label>
+                    <input id="rate" name="rate" type="number" min="0" step="0.01" class="form-control form-control-lg" value="{{ '%g' % inp.rate }}">
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label for="hours" class="form-label">Overtime hours per week</label>
+                        <input id="hours" name="hours" type="number" min="0" step="0.5" class="form-control form-control-lg" value="{{ '%g' % inp.hours }}">
+                    </div>
+                    <div class="col-6">
+                        <label for="weeks" class="form-label">Weeks with overtime</label>
+                        <input id="weeks" name="weeks" type="number" min="0" max="53" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.weeks }}">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="qualified" class="form-label">Or: qualified overtime amount, if you know it ($)</label>
+                    <input id="qualified" name="qualified" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.qualified if inp.qualified else '' }}" placeholder="optional">
+                    <div class="form-text">The extra "half" part of time-and-a-half only, from your pay stub or employer. If filled in, it replaces the hours estimate.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="ot-card" id="results">
+                {% if is_example %}
+                <p class="mb-2"><strong>Worked example</strong> (a fictional worker): single, ${{ inp.rate|round(2) }}/hour, {{ inp.hours|round(1) }} overtime hours a week for {{ inp.weeks|int }} weeks, {{ usd(inp.wages) }} total pay.</p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, {{ usd(inp.wages) }} total pay)</p>
+                {% endif %}
+                <div class="text-light">Overtime deduction</div>
+                <div class="ot-big">{{ usd(r.overtime_deduction) }}</div>
+                <div class="text-light mt-3">Lower federal income tax (bigger refund or smaller bill)</div>
+                <div class="ot-big">{{ usd(r.new_law_savings) }}</div>
+
+                <h2 class="h5 fw-bold text-white mt-4">How we got these numbers</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>1. Qualified overtime (the "half" of time-and-a-half)</td>
+                            <td class="text-end">{% if s.used_override %}{{ usd(s.premium) }} (entered){% else %}${{ inp.rate|round(2) }} × 0.5 × {{ inp.hours|round(1) }} hrs × {{ inp.weeks|int }} wks = {{ usd(s.from_hours) }}{% endif %}</td></tr>
+                        <tr><td>2. Capped at {{ usd(s.cap) }} for {{ fs[inp.filing] }}</td>
+                            <td class="text-end">{{ usd(s.capped) }}</td></tr>
+                        <tr><td>3. Income phase-out: MAGI {{ usd(r.agi) }} vs. {{ usd(s.phaseout_start) }} start</td>
+                            <td class="text-end">{% if s.excess > 0 %}−{{ usd(s.reduction) }} ($100 per full $1,000 over){% else %}no reduction{% endif %}</td></tr>
+                        <tr><td><strong>Overtime deduction</strong></td>
+                            <td class="text-end"><strong>{{ usd(r.overtime_deduction) }}</strong></td></tr>
+                        <tr><td>4. Taxable income without it: {{ usd(r.agi) }} − {{ usd(r.standard_deduction) }} standard deduction</td>
+                            <td class="text-end">{{ usd(s.taxable_without) }} → tax {{ usd(s.tax_without, True) }}</td></tr>
+                        <tr><td>5. Taxable income with it: {{ usd(s.taxable_without) }} − {{ usd(r.overtime_deduction) }}</td>
+                            <td class="text-end">{{ usd(r.taxable_income) }} → tax {{ usd(r.federal_income_tax, True) }}</td></tr>
+                        <tr><td><strong>Federal income tax saved</strong></td>
+                            <td class="text-end"><strong>{{ usd(r.new_law_savings, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Social Security and Medicare tax still apply to overtime pay: {{ usd(r.payroll.total, True) }} on {{ usd(r.income) }} of wages. Estimate only, not tax advice. Federal income tax only; state tax not included.</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="fw-bold text-white mt-5">The 2026 overtime deduction rules</h2>
+    <table class="table ot-table mt-3">
+        <thead><tr><th>Rule</th><th>Single / Head of household</th><th>Married filing jointly</th></tr></thead>
+        <tbody>
+            <tr><td>Maximum deduction</td><td>{{ usd(o.cap.single) }}</td><td>{{ usd(o.cap.married) }}</td></tr>
+            <tr><td>Phase-out starts at MAGI of</td><td>{{ usd(o.phaseout_start.single) }}</td><td>{{ usd(o.phaseout_start.married) }}</td></tr>
+            <tr><td>Phase-out speed</td><td colspan="2">Deduction drops ${{ o.phaseout_per_1000 }} for each $1,000 of MAGI over the start</td></tr>
+            <tr><td>Fully gone at MAGI of</td><td>{{ usd(o.phaseout_start.single + o.cap.single * 1000 / o.phaseout_per_1000) }}</td><td>{{ usd(o.phaseout_start.married + o.cap.married * 1000 / o.phaseout_per_1000) }}</td></tr>
+            <tr><td>Tax years</td><td colspan="2">{{ o.years[0] }} through {{ o.years[1] }}</td></tr>
+        </tbody>
+    </table>
+    <p class="ot-src">Source: <a href="{{ o.source }}" rel="nofollow">{{ o.source_name }}</a>. Brackets: <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>. Standard deduction: <a href="{{ rules.standard_deduction.source }}" rel="nofollow">{{ rules.standard_deduction.source_name }}</a>. Social Security and Medicare: <a href="{{ rules.fica.source }}" rel="nofollow">{{ rules.fica.source_name }}</a>. Rules checked {{ rules.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">What counts as qualified overtime</h2>
+    <p>Only the extra part of overtime pay counts. If your regular rate is $20 and you earn $30 an hour for overtime, $20 of each overtime hour is regular pay and $10 is the overtime premium. Only the $10 counts toward the deduction. The law ties this to overtime required by section 7 of the federal Fair Labor Standards Act (<a href="{{ o.source }}" rel="nofollow">26 U.S.C. 225</a>).</p>
+    <ul>
+        <li>The deduction lowers your <strong>federal income tax</strong>. It does not lower Social Security or Medicare tax.</li>
+        <li>Married couples must file a joint return to claim it.</li>
+        <li>You can claim it whether you take the standard deduction or itemize.</li>
+        <li>MAGI here is your adjusted gross income. The overtime deduction itself does not reduce it.</li>
+    </ul>
+
+    <h2 class="fw-bold text-white mt-5">Overtime tax refund: how much bigger will it be?</h2>
+    <p>Your savings equal the deduction times your top tax rate. In the 12% bracket, each $1,000 of qualified overtime saves $120 in federal income tax. In the 22% bracket, it saves $220. Whether this shows up as a bigger refund or smaller paychecks withheld depends on your W-4. The calculator above uses the full 2026 brackets, so it handles a deduction that crosses from one bracket to the next.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>It does not include tax credits (like the child tax credit or EITC), the extra standard deduction for age 65 or older, the tips or senior deductions, married filing separately, or state income tax. Your actual refund depends on your whole return. Get tips too? Try the <a href="/no-tax-on-tips-calculator">no tax on tips calculator</a>.</p>
+</div>
+{% endblock %}

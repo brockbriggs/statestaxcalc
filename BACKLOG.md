@@ -7,9 +7,11 @@ Every task: `python -m pytest -q tests` passes; new math gets hand-checked tests
 
 - [x] T2 — Primary-source rules for overtime, tips, senior deductions, SE tax. Evidence: data/rules_2026.json + taxcalc.py + 13 passing tests (5aec93a).
 
-- [ ] P1 T3 — No tax on overtime calculator (14k) + overtime tax refund calculator (3.1k): page, server-rendered worked example, math + sources shown, in sitemap. Done when route renders numbers in raw HTML and tests cover the deduction cap/phase-out.
+- [x] P1 T3 — No tax on overtime calculator (14k) + overtime tax refund calculator (3.1k): page, server-rendered worked example, math + sources shown, in sitemap. Done when route renders numbers in raw HTML and tests cover the deduction cap/phase-out. Evidence: /no-tax-on-overtime-calculator (app.py overtime_calculator, templates/overtime_calculator.html). One URL serves both keywords (refund section on same page, no duplicate). GET form = server-rendered results for any input. tests/test_pages.py checks raw HTML for worked-example numbers ($4,200 / $6,754.80 / $5,830.80 / $924.00) + sitemap; tests/test_taxcalc.py adds cap/phase-out/FICA cases. 21 tests pass (2026-12-03).
 
-- [ ] P1 T4 — No tax on tips calculator (1.1k) + new senior deduction calculator (1.5k). Same done-when as T3.
+- [x] P1 T4a — No tax on tips calculator (1.1k). Split from T4 on 2026-12-03 (see QUESTIONS.md). Evidence: /no-tax-on-tips-calculator (app.py tips_calculator, templates/tips_calculator.html), in sitemap, linked from /all-calculators and the overtime page. tests/test_pages.py checks raw-HTML worked example ($2,380.00 / $590.00 / $1,790.00), $25k per-return cap, phase-out, sitemap. 26 tests pass (2026-12-03).
+
+- [ ] P1 T4b — New senior deduction calculator (1.5k). Same done-when as T3. blocked: engine taxes all income as wages (adds FICA) and lacks the 2026 additional 65+ standard deduction (63(f)) and Social Security benefit taxability (26 USC 86); those need primary-source numbers in rules_2026.json first, and this run could not fetch irs.gov/law.cornell.edu. Unblock = sources fetchable (see QUESTIONS 2026-12-03).
 
 - [ ] P1 T6 — Indexing fix: sitemap.xml + robots.txt, server-render results on existing calculators, internal links from state pages to new calculators. Done when sitemap lists every calculator and raw HTML contains numbers.
 

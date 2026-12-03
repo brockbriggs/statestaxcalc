@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% set t = rules.no_tax_on_tips %}
+{% set fs = rules.filing_status_keys %}
+
+{% block title %}No Tax on Tips Calculator (2026): Estimate Your Tax Savings | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 no tax on tips calculator. Enter your pay and tips to estimate your tips deduction (up to $25,000) and how much lower your federal income tax will be. Step-by-step math with IRS and U.S. Code sources.">
+<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-tips-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">No Tax on Tips Calculator (2026)</h1>
+    <p>Estimate your new federal tips deduction and how much it lowers your federal income tax for the {{ rules.tax_year }} tax year. Built for employees who get tips (W-2). It uses the IRS 2026 brackets and standard deduction and shows every step.</p>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-5">
+            <form class="ot-card" method="get" action="/no-tax-on-tips-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="wages" class="form-label">Total yearly pay, including tips ($)</label>
+                    <input id="wages" name="wages" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.wages }}" required>
+                    <div class="form-text">Hourly pay plus all reported tips, all jobs.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="tips" class="form-label">Tips you received in the year ($)</label>
+                    <input id="tips" name="tips" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.tips }}">
+                    <div class="form-text">Cash and card tips you reported to your employer.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="ot-card" id="results">
+                {% if is_example %}
+                <p class="mb-2"><strong>Worked example</strong> (a fictional server): single, {{ usd(inp.wages) }} total pay, of which {{ usd(inp.tips) }} is tips.</p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, {{ usd(inp.wages) }} total pay, {{ usd(inp.tips) }} tips)</p>
+                {% endif %}
+                <div class="text-light">Tips deduction</div>
+                <div class="ot-big">{{ usd(r.tips_deduction) }}</div>
+                <div class="text-light mt-3">Lower federal income tax (bigger refund or smaller bill)</div>
+                <div class="ot-big">{{ usd(r.new_law_savings) }}</div>
+
+                <h2 class="h5 fw-bold text-white mt-4">How we got these numbers</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>1. Tips received</td><td class="text-end">{{ usd(s.tips) }}</td></tr>
+                        <tr><td>2. Capped at {{ usd(s.cap) }}</td><td class="text-end">{{ usd(s.capped) }}</td></tr>
+                        <tr><td>3. Income phase-out: MAGI {{ usd(r.agi) }} vs. {{ usd(s.phaseout_start) }} start</td>
+                            <td class="text-end">{% if s.excess > 0 %}−{{ usd(s.reduction) }} ($100 per full $1,000 over){% else %}no reduction{% endif %}</td></tr>
+                        <tr><td><strong>Tips deduction</strong></td><td class="text-end"><strong>{{ usd(r.tips_deduction) }}</strong></td></tr>
+                        <tr><td>4. Taxable income without it: {{ usd(r.agi) }} − {{ usd(r.standard_deduction) }} standard deduction</td>
+                            <td class="text-end">{{ usd(s.taxable_without) }} → tax {{ usd(s.tax_without, True) }}</td></tr>
+                        <tr><td>5. Taxable income with it: {{ usd(s.taxable_without) }} − {{ usd(r.tips_deduction) }}</td>
+                            <td class="text-end">{{ usd(r.taxable_income) }} → tax {{ usd(r.federal_income_tax, True) }}</td></tr>
+                        <tr><td><strong>Federal income tax saved</strong></td><td class="text-end"><strong>{{ usd(r.new_law_savings, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Social Security and Medicare tax still apply to tips: {{ usd(r.payroll.total, True) }} on {{ usd(r.income) }} of pay. Estimate only, not tax advice. Federal income tax only; state tax not included.</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="fw-bold text-white mt-5">The 2026 tips deduction rules</h2>
+    <table class="table ot-table mt-3">
+        <thead><tr><th>Rule</th><th>Single / Head of household</th><th>Married filing jointly</th></tr></thead>
+        <tbody>
+            <tr><td>Maximum deduction (per return)</td><td>{{ usd(t.cap) }}</td><td>{{ usd(t.cap) }}</td></tr>
+            <tr><td>Phase-out starts at MAGI of</td><td>{{ usd(t.phaseout_start.single) }}</td><td>{{ usd(t.phaseout_start.married) }}</td></tr>
+            <tr><td>Phase-out speed</td><td colspan="2">Deduction drops ${{ t.phaseout_per_1000 }} for each full $1,000 of MAGI over the start</td></tr>
+            <tr><td>Fully gone at MAGI of</td><td>{{ usd(t.phaseout_start.single + t.cap * 1000 / t.phaseout_per_1000) }}</td><td>{{ usd(t.phaseout_start.married + t.cap * 1000 / t.phaseout_per_1000) }}</td></tr>
+            <tr><td>Tax years</td><td colspan="2">{{ t.years[0] }} through {{ t.years[1] }}</td></tr>
+        </tbody>
+    </table>
+    <p class="ot-src">Source: <a href="{{ t.source }}" rel="nofollow">{{ t.source_name }}</a>. Brackets: <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>. Standard deduction: <a href="{{ rules.standard_deduction.source }}" rel="nofollow">{{ rules.standard_deduction.source_name }}</a>. Social Security and Medicare: <a href="{{ rules.fica.source }}" rel="nofollow">{{ rules.fica.source_name }}</a>. Rules checked {{ rules.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">Good to know</h2>
+    <ul>
+        <li>The deduction lowers your <strong>federal income tax</strong>. It does not lower Social Security or Medicare tax on your tips.</li>
+        <li>The {{ usd(t.cap) }} cap is per return, so a married couple filing jointly shares one {{ usd(t.cap) }} cap.</li>
+        <li>Married couples must file a joint return to claim it.</li>
+        <li>It only applies to tips in jobs where people customarily got tips. The rules are in <a href="{{ t.source }}" rel="nofollow">26 U.S.C. 224</a>.</li>
+        <li>MAGI here is your adjusted gross income. The tips deduction itself does not reduce it.</li>
+    </ul>
+
+    <h2 class="fw-bold text-white mt-5">How much will it save?</h2>
+    <p>Your savings equal the deduction times your tax rate on that slice of income. In the 12% bracket, each $1,000 of tips deducted saves $120. In the 10% bracket, it saves $100. A large deduction can move income from the 12% bracket down into the 10% bracket, as in the worked example. The calculator handles that.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>It does not include self-employed tip earners, tax credits (like the child tax credit or EITC), the overtime or senior deductions, married filing separately, or state income tax. Have overtime too? Try the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a>.</p>
+</div>
+{% endblock %}

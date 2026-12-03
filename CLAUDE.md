@@ -45,3 +45,4 @@ Files: STATE.md (current truth, <= 60 lines, overwrite each run), BACKLOG.md (ta
 - Tie every task to the goal metric in STATE.md. If a task won't move it, deprioritize it and note why.
 - Ahrefs: <= 3,000 units per nightly run, <= 10,000 per weekly refill. Lite plan caps 100 rows/call. Never use the regex filter (silently ignored, still billed); pass exact keywords to keywords-explorer-overview. Use one seed + simple filters.
 - Research fan-out goes to subagents; bring back conclusions only.
+- Web sources in unattended runs: WebFetch of a URL you typed yourself needs a human approval that nobody answers overnight. Always WebSearch first (e.g. `site:irs.gov schedule 1-A overtime`), then WebFetch a URL that appeared in those results. The shell (curl/pip to non-registry hosts) is blocked by the proxy; don't retry it.
