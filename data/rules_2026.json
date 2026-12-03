@@ -1,0 +1,76 @@
+{
+  "tax_year": 2026,
+  "verified": "2026-11-30",
+  "filing_status_keys": {"single": "Single", "married": "Married filing jointly", "hoh": "Head of household"},
+  "federal_brackets": {
+    "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "source_name": "IRS Rev. Proc. 2025-32 (IR-2025-103)",
+    "note": "Each entry is [upper bound of bracket, rate]. null = no upper bound.",
+    "single":  [[12400, 0.10], [50400, 0.12], [105700, 0.22], [201775, 0.24], [256225, 0.32], [640600, 0.35], [null, 0.37]],
+    "married": [[24800, 0.10], [100800, 0.12], [211400, 0.22], [403550, 0.24], [512450, 0.32], [768700, 0.35], [null, 0.37]],
+    "hoh":     [[17700, 0.10], [67450, 0.12], [105700, 0.22], [201750, 0.24], [256200, 0.32], [640600, 0.35], [null, 0.37]]
+  },
+  "standard_deduction": {
+    "source": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
+    "source_name": "IRS IR-2025-103 / Rev. Proc. 2025-32",
+    "single": 16100, "married": 32200, "hoh": 24150
+  },
+  "fica": {
+    "source": "https://www.ssa.gov/OACT/COLA/cbb.html",
+    "source_name": "SSA contribution and benefit base; 26 U.S.C. 3101",
+    "social_security_rate": 0.062,
+    "social_security_wage_base": 184500,
+    "medicare_rate": 0.0145,
+    "additional_medicare_rate": 0.009,
+    "additional_medicare_source": "https://www.law.cornell.edu/uscode/text/26/3101",
+    "additional_medicare_threshold": {"single": 200000, "married": 250000, "hoh": 200000}
+  },
+  "self_employment": {
+    "source": "https://www.law.cornell.edu/uscode/text/26/1401",
+    "source_name": "26 U.S.C. 1401, 1402(a)(12), 164(f)",
+    "net_earnings_factor": 0.9235,
+    "social_security_rate": 0.124,
+    "medicare_rate": 0.029,
+    "deductible_share": 0.5,
+    "deductible_share_note": "Half of SE tax (excluding Additional Medicare Tax) is an above-the-line deduction under 164(f)."
+  },
+  "no_tax_on_tips": {
+    "source": "https://www.law.cornell.edu/uscode/text/26/224",
+    "source_name": "26 U.S.C. 224; IRS Schedule 1-A Part II",
+    "years": [2025, 2028],
+    "cap": 25000,
+    "phaseout_start": {"single": 150000, "married": 300000, "hoh": 150000},
+    "phaseout_per_1000": 100,
+    "rounding": "Excess MAGI divided by $1,000, rounded DOWN to a whole number (Schedule 1-A line 11).",
+    "married_must_file_jointly": true
+  },
+  "no_tax_on_overtime": {
+    "source": "https://www.law.cornell.edu/uscode/text/26/225",
+    "source_name": "26 U.S.C. 225; IRS Schedule 1-A Part III",
+    "years": [2025, 2028],
+    "cap": {"single": 12500, "married": 25000, "hoh": 12500},
+    "qualifying_portion": "Only the premium above the regular rate (the 'half' of time-and-a-half), FLSA section 7 overtime.",
+    "phaseout_start": {"single": 150000, "married": 300000, "hoh": 150000},
+    "phaseout_per_1000": 100,
+    "rounding": "Same as tips (assumed per draft Schedule 1-A Part III; verify against final 2026 instructions).",
+    "married_must_file_jointly": true
+  },
+  "senior_deduction": {
+    "source": "https://www.law.cornell.edu/uscode/text/26/151",
+    "source_name": "26 U.S.C. 151(d)(5)(C); IRS Schedule 1-A Part V",
+    "years": [2025, 2028],
+    "amount_per_person": 6000,
+    "min_age": 65,
+    "phaseout_start": {"single": 75000, "married": 150000, "hoh": 75000},
+    "phaseout_rate": 0.06,
+    "married_must_file_jointly": true
+  },
+  "not_modeled": [
+    "Additional standard deduction for age 65+/blind (pre-OBBBA 63(f))",
+    "Credits (child tax credit, EITC, etc.)",
+    "QBI deduction (199A) for 1099 filers",
+    "Married filing separately",
+    "Car loan interest deduction",
+    "State standard deductions, exemptions and credits (state tax is applied to federal AGI)"
+  ]
+}
