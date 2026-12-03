@@ -1,0 +1,28 @@
+# BACKLOG — tax-calcs
+Priority order, top = next. Agent takes the top unchecked Agent item that isn't blocked.
+Check off in the same commit that finishes it, with evidence. Never delete items; mark dropped ones `[x] ~~...~~ dropped: why`.
+Every task: `python -m pytest -q tests` passes; new math gets hand-checked tests; every number sourced in data/rules_2026.json.
+
+## Agent
+
+- [x] T2 — Primary-source rules for overtime, tips, senior deductions, SE tax. Evidence: data/rules_2026.json + taxcalc.py + 13 passing tests (5aec93a).
+
+- [ ] P1 T3 — No tax on overtime calculator (14k) + overtime tax refund calculator (3.1k): page, server-rendered worked example, math + sources shown, in sitemap. Done when route renders numbers in raw HTML and tests cover the deduction cap/phase-out.
+
+- [ ] P1 T4 — No tax on tips calculator (1.1k) + new senior deduction calculator (1.5k). Same done-when as T3.
+
+- [ ] P1 T6 — Indexing fix: sitemap.xml + robots.txt, server-render results on existing calculators, internal links from state pages to new calculators. Done when sitemap lists every calculator and raw HTML contains numbers.
+
+- [ ] P1 T8 — Re-source data/states.json: 2026 brackets + state standard deductions/exemptions, source URL + verified date per state; state tax on state taxable income. Start with top-impression states and Idaho. One commit per batch of ~10 states. Done when every income-tax state has source + date.
+
+- [ ] P2 T5 — Gig/1099 set: doordash (1k), uber, s corp (1k), quarterly estimated tax. One commit per calculator.
+
+- [ ] P2 — Nevada income tax calculator page (6.8k, KD2): no state income tax; show federal + FICA. Done when live in sitemap.
+
+- [ ] P3 — Thin state pages: merge/noindex plan for the 51 state pages (redirect plan required before removing any). Done when plan is in QUESTIONS.md for Brock.
+
+## Brock
+
+- [ ] Merge the agent/work PR (includes core math fix), then PA: `git pull` + Reload. Put the PA repo path in CLAUDE.md Deploy section.
+
+- [ ] T7 monetization: apply to tax-software affiliate programs; ads once traffic qualifies.
