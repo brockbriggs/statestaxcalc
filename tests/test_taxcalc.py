@@ -104,3 +104,68 @@ def test_overtime_does_not_reduce_fica():
     a = calculate(70840, 'single')
     b = calculate(70840, 'single', overtime_premium=4200)
     assert a['payroll']['total'] == b['payroll']['total'] == 5419.26  # 70840 * 7.65%
+
+
+# --- Senior calculator: 26 USC 86 Social Security taxability + 63(f) 65+ ---
+
+def test_ss_below_base_amount_not_taxed():
+    # provisional = 0 + 20000/2 = 10000 <= 25000 base -> 0 taxable
+    r = calculate(0, 'single', ss_benefits=20000)
+    assert r['taxable_ss'] == 0 and r['federal_income_tax'] == 0
+    assert r['payroll']['total'] == 0 and r['take_home'] == 20000
+
+
+def test_ss_tier1_only():
+    # provisional = 20000 + 6000 = 26000; tier1 = min(6000, (26000-25000)/2=500) = 500
+    r = calculate(0, 'single', other_income=20000, ss_benefits=12000)
+    assert r['provisional_income'] == 26000
+    assert r['taxable_ss'] == 500
+
+
+def test_ss_tier2_single_worked_example():
+    # provisional = 30000 + 12000 = 42000
+    # tier1 = min(12000, 8500) = 8500
+    # tier2 = min(0.85*(42000-34000)=6800 + min(8500, 4500)=4500 -> 11300, 0.85*24000=20400)
+    r = calculate(0, 'single', seniors=1, other_income=30000, ss_benefits=24000)
+    assert r['taxable_ss'] == 11300
+    assert r['agi'] == 41300
+    assert r['additional_standard_deduction'] == 2050
+    assert r['senior_deduction'] == 6000
+    # taxable 41300 - 16100 - 2050 - 6000 = 17150 -> 1240 + 4750*12% = 1810
+    assert r['taxable_income'] == 17150
+    assert r['federal_income_tax'] == 1810.00
+    # without senior deduction: 23150 -> 1240 + 10750*12% = 2530 -> saves 720
+    assert r['new_law_savings'] == 720.00
+    assert r['payroll']['total'] == 0  # pensions and SS carry no FICA
+
+
+def test_ss_85_percent_cap_joint():
+    # provisional = 60000 + 20000 = 80000; tier1 = min(20000, 24000) = 20000
+    # 0.85*(80000-44000)=30600 + min(20000, 6000)=6000 = 36600 > 0.85*40000 = 34000
+    r = calculate(0, 'married', seniors=2, other_income=60000, ss_benefits=40000)
+    assert r['taxable_ss'] == 34000
+    assert r['agi'] == 94000
+    assert r['additional_standard_deduction'] == 3300   # 1650 x 2
+    assert r['senior_deduction'] == 12000
+    # taxable 94000 - 32200 - 3300 - 12000 = 46500 -> 2480 + 21700*12% = 5084
+    assert r['federal_income_tax'] == 5084.00
+
+
+def test_senior_deduction_phases_out_on_agi_including_taxable_ss():
+    # provisional = 100000 + 15000 = 115000; tier2 capped at 0.85*30000 = 25500
+    # AGI 125500; senior 6000 - (125500-75000)*6% = 6000 - 3030 = 2970
+    r = calculate(0, 'single', seniors=1, other_income=100000, ss_benefits=30000)
+    assert r['taxable_ss'] == 25500
+    assert r['senior_deduction'] == 2970
+
+
+def test_hoh_uses_unmarried_amounts():
+    r = calculate(0, 'hoh', seniors=1, other_income=20000, ss_benefits=12000)
+    assert r['additional_standard_deduction'] == 2050
+    assert r['taxable_ss'] == 500
+
+
+def test_wages_get_fica_other_income_does_not():
+    r = calculate(10000, 'single', other_income=10000)
+    assert r['payroll']['total'] == 765.00   # 10000 * 7.65%
+    assert r['gross_income'] == 20000

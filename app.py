@@ -149,6 +149,50 @@ def tips_calculator():
                            rules=rules, is_example=is_example)
 
 
+# Fictional retiree, age 67: $24,000 Social Security, $30,000 pension + IRA.
+SENIOR_EXAMPLE = {'filing': 'single', 'seniors': 1, 'ss': 24000.0,
+                  'other': 30000.0, 'wages': 0.0}
+
+
+@app.route('/senior-tax-deduction-calculator')
+def senior_calculator():
+    a = request.args
+    is_example = 'ss' not in a and 'other' not in a and 'wages' not in a
+    inp = dict(SENIOR_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        f = f if f in taxcalc.FILING_STATUSES else 'single'
+        inp = {'filing': f,
+               'seniors': int(_num(a, 'seniors', 1.0, hi=2.0 if f == 'married' else 1.0)),
+               'ss': _num(a, 'ss', 0.0), 'other': _num(a, 'other', 0.0),
+               'wages': _num(a, 'wages', 0.0)}
+    f = inp['filing']
+    r = taxcalc.calculate(inp['wages'], f, seniors=inp['seniors'],
+                          other_income=inp['other'], ss_benefits=inp['ss'])
+    rules = taxcalc.RULES
+    sd = rules['senior_deduction']
+    ssr = rules['social_security_benefits']
+    full = sd['amount_per_person'] * inp['seniors']
+    std_total = r['standard_deduction'] + r['additional_standard_deduction']
+    taxable_without = max(0.0, r['agi'] - std_total)
+    steps = {
+        'agi_before_ss': round(r['agi'] - r['taxable_ss'], 2),
+        'half_ss': round(r['ss_benefits'] / 2, 2),
+        'base': ssr['base_amount'][f],
+        'adj': ssr['adjusted_base_amount'][f],
+        'max_taxable_ss': round(r['ss_benefits'] * ssr['tier2_rate'], 2),
+        'full': full,
+        'phaseout_start': sd['phaseout_start'][f],
+        'excess': max(0.0, r['agi'] - sd['phaseout_start'][f]),
+        'reduction': round(full - r['senior_deduction'], 2),
+        'std_total': std_total,
+        'taxable_without': taxable_without,
+        'tax_without': round(r['federal_income_tax'] + r['new_law_savings'], 2),
+    }
+    return render_template('senior_calculator.html', r=r, inp=inp, s=steps,
+                           rules=rules, is_example=is_example)
+
+
 @app.route('/blog')
 def blog_index():
     return render_template('blog_index.html', blogs=blogs)
@@ -215,6 +259,7 @@ def sitemap():
     # New-law calculators
     xml += f'  <url><loc>{domain}/no-tax-on-overtime-calculator</loc><priority>0.9</priority></url>\n'
     xml += f'  <url><loc>{domain}/no-tax-on-tips-calculator</loc><priority>0.9</priority></url>\n'
+    xml += f'  <url><loc>{domain}/senior-tax-deduction-calculator</loc><priority>0.9</priority></url>\n'
 
     # 4. Add State Calculator Pages
     for s in STATES:

@@ -71,3 +71,42 @@ def test_tips_capped_at_total_pay():
 def test_sitemap_lists_tips_calculator():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
     assert 'https://statestaxcalc.com/no-tax-on-tips-calculator' in xml
+
+
+def test_senior_page_worked_example_in_raw_html():
+    html = client.get('/senior-tax-deduction-calculator').get_data(as_text=True)
+    # single 67, SS 24000, pension/IRA 30000 (see tests/test_taxcalc.py
+    # test_ss_tier2_single_worked_example): provisional 42000, taxable SS
+    # 11300, AGI 41300, std 16100 + 2050, senior 6000, tax 2530.00 -> 1810.00
+    for n in ('$42,000', '$11,300', '$41,300', '$2,050', '$18,150',
+              '$6,000', '$2,530.00', '$1,810.00', '$720.00'):
+        assert n in html, n
+    assert 'https://www.law.cornell.edu/uscode/text/26/86' in html
+    assert 'https://www.irs.gov/irb/2025-45_IRB' in html
+    assert 'https://statestaxcalc.com/senior-tax-deduction-calculator' in html
+
+
+def test_senior_page_joint_inputs():
+    html = client.get('/senior-tax-deduction-calculator?filing=married&seniors=2'
+                      '&ss=40000&other=60000&wages=0').get_data(as_text=True)
+    assert '$34,000' in html     # taxable SS capped at 85%
+    assert '$12,000' in html     # 2 x 6000
+    assert '$5,084.00' in html
+
+
+def test_senior_page_phaseout():
+    html = client.get('/senior-tax-deduction-calculator?filing=single&seniors=1'
+                      '&ss=30000&other=100000').get_data(as_text=True)
+    assert '$2,970' in html and '$3,030' in html
+
+
+def test_senior_page_bad_input_does_not_crash():
+    r = client.get('/senior-tax-deduction-calculator?filing=xx&seniors=9&ss=abc&other=-5')
+    assert r.status_code == 200
+
+
+def test_sitemap_and_directory_list_senior_calculator():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/senior-tax-deduction-calculator' in xml
+    html = client.get('/all-calculators').get_data(as_text=True)
+    assert '/senior-tax-deduction-calculator' in html

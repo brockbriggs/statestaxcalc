@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% set sd = rules.senior_deduction %}
+{% set ad = rules.additional_standard_deduction_65 %}
+{% set ssr = rules.social_security_benefits %}
+{% set fs = rules.filing_status_keys %}
+
+{% block title %}New Senior Tax Deduction Calculator (2026): $6,000 Deduction for 65+ | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 senior tax deduction calculator for people 65 and older. Enter Social Security, pension and IRA income to estimate the new $6,000 deduction, how much of your Social Security is taxed, and your federal income tax. Math and IRS sources shown.">
+<link rel="canonical" href="https://statestaxcalc.com/senior-tax-deduction-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">New Senior Tax Deduction Calculator (2026)</h1>
+    <p>For people age 65 or older. Estimate the new {{ usd(sd.amount_per_person) }} senior deduction, how much of your Social Security is taxable, and your federal income tax for the {{ rules.tax_year }} tax year. It uses the IRS 2026 brackets and standard deduction, and shows every step of the math.</p>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-5">
+            <form class="ot-card" method="get" action="/senior-tax-deduction-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="seniors" class="form-label">How many of you are 65 or older by Dec. 31, {{ rules.tax_year }}?</label>
+                    <select id="seniors" name="seniors" class="form-select form-select-lg">
+                        <option value="0" {% if inp.seniors == 0 %}selected{% endif %}>0</option>
+                        <option value="1" {% if inp.seniors == 1 %}selected{% endif %}>1</option>
+                        <option value="2" {% if inp.seniors == 2 %}selected{% endif %}>2 (married filing jointly only)</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="ss" class="form-label">Social Security benefits for the year ($)</label>
+                    <input id="ss" name="ss" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.ss }}">
+                    <div class="form-text">Box 5 of Form SSA-1099. Both spouses together if filing jointly.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="other" class="form-label">Pensions, IRA/401(k) withdrawals and other taxable income ($)</label>
+                    <input id="other" name="other" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.other }}">
+                    <div class="form-text">Taxable amounts only, such as Form 1099-R box 2a and taxable interest.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="wages" class="form-label">Wages from a job, if any ($)</label>
+                    <input id="wages" name="wages" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.wages }}">
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="ot-card" id="results">
+                {% if is_example %}
+                <p class="mb-2"><strong>Worked example</strong> (a fictional retiree, age 67): single, {{ usd(inp.ss) }} Social Security, {{ usd(inp.other) }} from a pension and IRA.</p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, {{ inp.seniors }} age 65+, {{ usd(r.gross_income) }} total income)</p>
+                {% endif %}
+                <div class="text-light">Senior deduction</div>
+                <div class="ot-big">{{ usd(r.senior_deduction) }}</div>
+                <div class="text-light mt-3">Lower federal income tax from the senior deduction</div>
+                <div class="ot-big">{{ usd(r.new_law_savings) }}</div>
+
+                <h2 class="h5 fw-bold text-white mt-4">How we got these numbers</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td colspan="2"><strong>Step A: how much Social Security is taxed</strong></td></tr>
+                        <tr><td>1. Other income: {{ usd(inp.other) }}{% if inp.wages %} + {{ usd(inp.wages) }} wages{% endif %} + half of Social Security {{ usd(s.half_ss) }}</td>
+                            <td class="text-end">{{ usd(r.provisional_income) }}</td></tr>
+                        <tr><td>2. Compare to {{ usd(s.base) }} and {{ usd(s.adj) }} for {{ fs[inp.filing] }}</td>
+                            <td class="text-end">{% if r.provisional_income <= s.base %}under {{ usd(s.base) }}: none taxed{% elif r.provisional_income <= s.adj %}between: up to 50% taxed{% else %}over {{ usd(s.adj) }}: up to 85% taxed{% endif %}</td></tr>
+                        <tr><td><strong>Taxable Social Security</strong> (never more than 85% = {{ usd(s.max_taxable_ss) }})</td>
+                            <td class="text-end"><strong>{{ usd(r.taxable_ss) }}</strong></td></tr>
+                        <tr><td colspan="2"><strong>Step B: the senior deduction</strong></td></tr>
+                        <tr><td>3. Adjusted gross income (MAGI): {{ usd(s.agi_before_ss) }} + {{ usd(r.taxable_ss) }}</td>
+                            <td class="text-end">{{ usd(r.agi) }}</td></tr>
+                        <tr><td>4. {{ usd(sd.amount_per_person) }} × {{ inp.seniors }} person(s) age 65+</td>
+                            <td class="text-end">{{ usd(s.full) }}</td></tr>
+                        <tr><td>5. Phase-out: MAGI {{ usd(r.agi) }} vs. {{ usd(s.phaseout_start) }} start</td>
+                            <td class="text-end">{% if s.excess > 0 and s.full > 0 %}−{{ usd(s.reduction) }} (6% of {{ usd(s.excess) }} over, per person){% else %}no reduction{% endif %}</td></tr>
+                        <tr><td><strong>Senior deduction</strong></td>
+                            <td class="text-end"><strong>{{ usd(r.senior_deduction) }}</strong></td></tr>
+                        <tr><td colspan="2"><strong>Step C: tax with and without it</strong></td></tr>
+                        <tr><td>6. Standard deduction {{ usd(r.standard_deduction) }} + extra for 65+ {{ usd(r.additional_standard_deduction) }}</td>
+                            <td class="text-end">{{ usd(s.std_total) }}</td></tr>
+                        <tr><td>7. Taxable income without senior deduction: {{ usd(r.agi) }} − {{ usd(s.std_total) }}</td>
+                            <td class="text-end">{{ usd(s.taxable_without) }} → tax {{ usd(s.tax_without, True) }}</td></tr>
+                        <tr><td>8. Taxable income with it: {{ usd(s.taxable_without) }} − {{ usd(r.senior_deduction) }}</td>
+                            <td class="text-end">{{ usd(r.taxable_income) }} → tax {{ usd(r.federal_income_tax, True) }}</td></tr>
+                        <tr><td><strong>Federal income tax saved</strong></td>
+                            <td class="text-end"><strong>{{ usd(r.new_law_savings, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">{% if inp.wages %}Social Security and Medicare tax on your wages: {{ usd(r.payroll.total, True) }}. {% endif %}Estimate only, not tax advice. Federal income tax only; state tax not included.</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="fw-bold text-white mt-5">The 2026 senior deduction rules</h2>
+    <table class="table ot-table mt-3">
+        <thead><tr><th>Rule</th><th>Single / Head of household</th><th>Married filing jointly</th></tr></thead>
+        <tbody>
+            <tr><td>New senior deduction</td><td>{{ usd(sd.amount_per_person) }}</td><td>{{ usd(sd.amount_per_person) }} per spouse 65+ (up to {{ usd(sd.amount_per_person * 2) }})</td></tr>
+            <tr><td>Phase-out starts at MAGI of</td><td>{{ usd(sd.phaseout_start.single) }}</td><td>{{ usd(sd.phaseout_start.married) }}</td></tr>
+            <tr><td>Phase-out speed</td><td colspan="2">Drops by 6% of MAGI over the start, for each person</td></tr>
+            <tr><td>Fully gone at MAGI of</td><td>{{ usd(sd.phaseout_start.single + sd.amount_per_person / sd.phaseout_rate) }}</td><td>{{ usd(sd.phaseout_start.married + sd.amount_per_person / sd.phaseout_rate) }}</td></tr>
+            <tr><td>Extra standard deduction for 65+ (older rule, still applies)</td><td>{{ usd(ad.per_person.single) }}</td><td>{{ usd(ad.per_person.married) }} per spouse 65+</td></tr>
+            <tr><td>Tax years for the new deduction</td><td colspan="2">{{ sd.years[0] }} through {{ sd.years[1] }}</td></tr>
+        </tbody>
+    </table>
+    <p class="ot-src">Sources: senior deduction <a href="{{ sd.source }}" rel="nofollow">{{ sd.source_name }}</a>. Extra 65+ standard deduction: <a href="{{ ad.source }}" rel="nofollow">{{ ad.source_name }}</a>. Social Security taxability: <a href="{{ ssr.source }}" rel="nofollow">{{ ssr.source_name }}</a>. Brackets: <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>. Standard deduction: <a href="{{ rules.standard_deduction.source }}" rel="nofollow">{{ rules.standard_deduction.source_name }}</a>. Rules checked {{ ad.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">Two deductions for people 65 and older</h2>
+    <p>In {{ rules.tax_year }}, a person 65 or older can get two separate deductions. They add together.</p>
+    <ul>
+        <li><strong>The new senior deduction</strong> ({{ usd(sd.amount_per_person) }} per person). It started in {{ sd.years[0] }} and ends after {{ sd.years[1] }}. It shrinks once income passes {{ usd(sd.phaseout_start.single) }} ({{ usd(sd.phaseout_start.married) }} joint). Married couples must file jointly to claim it.</li>
+        <li><strong>The extra standard deduction for age 65+</strong> ({{ usd(ad.per_person.single) }} if single or head of household, {{ usd(ad.per_person.married) }} per spouse if married). This older rule did not go away. It has no income limit.</li>
+    </ul>
+
+    <h2 class="fw-bold text-white mt-5">Is Social Security still taxed?</h2>
+    <p>Yes, for some people. The new law did not change how Social Security is taxed. The rules in <a href="{{ ssr.source }}" rel="nofollow">26 U.S.C. 86</a> work like this:</p>
+    <ul>
+        <li>Add your other income to half of your Social Security. This total is often called "provisional income."</li>
+        <li>If it is under {{ usd(ssr.base_amount.single) }} ({{ usd(ssr.base_amount.married) }} joint), none of your Social Security is taxed.</li>
+        <li>Between {{ usd(ssr.base_amount.single) }} and {{ usd(ssr.adjusted_base_amount.single) }} ({{ usd(ssr.base_amount.married) }} to {{ usd(ssr.adjusted_base_amount.married) }} joint), up to half is taxed.</li>
+        <li>Above that, up to 85% is taxed. Never more than 85%.</li>
+        <li>These dollar amounts are written into the law and do not rise with inflation.</li>
+    </ul>
+    <p>The senior deduction does not change how much Social Security is taxable. It lowers taxable income after that step. For many retirees with modest income, the two 65+ deductions together bring federal income tax close to zero.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>It does not include tax credits, itemized deductions, the extra deduction for blindness, tax-exempt interest (which counts in the Social Security test), married filing separately, self-employment income, or state income tax. Your actual tax depends on your whole return. Still working? See the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a> and the <a href="/no-tax-on-tips-calculator">no tax on tips calculator</a>.</p>
+</div>
+{% endblock %}
