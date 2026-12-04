@@ -71,3 +71,93 @@ def test_tips_capped_at_total_pay():
 def test_sitemap_lists_tips_calculator():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
     assert 'https://statestaxcalc.com/no-tax-on-tips-calculator' in xml
+
+
+def test_senior_page_worked_example_in_raw_html():
+    html = client.get('/senior-tax-deduction-calculator').get_data(as_text=True)
+    # single 67, SS 24000, pension/IRA 30000 (see tests/test_taxcalc.py
+    # test_ss_tier2_single_worked_example): provisional 42000, taxable SS
+    # 11300, AGI 41300, std 16100 + 2050, senior 6000, tax 2530.00 -> 1810.00
+    for n in ('$42,000', '$11,300', '$41,300', '$2,050', '$18,150',
+              '$6,000', '$2,530.00', '$1,810.00', '$720.00'):
+        assert n in html, n
+    assert 'https://www.law.cornell.edu/uscode/text/26/86' in html
+    assert 'https://www.irs.gov/irb/2025-45_IRB' in html
+    assert 'https://statestaxcalc.com/senior-tax-deduction-calculator' in html
+
+
+def test_senior_page_joint_inputs():
+    html = client.get('/senior-tax-deduction-calculator?filing=married&seniors=2'
+                      '&ss=40000&other=60000&wages=0').get_data(as_text=True)
+    assert '$34,000' in html     # taxable SS capped at 85%
+    assert '$12,000' in html     # 2 x 6000
+    assert '$5,084.00' in html
+
+
+def test_senior_page_phaseout():
+    html = client.get('/senior-tax-deduction-calculator?filing=single&seniors=1'
+                      '&ss=30000&other=100000').get_data(as_text=True)
+    assert '$2,970' in html and '$3,030' in html
+
+
+def test_senior_page_bad_input_does_not_crash():
+    r = client.get('/senior-tax-deduction-calculator?filing=xx&seniors=9&ss=abc&other=-5')
+    assert r.status_code == 200
+
+
+def test_sitemap_and_directory_list_senior_calculator():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/senior-tax-deduction-calculator' in xml
+    html = client.get('/all-calculators').get_data(as_text=True)
+    assert '/senior-tax-deduction-calculator' in html
+
+
+# --- T6 indexing ---
+
+def test_robots_txt_points_to_sitemap():
+    r = client.get('/robots.txt')
+    assert r.status_code == 200
+    body = r.get_data(as_text=True)
+    assert 'Sitemap: https://statestaxcalc.com/sitemap.xml' in body
+    assert 'Disallow: /calculate' in body
+
+
+def test_state_page_server_renders_federal_example():
+    html = client.get('/tax-calculator/alabama').get_data(as_text=True)
+    # MFJ 150000: taxable 117800 -> 2480 + 9120 + 17000*22% = 15340
+    # FICA 150000*7.65% = 11475; take-home before state tax 123185
+    assert '$15,340' in html and '$11,475' in html and '$123,185' in html
+    assert '$117,800' in html
+    assert 'id="resultsContainer" class="right-panel p-5"' in html  # not hidden
+
+
+def test_state_page_hides_unverified_state_tax():
+    # states.json has no source/verified yet (T8): no state number in HTML
+    html = client.get('/tax-calculator/idaho').get_data(as_text=True)
+    assert 'Idaho tax not included' in html
+    assert 'Click Calculate' in html
+
+
+def test_verified_state_shows_state_tax():
+    import app as appmod
+    st = next(s for s in appmod.STATES if s['slug'] == 'alabama')
+    st_copy = dict(st, source='https://example.gov', verified='2026-12-04')
+    assert appmod.state_is_verified(st_copy)
+    assert not appmod.state_is_verified(st)
+
+
+def test_state_page_links_new_calculators():
+    html = client.get('/tax-calculator/texas').get_data(as_text=True)
+    for u in ('/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator',
+              '/senior-tax-deduction-calculator'):
+        assert f'href="{u}"' in html
+
+
+def test_sitemap_lists_every_calculator():
+    import app as appmod
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    for u in ('/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator',
+              '/senior-tax-deduction-calculator', '/all-calculators'):
+        assert 'https://statestaxcalc.com' + u in xml
+    for s in appmod.STATES:
+        assert f'/tax-calculator/{s["slug"]}<' in xml

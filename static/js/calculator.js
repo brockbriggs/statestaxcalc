@@ -75,6 +75,12 @@ function formatCurrency(amount) {
 
 function updateResults(data, income) {
     document.getElementById('takehome').textContent = formatCurrency(data.take_home);
+    const thLabel = document.getElementById('takehome_label');
+    if (thLabel) thLabel.textContent = 'after federal income tax, state tax and FICA';
+    const exNote = document.getElementById('example_note');
+    if (exNote) exNote.textContent = 'Your estimate: ' + formatCurrency(income) + (data.is_1099 ? ' self-employment income.' : ' in wages.');
+    const exMath = document.getElementById('example_math');
+    if (exMath) exMath.classList.add('d-none');
     document.getElementById('federal_tax').textContent = formatCurrency(data.federal_tax);
     document.getElementById('state_tax').textContent = formatCurrency(data.state_tax);
     const fica = document.getElementById('fica_tax');

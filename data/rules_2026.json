@@ -65,8 +65,28 @@
     "phaseout_rate": 0.06,
     "married_must_file_jointly": true
   },
+  "additional_standard_deduction_65": {
+    "source": "https://www.irs.gov/irb/2025-45_IRB",
+    "source_name": "26 U.S.C. 63(f); IRS Rev. Proc. 2025-32 sec. 4.14(3) (IRB 2025-45)",
+    "verified": "2026-12-04",
+    "quote": "For taxable years beginning in 2026, the additional standard deduction amount under section 63(f) for the aged or the blind is $1,650. The additional standard deduction amount is increased to $2,050 if the individual is also unmarried and not a surviving spouse.",
+    "per_person": {"single": 2050, "married": 1650, "hoh": 2050},
+    "note": "Per person age 65+ by year end. Blindness (a second amount) is not modeled."
+  },
+  "social_security_benefits": {
+    "source": "https://www.law.cornell.edu/uscode/text/26/86",
+    "source_name": "26 U.S.C. 86",
+    "verified": "2026-12-04",
+    "base_amount": {"single": 25000, "married": 32000, "hoh": 25000},
+    "adjusted_base_amount": {"single": 34000, "married": 44000, "hoh": 34000},
+    "tier1_rate": 0.5,
+    "tier2_rate": 0.85,
+    "formula": "Provisional = MAGI (AGI before benefits, plus tax-exempt interest) + 1/2 of benefits. Tier 1 (86(a)(1)): lesser of 1/2 of benefits or 1/2 of (provisional - base). If provisional > adjusted base (86(a)(2)): lesser of [85% of (provisional - adjusted base) + lesser of (tier 1, 1/2 of (adjusted base - base))] or 85% of benefits.",
+    "not_indexed": "Base amounts are fixed in the statute, not adjusted for inflation."
+  },
   "not_modeled": [
-    "Additional standard deduction for age 65+/blind (pre-OBBBA 63(f))",
+    "Additional standard deduction for blindness (63(f)(2)); the 65+ amount IS modeled",
+    "Tax-exempt interest in the Social Security provisional-income test (86(b)(2)(B))",
     "Credits (child tax credit, EITC, etc.)",
     "QBI deduction (199A) for 1099 filers",
     "Married filing separately",

@@ -70,23 +70,54 @@ def payroll_tax(income, filing, is_1099):
             'se_deduction': deductible}
 
 
+def taxable_social_security(benefits, magi, filing):
+    """26 U.S.C. 86. magi = AGI figured without any Social Security benefits.
+    Returns (taxable amount, provisional income)."""
+    ss = RULES['social_security_benefits']
+    benefits = max(0.0, benefits)
+    if benefits <= 0:
+        return 0.0, magi
+    base = ss['base_amount'][filing]
+    adj = ss['adjusted_base_amount'][filing]
+    provisional = magi + benefits * 0.5
+    if provisional <= base:
+        return 0.0, provisional
+    tier1 = min(benefits * ss['tier1_rate'], (provisional - base) * ss['tier1_rate'])
+    if provisional <= adj:
+        return tier1, provisional
+    tier2 = min(ss['tier2_rate'] * (provisional - adj)
+                + min(tier1, (adj - base) * ss['tier1_rate']),
+                ss['tier2_rate'] * benefits)
+    return tier2, provisional
+
+
 def calculate(income, filing='single', is_1099=False, state=None,
-              overtime_premium=0.0, tips=0.0, seniors=0):
+              overtime_premium=0.0, tips=0.0, seniors=0,
+              other_income=0.0, ss_benefits=0.0):
     """Return a full breakdown. income = gross W-2 wages or 1099 net profit,
     including any overtime and tips. overtime_premium = only the 'half' of
-    time-and-a-half. seniors = number of filers age 65+ (0-2)."""
+    time-and-a-half. seniors = number of filers age 65+ (0-2).
+    other_income = fully taxable income with no payroll tax (pensions, IRA
+    withdrawals, taxable interest). ss_benefits = Social Security benefits
+    received (taxed under 26 U.S.C. 86)."""
     if filing not in FILING_STATUSES:
         filing = 'single'
     income = max(0.0, float(income or 0))
     overtime_premium = min(max(0.0, float(overtime_premium or 0)), income)
     tips = min(max(0.0, float(tips or 0)), income)
     seniors = max(0, min(int(seniors or 0), 2 if filing == 'married' else 1))
+    other_income = max(0.0, float(other_income or 0))
+    ss_benefits = max(0.0, float(ss_benefits or 0))
+    gross = income + other_income + ss_benefits
 
     pay = payroll_tax(income, filing, is_1099)
-    agi = income - pay['se_deduction']
+    agi_before_ss = income + other_income - pay['se_deduction']
+    taxable_ss, provisional = taxable_social_security(ss_benefits, agi_before_ss, filing)
+    agi = agi_before_ss + taxable_ss
     magi = agi
 
     std = RULES['standard_deduction'][filing]
+    addl_std = RULES['additional_standard_deduction_65']['per_person'][filing] * seniors
 
     t = RULES['no_tax_on_tips']
     tips_ded = _phaseout_per_1000(min(tips, t['cap']), magi,
@@ -101,11 +132,11 @@ def calculate(income, filing='single', is_1099=False, state=None,
                      - max(0.0, magi - s['phaseout_start'][filing]) * s['phaseout_rate'])
     senior_ded = per_person * seniors
 
-    taxable = max(0.0, agi - std - tips_ded - ot_ded - senior_ded)
+    taxable = max(0.0, agi - std - addl_std - tips_ded - ot_ded - senior_ded)
     income_tax = bracket_tax(taxable, RULES['federal_brackets'][filing])
 
     # Savings from the new deductions, for the overtime/tips/senior pages.
-    no_new = max(0.0, agi - std)
+    no_new = max(0.0, agi - std - addl_std)
     new_law_savings = bracket_tax(no_new, RULES['federal_brackets'][filing]) - income_tax
 
     state_tax = 0.0
@@ -119,9 +150,15 @@ def calculate(income, filing='single', is_1099=False, state=None,
         'filing_status': filing,
         'income': _r(income),
         'is_1099': bool(is_1099),
+        'other_income': _r(other_income),
+        'ss_benefits': _r(ss_benefits),
+        'gross_income': _r(gross),
         'payroll': {k: _r(v) for k, v in pay.items()},
+        'provisional_income': _r(provisional),
+        'taxable_ss': _r(taxable_ss),
         'agi': _r(agi),
         'standard_deduction': _r(std),
+        'additional_standard_deduction': _r(addl_std),
         'tips_deduction': _r(tips_ded),
         'overtime_deduction': _r(ot_ded),
         'senior_deduction': _r(senior_ded),
@@ -131,6 +168,6 @@ def calculate(income, filing='single', is_1099=False, state=None,
         'state_tax': _r(state_tax),
         'federal_total': _r(federal_total),
         'total_tax': _r(total),
-        'effective_rate': _r(total / income * 100) if income else 0.0,
-        'take_home': _r(income - total),
+        'effective_rate': _r(total / gross * 100) if gross else 0.0,
+        'take_home': _r(gross - total),
     }
