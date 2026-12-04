@@ -16,6 +16,19 @@ with open('data/states.json') as f:
 def home():
     return render_template('index.html', states=STATES)
 
+STATE_EXAMPLE = {'income': 150000.0, 'filing': 'married'}
+
+
+def state_is_verified(state):
+    return bool(state.get('source') and state.get('verified'))
+
+
+@app.route('/robots.txt')
+def robots():
+    body = 'User-agent: *\nAllow: /\nDisallow: /calculate\n\nSitemap: https://statestaxcalc.com/sitemap.xml\n'
+    return body, 200, {'Content-Type': 'text/plain; charset=utf-8'}
+
+
 @app.route('/tax-calculator/<slug>')
 def state_page(slug):
     state = next((s for s in STATES if s['slug'] == slug), None)
@@ -33,11 +46,21 @@ def state_page(slug):
     if not related_blogs:
         related_blogs = blogs[:3]
 
+    # Server-rendered default example so the numbers are in the raw HTML.
+    # State tax is only shown for states whose data carries a source and a
+    # verified date (data/states.json is still being re-sourced, backlog T8).
+    verified = state_is_verified(state)
+    example = taxcalc.calculate(STATE_EXAMPLE['income'], STATE_EXAMPLE['filing'],
+                                state=state if verified else None)
     return render_template(
-        'state_calculator.html', 
-        state=state, 
-        states=STATES, 
-        related_blogs=related_blogs[:3]
+        'state_calculator.html',
+        state=state,
+        states=STATES,
+        related_blogs=related_blogs[:3],
+        ex=example,
+        ex_inp=STATE_EXAMPLE,
+        state_verified=verified,
+        rules=taxcalc.RULES,
     )
 
 @app.route('/calculate', methods=['POST'])

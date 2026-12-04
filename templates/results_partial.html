@@ -1,24 +1,28 @@
 <!-- templates/results_partial.html -->
+{% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
+<p class="text-light mb-3" id="example_note">Example: {{ usd(ex.income) }} in W-2 wages, {{ rules.filing_status_keys[ex.filing_status] }}. Enter your own income and click Calculate.</p>
 <div class="text-center">
     <h5 class="text-light mb-2">Estimated Take-Home Pay</h5>
-    <div id="takehome" class="mb-4">$0</div>
-    <h6 class="fw-bold text-light">after federal income tax, state tax and FICA</h6>
+    <div id="takehome" class="mb-4">{{ usd(ex.take_home) }}</div>
+    <h6 class="fw-bold text-light" id="takehome_label">{% if state_verified %}after federal income tax, state tax and FICA{% else %}after federal income tax and FICA ({{ state.name }} tax not included){% endif %}</h6>
 </div>
 
 <div class="row text-center g-4 my-5">
     <div class="col-4">
         <div class="small text-light">Federal Income Tax</div>
-        <div id="federal_tax" class="fw-bold text-white">$0</div>
+        <div id="federal_tax" class="fw-bold text-white">{{ usd(ex.federal_income_tax) }}</div>
     </div>
     <div class="col-4">
         <div class="small text-light">{{ state.name }} State Tax</div>
-        <div id="state_tax" class="fw-bold text-white">$0</div>
+        <div id="state_tax" class="fw-bold text-white">{% if state_verified %}{{ usd(ex.state_tax) }}{% else %}Click Calculate{% endif %}</div>
     </div>
     <div class="col-4">
         <div class="small text-light" id="fica_label">FICA (Social Security + Medicare)</div>
-        <div id="fica_tax" class="fw-bold text-white">$0</div>
+        <div id="fica_tax" class="fw-bold text-white">{{ usd(ex.payroll.total) }}</div>
     </div>
 </div>
+
+<p class="small text-light" id="example_math">How the example works: {{ usd(ex.income) }} − {{ usd(ex.standard_deduction) }} standard deduction = {{ usd(ex.taxable_income) }} taxable income, taxed at the 2026 federal brackets = {{ usd(ex.federal_income_tax) }}. FICA is 7.65% of wages = {{ usd(ex.payroll.total) }}. Sources: <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>, <a href="{{ rules.fica.source }}" rel="nofollow">{{ rules.fica.source_name }}</a>.</p>
 
 <p class="small text-light text-center" id="calc_note">2026 federal rules: standard deduction, FICA/self-employment tax per IRS Rev. Proc. 2025-32 and SSA. State tax is estimated on federal AGI before state deductions and credits.</p>
 
