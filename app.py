@@ -71,11 +71,14 @@ def calculate():
     except (TypeError, ValueError):
         return jsonify({'error': 'invalid income'}), 400
     state = next((s for s in STATES if s['slug'] == data.get('state_slug')), None)
+    # Only apply state tax for states whose data has a source + verified date
+    # (data/states.json is being re-sourced, backlog T8). Others: federal + FICA.
+    verified = bool(state) and state_is_verified(state)
     r = taxcalc.calculate(
         income,
         filing=data.get('filing_status', 'single'),
         is_1099=bool(data.get('is_1099', False)),
-        state=state,
+        state=state if verified else None,
         overtime_premium=data.get('overtime_premium', 0),
         tips=data.get('tips', 0),
         seniors=data.get('seniors', 0),
@@ -84,6 +87,10 @@ def calculate():
     r['federal_tax'] = r['federal_income_tax']
     r['fica_tax'] = r['payroll']['total']
     r['se_tax_only'] = r['payroll']['total'] if r['is_1099'] else 0.0
+    r['state_verified'] = verified
+    r['state_name'] = state['name'] if state else None
+    if not verified:
+        r['state_tax'] = None
     return jsonify(r)
 
 def _num(args, key, default, lo=0.0, hi=10_000_000.0):

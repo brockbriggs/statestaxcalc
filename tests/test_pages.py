@@ -161,3 +161,35 @@ def test_sitemap_lists_every_calculator():
         assert 'https://statestaxcalc.com' + u in xml
     for s in appmod.STATES:
         assert f'/tax-calculator/{s["slug"]}<' in xml
+
+
+def test_calculate_omits_unverified_state_tax():
+    # Idaho has no source/verified yet (T8): /calculate must not return a state number
+    r = client.post('/calculate', json={'income': 80000, 'filing_status': 'single',
+                                        'state_slug': 'idaho'})
+    d = r.get_json()
+    assert d['state_verified'] is False
+    assert d['state_tax'] is None
+    assert d['state_name'] == 'Idaho'
+    # take-home = income - federal - FICA only
+    assert abs(d['take_home'] - (80000 - d['federal_tax'] - d['fica_tax'])) < 0.01
+
+
+def test_calculate_includes_verified_state_tax(monkeypatch):
+    import app as appmod
+    st = next(s for s in appmod.STATES if s['slug'] == 'arizona')
+    fixture = dict(st, source='https://azdor.gov', verified='2026-12-05')
+    states = [fixture if s is st else s for s in appmod.STATES]
+    monkeypatch.setattr(appmod, 'STATES', states)
+    d = client.post('/calculate', json={'income': 100000, 'filing_status': 'single',
+                                        'state_slug': 'arizona'}).get_json()
+    assert d['state_verified'] is True
+    assert d['state_tax'] > 0
+    assert abs(d['take_home'] - (100000 - d['federal_tax'] - d['fica_tax'] - d['state_tax'])) < 0.01
+
+
+def test_calculator_js_respects_state_verified():
+    js = open('static/js/calculator.js').read()
+    assert 'data.state_verified' in js and 'tax not included yet' in js
+    html = client.get('/compare?states=idaho,texas').get_data(as_text=True)
+    assert 'data.state_verified' in html and 'Not included yet' in html

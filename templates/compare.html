@@ -50,6 +50,7 @@
                 <tr id="row-takehome"><td><strong>Take-Home Pay</strong></td></tr>
             </tbody>
         </table>
+        <p class="small text-muted mt-2" id="state_note">State tax shows only for states whose 2026 rates we have checked against the state's own tax website. "Not included yet" means that state's tax is left out of the total and take-home pay for now.</p>
     </div>
     
     <div class="text-center mt-4">
@@ -87,14 +88,14 @@ async function runComparison() {
 
             // Update table rows
             document.getElementById('row-federal').insertAdjacentHTML('beforeend', `<td class="text-center">$${data.federal_tax.toLocaleString()}</td>`);
-            document.getElementById('row-state').insertAdjacentHTML('beforeend', `<td class="text-center">$${data.state_tax.toLocaleString()}</td>`);
+            document.getElementById('row-state').insertAdjacentHTML('beforeend', `<td class="text-center">${data.state_verified ? '$' + data.state_tax.toLocaleString() : 'Not included yet'}</td>`);
             document.getElementById('row-total').insertAdjacentHTML('beforeend', `<td class="text-center">$${data.total_tax.toLocaleString()}</td>`);
             document.getElementById('row-takehome').insertAdjacentHTML('beforeend', `<td class="text-center text-success fw-bold">$${data.take_home.toLocaleString()}</td>`);
             
             // Push to arrays for the chart
             labels.push(header.innerText);
             fedData.push(data.federal_tax);
-            stateData.push(data.state_tax);
+            stateData.push(data.state_verified ? data.state_tax : 0);
             takeHomeData.push(data.take_home);
         } catch (e) {
             console.error("Comparison Error:", e);
