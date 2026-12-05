@@ -51,7 +51,10 @@ def state_income_tax(agi, filing, state):
         return zero
     deduction = float((state.get('std_deduction') or {}).get(filing, 0))
     filers = 2 if filing == 'married' else 1
-    exemptions = float(state.get('exemption_per_person', 0)) * filers
+    if state.get('exemption'):  # per-return amounts by filing status (e.g. Mississippi)
+        exemptions = float(state['exemption'].get(filing, 0))
+    else:
+        exemptions = float(state.get('exemption_per_person', 0)) * filers
     limit = (state.get('exemption_agi_limit') or {}).get(filing)
     if limit is not None and agi > limit:
         exemptions = 0.0

@@ -106,3 +106,52 @@ def test_calculate_no_income_tax_state():
                                         'state_slug': 'texas'}).get_json()
     assert d['state_verified'] is True and d['state_tax'] == 0
     assert abs(d['take_home'] - (60000 - d['federal_tax'] - d['fica_tax'])) < 0.01
+
+
+def test_georgia_2026_flat_rate():
+    ga = STATES['georgia']
+    # 80,000 - 15,000 = 65,000 x 4.99% = 3,243.50
+    assert calculate(80000, 'single', state=ga)['state_tax'] == 3243.50
+    # 150,000 - 30,000 = 120,000 x 4.99% = 5,988
+    assert calculate(150000, 'married', state=ga)['state_tax'] == 5988.00
+
+
+def test_mississippi_zero_bracket_and_exemption_by_status():
+    ms = STATES['mississippi']
+    # 50,000 - 2,300 - 6,000 = 41,700; (41,700 - 10,000) x 4% = 1,268
+    assert calculate(50000, 'single', state=ms)['state_tax'] == 1268.00
+    # HOH: 50,000 - 3,400 - 8,000 = 38,600; 28,600 x 4% = 1,144
+    assert calculate(50000, 'hoh', state=ms)['state_tax'] == 1144.00
+    # Joint: 150,000 - 4,600 - 12,000 = 133,400; 123,400 x 4% = 4,936
+    assert calculate(150000, 'married', state=ms)['state_tax'] == 4936.00
+    assert state_income_tax(18000, 'single', ms)['tax'] == 0  # 9,700 taxable
+
+
+def test_virginia_brackets():
+    va = STATES['virginia']
+    # 60,000 - 8,750 - 930 = 50,320; 720 + (50,320 - 17,000) x 5.75% = 2,635.90
+    assert calculate(60000, 'single', state=va)['state_tax'] == 2635.90
+    # Joint: 150,000 - 17,500 - 1,860 = 130,640; 720 + 113,640 x 5.75% = 7,254.30
+    assert calculate(150000, 'married', state=va)['state_tax'] == 7254.30
+
+
+def test_oklahoma_matches_official_rate_schedule():
+    ok = STATES['oklahoma']
+    # Official 2026 schedule: $4,060 plus 4.5% over $95,000 (single),
+    # $3,845 plus 4.5% over $95,000 (joint / head of household). Edges are
+    # rebuilt from the tax table, so check them against the schedule.
+    from taxcalc import state_bracket_tax
+    assert abs(state_bracket_tax(95000, ok['brackets']['single']) - 4060.25) < 1e-6
+    assert abs(state_bracket_tax(95000, ok['brackets']['married']) - 3845.50) < 1e-6
+    # Tax table row $4,900-4,950 single = $30 (midpoint 4,925 -> 28.75 + 0.875)
+    assert round(state_bracket_tax(4925, ok['brackets']['single'])) == 30
+    # 60,000 single: 60,000 - 6,350 - 1,000 = 52,650
+    # 28.75 + 80.50 + (52,650 - 7,200) x 4.5% = 2,154.50
+    assert calculate(60000, 'single', state=ok)['state_tax'] == 2154.50
+
+
+def test_graduated_state_page_wording():
+    html = client.get('/tax-calculator/virginia').get_data(as_text=True)
+    assert 'taxed at the 2026 Virginia brackets (top rate 5.75%)' in html
+    html = client.get('/tax-calculator/mississippi').get_data(as_text=True)
+    assert 'personal exemption' in html and '$12,000' in html

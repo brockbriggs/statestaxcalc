@@ -152,12 +152,35 @@
     "has_income_tax": true,
     "top_rate": "4.99%",
     "competitiveness_rank": 18,
-    "description": "Georgia has moved to a flat tax system for 2026, dropping the rate to 4.99% as of January. This change marks a significant shift toward a more competitive, single-rate system intended to spur economic growth.",
+    "description": "Georgia taxes income at a flat 4.99% for 2026, after a $15,000 standard deduction ($30,000 married filing jointly). Source: Georgia Department of Revenue.",
     "brackets": {
       "single": [[0, 999999999, 0.0499]],
       "married": [[0, 999999999, 0.0499]],
       "hoh": [[0, 999999999, 0.0499]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+    "source_name": "Georgia Department of Revenue, 2026 Employer's Tax Guide (June 2026)",
+    "std_deduction": {
+      "single": 15000,
+      "married": 30000,
+      "hoh": 15000
+    },
+    "exemption_per_person": 0,
+    "sources": [
+      {
+        "what": "Rate 4.99% for 2026 (HB 463, retroactive to January 1, 2026)",
+        "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+        "quote": "The income tax rate has been reduced from a flat rate of 5.19% to a flat rate of 4.99%."
+      },
+      {
+        "what": "Standard deduction $15,000 single/head of household, $30,000 joint",
+        "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+        "quote": "$30,000 for taxpayers filing Married Filing Jointly ... $15,000 for Single, Head of Household, and Married Filing Separate"
+      }
+    ],
+    "not_included": ["$5,000 deduction per dependent", "Georgia retirement income exclusion", "Georgia credits"]
   },
   {
     "name": "Hawaii",
@@ -390,12 +413,44 @@
     "has_income_tax": true,
     "top_rate": "4%",
     "competitiveness_rank": 27,
-    "description": "As of 2026, Mississippi has completed its transition to a flat 4.0% income tax rate. Notably, the state exempts the first $10,000 of income for individuals and $20,000 for married couples, effectively making it one of the lowest-tax states in the Southeast.",
+    "description": "Mississippi taxes 2026 income at 4% after the first $10,000 of taxable income, which is untaxed. Filers subtract a standard deduction and personal exemption ($8,300 single, $16,600 married filing jointly, $11,400 head of family). Source: Mississippi Department of Revenue.",
     "brackets": {
       "single": [[0, 10000, 0.0], [10000, 999999999, 0.04]],
-      "married": [[0, 20000, 0.0], [20000, 999999999, 0.04]],
+      "married": [[0, 10000, 0.0], [10000, 999999999, 0.04]],
       "hoh": [[0, 10000, 0.0], [10000, 999999999, 0.04]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://www.dor.ms.gov/general-information",
+    "source_name": "Mississippi Department of Revenue",
+    "std_deduction": {
+      "single": 2300,
+      "married": 4600,
+      "hoh": 3400
+    },
+    "exemption": {
+      "single": 6000,
+      "married": 12000,
+      "hoh": 8000
+    },
+    "sources": [
+      {
+        "what": "2026: 0% on the first $10,000 of taxable income, 4% above",
+        "url": "https://www.dor.ms.gov/sites/default/files/business/Computer%20Payroll%20Flowchart%20-%20updated%208-13-25.pdf",
+        "quote": "TAX is 4.0% of TI in excess of $10,000 ... 0% of the first $10,000"
+      },
+      {
+        "what": "2026 rate table",
+        "url": "https://www.dor.ms.gov/general-information",
+        "quote": "2026: Excess of $10,000 of Taxable Income is taxed @ 4%"
+      },
+      {
+        "what": "Standard deduction $2,300 / $4,600 / $3,400 and exemption $6,000 / $12,000 / $8,000 (single / joint / head of family)",
+        "url": "https://www.dor.ms.gov/general-information",
+        "quote": "Table values on page: Single $2,300 / $6,000; Married filing jointly $4,600 / $12,000; Head of family $3,400 / $8,000"
+      }
+    ],
+    "not_included": ["$1,500 exemption per dependent", "Mississippi exclusions such as retirement income", "Mississippi credits"]
   },
   {
     "name": "Missouri",
@@ -588,14 +643,52 @@
     "name": "Oklahoma",
     "slug": "oklahoma",
     "has_income_tax": true,
-    "top_rate": "4.75%",
+    "top_rate": "4.5%",
     "competitiveness_rank": 19,
-    "description": "Oklahoma utilizes a six-tier progressive tax system in 2026. Rates range from 0.25% to a top rate of 4.75%. The state recently increased its standard deduction limits, which align with federal levels, to provide relief to lower-income households.",
+    "description": "Oklahoma taxes 2026 income at 0% to 4.5%; the 4.5% rate starts at $7,200 of taxable income ($14,400 married filing jointly or head of household). Filers subtract a standard deduction ($6,350 single, $12,700 joint, $9,350 head of household) and $1,000 per person. Source: Oklahoma Tax Commission.",
     "brackets": {
-      "single": [[0, 1000, 0.0025], [1000, 2500, 0.0075], [2500, 3750, 0.0175], [3750, 4900, 0.0275], [4900, 7200, 0.0375], [7200, 999999999, 0.0475]],
-      "married": [[0, 2000, 0.0025], [2000, 5000, 0.0075], [5000, 7500, 0.0175], [7500, 9800, 0.0275], [9800, 14400, 0.0375], [14400, 999999999, 0.0475]],
-      "hoh": [[0, 2000, 0.0025], [2000, 5000, 0.0075], [5000, 7500, 0.0175], [7500, 9800, 0.0275], [9800, 14400, 0.0375], [14400, 999999999, 0.0475]]
-    }
+      "single": [[0, 3750, 0.0], [3750, 4900, 0.025], [4900, 7200, 0.035], [7200, 999999999, 0.045]],
+      "married": [[0, 7500, 0.0], [7500, 9800, 0.025], [9800, 14400, 0.035], [14400, 999999999, 0.045]],
+      "hoh": [[0, 7500, 0.0], [7500, 9800, 0.025], [9800, 14400, 0.035], [14400, 999999999, 0.045]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+    "source_name": "Oklahoma Tax Commission, 2026 Form 511 instructions",
+    "std_deduction": {
+      "single": 6350,
+      "married": 12700,
+      "hoh": 9350
+    },
+    "exemption_per_person": 1000,
+    "sources": [
+      {
+        "what": "Top rate 4.5% for 2026",
+        "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+        "quote": "The top individual income tax rate decreased to 4.5%."
+      },
+      {
+        "what": "Rate schedule above $95,000; head of household uses the joint column",
+        "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+        "quote": "$4,060 plus 0.045 over $95,000 (single) ... $3,845 plus 0.045 over $95,000 (Married filing joint or head of household)"
+      },
+      {
+        "what": "Lower bracket edges ($3,750 / $4,900 / $7,200 single, doubled for joint) reproduce the official 2026 tax table rows",
+        "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+        "quote": "Tax table rows (single): $3,750-3,800 = $1; $4,900-4,950 = $30"
+      },
+      {
+        "what": "Standard deduction $6,350 / $12,700 / $9,350",
+        "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+        "quote": "Standard deduction table: single $6,350; married filing jointly $12,700; head of household $9,350"
+      },
+      {
+        "what": "Personal exemption $1,000 each",
+        "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+        "quote": "$1,000 for each exemption claimed"
+      }
+    ],
+    "not_included": ["exemptions for dependents and the extra exemption at age 65", "Oklahoma credits such as the sales tax relief credit and state earned income credit", "Oklahoma subtractions such as retirement income"]
   },
   {
     "name": "Oregon",
@@ -770,14 +863,47 @@
     "name": "Virginia",
     "slug": "virginia",
     "has_income_tax": true,
-    "top_rate": "7.75%",
+    "top_rate": "5.75%",
     "competitiveness_rank": 30,
-    "description": "Significant 2026 Update: Virginia has introduced a new top tax bracket of 7.75% for income exceeding $1 million. Additionally, the state has increased its standard deduction to $10,000 for singles and $20,000 for married couples for the 2026 tax year.",
+    "description": "Virginia taxes income at 2% to 5.75%, with the top rate starting at $17,000 of taxable income. For 2026 filers subtract an $8,750 standard deduction ($17,500 married filing jointly) and a $930 personal exemption per person. Source: Virginia Department of Taxation.",
     "brackets": {
-      "single": [[0, 3000, 0.02], [3000, 5000, 0.03], [5000, 17000, 0.05], [17000, 1000000, 0.0575], [1000000, 999999999, 0.0775]],
-      "married": [[0, 3000, 0.02], [3000, 5000, 0.03], [5000, 17000, 0.05], [17000, 1000000, 0.0575], [1000000, 999999999, 0.0775]],
-      "hoh": [[0, 3000, 0.02], [3000, 5000, 0.03], [5000, 17000, 0.05], [17000, 1000000, 0.0575], [1000000, 999999999, 0.0775]]
-    }
+      "single": [[0, 3000, 0.02], [3000, 5000, 0.03], [5000, 17000, 0.05], [17000, 999999999, 0.0575]],
+      "married": [[0, 3000, 0.02], [3000, 5000, 0.03], [5000, 17000, 0.05], [17000, 999999999, 0.0575]],
+      "hoh": [[0, 3000, 0.02], [3000, 5000, 0.03], [5000, 17000, 0.05], [17000, 999999999, 0.0575]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://tax.virginia.gov/deductions",
+    "source_name": "Virginia Department of Taxation",
+    "std_deduction": {
+      "single": 8750,
+      "married": 17500,
+      "hoh": 8750
+    },
+    "exemption_per_person": 930,
+    "sources": [
+      {
+        "what": "Rates 2% / 3% / 5% / 5.75% (edges $3,000 / $5,000 / $17,000)",
+        "url": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/employer-withholding-instructions.pdf",
+        "quote": "Not over $3,000 2% ... $3,000 $5,000 $60 + (3% of excess over $3,000) ... $5,000 $17,000 $120 + (5% ...) ... $17,000 $720 + (5.75% of excess over $17,000)"
+      },
+      {
+        "what": "Standard deduction $8,750 single / $17,500 joint (Virginia has no separate head-of-household amount)",
+        "url": "https://tax.virginia.gov/deductions",
+        "quote": "Single $8,750 ... Married filing jointly $17,500"
+      },
+      {
+        "what": "Higher deduction runs through 2026; next increase starts 2027",
+        "url": "https://www.tax.virginia.gov/sites/default/files/inline-files/2026-legislative-summary.pdf",
+        "quote": "effective for taxable years beginning on and after January 1, 2027"
+      },
+      {
+        "what": "Personal exemption $930 per person",
+        "url": "https://www.tax.virginia.gov/exemptions",
+        "quote": "Virginia allows an exemption of $930 for each"
+      }
+    ],
+    "not_included": ["exemptions for dependents and the extra exemption at age 65", "Virginia age deduction and other subtractions", "low-income credit and spouse tax adjustment"]
   },
   {
     "name": "Washington",
