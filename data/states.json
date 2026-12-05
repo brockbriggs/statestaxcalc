@@ -43,9 +43,9 @@
     "competitiveness_rank": 34,
     "description": "Arkansas has aggressively reduced its income tax rates for 2026, now featuring a top marginal rate of 3.9%. The state continues to use a graduated system that remains competitive for middle and high-income earners in the region.",
     "brackets": {
-      "single": [[0, 5499, 0.00], [5499, 10899, 0.02], [10899, 15599, 0.03], [15599, 25699, 0.034], [25699, 999999999, 0.039]],
-      "married": [[0, 5499, 0.00], [5499, 10899, 0.02], [10899, 15599, 0.03], [15599, 25699, 0.034], [25699, 999999999, 0.039]],
-      "hoh": [[0, 5499, 0.00], [5499, 10899, 0.02], [10899, 15599, 0.03], [15599, 25699, 0.034], [25699, 999999999, 0.039]]
+      "single": [[0, 5499, 0.0], [5499, 10899, 0.02], [10899, 15599, 0.03], [15599, 25699, 0.034], [25699, 999999999, 0.039]],
+      "married": [[0, 5499, 0.0], [5499, 10899, 0.02], [10899, 15599, 0.03], [15599, 25699, 0.034], [25699, 999999999, 0.039]],
+      "hoh": [[0, 5499, 0.0], [5499, 10899, 0.02], [10899, 15599, 0.03], [15599, 25699, 0.034], [25699, 999999999, 0.039]]
     }
   },
   {
@@ -135,7 +135,7 @@
       "hoh": [[0, 999999999, 0.0499]]
     }
   },
-    {
+  {
     "name": "Hawaii",
     "slug": "hawaii",
     "has_income_tax": true,
@@ -167,12 +167,45 @@
     "has_income_tax": true,
     "top_rate": "4.95%",
     "competitiveness_rank": 38,
-    "description": "Illinois continues to use a flat 4.95% income tax rate in 2026, meaning all taxpayers pay the same percentage regardless of income level. While the flat rate is simple, the state's overall tax burden is often cited as high due to property and local taxes.",
+    "description": "Illinois taxes income at a flat 4.95% in 2026. Each filer subtracts a $2,925 personal exemption ($5,850 for a married couple filing jointly), but the exemption is not allowed when income is over $250,000 ($500,000 joint). Sources: Illinois Department of Revenue.",
     "brackets": {
       "single": [[0, 999999999, 0.0495]],
       "married": [[0, 999999999, 0.0495]],
       "hoh": [[0, 999999999, 0.0495]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://tax.illinois.gov/research/publications/bulletins/fy-2026-15.html",
+    "source_name": "Illinois Department of Revenue, Bulletin FY 2026-15",
+    "std_deduction": {
+      "single": 0,
+      "married": 0,
+      "hoh": 0
+    },
+    "exemption_per_person": 2925,
+    "exemption_agi_limit": {
+      "single": 250000,
+      "married": 500000,
+      "hoh": 250000
+    },
+    "sources": [
+      {
+        "what": "Rate 4.95% for 2026",
+        "url": "https://tax.illinois.gov/forms/withholding/currentyear/il-700-t-withholding-guide-tables.html",
+        "quote": "Effective January 1, 2026, Tax Rate 4.95%"
+      },
+      {
+        "what": "Personal exemption $2,925 per person for 2026",
+        "url": "https://tax.illinois.gov/research/publications/bulletins/fy-2026-15.html",
+        "quote": "The personal exemption amount for tax year 2026 will increase to $2,925."
+      },
+      {
+        "what": "No exemption above AGI $250,000 ($500,000 joint)",
+        "url": "https://ilga.gov/legislation/ilcs/documents/003500050K204.htm",
+        "quote": "no taxpayer may claim an exemption ... if the taxpayer's adjusted gross income for the taxable year exceeds (i) $500,000, in the case of spouses filing a joint federal tax return ... (ii) $250,000, in the case of all other taxpayers"
+      }
+    ],
+    "not_included": ["Illinois subtractions such as retirement income and Social Security", "exemptions for dependents", "Illinois credits"]
   },
   {
     "name": "Indiana",
@@ -265,7 +298,7 @@
       "hoh": [[0, 1000, 0.02], [1000, 2000, 0.03], [2000, 3000, 0.04], [3000, 150000, 0.0475], [150000, 175000, 0.05], [175000, 225000, 0.0525], [225000, 300000, 0.055], [300000, 600000, 0.0575], [600000, 1200000, 0.0625], [1200000, 999999999, 0.065]]
     }
   },
-    {
+  {
     "name": "Massachusetts",
     "slug": "massachusetts",
     "has_income_tax": true,
@@ -284,12 +317,35 @@
     "has_income_tax": true,
     "top_rate": "4.25%",
     "competitiveness_rank": 16,
-    "description": "Michigan maintains a simple flat tax of 4.25% for the 2026 tax year. The state also provides a personal exemption ($5,900 for 2026) which is subtracted from adjusted gross income before the flat rate is applied, offering a clear and predictable tax structure.",
+    "description": "Michigan taxes income at a flat 4.25% in 2026. Each filer subtracts a $5,900 personal exemption ($11,800 for a married couple filing jointly). Some cities, such as Detroit, add their own income tax. Source: Michigan Department of Treasury.",
     "brackets": {
       "single": [[0, 999999999, 0.0425]],
       "married": [[0, 999999999, 0.0425]],
       "hoh": [[0, 999999999, 0.0425]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://www.michigan.gov/treasury/reference/taxpayer-notices/2026/04/15/425-income-tax-rate-for-individuals-and-fiduciaries-in-2026-tax-year",
+    "source_name": "Michigan Department of Treasury",
+    "std_deduction": {
+      "single": 0,
+      "married": 0,
+      "hoh": 0
+    },
+    "exemption_per_person": 5900,
+    "sources": [
+      {
+        "what": "Rate 4.25% for 2026",
+        "url": "https://www.michigan.gov/treasury/reference/taxpayer-notices/2026/04/15/425-income-tax-rate-for-individuals-and-fiduciaries-in-2026-tax-year",
+        "quote": "the rate in effect under Section 51 for the 2026 tax year is 4.25%"
+      },
+      {
+        "what": "Personal exemption $5,900 for 2026",
+        "url": "https://www.michigan.gov/taxes/business-taxes/withholding/calendar-year-tax-information",
+        "quote": "Personal Exemption: $5,900"
+      }
+    ],
+    "not_included": ["city income taxes (for example Detroit)", "Michigan subtractions such as retirement income", "exemptions for dependents", "Michigan credits"]
   },
   {
     "name": "Minnesota",
@@ -387,7 +443,7 @@
       "hoh": [[0, 20000, 0.014], [20000, 50000, 0.0175], [50000, 70000, 0.0245], [70000, 80000, 0.035], [80000, 150000, 0.05525], [150000, 500000, 0.0637], [500000, 1000000, 0.0897], [1000000, 999999999, 0.1075]]
     }
   },
-    {
+  {
     "name": "New Mexico",
     "slug": "new-mexico",
     "has_income_tax": true,
@@ -419,12 +475,40 @@
     "has_income_tax": true,
     "top_rate": "3.99%",
     "competitiveness_rank": 13,
-    "description": "For the 2026 tax year, North Carolina has reduced its flat individual income tax rate to 3.99%. This competitive rate applies to all taxable income, simplifying the code while maintaining a high standard deduction for all residents.",
+    "description": "North Carolina taxes income at a flat 3.99% in 2026. The state standard deduction is $12,750 single, $19,125 head of household and $25,500 married filing jointly. Sources: N.C. General Statutes and NC Department of Revenue.",
     "brackets": {
       "single": [[0, 999999999, 0.0399]],
       "married": [[0, 999999999, 0.0399]],
       "hoh": [[0, 999999999, 0.0399]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://ncdor.gov/taxes-forms/individual-income-tax/estimated-income-tax/2026-individual-income-tax-estimator-worksheet",
+    "source_name": "NC Department of Revenue, 2026 estimator worksheet; N.C. Gen. Stat. 105-153.5, 105-153.7",
+    "std_deduction": {
+      "single": 12750,
+      "married": 25500,
+      "hoh": 19125
+    },
+    "exemption_per_person": 0,
+    "sources": [
+      {
+        "what": "Rate 3.99% after 2025",
+        "url": "https://NCleg.net/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.7.pdf",
+        "quote": "After 2025 3.99%"
+      },
+      {
+        "what": "Rate used on the 2026 worksheet",
+        "url": "https://ncdor.gov/taxes-forms/individual-income-tax/estimated-income-tax/2026-individual-income-tax-estimator-worksheet",
+        "quote": "Multiply Line 7 by 0.0399."
+      },
+      {
+        "what": "Standard deduction $12,750 / $25,500 / $19,125 (fixed in statute, not indexed)",
+        "url": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_105/GS_105-153.5.html",
+        "quote": "Married, filing jointly/surviving spouse $25,500 / Head of Household 19,125 / Single 12,750"
+      }
+    ],
+    "not_included": ["North Carolina deductions such as Social Security and some retirement income", "child deduction", "itemized deductions"]
   },
   {
     "name": "North Dakota",
@@ -484,14 +568,42 @@
     "has_income_tax": true,
     "top_rate": "3.07%",
     "competitiveness_rank": 36,
-    "description": "Pennsylvania maintains a low flat income tax rate of 3.07% for the 2026 tax year. While the state rate is among the lowest in the nation, residents should be aware that many local municipalities and school districts levy their own earned income taxes.",
+    "description": "Pennsylvania taxes income at a flat 3.07% with no standard deduction or personal exemption. Most towns and school districts add a local earned income tax. Low-income households can get some or all of the state tax forgiven. Source: Pennsylvania Department of Revenue.",
     "brackets": {
       "single": [[0, 999999999, 0.0307]],
       "married": [[0, 999999999, 0.0307]],
       "hoh": [[0, 999999999, 0.0307]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax.html",
+    "source_name": "Pennsylvania Department of Revenue",
+    "std_deduction": {
+      "single": 0,
+      "married": 0,
+      "hoh": 0
+    },
+    "exemption_per_person": 0,
+    "sources": [
+      {
+        "what": "Rate 3.07% (set in statute, unchanged since 2004)",
+        "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax.html",
+        "quote": "is levied at the rate of 3.07 percent"
+      },
+      {
+        "what": "No standard deduction or personal exemption",
+        "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax.html",
+        "quote": "does not provide for a standard deduction or personal exemption"
+      },
+      {
+        "what": "Tax Forgiveness for low incomes (not modeled)",
+        "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax/tax-forgiveness.html",
+        "quote": "If your Eligibility Income ... does not exceed: $6,500 / $13,000"
+      }
+    ],
+    "not_included": ["local earned income tax (often 1% or more; Philadelphia is higher)", "Tax Forgiveness, which cancels some or all of the tax for low incomes (eligibility starts at $6,500 single / $13,000 married, higher with children)", "Pennsylvania taxes 401(k) contributions from pay, so taxable wages can be higher than federal"]
   },
-    {
+  {
     "name": "Rhode Island",
     "slug": "rhode-island",
     "has_income_tax": true,

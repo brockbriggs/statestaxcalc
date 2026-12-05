@@ -41,6 +41,26 @@ def state_bracket_tax(taxable, brackets):
     return tax
 
 
+def state_income_tax(agi, filing, state):
+    """State tax on state taxable income for a verified state record from
+    data/states.json: AGI - state standard deduction - personal exemptions
+    (one per filer, no dependents modeled). Exemptions are dropped entirely
+    above exemption_agi_limit when a state sets one (e.g. Illinois)."""
+    zero = {'agi': agi, 'deduction': 0.0, 'exemptions': 0.0, 'taxable': 0.0, 'tax': 0.0}
+    if not state or not state.get('has_income_tax'):
+        return zero
+    deduction = float((state.get('std_deduction') or {}).get(filing, 0))
+    filers = 2 if filing == 'married' else 1
+    exemptions = float(state.get('exemption_per_person', 0)) * filers
+    limit = (state.get('exemption_agi_limit') or {}).get(filing)
+    if limit is not None and agi > limit:
+        exemptions = 0.0
+    taxable = max(0.0, agi - deduction - exemptions)
+    tax = state_bracket_tax(taxable, state.get('brackets', {}).get(filing, []))
+    return {'agi': agi, 'deduction': deduction, 'exemptions': exemptions,
+            'taxable': taxable, 'tax': tax}
+
+
 def _phaseout_per_1000(amount, magi, start, per_1000):
     excess = magi - start
     if excess <= 0:
@@ -139,9 +159,8 @@ def calculate(income, filing='single', is_1099=False, state=None,
     no_new = max(0.0, agi - std - addl_std)
     new_law_savings = bracket_tax(no_new, RULES['federal_brackets'][filing]) - income_tax
 
-    state_tax = 0.0
-    if state and state.get('has_income_tax'):
-        state_tax = state_bracket_tax(agi, state.get('brackets', {}).get(filing, []))
+    st = state_income_tax(agi, filing, state)
+    state_tax = st['tax']
 
     federal_total = income_tax + pay['total']
     total = federal_total + state_tax
@@ -166,6 +185,7 @@ def calculate(income, filing='single', is_1099=False, state=None,
         'federal_income_tax': _r(income_tax),
         'new_law_savings': _r(new_law_savings),
         'state_tax': _r(state_tax),
+        'state_detail': {k: _r(v) for k, v in st.items()},
         'federal_total': _r(federal_total),
         'total_tax': _r(total),
         'effective_rate': _r(total / gross * 100) if gross else 0.0,

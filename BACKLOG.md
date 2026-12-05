@@ -24,6 +24,7 @@ Every task: `python -m pytest -q tests` passes; new math gets hand-checked tests
 - [ ] P1 — Add affiliate links to the 3 calculator pages (labeled, no pressure copy, current-tax-year tracking links). blocked: Brock's CJ approval (QUESTIONS TO DO 2026-12-05).
 
 - [ ] P1 T8 — Re-source data/states.json: 2026 brackets + state standard deductions/exemptions, source URL + verified date per state; state tax on state taxable income. Start with top-impression states and Idaho. One commit per batch of ~10 states. Done when every income-tax state has source + date.
+  - Batch 1 done 2026-12-05: engine now taxes state taxable income (taxcalc.state_income_tax: AGI − state std deduction − exemptions, IL AGI cutoff); Illinois, North Carolina, Michigan, Pennsylvania verified with quoted primary sources; state pages show the state math, sources and "not included" list; JS updates it. Evidence: tests/test_state_tax.py (7 hand-checked tests), 54 pass; browser: Illinois single $80k → $3,815 state tax. Held states + gaps: docs/state_research.md.
 
 - [ ] P2 T5 — Gig/1099 set: doordash (1k), uber, s corp (1k), quarterly estimated tax. One commit per calculator.
 
