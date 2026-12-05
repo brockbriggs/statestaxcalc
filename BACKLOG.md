@@ -19,7 +19,9 @@ Every task: `python -m pytest -q tests` passes; new math gets hand-checked tests
 
 - [ ] P1 — Re-check overtime phase-out rounding against the final IRS Schedule 1-A instructions (WebSearch then WebFetch). Store quote + URL in rules_2026.json. Done when sourced or corrected with a test. blocked: 2026-12-05 confirmed cap + $150k/$300k thresholds from the 2025 Form 1040 instructions (quote in rules_2026.json); the rounding wording is only on Schedule 1-A form lines 19-20 and the form PDF (irs.gov/pub/irs-pdf/f1040s1a.pdf) can't be fetched in unattended runs (draft PDF redirect refused). Retry in an attended session or when a search result serves the form as HTML.
 
-- [ ] P1 — Affiliate research for T7 (deadline 2027-01-15): which tax-software companies pay referral commissions (TurboTax, H&R Block, TaxAct, FreeTaxUSA, Cash App Taxes, TaxSlayer); network (Impact, CJ, direct), rate, signup URL, approval requirements. Write the top 2 as a TO DO in QUESTIONS.md with exact signup steps (Writing for Brock). Done when the TO DO exists with sources.
+- [x] P1 — Affiliate research for T7 (deadline 2027-01-15): which tax-software companies pay referral commissions (TurboTax, H&R Block, TaxAct, FreeTaxUSA, Cash App Taxes, TaxSlayer); network (Impact, CJ, direct), rate, signup URL, approval requirements. Write the top 2 as a TO DO in QUESTIONS.md with exact signup steps (Writing for Brock). Done when the TO DO exists with sources. Evidence: docs/affiliate_research.md (9 programs, official vs secondary sources, seen 2026-12-05); TO DO in QUESTIONS.md for FreeTaxUSA (CJ, 15%, 90-day cookie, freetaxusa.com/affiliate) + TaxAct (CJ, per-registration, taxact.com/alliance/affiliate-overview), TurboTax optional on same CJ account (2026-12-05).
+
+- [ ] P1 — Add affiliate links to the 3 calculator pages (labeled, no pressure copy, current-tax-year tracking links). blocked: Brock's CJ approval (QUESTIONS TO DO 2026-12-05).
 
 - [ ] P1 T8 — Re-source data/states.json: 2026 brackets + state standard deductions/exemptions, source URL + verified date per state; state tax on state taxable income. Start with top-impression states and Idaho. One commit per batch of ~10 states. Done when every income-tax state has source + date.
 
@@ -33,4 +35,4 @@ Every task: `python -m pytest -q tests` passes; new math gets hand-checked tests
 
 - [x] Merge the agent/work PR + PA deploy. Done: hourly PA task deploys main (verified 2026-12-04).
 
-- [ ] T7 monetization: apply to tax-software affiliate programs; ads once traffic qualifies.
+- [ ] T7 monetization: apply to tax-software affiliate programs (TO DO in QUESTIONS.md: FreeTaxUSA + TaxAct via CJ); ads once traffic qualifies.
