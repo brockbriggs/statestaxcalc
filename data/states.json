@@ -458,12 +458,83 @@
     "has_income_tax": true,
     "top_rate": "4.7%",
     "competitiveness_rank": 12,
-    "description": "Missouri continues its downward rate trend in 2026 with a top marginal rate of 4.7%. The state uses a simplified graduated system where most taxable income above a small base threshold is taxed at this competitive single rate.",
+    "description": "Missouri taxes 2026 income at 0% to 4.7%; the top rate starts at $9,436 of taxable income. Missouri uses the federal standard deduction and lets filers deduct part of their federal income tax (35% down to 0% as income rises, up to $5,000, or $10,000 joint). Sources: Missouri Department of Revenue and Revised Statutes of Missouri.",
     "brackets": {
-      "single": [[0, 1510, 0.02], [1510, 999999999, 0.047]],
-      "married": [[0, 1510, 0.02], [1510, 999999999, 0.047]],
-      "hoh": [[0, 1510, 0.02], [1510, 999999999, 0.047]]
-    }
+      "single": [[0, 1348, 0.0], [1348, 2696, 0.02], [2696, 4044, 0.025], [4044, 5392, 0.03], [5392, 6740, 0.035], [6740, 8088, 0.04], [8088, 9436, 0.045], [9436, 999999999, 0.047]],
+      "married": [[0, 1348, 0.0], [1348, 2696, 0.02], [2696, 4044, 0.025], [4044, 5392, 0.03], [5392, 6740, 0.035], [6740, 8088, 0.04], [8088, 9436, 0.045], [9436, 999999999, 0.047]],
+      "hoh": [[0, 1348, 0.0], [1348, 2696, 0.02], [2696, 4044, 0.025], [4044, 5392, 0.03], [5392, 6740, 0.035], [6740, 8088, 0.04], [8088, 9436, 0.045], [9436, 999999999, 0.047]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://dor.mo.gov/forms/MO-1040ES_2026.pdf",
+    "source_name": "Missouri Department of Revenue, 2026 MO-1040ES; RSMo 143.131, 143.171",
+    "std_deduction": {
+      "single": 16100,
+      "married": 32200,
+      "hoh": 24150
+    },
+    "exemption": {
+      "single": 0,
+      "married": 0,
+      "hoh": 1400
+    },
+    "exemption_label": "head of household exemption",
+    "federal_tax_deduction": {
+      "tiers": [[25000, 0.35], [50000, 0.25], [100000, 0.15], [125000, 0.05], [null, 0.0]],
+      "cap": {
+        "single": 5000,
+        "married": 10000,
+        "hoh": 5000
+      }
+    },
+    "sources": [
+      {
+        "what": "2026 rate table: 0% to $1,348, then 2% to 4.7% over $9,436",
+        "url": "https://dor.mo.gov/forms/MO-1040ES_2026.pdf",
+        "quote": "$0 to $1,348 $0; Over $1,348 ... 2.0% ... Over $8,088 $202 plus 4.5% ... Over $9,436 $263 plus 4.7% of excess over $9,436"
+      },
+      {
+        "what": "Standard deduction equals the federal amount",
+        "url": "https://www.revisor.mo.gov/main/OneSection.aspx?section=143.131",
+        "quote": "The Missouri standard deduction shall be the allowable federal standard deduction."
+      },
+      {
+        "what": "2026 standard deduction $16,100 / $32,200 / $24,150",
+        "url": "https://dor.mo.gov/forms/MO-1040ES_2026.pdf",
+        "quote": "Single - $16,100 ... Head of household - $24,150 ... Married filing joint ... $32,200"
+      },
+      {
+        "what": "Starts from federal adjusted gross income",
+        "url": "https://dor.mo.gov/faq/taxation/individual/general.html",
+        "quote": "begin your Missouri return with your total federal adjusted gross income"
+      },
+      {
+        "what": "Federal income tax deduction percentage by Missouri AGI: 35% / 25% / 15% / 5% / 0%",
+        "url": "https://revisor.mo.gov/main/PageSelect.aspx?section=143.171",
+        "quote": "Table values (RSMo 143.171.2(1)): $25,000 or less 35%; $25,001 to $50,000 25%; $50,001 to $100,000 15%; $100,001 to $125,000 5%; $125,001 or more 0%"
+      },
+      {
+        "what": "Percentage based on Missouri AGI",
+        "url": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "quote": "This percentage is based on the Missouri Adjusted Gross Income reported on Line 6."
+      },
+      {
+        "what": "Cap $5,000 ($10,000 joint)",
+        "url": "https://dor.mo.gov/forms/MO-1040%20Print%20Only_2025.pdf",
+        "quote": "not to exceed $5,000 for an individual or $10,000 for combined filers"
+      },
+      {
+        "what": "No personal exemption while the federal exemption amount is zero",
+        "url": "https://revisor.mo.gov/main/OneSection.aspx?section=143.151",
+        "quote": "provided that the exemption amount as defined under 26 U.S.C. Section 151 is not zero"
+      },
+      {
+        "what": "Head of household exemption $1,400 (2025 instructions, line 15; 2026 forms not yet published)",
+        "url": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "quote": "Additional Exemption for Head of Household and Qualifying Widow(er)"
+      }
+    ],
+    "not_included": ["Kansas City and St. Louis city earnings taxes (collected by the cities, not the state)", "Missouri subtractions such as Social Security and retirement income", "Missouri credits"]
   },
   {
     "name": "Montana",

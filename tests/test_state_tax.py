@@ -155,3 +155,32 @@ def test_graduated_state_page_wording():
     assert 'taxed at the 2026 Virginia brackets (top rate 5.75%)' in html
     html = client.get('/tax-calculator/mississippi').get_data(as_text=True)
     assert 'personal exemption' in html and '$12,000' in html
+
+
+def test_missouri_federal_tax_deduction_and_brackets():
+    mo = STATES['missouri']
+    from taxcalc import state_bracket_tax, state_federal_tax_deduction
+    # Official 2026 table: "Over $9,436 $263 plus 4.7%" (table rounds to dollars)
+    assert round(state_bracket_tax(9436, mo['brackets']['single'])) == 263
+    rule = mo['federal_tax_deduction']
+    assert state_federal_tax_deduction(25000, 'single', 1000, rule) == 350   # 35%
+    assert state_federal_tax_deduction(25001, 'single', 1000, rule) == 250   # 25%
+    assert state_federal_tax_deduction(125001, 'married', 20000, rule) == 0  # 0%
+    assert state_federal_tax_deduction(20000, 'single', 20000, rule) == 5000  # cap
+    # Single 80,000: federal tax 8,770; 15% = 1,315.50 deduction.
+    # 80,000 - 16,100 - 1,315.50 = 62,584.50 taxable
+    # 262.86 (to 9,436) + 53,148.50 x 4.7% = 2,760.84
+    r = calculate(80000, 'single', state=mo)
+    assert r['federal_income_tax'] == 8770.00
+    assert r['state_detail']['federal_tax_deduction'] == 1315.50
+    assert r['state_tax'] == 2760.84
+    # Head of household gets the $1,400 exemption
+    assert calculate(60000, 'hoh', state=mo)['state_detail']['exemptions'] == 1400
+
+
+def test_missouri_page_shows_federal_tax_deduction():
+    html = client.get('/tax-calculator/missouri').get_data(as_text=True)
+    assert 'deduction for federal income tax paid' in html
+    assert 'Kansas City and St. Louis' in html
+    # MFJ 150,000: AGI over 125,000 -> 0% federal deduction; 117,800 taxable
+    assert '$5,356' in html

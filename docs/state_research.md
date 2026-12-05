@@ -7,8 +7,8 @@ A state is shown on the site only when data/states.json carries `source`, `verif
 |---|---|---|
 | 2026-12-05 | Illinois, North Carolina, Michigan, Pennsylvania | flat rates; IL exemption cutoff modeled; PA forgiveness + local EIT listed as not included |
 | 2026-12-05 | Alaska, Florida, Nevada, New Hampshire, South Dakota, Tennessee, Texas, Washington, Wyoming | no tax on wages in 2026; WA 9.9% tax on income over $1M starts 2028 (SB 6346) — re-check before 2028 |
-
 | 2026-12-05 | Georgia, Mississippi, Virginia, Oklahoma | GA 4.99% (HB 463, retroactive 2026); MS exemption is per return by status; VA has no HOH amount (single used); OK lower edges rebuilt from official tax table and tested against the $95k schedule |
+| 2026-12-05 | Missouri | brackets 0–4.7% (2026 MO-1040ES), federal standard deduction, federal income tax deduction by AGI tier (RSMo 143.171) on modeled federal tax (no credits), $1,400 HOH exemption from 2025 instructions — re-check when 2026 MO-1040 is out; KC/St. Louis earnings tax not included |
 
 ## Researched 2026-12-05 but held (primary sources, gaps noted)
 - **Idaho** — 5.3% flat (Idaho Code 63-3024, legislature.idaho.gov/?p=106273) on income over a zero-rate amount ($2,500 single / $5,000 joint, inflation-adjusted yearly). Uses federal standard deduction (2026 withholding table EPB00744 shows "5.3% of the amount over" $16,100 / $32,200). Held: 2026 zero-rate threshold not found; engine needs "federal std deduction" + threshold support.
@@ -25,4 +25,4 @@ A state is shown on the site only when data/states.json carries `source`, `verif
 - **Louisiana** — 3% flat from 2025 (LDR FAQ). 2026 standard deduction $12,875 / $25,750 per withholding rule R-1210-1-26, but RIB 26-005 says final 2026 amounts "may differ slightly". Held until LDR publishes final.
 
 ## Not yet researched
-All other income-tax states, including graduated-rate states (CA, NY, GA, OH, VA, NJ, MN, OR, WI, etc.).
+Alabama, Arkansas, California, Connecticut, Delaware, DC, Hawaii, Kansas, Maine, Maryland, Minnesota, Montana, Nebraska, New Jersey, New Mexico, New York, North Dakota, Oregon, Rhode Island, South Carolina, Utah, Vermont, West Virginia, Wisconsin.
