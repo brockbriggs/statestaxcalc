@@ -20,7 +20,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 4,
     "description": "Alaska remains one of the most tax-friendly states in 2026 with no state income tax and no state-level sales tax. Residents also benefit from the annual Permanent Fund Dividend, making it a top choice for high earners and retirees.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://www.akleg.gov/pdf/11/Bills/Final/CH%201%20SSSLA%201980.pdf",
+    "source_name": "Alaska Legislature, ch. 1 SSSLA 1980 (AS 43.20.012)",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://www.akleg.gov/pdf/11/Bills/Final/CH%201%20SSSLA%201980.pdf",
+        "quote": "The tax imposed by this chapter does not apply to individuals or to fiduciaries."
+      }
+    ],
+    "not_included": []
   },
   {
     "name": "Arizona",
@@ -120,7 +132,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 5,
     "description": "Florida remains one of the premier no-tax destinations in 2026. With no state income tax, estate tax, or inheritance tax, it continues to attract massive migration from high-tax states.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1466",
+    "source_name": "Florida Department of Revenue",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1466",
+        "quote": "Florida does not impose a personal income tax, so there are no filing requirements."
+      }
+    ],
+    "not_included": []
   },
   {
     "name": "Georgia",
@@ -419,7 +443,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 20,
     "description": "Nevada continues to have no state income tax on wages or salaries in 2026. This constitutional prohibition remains a cornerstone of the state's tax policy, making it a primary destination for West Coast relocations.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://tax.nv.gov/about-nevada-department-of-taxation/income-tax-in-nevada",
+    "source_name": "Nevada Department of Taxation",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://tax.nv.gov/about-nevada-department-of-taxation/income-tax-in-nevada",
+        "quote": "The State of Nevada does not impose a state income tax on individuals"
+      }
+    ],
+    "not_included": []
   },
   {
     "name": "New Hampshire",
@@ -428,7 +464,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 3,
     "description": "Major Update for 2026: New Hampshire has officially repealed its tax on interest and dividends as of January 1, 2025. This means for the 2026 tax season, New Hampshire has no state-level tax on any form of individual income, including wages and investments.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://revenue.nh.gov/taxes-glance/interest-dividends-tax",
+    "source_name": "New Hampshire Department of Revenue Administration",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://revenue.nh.gov/taxes-glance/interest-dividends-tax",
+        "quote": "The State of New Hampshire does not have an income tax on an individual's reported W-2 wages."
+      }
+    ],
+    "not_included": ["Interest and Dividends Tax repealed for periods after December 31, 2024 (same page)"]
   },
   {
     "name": "New Jersey",
@@ -636,7 +684,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 2,
     "description": "South Dakota remains one of the few states with no personal income tax in 2026. This applies to wages, salaries, capital gains, and investment income, making it one of the most tax-friendly environments in the United States.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://dor.sd.gov/individuals/taxes/",
+    "source_name": "South Dakota Department of Revenue",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://dor.sd.gov/individuals/taxes/",
+        "quote": "South Dakota is one of seven states that does not impose a state income tax."
+      }
+    ],
+    "not_included": []
   },
   {
     "name": "Tennessee",
@@ -645,7 +705,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 8,
     "description": "Tennessee has no state income tax on work income, salaries, or wages in 2026. Following the full repeal of the Hall Income Tax, interest and dividends also remain completely untaxed at the state level.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://revenue.support.tn.gov/hc/en-us/articles/360057595051-GEN-34-Income-Tax-Withholding",
+    "source_name": "Tennessee Department of Revenue",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://revenue.support.tn.gov/hc/en-us/articles/360057595051-GEN-34-Income-Tax-Withholding",
+        "quote": "Tennessee has no state income tax on earned income and therefore has no withholding requirements."
+      }
+    ],
+    "not_included": ["Hall income tax on investment income repealed from 2021 (tn.gov/revenue/taxes/hall-income-tax.html)"]
   },
   {
     "name": "Texas",
@@ -654,7 +726,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 7,
     "description": "Texas maintains its long-standing constitutional prohibition on personal income tax through 2026. The state's tax-free status on individual earnings continues to be a primary driver for corporate and residential relocation.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://tcss.legis.texas.gov/resources/CN/pdf/CN.8.pdf",
+    "source_name": "Texas Constitution Art. 8, Sec. 24-a",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://tcss.legis.texas.gov/resources/CN/pdf/CN.8.pdf",
+        "quote": "The legislature may not impose a tax on the net incomes of individuals"
+      }
+    ],
+    "not_included": []
   },
   {
     "name": "Utah",
@@ -702,7 +786,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 45,
     "description": "Washington has no personal income tax on wages in 2026. However, the state maintains a 7% capital gains tax on long-term assets exceeding $250,000. There are ongoing legislative discussions regarding a 9.9% 'Millionaire's Tax' on high earners.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://dor.wa.gov/taxes-rates/income-tax",
+    "source_name": "Washington Department of Revenue",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://dor.wa.gov/taxes-rates/income-tax",
+        "quote": "Washington does not currently have an individual income tax."
+      }
+    ],
+    "not_included": ["capital gains excise tax on long-term gains (dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax)", "a 9.9% tax on income over $1 million (SB 6346) starts January 1, 2028, so it does not apply to 2026"]
   },
   {
     "name": "West Virginia",
@@ -737,7 +833,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 1,
     "description": "Wyoming ranks #1 on the 2026 State Tax Competitiveness Index. It has no individual or corporate income tax, no estate tax, and maintains a very low effective property tax rate of 0.55%, making it the most tax-friendly state in the country.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://wyoleg.gov/InterimCommittee/2025/03-202506032-01WyomingtaxstructureratesandcollectionsJune32025.pdf",
+    "source_name": "Wyoming Legislative Service Office, tax structure report (June 3, 2025)",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://wyoleg.gov/InterimCommittee/2025/03-202506032-01WyomingtaxstructureratesandcollectionsJune32025.pdf",
+        "quote": "Individual Income Tax 0% (Note Art. 15, Sec. 18) $0"
+      }
+    ],
+    "not_included": []
   }
   ]
 }

@@ -79,3 +79,30 @@ def test_calculate_returns_state_detail_for_verified_state():
     assert d['state_tax'] == 3815.21
     assert d['state_detail']['exemptions'] == 2925
     assert abs(d['take_home'] - (80000 - d['federal_tax'] - d['fica_tax'] - 3815.21)) < 0.01
+
+
+NO_TAX = ('alaska', 'florida', 'nevada', 'new-hampshire', 'south-dakota',
+          'tennessee', 'texas', 'washington', 'wyoming')
+
+
+def test_no_income_tax_states_verified_and_zero():
+    for slug in NO_TAX:
+        s = STATES[slug]
+        assert state_is_verified(s) and s['has_income_tax'] is False, slug
+        assert calculate(90000, 'single', state=s)['state_tax'] == 0
+
+
+def test_no_income_tax_state_page_shows_zero_with_source():
+    html = client.get('/tax-calculator/nevada').get_data(as_text=True)
+    assert 'Nevada has no state income tax on wages' in html
+    assert 'tax.nv.gov' in html
+    assert 'Nevada tax not included' not in html
+    # MFJ 150,000: take-home = 150,000 - 15,340 federal - 11,475 FICA
+    assert '$123,185' in html
+
+
+def test_calculate_no_income_tax_state():
+    d = client.post('/calculate', json={'income': 60000, 'filing_status': 'single',
+                                        'state_slug': 'texas'}).get_json()
+    assert d['state_verified'] is True and d['state_tax'] == 0
+    assert abs(d['take_home'] - (60000 - d['federal_tax'] - d['fica_tax'])) < 0.01
