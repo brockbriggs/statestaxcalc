@@ -76,13 +76,20 @@ function formatCurrency(amount) {
 function updateResults(data, income) {
     document.getElementById('takehome').textContent = formatCurrency(data.take_home);
     const thLabel = document.getElementById('takehome_label');
-    if (thLabel) thLabel.textContent = 'after federal income tax, state tax and FICA';
+    const stateName = data.state_name || 'State';
+    if (thLabel) thLabel.textContent = data.state_verified
+        ? 'after federal income tax, state tax and FICA'
+        : 'after federal income tax and FICA (' + stateName + ' tax not included)';
     const exNote = document.getElementById('example_note');
     if (exNote) exNote.textContent = 'Your estimate: ' + formatCurrency(income) + (data.is_1099 ? ' self-employment income.' : ' in wages.');
     const exMath = document.getElementById('example_math');
     if (exMath) exMath.classList.add('d-none');
     document.getElementById('federal_tax').textContent = formatCurrency(data.federal_tax);
-    document.getElementById('state_tax').textContent = formatCurrency(data.state_tax);
+    // State tax shows only for states whose rates have been checked against
+    // the state's own tax site (server sends state_verified).
+    document.getElementById('state_tax').textContent = data.state_verified
+        ? formatCurrency(data.state_tax)
+        : stateName + ' tax not included yet';
     const fica = document.getElementById('fica_tax');
     if (fica) fica.textContent = formatCurrency(data.fica_tax);
     const ficaLabel = document.getElementById('fica_label');
@@ -98,7 +105,7 @@ function renderTaxChart(data, income) {
     if (window.taxChart) window.taxChart.destroy();
 
     const federal = parseFloat(data.federal_tax);
-    const stateTax = parseFloat(data.state_tax);
+    const stateTax = data.state_verified ? parseFloat(data.state_tax) : 0;
     const ficaTax = parseFloat(data.fica_tax);
     const takeHome = parseFloat(data.take_home);
 
