@@ -234,6 +234,25 @@ def taxable_social_security(benefits, magi, filing):
     return tier2, provisional
 
 
+def qbi_deduction(qbi, taxable_before, filing):
+    """Section 199A deduction for one non-service business with no W-2 wages
+    or property (a 1099 gig worker). 20% of QBI, limited to 20% of taxable
+    income before this deduction. Above the threshold the wage limit ($0)
+    phases in across the range, so the 20% shrinks to $0. Never below the
+    $400 minimum when QBI is at least $1,000 (199A(i), from 2026)."""
+    q = RULES['qbi_deduction']
+    if qbi <= 0:
+        return 0.0
+    ded = qbi * q['rate']
+    over = taxable_before - q['threshold'][filing]
+    if over > 0:
+        ded *= max(0.0, 1 - over / q['phase_in_range'][filing])
+    ded = min(ded, max(0.0, taxable_before) * q['taxable_income_limit_rate'])
+    if qbi >= q['minimum_qbi']:
+        ded = max(ded, float(q['minimum_deduction']))
+    return ded
+
+
 def calculate(income, filing='single', is_1099=False, state=None,
               overtime_premium=0.0, tips=0.0, seniors=0,
               other_income=0.0, ss_benefits=0.0):
@@ -275,11 +294,17 @@ def calculate(income, filing='single', is_1099=False, state=None,
                      - max(0.0, magi - s['phaseout_start'][filing]) * s['phaseout_rate'])
     senior_ded = per_person * seniors
 
-    taxable = max(0.0, agi - std - addl_std - tips_ded - ot_ded - senior_ded)
+    # QBI deduction (199A) for 1099 net profit, reduced by the deductible
+    # half of self-employment tax (Form 8995 instructions).
+    qbi = (income - pay['se_deduction']) if is_1099 else 0.0
+    before_qbi = max(0.0, agi - std - addl_std - tips_ded - ot_ded - senior_ded)
+    qbi_ded = qbi_deduction(qbi, before_qbi, filing)
+    taxable = max(0.0, before_qbi - qbi_ded)
     income_tax = bracket_tax(taxable, RULES['federal_brackets'][filing])
 
     # Savings from the new deductions, for the overtime/tips/senior pages.
-    no_new = max(0.0, agi - std - addl_std)
+    no_new_before = max(0.0, agi - std - addl_std)
+    no_new = max(0.0, no_new_before - qbi_deduction(qbi, no_new_before, filing))
     new_law_savings = bracket_tax(no_new, RULES['federal_brackets'][filing]) - income_tax
 
     st = state_income_tax(agi, filing, state, income_tax, taxable)
@@ -304,6 +329,8 @@ def calculate(income, filing='single', is_1099=False, state=None,
         'tips_deduction': _r(tips_ded),
         'overtime_deduction': _r(ot_ded),
         'senior_deduction': _r(senior_ded),
+        'qbi': _r(qbi),
+        'qbi_deduction': _r(qbi_ded),
         'taxable_income': _r(taxable),
         'federal_income_tax': _r(income_tax),
         'new_law_savings': _r(new_law_savings),

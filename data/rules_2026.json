@@ -85,11 +85,65 @@
     "formula": "Provisional = MAGI (AGI before benefits, plus tax-exempt interest) + 1/2 of benefits. Tier 1 (86(a)(1)): lesser of 1/2 of benefits or 1/2 of (provisional - base). If provisional > adjusted base (86(a)(2)): lesser of [85% of (provisional - adjusted base) + lesser of (tier 1, 1/2 of (adjusted base - base))] or 85% of benefits.",
     "not_indexed": "Base amounts are fixed in the statute, not adjusted for inflation."
   },
+  "qbi_deduction": {
+    "source": "https://www.law.cornell.edu/uscode/text/26/199A",
+    "source_name": "26 U.S.C. 199A; IRS Rev. Proc. 2025-32 sec. 4.26 (IRB 2025-45); Form 8995 instructions",
+    "verified": "2026-12-06",
+    "rate": 0.2,
+    "taxable_income_limit_rate": 0.2,
+    "threshold": {
+      "single": 201750,
+      "married": 403500,
+      "hoh": 201750
+    },
+    "phase_in_range": {
+      "single": 75000,
+      "married": 150000,
+      "hoh": 75000
+    },
+    "minimum_deduction": 400,
+    "minimum_qbi": 1000,
+    "quotes": [
+      {
+        "what": "2026 threshold and phase-in range amounts",
+        "url": "https://www.irs.gov/irb/2025-45_IRB",
+        "quote": "For taxable years beginning in 2026, the threshold amounts under § 199A(e)(2) and phase-in range amounts under § 199A(b)(3)(B) and § 199A(d)(3)(A) are: Married Individuals Filing Joint Returns $403,500 $553,500 ... All Other Returns $201,750 $276,750"
+      },
+      {
+        "what": "Phase-in range width from 2026 (One Big Beautiful Bill Act)",
+        "url": "https://www.law.cornell.edu/uscode/text/26/199A",
+        "quote": "the sum of the threshold amount plus $75,000 ($150,000 in the case of a joint return)"
+      },
+      {
+        "what": "Deduction limited to 20% of taxable income minus net capital gain",
+        "url": "https://www.law.cornell.edu/uscode/text/26/199A",
+        "quote": "net capital gain (as defined in section 1(h))"
+      },
+      {
+        "what": "$400 minimum deduction with at least $1,000 of QBI, from 2026",
+        "url": "https://www.irs.gov/irb/2025-45_IRB",
+        "quote": "amended § 199A(i) to add a minimum deduction of $400 ... a taxpayer will be required to have a minimum of $1,000 of qualified business income"
+      },
+      {
+        "what": "QBI is reduced by the deductible part of self-employment tax",
+        "url": "https://www.irs.gov/instructions/i8995",
+        "quote": "deductible part of self-employment tax, self-employment health insurance deduction, and contributions to qualified retirement plans"
+      }
+    ],
+    "model_note": "Applied to 1099 net profit as one non-service business with no W-2 wages or property, so above the threshold the deduction phases out to $0 across the phase-in range (199A(b)(2)(B) wage limit = $0). QBI = net profit minus the deductible half of SE tax; health insurance and retirement contributions not modeled."
+  },
+  "standard_mileage_rate": {
+    "source": "https://www.irs.gov/newsroom/irs-sets-2026-business-standard-mileage-rate-at-725-cents-per-mile-up-25-cents",
+    "source_name": "IRS IR-2025-128 (Notice 2026-10)",
+    "verified": "2026-12-06",
+    "business_per_mile": 0.725,
+    "quote": "72.5 cents per mile driven for business use, up 2.5 cents from 2025."
+  },
   "not_modeled": [
     "Additional standard deduction for blindness (63(f)(2)); the 65+ amount IS modeled",
     "Tax-exempt interest in the Social Security provisional-income test (86(b)(2)(B))",
     "Credits (child tax credit, EITC, etc.)",
-    "QBI deduction (199A) for 1099 filers",
+    "QBI deduction: self-employed health insurance, retirement contributions, W-2 wages or property of the business, specified service businesses above the threshold",
     "Married filing separately",
     "Car loan interest deduction",
     "State standard deductions, exemptions and credits (state tax is applied to federal AGI)"

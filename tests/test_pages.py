@@ -193,3 +193,30 @@ def test_calculator_js_respects_state_verified():
     assert 'data.state_verified' in js and 'tax not included yet' in js
     html = client.get('/compare?states=idaho,texas').get_data(as_text=True)
     assert 'data.state_verified' in html and 'Not included yet' in html
+
+
+def test_doordash_worked_example_in_raw_html():
+    html = client.get('/doordash-tax-calculator').get_data(as_text=True)
+    # $30,000 - 15,000 mi x 72.5c (10,875) - 600 = 18,525 profit
+    # SE tax 18,525 x 92.35% x 15.3% = 2,617.50; AGI 17,216.25;
+    # 1,116.25 before QBI; QBI = $400 minimum; 716.25 x 10% = 71.63
+    for s in ('$10,875', '$18,525', '$2,617.50', '$400', '$71.63', '$2,689.13', '9.0%'):
+        assert s in html, s
+    assert 'https://statestaxcalc.com/doordash-tax-calculator' in html
+    assert 'irs.gov/newsroom/irs-sets-2026-business-standard-mileage-rate' in html
+
+
+def test_doordash_custom_inputs_and_bad_input():
+    html = client.get('/doordash-tax-calculator?filing=married&earnings=80000'
+                      '&miles=20000&expenses=1000').get_data(as_text=True)
+    # profit 80,000 - 14,500 - 1,000 = 64,500
+    assert '$64,500' in html and 'Your estimate' in html
+    r = client.get('/doordash-tax-calculator?filing=xx&earnings=abc&miles=-5')
+    assert r.status_code == 200
+
+
+def test_doordash_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/doordash-tax-calculator' in xml
+    html = client.get('/all-calculators').get_data(as_text=True)
+    assert 'href="/doordash-tax-calculator"' in html

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% set q = rules.qbi_deduction %}
+{% set m = rules.standard_mileage_rate %}
+{% set se = rules.self_employment %}
+{% set fs = rules.filing_status_keys %}
+
+{% block title %}DoorDash Tax Calculator (2026): Self-Employment + Income Tax | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 DoorDash tax calculator for Dashers. Enter your pay and miles to estimate self-employment tax, federal income tax and how much to set aside. Uses the 72.5¢ IRS mileage rate and the QBI deduction, with every step shown.">
+<link rel="canonical" href="https://statestaxcalc.com/doordash-tax-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">DoorDash Tax Calculator (2026)</h1>
+    <p>DoorDash does not take taxes out of your pay. As a Dasher you are self-employed, so you owe self-employment tax (Social Security and Medicare) plus federal income tax on your profit. This calculator estimates both for the {{ rules.tax_year }} tax year and shows every step, with IRS sources.</p>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-5">
+            <form class="ot-card" method="get" action="/doordash-tax-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="earnings" class="form-label">DoorDash pay for the year ($)</label>
+                    <input id="earnings" name="earnings" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.earnings }}" required>
+                    <div class="form-text">Base pay, peak pay and customer tips. Your 1099-NEC shows this total.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="miles" class="form-label">Business miles driven</label>
+                    <input id="miles" name="miles" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.miles }}">
+                    <div class="form-text">Miles while on a delivery or driving to a pickup. Keep a log.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="expenses" class="form-label">Other business costs ($)</label>
+                    <input id="expenses" name="expenses" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.expenses }}">
+                    <div class="form-text">Business share of your phone plan, hot bags, parking and tolls.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="ot-card" id="results">
+                {% if is_example %}
+                <p class="mb-2"><strong>Worked example</strong> (a fictional Dasher): single, {{ usd(inp.earnings) }} DoorDash pay, {{ "{:,.0f}".format(inp.miles) }} business miles, {{ usd(inp.expenses) }} other costs, no other job.</p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, {{ usd(inp.earnings) }} pay, {{ "{:,.0f}".format(inp.miles) }} miles, {{ usd(inp.expenses) }} other costs)</p>
+                {% endif %}
+                <div class="text-light">Total federal tax on your DoorDash income</div>
+                <div class="ot-big" id="dd_total">{{ usd(s.total) }}</div>
+                <div class="text-light mt-3">Set aside about this share of each payout</div>
+                <div class="ot-big">{{ s.set_aside_pct }}%</div>
+
+                <h2 class="h5 fw-bold text-white mt-4">How we got these numbers</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>1. DoorDash pay</td><td class="text-end">{{ usd(inp.earnings) }}</td></tr>
+                        <tr><td>2. Mileage: {{ "{:,.0f}".format(inp.miles) }} miles × {{ "%.1f" % (s.rate * 100) }}¢</td><td class="text-end">−{{ usd(s.mileage) }}</td></tr>
+                        <tr><td>3. Other business costs</td><td class="text-end">−{{ usd(inp.expenses) }}</td></tr>
+                        <tr><td><strong>Profit</strong></td><td class="text-end"><strong>{{ usd(s.profit) }}</strong></td></tr>
+                        <tr><td>4. Self-employment tax: {{ usd(s.profit) }} × 92.35% = {{ usd(s.net_earnings) }}, × 15.3%</td><td class="text-end">{{ usd(r.payroll.total, True) }}</td></tr>
+                        <tr><td>5. Adjusted gross income: profit − half of self-employment tax ({{ usd(r.payroll.se_deduction) }})</td><td class="text-end">{{ usd(r.agi) }}</td></tr>
+                        <tr><td>6. − {{ usd(r.standard_deduction) }} standard deduction</td><td class="text-end">{{ usd(s.before_qbi) }}</td></tr>
+                        <tr><td>7. − qualified business income (QBI) deduction: 20% of {{ usd(r.qbi) }}, at most 20% of line 6{% if r.qbi >= q.minimum_qbi %}, at least {{ usd(q.minimum_deduction) }}{% endif %}</td><td class="text-end">−{{ usd(r.qbi_deduction) }}</td></tr>
+                        <tr><td>8. Taxable income → federal income tax at 2026 brackets</td><td class="text-end">{{ usd(r.taxable_income) }} → {{ usd(r.federal_income_tax, True) }}</td></tr>
+                        <tr><td><strong>Total: self-employment tax + income tax</strong></td><td class="text-end"><strong>{{ usd(s.total, True) }}</strong></td></tr>
+                        <tr><td>Paid in four quarterly payments</td><td class="text-end">{{ usd(s.quarterly, True) }} each</td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Estimate only, not tax advice. Assumes DoorDash is your only income. State income tax is not included; see your <a href="/all-calculators">state's calculator</a>.</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="fw-bold text-white mt-5">The 2026 rules this uses</h2>
+    <table class="table ot-table mt-3">
+        <tbody>
+            <tr><td>Standard mileage rate (business)</td><td>{{ "%.1f" % (m.business_per_mile * 100) }}¢ per mile</td></tr>
+            <tr><td>Self-employment tax</td><td>15.3% (12.4% Social Security + 2.9% Medicare) on 92.35% of profit; half of it is deducted from income</td></tr>
+            <tr><td>Standard deduction</td><td>{{ usd(rules.standard_deduction.single) }} single, {{ usd(rules.standard_deduction.married) }} married filing jointly, {{ usd(rules.standard_deduction.hoh) }} head of household</td></tr>
+            <tr><td>QBI deduction</td><td>20% of business profit (after half of self-employment tax), at most 20% of taxable income; at least {{ usd(q.minimum_deduction) }} if business income is {{ usd(q.minimum_qbi) }} or more (new for 2026)</td></tr>
+            <tr><td>QBI income limit</td><td>For a driver with no employees, the deduction shrinks to {{ usd(q.minimum_deduction) }} as taxable income goes from {{ usd(q.threshold.single) }} to {{ usd(q.threshold.single + q.phase_in_range.single) }} ({{ usd(q.threshold.married) }} to {{ usd(q.threshold.married + q.phase_in_range.married) }} joint)</td></tr>
+        </tbody>
+    </table>
+    <p class="ot-src">Sources: mileage, <a href="{{ m.source }}" rel="nofollow">{{ m.source_name }}</a>. QBI, <a href="{{ q.source }}" rel="nofollow">26 U.S.C. 199A</a>, <a href="{{ q.quotes[0].url }}" rel="nofollow">IRS Rev. Proc. 2025-32 sec. 4.26</a>, <a href="{{ q.quotes[4].url }}" rel="nofollow">Form 8995 instructions</a>. Self-employment tax, <a href="{{ se.source }}" rel="nofollow">{{ se.source_name }}</a>. Brackets, <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>. Standard deduction, <a href="{{ rules.standard_deduction.source }}" rel="nofollow">{{ rules.standard_deduction.source_name }}</a>.</p>
+
+    <h2 class="fw-bold text-white mt-5">Good to know</h2>
+    <ul>
+        <li><strong>Miles are usually the biggest deduction.</strong> At {{ "%.1f" % (m.business_per_mile * 100) }}¢ a mile, 10,000 miles take {{ usd(10000 * m.business_per_mile) }} off your profit. The standard mileage rate covers gas, repairs, insurance and wear, so you can't also deduct those.</li>
+        <li><strong>Self-employment tax applies even when income tax is $0.</strong> In the worked example the standard deduction wipes out most income tax, but self-employment tax is still owed on the profit.</li>
+        <li><strong>Pay during the year.</strong> Because nothing is withheld, the IRS expects estimated tax payments each quarter (Form 1040-ES). The calculator splits the total into four equal payments.</li>
+        <li><strong>You report it on Schedule C.</strong> Your profit there sets both taxes.</li>
+    </ul>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>It does not include a W-2 job alongside DoorDash, state income tax, tax credits (like the earned income credit or child tax credit), the self-employed health insurance deduction, retirement contributions, the new tips deduction, or actual car expenses instead of the mileage rate. Have a regular job with overtime? Try the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a>.</p>
+</div>
+{% endblock %}
