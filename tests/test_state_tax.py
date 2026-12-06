@@ -277,3 +277,70 @@ def test_south_carolina_and_new_jersey_pages():
     html = client.get('/tax-calculator/new-jersey').get_data(as_text=True)
     assert 'personal exemption' in html and '$5,402' in html
     assert 'New Jersey tax not included' not in html
+
+
+def test_kansas_brackets_deduction_and_exemptions():
+    ks = STATES['kansas']
+    # Single 80,000: 80,000 - 3,605 - 9,160 = 67,235
+    # 1,196 + 44,235 x 5.58% = 3,664.31
+    assert calculate(80000, 'single', state=ks)['state_tax'] == 3664.31
+    # Joint 150,000: 150,000 - 8,240 - 18,320 = 123,440; 2,392 + 77,440 x 5.58%
+    assert calculate(150000, 'married', state=ks)['state_tax'] == 6713.15
+    # Head of household exemption includes the extra $2,320
+    assert calculate(60000, 'hoh', state=ks)['state_detail']['exemptions'] == 11480
+
+
+def test_west_virginia_2026_rates_and_low_income_exclusion():
+    wv = STATES['west-virginia']
+    from taxcalc import state_bracket_tax
+    # SB 392: "$1,950.50 plus 4.58% of excess over $60,000"
+    assert round(state_bracket_tax(60000, wv['brackets']['single']), 2) == 1950.50
+    # Single 80,000: 78,000 taxable -> 1,950.50 + 18,000 x 4.58% = 2,774.90
+    assert calculate(80000, 'single', state=wv)['state_tax'] == 2774.90
+    # Joint: two $2,000 exemptions
+    assert calculate(150000, 'married', state=wv)['state_tax'] == 5889.30
+    # AGI of $10,000 or less: earned income excluded -> $0
+    assert calculate(9000, 'single', state=wv)['state_tax'] == 0
+    assert calculate(10001, 'single', state=wv)['state_tax'] > 0
+
+
+def test_kansas_and_west_virginia_pages():
+    html = client.get('/tax-calculator/kansas').get_data(as_text=True)
+    assert 'ksrevisor.gov' in html and '$6,713' in html
+    html = client.get('/tax-calculator/west-virginia').get_data(as_text=True)
+    assert 'tax.wv.gov' in html and '$5,889' in html
+    assert 'West Virginia tax not included' not in html
+
+
+def test_new_mexico_brackets_use_federal_deduction():
+    nm = STATES['new-mexico']
+    from taxcalc import state_bracket_tax
+    # HB 252: "Over $210,000 $9,748 plus 5.9%"; joint "Over $315,000 $14,624"
+    assert round(state_bracket_tax(210000, nm['brackets']['single']), 2) == 9748
+    assert round(state_bracket_tax(315000, nm['brackets']['married']), 2) == 14624
+    # Head of household uses the joint schedule
+    assert nm['brackets']['hoh'] == nm['brackets']['married']
+    # Single 80,000: 63,900 taxable -> 1,165.50 + 30,400 x 4.7% = 2,594.30
+    assert calculate(80000, 'single', state=nm)['state_tax'] == 2594.30
+    # Joint 150,000: 117,800 taxable -> 4,089 + 17,800 x 4.9% = 4,961.20
+    assert calculate(150000, 'married', state=nm)['state_tax'] == 4961.20
+
+
+def test_dc_2026_own_standard_deduction():
+    dc = STATES['district-of-columbia']
+    from taxcalc import state_bracket_tax
+    # OTR: "$91,525, plus 10.75% of the excess above $1,000,000"
+    assert round(state_bracket_tax(1000000, dc['brackets']['single']), 2) == 91525
+    # Single 80,000: 80,000 - 15,000 = 65,000 -> 3,500 + 5,000 x 8.5% = 3,925
+    assert calculate(80000, 'single', state=dc)['state_tax'] == 3925.00
+    # Joint 150,000: 120,000 taxable -> 3,500 + 60,000 x 8.5% = 8,600
+    assert calculate(150000, 'married', state=dc)['state_tax'] == 8600.00
+    assert calculate(60000, 'hoh', state=dc)['state_detail']['deduction'] == 22500
+
+
+def test_new_mexico_and_dc_pages():
+    html = client.get('/tax-calculator/new-mexico').get_data(as_text=True)
+    assert 'nmlegis.gov' in html and '$4,961' in html
+    html = client.get('/tax-calculator/district-of-columbia').get_data(as_text=True)
+    assert 'otr.cfo.dc.gov' in html and '$8,600' in html
+    assert 'not included yet' not in html.split('id="state_tax"')[1][:200]

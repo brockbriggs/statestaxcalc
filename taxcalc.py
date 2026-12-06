@@ -96,7 +96,7 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0):
     (e.g. California's exemption credit). Exemptions are dropped entirely
     above exemption_agi_limit when a state sets one (e.g. Illinois)."""
     zero = {'agi': agi, 'deduction': 0.0, 'exemptions': 0.0,
-            'federal_tax_deduction': 0.0, 'taxable': 0.0,
+            'federal_tax_deduction': 0.0, 'exclusion': 0.0, 'taxable': 0.0,
             'tax_before_credits': 0.0, 'credits': 0.0, 'tax': 0.0}
     if not state or not state.get('has_income_tax'):
         return zero
@@ -113,15 +113,22 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0):
     if state.get('federal_tax_deduction'):
         fed_ded = state_federal_tax_deduction(agi, filing, federal_income_tax,
                                               state['federal_tax_deduction'])
-    taxable = max(0.0, agi - deduction - exemptions - fed_ded)
+    # Low-income exclusion of earned income (e.g. West Virginia: up to
+    # $10,000 when federal AGI is $10,000 or less). Calculator income is
+    # all earned income (wages or self-employment).
+    exclusion = 0.0
+    rule = state.get('earned_income_exclusion')
+    if rule and agi <= rule['agi_at_or_below'][filing]:
+        exclusion = min(agi, float(rule['max']))
+    taxable = max(0.0, agi - deduction - exemptions - fed_ded - exclusion)
     if state.get('tax_table'):
         before = state_table_tax(taxable, state['tax_table'][filing])
     else:
         before = state_bracket_tax(taxable, state.get('brackets', {}).get(filing, []))
     credit = min(before, float((state.get('personal_credit') or {}).get(filing, 0)))
     return {'agi': agi, 'deduction': deduction, 'exemptions': exemptions,
-            'federal_tax_deduction': fed_ded, 'taxable': taxable,
-            'tax_before_credits': before, 'credits': credit, 'tax': before - credit}
+            'federal_tax_deduction': fed_ded, 'exclusion': exclusion,
+            'taxable': taxable, 'tax_before_credits': before, 'credits': credit, 'tax': before - credit}
 
 
 def _phaseout_per_1000(amount, magi, start, per_1000):
