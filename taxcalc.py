@@ -102,7 +102,8 @@ def state_stepped_phaseout_factor(agi, rule):
     return factors[n - 1] if n <= len(factors) else 0.0
 
 
-def state_income_tax(agi, filing, state, federal_income_tax=0.0):
+def state_income_tax(agi, filing, state, federal_income_tax=0.0,
+                     federal_taxable_income=None):
     """State tax on state taxable income for a verified state record from
     data/states.json: AGI - state standard deduction - personal exemptions
     (one per filer, no dependents modeled), taxed at the state brackets,
@@ -114,6 +115,15 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0):
             'tax_before_credits': 0.0, 'credits': 0.0, 'tax': 0.0}
     if not state or not state.get('has_income_tax'):
         return zero
+    if state.get('starting_point') == 'federal_taxable_income':
+        # North Dakota, Montana: start from federal taxable income, so the
+        # federal standard deduction and other federal deductions carry over
+        # and the state has no deduction or exemption of its own.
+        fti = agi if federal_taxable_income is None else federal_taxable_income
+        taxable = max(0.0, fti)
+        before = state_bracket_tax(taxable, state.get('brackets', {}).get(filing, []))
+        return dict(zero, deduction=max(0.0, agi - taxable), taxable=taxable,
+                    tax_before_credits=before, tax=before)
     deduction = state_std_deduction(agi, filing, state)
     filers = 2 if filing == 'married' else 1
     if state.get('exemption'):  # per-return amounts by filing status (e.g. Mississippi)
@@ -246,7 +256,7 @@ def calculate(income, filing='single', is_1099=False, state=None,
     no_new = max(0.0, agi - std - addl_std)
     new_law_savings = bracket_tax(no_new, RULES['federal_brackets'][filing]) - income_tax
 
-    st = state_income_tax(agi, filing, state, income_tax)
+    st = state_income_tax(agi, filing, state, income_tax, taxable)
     state_tax = st['tax']
 
     federal_total = income_tax + pay['total']

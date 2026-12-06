@@ -385,3 +385,28 @@ def test_rhode_island_stepped_phaseout():
     d = state_income_tax(300000, 'married', ri)
     assert d['deduction'] == 0 and d['exemptions'] == 0
     assert abs(d['tax'] - 14837.52) < 1e-6
+
+
+def test_north_dakota_starts_from_federal_taxable_income():
+    nd = STATES['north-dakota']
+    # 80,000 - 16,100 federal standard deduction = 63,900 federal taxable;
+    # (63,900 - 49,575) x 1.95% = 279.3375
+    r = calculate(80000, 'single', state=nd)
+    assert r['taxable_income'] == 63900
+    assert abs(r['state_detail']['taxable'] - 63900) < 1e-6
+    assert r['state_tax'] == round(279.3375, 2)
+    # Joint 150,000 - 32,200 = 117,800; (117,800 - 82,800) x 1.95% = 682.50
+    assert calculate(150000, 'married', state=nd)['state_tax'] == 682.5
+    # Federal overtime deduction carries over (ND-1 booklet): 58,900 taxable.
+    r = calculate(80000, 'single', state=nd, overtime_premium=5000)
+    assert r['state_tax'] == round((58900 - 49575) * 0.0195, 2)
+    # Under the 0% band: no tax.
+    assert calculate(40000, 'single', state=nd)['state_tax'] == 0
+
+
+def test_montana_two_rates_on_federal_taxable_income():
+    mt = STATES['montana']
+    # 63,900: 47,500 x 4.7% = 2,232.50 + 16,400 x 5.65% = 926.60 -> 3,159.10
+    assert calculate(80000, 'single', state=mt)['state_tax'] == 3159.1
+    # Joint 117,800: 95,000 x 4.7% = 4,465 + 22,800 x 5.65% = 1,288.20
+    assert calculate(150000, 'married', state=mt)['state_tax'] == 5753.2

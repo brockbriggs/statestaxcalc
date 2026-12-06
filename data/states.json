@@ -941,14 +941,47 @@
     "name": "Montana",
     "slug": "montana",
     "has_income_tax": true,
-    "top_rate": "5.9%",
+    "top_rate": "5.65%",
     "competitiveness_rank": 6,
-    "description": "For 2026, Montana has moved to a two-bracket system with a top rate of 5.9%. This streamlined structure, combined with the lack of a state sales tax, makes Montana highly competitive for residents comparing overall tax burdens.",
+    "description": "Montana starts from your federal taxable income, so the federal standard deduction ($16,100 single, $32,200 joint for 2026) carries over and Montana has no deduction or exemption of its own. For 2026, Montana taxes the first $47,500 of taxable income at 4.7% ($95,000 joint, $71,250 head of household) and the rest at 5.65%. Source: Montana Department of Revenue (HB 337, 2025).",
     "brackets": {
-      "single": [[0, 21100, 0.047], [21100, 999999999, 0.059]],
-      "married": [[0, 42200, 0.047], [42200, 999999999, 0.059]],
-      "hoh": [[0, 21100, 0.047], [21100, 999999999, 0.059]]
-    }
+      "single": [
+        [0, 47500, 0.047],
+        [47500, 999999999, 0.0565]
+      ],
+      "married": [
+        [0, 95000, 0.047],
+        [95000, 999999999, 0.0565]
+      ],
+      "hoh": [
+        [0, 71250, 0.047],
+        [71250, 999999999, 0.0565]
+      ]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-06",
+    "source": "https://revenue.mt.gov/news/recent-news/HB-337",
+    "source_name": "Montana Department of Revenue, HB 337 (2025) 2026–2027 changes",
+    "starting_point": "federal_taxable_income",
+    "std_deduction_label": "federal standard deduction and other federal deductions (Montana starts from federal taxable income)",
+    "sources": [
+      {
+        "what": "2026 rates 4.7% and 5.65%; 5.65% starts at $47,500 single, $95,000 joint, $71,250 head of household",
+        "url": "https://revenue.mt.gov/news/recent-news/HB-337",
+        "quote": "4.7% on taxable income* | $0.00 to $95,000 | $0.00 to $71,250 | $0.00 to $47,500 ... 5.65% on taxable income* | over $95,000 | over $71,250 | over $47,500"
+      },
+      {
+        "what": "Starts from federal taxable income",
+        "url": "https://revenue.mt.gov/news/recent-news/tax-simplification-changes-in-effect",
+        "quote": "calculation of Montana taxable income starts with federal taxable income"
+      }
+    ],
+    "not_included": [
+      "the $5,500 subtraction at age 65 and other Montana additions and subtractions",
+      "long-term capital gains, which Montana taxes at 3% and 4.1%",
+      "the Montana earned income credit and other credits",
+      "whether Montana follows the new federal tips, overtime and senior deductions is not yet confirmed by the Department of Revenue (this page's main calculator does not include them)"
+    ]
   },
   {
     "name": "Nebraska",
@@ -1177,12 +1210,61 @@
     "has_income_tax": true,
     "top_rate": "2.5%",
     "competitiveness_rank": 11,
-    "description": "North Dakota features some of the lowest income tax rates in the country for 2026, with a top rate of just 2.5%. The state provides several tiers of rates, but many middle-income residents will find themselves in the 1.95% bracket or lower.",
+    "description": "North Dakota starts from your federal taxable income, so the federal standard deduction ($16,100 single, $32,200 joint for 2026) and the new federal deductions carry over. For 2026, the first $49,575 of taxable income is taxed at 0% ($82,800 joint, $66,400 head of household), then 1.95%, and 2.5% over $250,400 ($304,850 joint, $277,600 head of household). Source: North Dakota Office of State Tax Commissioner.",
     "brackets": {
-      "single": [[0, 47150, 0.0], [47150, 238200, 0.0195], [238200, 999999999, 0.025]],
-      "married": [[0, 78775, 0.0], [78775, 289975, 0.0195], [289975, 999999999, 0.025]],
-      "hoh": [[0, 63175, 0.0], [63175, 264100, 0.0195], [264100, 999999999, 0.025]]
-    }
+      "single": [
+        [0, 49575, 0],
+        [49575, 250400, 0.0195],
+        [250400, 999999999, 0.025]
+      ],
+      "married": [
+        [0, 82800, 0],
+        [82800, 304850, 0.0195],
+        [304850, 999999999, 0.025]
+      ],
+      "hoh": [
+        [0, 66400, 0],
+        [66400, 277600, 0.0195],
+        [277600, 999999999, 0.025]
+      ]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-06",
+    "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+    "source_name": "North Dakota Office of State Tax Commissioner, 2026 Form ND-1ES",
+    "starting_point": "federal_taxable_income",
+    "std_deduction_label": "federal standard deduction and other federal deductions (North Dakota starts from federal taxable income)",
+    "sources": [
+      {
+        "what": "Starts from federal taxable income",
+        "url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+        "quote": "Estimated federal taxable income for the 2026 tax year (from worksheet in 2026 Federal Form 1040-ES)"
+      },
+      {
+        "what": "2026 single brackets: 0% to $49,575, 1.95% to $250,400, 2.5% above",
+        "url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+        "quote": "$ 0 $ 49,575 ... 0.00% ... 49,575 250,400 ... 1.95% of amount over $ 49,575 ... 250,400 ... 3,916.09 + 2.50% of amount over 250,400"
+      },
+      {
+        "what": "2026 joint brackets: 0% to $82,800, 1.95% to $304,850, 2.5% above",
+        "url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+        "quote": "$ 0 $ 82,800 ... 0.00% ... 82,800 304,850 ... 1.95% of amount over $ 82,800 ... 304,850 ... 4,329.98 + 2.50% of amount over 304,850"
+      },
+      {
+        "what": "2026 head of household brackets: 0% to $66,400, 1.95% to $277,600, 2.5% above",
+        "url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+        "quote": "$ 0 $ 66,400 ... 0.00% ... 66,400 277,600 ... 1.95% ... 277,600 ... 4,118.40 + 2.50% of amount over 277,600"
+      },
+      {
+        "what": "Federal tips, overtime and senior deductions carry over to North Dakota",
+        "url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+        "quote": "The starting point for computing North Dakota taxable income perpetually conforms to the computation of federal taxable income. ... Tip income and overtime pay exclusions."
+      }
+    ],
+    "not_included": [
+      "North Dakota additions and subtractions to federal taxable income",
+      "North Dakota credits (for example the marriage penalty credit)"
+    ]
   },
   {
     "name": "Ohio",
