@@ -6,12 +6,17 @@ Brock owns this site but does not operate it. Assume he has read nothing: not th
 Decide yourself anything technical, design, SEO, copy or researchable, including when Brock answered "you decide" or "do the research". Log those as one plain line under "Decided (FYI)" in DECISIONS.md with how to reverse it. Ask Brock only for: money and pricing, accounts and signups he must own (Stripe, affiliate programs, Google), legal/brand/reputation risk, things that can't be undone, or his personal preference.
 
 ## Brock's inbox = GitHub issues labeled `brock`
-Every question or to-do for Brock is one GitHub issue in this repo with the label `brock`. Never put questions or to-dos in a file: files go stale across branches. He answers from the GitHub app with a comment ("B", "done", "approved", or free text), or by closing the issue.
+Every question or to-do for Brock is one GitHub issue in this repo with the label `brock`. Never put questions or to-dos in a file: files go stale across branches. He answers from the GitHub app with a comment: a letter, "done", a question, or broader guidance. Closing is optional.
 
 - **Create:** first look for an open `brock` issue on the same topic and update it instead of opening a duplicate. `gh api repos/brockbriggs/<repo>/issues -f title="..." -f body="..." -f 'labels[]=brock'`. Create the label once if it's missing: `gh api repos/brockbriggs/<repo>/labels -f name=brock -f color=d93f0b`.
 - **Title:** starts with `Decide:`, `To do:` or `Waiting:`. Add "(~N min)" for to-dos. Plain English.
 - **Read at the start of every run:** all `brock` issues, open and recently closed, with their comments: `gh api "repos/brockbriggs/<repo>/issues?labels=brock&state=all&per_page=50"` and `gh api repos/brockbriggs/<repo>/issues/<n>/comments`. Comments you (the agent) wrote start with "🤖"; every other comment is Brock's.
-- **Act on any answer the same run**, then comment "🤖 Done: <what you did, PR link>", close the issue if it's still open, and add one line to "Closed" in DECISIONS.md.
+- **Read what kind of comment it is before acting.** Brock may comment a choice ("B"), a question ("what does X mean?", "why not C?"), guidance ("do A but skip the form", "focus on Texas first"), or a mix.
+  - **Choice or "done":** act the same run, comment "🤖 Done: <what you did, PR link>", close the issue, add one line to "Closed" in DECISIONS.md.
+  - **Question:** answer it in a comment in plain English (short, no jargon), update the issue body if the options change, and leave the issue open. Don't act on the decision until he answers it.
+  - **Guidance:** treat it as his decision. Follow it (it beats your recommendation), say in your 🤖 comment exactly how you applied it, then close. If the guidance is a standing rule ("never X", "always Y"), also add it to CLAUDE.md in the same PR.
+  - **Unclear:** reply with your best reading in one line ("I read this as A with no form — doing that next run unless you say otherwise") and act on it next run if he doesn't correct it.
+- Brock never needs to close issues himself; the agent closes them after acting. If he does close one, treat it as above (done / accept recommendation).
 - **"done", "already did this", or Brock closing the issue means DONE.** Closing a `Decide:` issue without a comment means "go with your recommendation". Never reopen or re-ask it. If one detail is truly missing, comment one line asking only for that detail.
 - **The PR body links every open `brock` issue** under "## Brock: what you need to do".
 
@@ -23,7 +28,7 @@ Every question or to-do for Brock is one GitHub issue in this repo with the labe
 - B) ...
 **Recommendation:** <letter> — one line why.
 **If no answer:** what the agent does meanwhile and when it will act anyway.
-**To answer:** comment the letter, or close this issue to accept the recommendation.
+**To answer:** comment a letter, ask a question, or give other direction in your own words. Or close this issue to accept the recommendation.
 
 ### To do: issue body (any step only Brock can do: PythonAnywhere, Stripe, Cloudflare, Google Search Console, affiliate signups, DNS)
 **Why:** what this unlocks and what happens if it's skipped.
