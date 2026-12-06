@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-05 (run 4, nightly) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-05 (run 5, manual extra run) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Thesis
@@ -13,13 +13,15 @@ New federal deductions (overtime, tips, seniors) and gig/1099 taxes create calcu
 - 2026-11-30 targets (Ahrefs US): no tax on overtime calculator 14k/KD1, overtime tax refund calculator 3.1k/KD1, new senior tax deduction calculator 1.5k/KD4, no tax on tips calculator 1.1k/KD0, s corp tax calculator 1k/KD1, doordash tax calculator 1k/KD0, income tax calculator nevada 6.8k/KD2.
 - statestaxcalc.com is not an Ahrefs project (checked 2026-12-05), so per-page GSC data isn't available to agent runs.
 
-## Code state (2026-12-05 run 4)
+## Code state (2026-12-05 run 5)
 - main @ 7f2dd85: overtime, tips, senior calculators, indexing fix, state tax on state taxable income, 18 verified states (PRs #3–#7). Hourly PA task deploys main.
-- Open agent PR, branch agent/2026-12-05-run4 (2 tasks, unreviewed):
+- Open PR #8, branch agent/2026-12-05-run4 (4 tasks, unreviewed):
   - Batch 5: engine — flat state personal credit (off the tax, floor $0) + standard-deduction phase-out tiers (cap %, round-down); CA + MN verified.
   - Batch 6: engine — official "income × rate − subtraction" tables (NJ printed values); NJ + SC (Act 110, 2026 law) verified.
-- 71 tests pass. All federal numbers sourced in data/rules_2026.json.
-- State coverage: 22 of 51 verified (after PR merge). Held with gaps (docs/state_research.md): ID, AZ, LA, CO, IA, OH, IN, KY, MA, NY, MD, UT, WI. 16 not yet researched (listed there).
+  - Batch 7: engine — low-income earned-income exclusion; KS + WV (SB 392 2026 rates) verified.
+  - Batch 8: NM (HB 252, federal std deduction) + DC (own 2026 std deduction) verified.
+- 77 tests pass. All federal numbers sourced in data/rules_2026.json.
+- State coverage: 26 of 51 verified (after PR merge). Held with gaps (docs/state_research.md): ID, AZ, LA, CO, IA, OH, IN, KY, MA, NY, MD, UT, WI. 12 not yet researched (listed there).
 - Not modeled: credits other than CA personal credit, QBI, MFS, car loan interest, blindness deduction, tax-exempt interest, state subtractions, local income taxes, CA credit phase-out (2026 levels due late Dec).
 
 ## Blocked
@@ -27,7 +29,7 @@ New federal deductions (overtime, tips, seniors) and gig/1099 taxes create calcu
 - Affiliate links on pages: waiting on FreeTaxUSA/TaxAct approval via CJ (applied 2026-12-05).
 
 ## Next agent items
-T8 continued: remaining 16 unresearched states (AL, AR, CT, DE, DC, HI, KS, ME, MT, NE, NM, ND, OR, RI, VT, WV). Re-check held states when 2026 numbers publish (late Dec–Jan): CA credit phase-out, NY std deduction, MD std deduction, UT credit base, WI brackets, ID/AZ/LA. Then T5 gig set, Nevada page, P3 thin-state plan.
+T8 continued: remaining 12 unresearched states (AL, AR, CT, DE, HI, ME, MT, NE, ND, OR, RI, VT). PR #8 holds 4 tasks; stop adding at 6. Re-check held states when 2026 numbers publish (late Dec–Jan): CA credit phase-out, NY std deduction, MD std deduction, UT credit base, WI brackets, ID/AZ/LA. Then T5 gig set, Nevada page, P3 thin-state plan.
 
 ## Decisions (newest first, keep)
 - 2026-12-05: Use each state's printed tax table values when they differ by cents from stacked brackets (NJ).
@@ -45,7 +47,7 @@ T8 continued: remaining 16 unresearched states (AL, AR, CT, DE, DC, HI, KS, ME, 
 - 2026-11-30: Every calculator cites the source for each rule, shows its math, and server-renders a worked example.
 
 ## Waiting on Brock
-1. Review/merge the run-4 agent PR (CA, MN, NJ, SC state tax).
+1. Review/merge PR #8 (state tax for CA, MN, NJ, SC, KS, WV, NM, DC).
 2. FreeTaxUSA + TaxAct approval emails from CJ (nothing to do until they arrive).
 
 ## Links
