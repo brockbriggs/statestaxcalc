@@ -410,3 +410,28 @@ def test_montana_two_rates_on_federal_taxable_income():
     assert calculate(80000, 'single', state=mt)['state_tax'] == 3159.1
     # Joint 117,800: 95,000 x 4.7% = 4,465 + 22,800 x 5.65% = 1,288.20
     assert calculate(150000, 'married', state=mt)['state_tax'] == 5753.2
+
+
+def test_connecticut_exemption_credit_and_recapture():
+    ct = STATES['connecticut']
+    # Single 50,000: exemption gone (over 44,000). 200 + 40,000 x 4.5% = 2,000;
+    # credit 10% (33,300-60,000) = 200 -> 1,800
+    assert abs(state_income_tax(50000, 'single', ct)['tax'] - 1800) < 1e-6
+    # Single 35,000: exemption 15,000 - 5 x 1,000 = 10,000 -> 25,000 taxable
+    # -> 200 + 675 = 875, minus 10% credit = 787.50
+    d = state_income_tax(35000, 'single', ct)
+    assert d['exemptions'] == 10000 and abs(d['tax'] - 787.5) < 1e-6
+    # Single 80,000: 3,650 bracket tax + 5 x $25 phase-out of the 2% rate
+    # (23,500 over 56,500 rounds up to 5 steps) = 3,775; no credit over 64,500.
+    d = state_income_tax(80000, 'single', ct)
+    assert d['addbacks'] == 125 and abs(d['tax'] - 3775) < 1e-6
+    # Joint 150,000: 6,750 + 500 (phase-out maxed) = 7,250
+    assert abs(state_income_tax(150000, 'married', ct)['tax'] - 7250) < 1e-6
+    # Single 250,000: 14,000 (statute base) + 250 + 250 + 10 x $90 = 15,400
+    assert abs(state_income_tax(250000, 'single', ct)['tax'] - 15400) < 1e-6
+    # Head of household 30,000: 19,000 exemption -> 11,000 x 2% = 220,
+    # credit 35% (27,500-34,000) = 77 -> 143
+    assert abs(state_income_tax(30000, 'hoh', ct)['tax'] - 143) < 1e-6
+    # Recapture maxes match the CT-1040 Table D totals.
+    big = state_income_tax(2000000, 'married', ct)
+    assert big['addbacks'] == 500 + 6800

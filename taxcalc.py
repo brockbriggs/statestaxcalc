@@ -88,6 +88,14 @@ def state_std_deduction(agi, filing, state):
     return ded
 
 
+def _steps_over(amount, start, step):
+    """Whole steps of `step` (a part of a step counts as a full one) by
+    which amount exceeds start; 0 when not over."""
+    if amount <= start:
+        return 0
+    return math.ceil((amount - start) / step - 1e-9)
+
+
 def state_stepped_phaseout_factor(agi, rule):
     """Share of the standard deduction and exemptions still allowed under a
     stepped phase-out (Rhode Island): rule = {"start", "end", "step",
@@ -112,7 +120,7 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0,
     above exemption_agi_limit when a state sets one (e.g. Illinois)."""
     zero = {'agi': agi, 'deduction': 0.0, 'exemptions': 0.0,
             'federal_tax_deduction': 0.0, 'exclusion': 0.0, 'taxable': 0.0,
-            'tax_before_credits': 0.0, 'credits': 0.0, 'tax': 0.0}
+            'addbacks': 0.0, 'tax_before_credits': 0.0, 'credits': 0.0, 'tax': 0.0}
     if not state or not state.get('has_income_tax'):
         return zero
     if state.get('starting_point') == 'federal_taxable_income':
@@ -133,6 +141,10 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0,
     limit = (state.get('exemption_agi_limit') or {}).get(filing)
     if limit is not None and agi > limit:
         exemptions = 0.0
+    rule = state.get('exemption_phaseout')
+    if rule and exemptions:
+        exemptions = max(0.0, exemptions - _steps_over(agi, rule['start'][filing], rule['step'])
+                         * rule['per_step'])
     factor = state_stepped_phaseout_factor(agi, state.get('deduction_exemption_phaseout'))
     deduction *= factor
     exemptions *= factor
@@ -152,10 +164,24 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0,
         before = state_table_tax(taxable, state['tax_table'][filing])
     else:
         before = state_bracket_tax(taxable, state.get('brackets', {}).get(filing, []))
+    # Connecticut: extra tax that phases out the low bracket and recaptures
+    # its benefit at higher incomes. Each tier adds per_step for every step
+    # (or part of one) of AGI over start, up to max.
+    addbacks = 0.0
+    for tier in state.get('tax_addbacks') or []:
+        addbacks += min(_steps_over(agi, tier['start'][filing], tier['step'][filing])
+                        * tier['per_step'][filing], tier['max'][filing])
+    before += addbacks
     credit = min(before, float((state.get('personal_credit') or {}).get(filing, 0)))
+    pct_rows = (state.get('personal_credit_pct') or {}).get(filing)
+    if pct_rows:  # Connecticut: credit is a percentage of tax, chosen by AGI
+        pct = next((p for over, not_over, p in pct_rows
+                    if agi > over and (not_over is None or agi <= not_over)), 0.0)
+        credit = before * pct
     return {'agi': agi, 'deduction': deduction, 'exemptions': exemptions,
             'federal_tax_deduction': fed_ded, 'exclusion': exclusion,
-            'taxable': taxable, 'tax_before_credits': before, 'credits': credit, 'tax': before - credit}
+            'taxable': taxable, 'addbacks': addbacks, 'tax_before_credits': before,
+            'credits': credit, 'tax': before - credit}
 
 
 def _phaseout_per_1000(amount, magi, start, per_1000):

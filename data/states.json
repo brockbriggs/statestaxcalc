@@ -141,12 +141,293 @@
     "has_income_tax": true,
     "top_rate": "6.99%",
     "competitiveness_rank": 47,
-    "description": "Connecticut features a progressive tax system with seven brackets. For 2026, many residents benefit from recently enacted rate cuts to the bottom two brackets (now 2.0% and 4.5%), providing meaningful relief for low-to-middle income families.",
+    "description": "Connecticut taxes income at 2% to 6.99% in seven brackets. There is no standard deduction. Instead, a personal exemption of $15,000 ($24,000 joint, $19,000 head of household) shrinks by $1,000 for each $1,000 of income over $30,000 ($48,000 joint, $38,000 head of household). A personal tax credit then takes 75% down to 1% off the tax for low and middle incomes, and higher incomes pay back the benefit of the 2% rate. These amounts are set in Connecticut law and do not change each year. Source: Connecticut General Statutes and Department of Revenue Services.",
     "brackets": {
-      "single": [[0, 10000, 0.02], [10000, 50000, 0.045], [50000, 100000, 0.055], [100000, 200000, 0.06], [200000, 250000, 0.065], [250000, 500000, 0.069], [500000, 999999999, 0.0699]],
-      "married": [[0, 20000, 0.02], [20000, 100000, 0.045], [100000, 200000, 0.055], [200000, 400000, 0.06], [400000, 500000, 0.065], [500000, 1000000, 0.069], [1000000, 999999999, 0.0699]],
-      "hoh": [[0, 16000, 0.02], [16000, 80000, 0.045], [80000, 160000, 0.055], [160000, 320000, 0.06], [320000, 400000, 0.065], [400000, 800000, 0.069], [800000, 999999999, 0.0699]]
-    }
+      "single": [
+        [0, 10000, 0.02],
+        [10000, 50000, 0.045],
+        [50000, 100000, 0.055],
+        [100000, 200000, 0.06],
+        [200000, 250000, 0.065],
+        [250000, 500000, 0.069],
+        [500000, 999999999, 0.0699]
+      ],
+      "married": [
+        [0, 20000, 0.02],
+        [20000, 100000, 0.045],
+        [100000, 200000, 0.055],
+        [200000, 400000, 0.06],
+        [400000, 500000, 0.065],
+        [500000, 1000000, 0.069],
+        [1000000, 999999999, 0.0699]
+      ],
+      "hoh": [
+        [0, 16000, 0.02],
+        [16000, 80000, 0.045],
+        [80000, 160000, 0.055],
+        [160000, 320000, 0.06],
+        [320000, 400000, 0.065],
+        [400000, 800000, 0.069],
+        [800000, 999999999, 0.0699]
+      ]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-06",
+    "source": "https://cga.ct.gov/2025/pub/chap_229.htm",
+    "source_name": "Connecticut General Statutes §§12-700, 12-702, 12-703 and Department of Revenue Services (CT-1040 instructions)",
+    "std_deduction": {
+      "single": 0,
+      "married": 0,
+      "hoh": 0
+    },
+    "exemption": {
+      "single": 15000,
+      "married": 24000,
+      "hoh": 19000
+    },
+    "exemption_label": "personal exemption (shrinks above $30,000 income, $48,000 joint)",
+    "exemption_phaseout": {
+      "start": {
+        "single": 30000,
+        "married": 48000,
+        "hoh": 38000
+      },
+      "step": 1000,
+      "per_step": 1000
+    },
+    "tax_addbacks": [
+      {
+        "start": {
+          "single": 56500,
+          "married": 100500,
+          "hoh": 78500
+        },
+        "step": {
+          "single": 5000,
+          "married": 5000,
+          "hoh": 4000
+        },
+        "per_step": {
+          "single": 25,
+          "married": 50,
+          "hoh": 40
+        },
+        "max": {
+          "single": 250,
+          "married": 500,
+          "hoh": 400
+        }
+      },
+      {
+        "start": {
+          "single": 105000,
+          "married": 210000,
+          "hoh": 168000
+        },
+        "step": {
+          "single": 5000,
+          "married": 10000,
+          "hoh": 8000
+        },
+        "per_step": {
+          "single": 25,
+          "married": 50,
+          "hoh": 40
+        },
+        "max": {
+          "single": 250,
+          "married": 500,
+          "hoh": 400
+        }
+      },
+      {
+        "start": {
+          "single": 200000,
+          "married": 400000,
+          "hoh": 320000
+        },
+        "step": {
+          "single": 5000,
+          "married": 10000,
+          "hoh": 8000
+        },
+        "per_step": {
+          "single": 90,
+          "married": 180,
+          "hoh": 140
+        },
+        "max": {
+          "single": 2700,
+          "married": 5400,
+          "hoh": 4200
+        }
+      },
+      {
+        "start": {
+          "single": 500000,
+          "married": 1000000,
+          "hoh": 800000
+        },
+        "step": {
+          "single": 5000,
+          "married": 10000,
+          "hoh": 8000
+        },
+        "per_step": {
+          "single": 50,
+          "married": 100,
+          "hoh": 80
+        },
+        "max": {
+          "single": 450,
+          "married": 900,
+          "hoh": 720
+        }
+      }
+    ],
+    "addbacks_label": "phase-out of the 2% rate and recapture (higher incomes only)",
+    "personal_credit_pct": {
+      "single": [
+        [15000, 18800, 0.75],
+        [18800, 19300, 0.7],
+        [19300, 19800, 0.65],
+        [19800, 20300, 0.6],
+        [20300, 20800, 0.55],
+        [20800, 21300, 0.5],
+        [21300, 21800, 0.45],
+        [21800, 22300, 0.4],
+        [22300, 25000, 0.35],
+        [25000, 25500, 0.3],
+        [25500, 26000, 0.25],
+        [26000, 26500, 0.2],
+        [26500, 31300, 0.15],
+        [31300, 31800, 0.14],
+        [31800, 32300, 0.13],
+        [32300, 32800, 0.12],
+        [32800, 33300, 0.11],
+        [33300, 60000, 0.1],
+        [60000, 60500, 0.09],
+        [60500, 61000, 0.08],
+        [61000, 61500, 0.07],
+        [61500, 62000, 0.06],
+        [62000, 62500, 0.05],
+        [62500, 63000, 0.04],
+        [63000, 63500, 0.03],
+        [63500, 64000, 0.02],
+        [64000, 64500, 0.01]
+      ],
+      "married": [
+        [24000, 30000, 0.75],
+        [30000, 30500, 0.7],
+        [30500, 31000, 0.65],
+        [31000, 31500, 0.6],
+        [31500, 32000, 0.55],
+        [32000, 32500, 0.5],
+        [32500, 33000, 0.45],
+        [33000, 33500, 0.4],
+        [33500, 40000, 0.35],
+        [40000, 40500, 0.3],
+        [40500, 41000, 0.25],
+        [41000, 41500, 0.2],
+        [41500, 50000, 0.15],
+        [50000, 50500, 0.14],
+        [50500, 51000, 0.13],
+        [51000, 51500, 0.12],
+        [51500, 52000, 0.11],
+        [52000, 96000, 0.1],
+        [96000, 96500, 0.09],
+        [96500, 97000, 0.08],
+        [97000, 97500, 0.07],
+        [97500, 98000, 0.06],
+        [98000, 98500, 0.05],
+        [98500, 99000, 0.04],
+        [99000, 99500, 0.03],
+        [99500, 100000, 0.02],
+        [100000, 100500, 0.01]
+      ],
+      "hoh": [
+        [19000, 24000, 0.75],
+        [24000, 24500, 0.7],
+        [24500, 25000, 0.65],
+        [25000, 25500, 0.6],
+        [25500, 26000, 0.55],
+        [26000, 26500, 0.5],
+        [26500, 27000, 0.45],
+        [27000, 27500, 0.4],
+        [27500, 34000, 0.35],
+        [34000, 34500, 0.3],
+        [34500, 35000, 0.25],
+        [35000, 35500, 0.2],
+        [35500, 44000, 0.15],
+        [44000, 44500, 0.14],
+        [44500, 45000, 0.13],
+        [45000, 45500, 0.12],
+        [45500, 46000, 0.11],
+        [46000, 74000, 0.1],
+        [74000, 74500, 0.09],
+        [74500, 75000, 0.08],
+        [75000, 75500, 0.07],
+        [75500, 76000, 0.06],
+        [76000, 76500, 0.05],
+        [76500, 77000, 0.04],
+        [77000, 77500, 0.03],
+        [77500, 78000, 0.02],
+        [78000, 78500, 0.01]
+      ]
+    },
+    "personal_credit_label": "personal tax credit (75% to 1% of the tax, by income)",
+    "sources": [
+      {
+        "what": "Brackets 2% to 6.99% (single)",
+        "url": "https://cga.ct.gov/2025/pub/chap_229.htm",
+        "quote": "Not over $10,000 ... 2.0% ... $200.00, plus 4.5% of the excess over $10,000 ... $31,250, plus 6.99% of the excess over $500,000"
+      },
+      {
+        "what": "Brackets (joint)",
+        "url": "https://cga.ct.gov/2025/pub/chap_229.htm",
+        "quote": "Not over $20,000 ... 2.0% ... $400.00, plus 4.5% of the excess over $20,000 ... $62,500, plus 6.99% of the excess over $1,000,000"
+      },
+      {
+        "what": "Brackets (head of household)",
+        "url": "https://cga.ct.gov/2025/pub/chap_229.htm",
+        "quote": "Not over $16,000 ... 2.0% ... $320.00, plus 4.5% of the excess over $16,000 ... $50,000, plus 6.99% of the excess over $800,000"
+      },
+      {
+        "what": "Starts from federal adjusted gross income",
+        "url": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "quote": "Enter your federal adjusted gross income from your 2025 federal income tax return"
+      },
+      {
+        "what": "Personal exemption $15,000 / $24,000 / $19,000, cut $1,000 per $1,000 of income over $30,000 / $48,000 / $38,000 (Table A)",
+        "url": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "quote": "$ 0 $30,000 $15,000 ... $30,000 $31,000 $14,000 ... $44,000 and up $ 0 ... $ 0 $48,000 $24,000 ... $ 0 $38,000 $19,000"
+      },
+      {
+        "what": "Phase-out of the 2% rate: $25 per $5,000 over $56,500 single, up to $250 (Table C); joint $50 per $5,000 over $100,500; head of household $40 per $4,000 over $78,500",
+        "url": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "quote": "$ 56,500 $ 61,500 $ 25 ... $101,500 and up $250"
+      },
+      {
+        "what": "Recapture in three tiers, up to $3,400 single, $6,800 joint, $5,320 head of household (Table D)",
+        "url": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "quote": "$540,000 and up $3,400 ... $1,080,000 and up $6,800 ... $864,000 and up $5,320"
+      },
+      {
+        "what": "Personal tax credit 75% down to 0% by income (Table E)",
+        "url": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "quote": "$15,000 $18,800 .75 ... $64,500 and up .00 ... $100,500 and up .00 ... $78,500 and up .00"
+      },
+      {
+        "what": "Amounts are not indexed; indexing proposed only from tax year 2028 (sHB 5444 analysis)",
+        "url": "https://prdext2.cga.ct.gov/2026/ba/pdf/2026HB-05444-R000667-BA.pdf",
+        "quote": "with the 2028 tax year"
+      }
+    ],
+    "not_included": [
+      "credits for property tax paid, the Connecticut earned income credit and the child tax rebate",
+      "Connecticut additions and subtractions to federal income (for example the pension and Social Security subtractions)",
+      "the Connecticut official tax tables can differ from this math by a few dollars"
+    ]
   },
   {
     "name": "Delaware",
