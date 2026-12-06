@@ -25,48 +25,24 @@ PythonAnywhere user `Brockhb93`, WSGI `wsgi.py`. An hourly PA task (at :17) pull
 - `data/states.json` brackets are UNVERIFIED and partly stale (e.g. Idaho). Do not trust a state until it carries a source + verified date.
 - State tax is currently applied to federal AGI with no state deductions (known gap, backlog T8).
 
-## Writing for Brock (QUESTIONS.md, PR body, any step Brock must do)
-Brock owns this site but does not operate it. Assume he has read nothing: not the code, BACKLOG, STATE, earlier runs or earlier questions. He doesn't know file names, function names, task IDs (T4b, P1, C3), tool names, or jargon (cohort, parity, noindex, hub, drip, MAGI, WSGI, env var). Every item must make sense to a smart outsider in 2 minutes without opening anything else. If you must use a term, define it in the same sentence.
-
-Ask less. Decide yourself anything technical, design, SEO, copy, or researchable, including when Brock answered "you decide" or "do the research". Log those as one plain line under "Decided (FYI)" with how to reverse it. Ask Brock only for: money and pricing, accounts and signups he must own (Stripe, affiliate programs, Google), legal/brand/reputation risk, things that can't be undone, or his personal preference.
-
-Question format (open items at the top of QUESTIONS.md):
-### <YYYY-MM-DD> — <plain-English title>
-**What's going on:** 2–4 sentences: the situation, why it came up, what's at stake (traffic, money, risk, time).
-**Decision needed:** one sentence, answerable with a letter.
-**Options:**
-- A) <option> — what happens: <impact on traffic, revenue, cost, Brock's time, risk>
-- B) ...
-**Recommendation:** <letter> — one line why.
-**If no answer:** what the agent does meanwhile and when it will act anyway.
-**Brock's answer:**
-
-Brock to-do format (any step only Brock can do: PythonAnywhere, Stripe, Cloudflare, Google Search Console, affiliate signups, DNS):
-### TO DO — <plain-English title> (~<minutes> min)
-**Why:** what this unlocks and what happens if it's skipped.
-**Steps:** numbered, starting from opening the website. Exact URL, exact button and menu names as they appear on screen, one action per step. Every command goes in its own code block, ready to paste. Say what he should see when it worked.
-**If something looks wrong:** what an error looks like and what to paste back (into QUESTIONS.md under the item, or into a chat with Claude).
-**Or:** "Open a Claude chat and say: <exact sentence>" when Claude can do it in Brock's browser.
-PythonAnywhere steps always start: 1. Go to https://www.pythonanywhere.com and log in (username Brockhb93). 2. Click "Consoles" (top right). 3. Under "Start a new console", click "Bash". A black terminal opens. Paste each command below, press Enter, wait for the prompt ($) to come back before the next one. Never write "run X on PA" without these steps. If you don't know a detail (which virtualenv, which file), make the first step find it, then use it.
-
-Before saying something is broken or "coming soon", check the live site and production endpoints (e.g. the /health URL); a local build without production env vars is not evidence.
-PR body: start with "## Brock: what you need to do" — either "Nothing. Review and merge." or a list pointing to the TO DO items in QUESTIONS.md. Keep the technical detail below that.
-QUESTIONS.md layout: TO DO items, then open questions, then "Decided (FYI)", then "Closed" (one line each: date, title, outcome). Move answered items to Closed after acting on them.
+## Talking to Brock
+Brock owns this site but doesn't operate it; write for a smart outsider who has read nothing. Questions and to-dos for him are GitHub issues labeled `brock`, never a file. Before writing an issue, a PR body or any step Brock must do, read docs/WRITING_FOR_BROCK.md and follow it exactly.
 
 ## Decision authority (unattended runs)
-Make reasonable decisions yourself. Never stop to ask. Log anything that truly needs Brock in QUESTIONS.md using "Writing for Brock" above, with what you did meanwhile, then keep going. When in doubt, pick the option easiest to reverse.
+Make reasonable decisions yourself. Never stop to ask. Anything that truly needs Brock becomes a `brock` issue (docs/WRITING_FOR_BROCK.md) saying what you did meanwhile; then keep going. When in doubt, pick the option easiest to reverse.
 Never: push to main, force-push, merge PRs, deploy, touch DNS/Cloudflare/PythonAnywhere/Stripe/paid accounts or production env vars, delete content without a redirect plan. Merging to main IS a deploy here; only Brock merges.
 
 ## Run protocol
-Files: STATE.md (current truth, <= 60 lines, overwrite each run), BACKLOG.md (tasks; Agent section is yours), QUESTIONS.md (things for Brock).
-1. Push access: if a push 403s, call add_repo(owner=brockbriggs, repo=<this repo>, access=push), then retry once.
-2. Branch: at most one open agent PR to main at a time. If an open PR has a head branch starting with `agent/`, check it out and continue it. If not, create `agent/<YYYY-MM-DD>` from origin/main and open a new PR.
-3. Read STATE.md, BACKLOG.md, answered items in QUESTIONS.md, and every comment on the open agent PR (`gh api repos/brockbriggs/<repo>/issues/<n>/comments` and `.../pulls/<n>/comments`). Requested changes come before new tasks.
-4. Take the top unchecked Agent item whose `blocked:` note is clear. Skip only if blocked; say why in QUESTIONS.md.
-5. Verify with this repo's checks (see Build / Rules above) before committing. A task is done only with evidence: passing check, file path, or URL.
+Files: STATE.md (current truth, <= 60 lines, overwrite each run), BACKLOG.md (tasks; Agent section is yours), DECISIONS.md (Decided FYI + Closed log). Brock's inbox: GitHub issues labeled `brock`.
+Brock merges PRs here by hand. GitHub runs the same checks on every PR (.github/workflows/checks.yml).
+1. Push access: if a push 403s, call add_repo(owner=brockbriggs, repo=statestaxcalc, access=push), then retry once.
+2. Branch: at most one open agent PR to main. If an open PR has a head branch starting with `agent/`, check it out and continue it. If not, create `agent/<YYYY-MM-DD>` from origin/main (add -b, -c if that name exists).
+3. Read STATE.md, BACKLOG.md, every `brock` issue (open + recently closed) with its comments, and every comment on the open agent PR (`gh api repos/brockbriggs/statestaxcalc/issues/<n>/comments` and `.../pulls/<n>/comments`). Act on Brock's answers first (then comment "🤖 Done: ..." and close), then requested changes, then new tasks.
+4. Take the top unchecked Agent item whose `blocked:` note is clear. If it's blocked on Brock, make sure one `brock` issue covers it.
+5. Verify with this repo's checks before committing. A task is done only with evidence: passing check, file path, or URL.
 6. One commit per task. Check the item off in BACKLOG.md in that same commit, with evidence.
-7. Stop when: the run's task count is reached, no unblocked Agent items remain (never invent work), or the open PR already holds 6+ unreviewed tasks.
-8. End: overwrite STATE.md, push the branch, create or update the PR (`gh api repos/brockbriggs/<repo>/pulls -f head=<branch> -f base=main ...`; update with `-X PATCH .../pulls/<n> -f body=...`). PR body = "## Brock: what you need to do" first (see Writing for Brock), then per task: what changed, why, how to verify; then "Questions logged"; then "Ahrefs units used".
+7. Stop when: the run's task count is reached or no unblocked Agent items remain (never invent work), or the open PR already holds 6+ unreviewed tasks.
+8. End: overwrite STATE.md, push the branch, create or update the PR (`gh api repos/brockbriggs/statestaxcalc/pulls -f head=<branch> -f base=main ...`; update with `-X PATCH .../pulls/<n> -f body=...`). PR body = "## Brock: what you need to do" first (links to open `brock` issues, or "Nothing."), then per task: what changed, why, how to verify; then "Brock issues opened/closed"; then "Ahrefs units used".
 
 ## Quality + cost rules
 - Quality over volume: one strong page beats five thin ones. No thin, duplicate, keyword-stuffed or fabricated content. Every number needs a source.
