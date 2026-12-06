@@ -14,10 +14,8 @@ New federal deductions (overtime, tips, seniors) and gig/1099 taxes create calcu
 - statestaxcalc.com is not an Ahrefs project (checked 2026-12-05), so per-page GSC data isn't available to agent runs.
 
 ## Code state (2026-12-05 run 5)
-- main @ 7f2dd85: overtime, tips, senior calculators, indexing fix, state tax on state taxable income, 18 verified states (PRs #3–#7). Hourly PA task deploys main.
-- Open PR #8, branch agent/2026-12-05-run4 (4 tasks, unreviewed):
-  - Batch 5: engine — flat state personal credit (off the tax, floor $0) + standard-deduction phase-out tiers (cap %, round-down); CA + MN verified.
-  - Batch 6: engine — official "income × rate − subtraction" tables (NJ printed values); NJ + SC (Act 110, 2026 law) verified.
+- main @ 89f1ec6: overtime, tips, senior calculators, indexing fix, state tax on state taxable income, 22 verified states incl. CA, MN, NJ, SC (PRs #3–#8; #8 merged 2026-12-06 02:39 UTC). Hourly PA task deploys main.
+- Open PR #9, branch agent/2026-12-05-run4 (2 tasks, unreviewed):
   - Batch 7: engine — low-income earned-income exclusion; KS + WV (SB 392 2026 rates) verified.
   - Batch 8: NM (HB 252, federal std deduction) + DC (own 2026 std deduction) verified.
 - 77 tests pass. All federal numbers sourced in data/rules_2026.json.
@@ -29,7 +27,7 @@ New federal deductions (overtime, tips, seniors) and gig/1099 taxes create calcu
 - Affiliate links on pages: waiting on FreeTaxUSA/TaxAct approval via CJ (applied 2026-12-05).
 
 ## Next agent items
-T8 continued: remaining 12 unresearched states (AL, AR, CT, DE, HI, ME, MT, NE, ND, OR, RI, VT). PR #8 holds 4 tasks; stop adding at 6. Re-check held states when 2026 numbers publish (late Dec–Jan): CA credit phase-out, NY std deduction, MD std deduction, UT credit base, WI brackets, ID/AZ/LA. Then T5 gig set, Nevada page, P3 thin-state plan.
+T8 continued: remaining 12 unresearched states (AL, AR, CT, DE, HI, ME, MT, NE, ND, OR, RI, VT). PR #9 holds 2 tasks; stop adding at 6. Re-check held states when 2026 numbers publish (late Dec–Jan): CA credit phase-out, NY std deduction, MD std deduction, UT credit base, WI brackets, ID/AZ/LA. Then T5 gig set, Nevada page, P3 thin-state plan.
 
 ## Decisions (newest first, keep)
 - 2026-12-05: Use each state's printed tax table values when they differ by cents from stacked brackets (NJ).
@@ -47,7 +45,7 @@ T8 continued: remaining 12 unresearched states (AL, AR, CT, DE, HI, ME, MT, NE, 
 - 2026-11-30: Every calculator cites the source for each rule, shows its math, and server-renders a worked example.
 
 ## Waiting on Brock
-1. Review/merge PR #8 (state tax for CA, MN, NJ, SC, KS, WV, NM, DC).
+1. Review/merge PR #9 (state tax for KS, WV, NM, DC).
 2. FreeTaxUSA + TaxAct approval emails from CJ (nothing to do until they arrive).
 
 ## Links
