@@ -167,12 +167,43 @@
     "has_income_tax": true,
     "top_rate": "10.75%",
     "competitiveness_rank": 48,
-    "description": "The District of Columbia uses a highly progressive system with seven brackets. Rates for 2026 range from 4% to 10.75%, with the top rate applying to taxable income over $1 million. D.C. also follows federal standard deduction increases.",
+    "description": "The District of Columbia taxes income at 4% to 10.75% in seven brackets, the same for every filing status. For 2026, DC sets its own standard deduction instead of using the federal one: $15,000 single, $22,500 head of household and $30,000 joint. DC has no personal exemption. Source: DC Office of Tax and Revenue.",
     "brackets": {
       "single": [[0, 10000, 0.04], [10000, 40000, 0.06], [40000, 60000, 0.065], [60000, 250000, 0.085], [250000, 500000, 0.0925], [500000, 1000000, 0.0975], [1000000, 999999999, 0.1075]],
       "married": [[0, 10000, 0.04], [10000, 40000, 0.06], [40000, 60000, 0.065], [60000, 250000, 0.085], [250000, 500000, 0.0925], [500000, 1000000, 0.0975], [1000000, 999999999, 0.1075]],
       "hoh": [[0, 10000, 0.04], [10000, 40000, 0.06], [40000, 60000, 0.065], [60000, 250000, 0.085], [250000, 500000, 0.0925], [500000, 1000000, 0.0975], [1000000, 999999999, 0.1075]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://otr.cfo.dc.gov/release/notice-oct-1-2026-tax-changes",
+    "source_name": "DC Office of Tax and Revenue",
+    "std_deduction": {
+      "single": 15000,
+      "married": 30000,
+      "hoh": 22500
+    },
+    "sources": [
+      {
+        "what": "Rates 4% to 10.75% (tax years after 2021), same for all filing statuses",
+        "url": "https://otr.cfo.dc.gov/page/dc-individual-and-fiduciary-income-tax-rates",
+        "quote": "$3,500, plus 8.5% of the excess over $60,000 ... $91,525, plus 10.75% of the excess above $1,000,000."
+      },
+      {
+        "what": "2026 standard deduction set by DC (not the federal amount): $15,000 single / $22,500 head of household / $30,000 joint",
+        "url": "https://otr.cfo.dc.gov/release/notice-oct-1-2026-tax-changes",
+        "quote": "For tax year 2026, the District basic standard deduction is:"
+      },
+      {
+        "what": "DC deduction applies to 2026 through 2029",
+        "url": "https://otr.cfo.dc.gov/release/notice-oct-1-2026-tax-changes",
+        "quote": "For tax years 2026 through 2029, the District standard deduction will be calculated separately from the federal standard deduction."
+      }
+    ],
+    "not_included": [
+      "DC's own 2026 deductions for qualified tips, overtime and the senior deduction (DC follows the federal rules for who qualifies; amounts not modeled here), so the estimate can be high for people who get them",
+      "extra standard deduction at age 65 or for blindness",
+      "the DC earned income credit and other credits"
+    ]
   },
   {
     "name": "Florida",
@@ -829,12 +860,49 @@
     "has_income_tax": true,
     "top_rate": "5.9%",
     "competitiveness_rank": 28,
-    "description": "New Mexico employs a progressive system with rates ranging from 1.5% to 5.9% for the 2026 tax year. The state has adjusted its brackets for inflation, and the top rate now applies to income over $210,000 for single filers and $315,000 for joint filers.",
+    "description": "New Mexico taxes income at 1.5% to 5.9% in six brackets. Single filers use one schedule; married couples and heads of household share a wider one. New Mexico uses the federal standard deduction: for 2026 that is $16,100 ($32,200 joint, $24,150 head of household). Source: New Mexico Legislature (HB 252) and Taxation and Revenue Department.",
     "brackets": {
-      "single": [[0, 5500, 0.015], [5500, 11000, 0.03], [11000, 16000, 0.045], [16000, 210000, 0.049], [210000, 999999999, 0.059]],
-      "married": [[0, 8000, 0.015], [8000, 16000, 0.03], [16000, 24000, 0.045], [24000, 315000, 0.049], [315000, 999999999, 0.059]],
-      "hoh": [[0, 8000, 0.015], [8000, 16000, 0.03], [16000, 24000, 0.045], [24000, 315000, 0.049], [315000, 999999999, 0.059]]
-    }
+      "single": [[0, 5500, 0.015], [5500, 16500, 0.032], [16500, 33500, 0.043], [33500, 66500, 0.047], [66500, 210000, 0.049], [210000, 999999999, 0.059]],
+      "married": [[0, 8000, 0.015], [8000, 25000, 0.032], [25000, 50000, 0.043], [50000, 100000, 0.047], [100000, 315000, 0.049], [315000, 999999999, 0.059]],
+      "hoh": [[0, 8000, 0.015], [8000, 25000, 0.032], [25000, 50000, 0.043], [50000, 100000, 0.047], [100000, 315000, 0.049], [315000, 999999999, 0.059]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://nmlegis.gov/sessions/24%20Regular/bills/house/HB0252.PDF",
+    "source_name": "New Mexico Legislature, HB 252 (2024), NMSA 7-2-7",
+    "std_deduction": {
+      "single": 16100,
+      "married": 32200,
+      "hoh": 24150
+    },
+    "sources": [
+      {
+        "what": "Single brackets 1.5% to 5.9% (edges $5,500 / $16,500 / $33,500 / $66,500 / $210,000), 2025 and later",
+        "url": "https://nmlegis.gov/sessions/24%20Regular/bills/house/HB0252.PDF",
+        "quote": "Not over $5,500 1.5% of taxable income ... Over $210,000 $9,748 plus 5.9% of excess over $210,000."
+      },
+      {
+        "what": "Married joint, head of household and surviving spouse brackets (edges $8,000 / $25,000 / $50,000 / $100,000 / $315,000)",
+        "url": "https://nmlegis.gov/sessions/24%20Regular/bills/house/HB0252.PDF",
+        "quote": "Not over $8,000 1.5% of taxable income ... Over $315,000 $14,624 plus 5.9% of excess over $315,000."
+      },
+      {
+        "what": "2026 standard deduction (same as federal): $16,100 single / $32,200 joint / $24,150 head of household",
+        "url": "https://www.nmlegis.gov/Sessions/26%20Regular/AgencyAnalysis/HB0093_333.pdf",
+        "quote": "Single and Married Filing Separately would rise from $16,100… Married Filing Jointly from $32,200… Head of Household from $24,150"
+      },
+      {
+        "what": "Low- and middle-income exemption (not included here) ends above $36,667 single / $55,000 joint",
+        "url": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
+        "quote": "The maximum is $2,500 for each qualified exemption for income tax purposes."
+      }
+    ],
+    "not_included": [
+      "the low- and middle-income exemption (up to $2,500 per person below $36,667 single or $55,000 joint income), so the estimate can be slightly high at those incomes",
+      "the deduction for dependents and the age 65 exemption",
+      "the Working Families credit, low-income rebate and other credits",
+      "whether New Mexico follows the federal tips, overtime and senior deductions is not yet confirmed"
+    ]
   },
   {
     "name": "New York",

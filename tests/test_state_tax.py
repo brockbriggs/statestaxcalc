@@ -310,3 +310,37 @@ def test_kansas_and_west_virginia_pages():
     html = client.get('/tax-calculator/west-virginia').get_data(as_text=True)
     assert 'tax.wv.gov' in html and '$5,889' in html
     assert 'West Virginia tax not included' not in html
+
+
+def test_new_mexico_brackets_use_federal_deduction():
+    nm = STATES['new-mexico']
+    from taxcalc import state_bracket_tax
+    # HB 252: "Over $210,000 $9,748 plus 5.9%"; joint "Over $315,000 $14,624"
+    assert round(state_bracket_tax(210000, nm['brackets']['single']), 2) == 9748
+    assert round(state_bracket_tax(315000, nm['brackets']['married']), 2) == 14624
+    # Head of household uses the joint schedule
+    assert nm['brackets']['hoh'] == nm['brackets']['married']
+    # Single 80,000: 63,900 taxable -> 1,165.50 + 30,400 x 4.7% = 2,594.30
+    assert calculate(80000, 'single', state=nm)['state_tax'] == 2594.30
+    # Joint 150,000: 117,800 taxable -> 4,089 + 17,800 x 4.9% = 4,961.20
+    assert calculate(150000, 'married', state=nm)['state_tax'] == 4961.20
+
+
+def test_dc_2026_own_standard_deduction():
+    dc = STATES['district-of-columbia']
+    from taxcalc import state_bracket_tax
+    # OTR: "$91,525, plus 10.75% of the excess above $1,000,000"
+    assert round(state_bracket_tax(1000000, dc['brackets']['single']), 2) == 91525
+    # Single 80,000: 80,000 - 15,000 = 65,000 -> 3,500 + 5,000 x 8.5% = 3,925
+    assert calculate(80000, 'single', state=dc)['state_tax'] == 3925.00
+    # Joint 150,000: 120,000 taxable -> 3,500 + 60,000 x 8.5% = 8,600
+    assert calculate(150000, 'married', state=dc)['state_tax'] == 8600.00
+    assert calculate(60000, 'hoh', state=dc)['state_detail']['deduction'] == 22500
+
+
+def test_new_mexico_and_dc_pages():
+    html = client.get('/tax-calculator/new-mexico').get_data(as_text=True)
+    assert 'nmlegis.gov' in html and '$4,961' in html
+    html = client.get('/tax-calculator/district-of-columbia').get_data(as_text=True)
+    assert 'otr.cfo.dc.gov' in html and '$8,600' in html
+    assert 'not included yet' not in html.split('id="state_tax"')[1][:200]
