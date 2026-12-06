@@ -88,6 +88,20 @@ def state_std_deduction(agi, filing, state):
     return ded
 
 
+def state_stepped_phaseout_factor(agi, rule):
+    """Share of the standard deduction and exemptions still allowed under a
+    stepped phase-out (Rhode Island): rule = {"start", "end", "step",
+    "factors"}. Over start, (AGI - start) / step is rounded UP to a whole
+    number n and factors[n-1] applies; over end nothing is allowed."""
+    if not rule or agi <= rule['start']:
+        return 1.0
+    if agi > rule['end']:
+        return 0.0
+    n = math.ceil((agi - rule['start']) / rule['step'] - 1e-9)
+    factors = rule['factors']
+    return factors[n - 1] if n <= len(factors) else 0.0
+
+
 def state_income_tax(agi, filing, state, federal_income_tax=0.0):
     """State tax on state taxable income for a verified state record from
     data/states.json: AGI - state standard deduction - personal exemptions
@@ -109,6 +123,9 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0):
     limit = (state.get('exemption_agi_limit') or {}).get(filing)
     if limit is not None and agi > limit:
         exemptions = 0.0
+    factor = state_stepped_phaseout_factor(agi, state.get('deduction_exemption_phaseout'))
+    deduction *= factor
+    exemptions *= factor
     fed_ded = 0.0
     if state.get('federal_tax_deduction'):
         fed_ded = state_federal_tax_deduction(agi, filing, federal_income_tax,

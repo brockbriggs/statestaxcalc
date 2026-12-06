@@ -344,3 +344,44 @@ def test_new_mexico_and_dc_pages():
     html = client.get('/tax-calculator/district-of-columbia').get_data(as_text=True)
     assert 'otr.cfo.dc.gov' in html and '$8,600' in html
     assert 'not included yet' not in html.split('id="state_tax"')[1][:200]
+
+
+def test_delaware_brackets_and_personal_credit():
+    de = STATES['delaware']
+    # 80,000 - 3,250 = 76,750. 0% to 2,000; 66 + 195 + 480 + 260 + 1,942.50
+    # (to 60,000) + 16,750 x 6.6% = 1,105.50 -> 4,049 - 110 credit = 3,939
+    r = calculate(80000, 'single', state=de)
+    assert r['state_detail']['tax_before_credits'] == 4049.0
+    assert r['state_tax'] == 3939.0
+    # Joint 150,000 - 6,500 = 143,500: 2,943.50 + 83,500 x 6.6% = 8,454.50 - 220
+    assert abs(state_income_tax(150000, 'married', de)['tax'] - 8234.5) < 1e-6
+    # Taxable under $2,000: no tax, credit never makes it negative.
+    assert state_income_tax(4000, 'single', de)['tax'] == 0
+
+
+def test_hawaii_printed_brackets_and_exemption():
+    hi = STATES['hawaii']
+    # 80,000 - 8,000 - 1,144 = 70,856 -> $2,539 + 7.6% x 22,856 = 4,276.056
+    assert abs(state_income_tax(80000, 'single', hi)['tax'] - 4276.056) < 1e-6
+    # Joint 150,000 - 16,000 - 2,288 = 131,712 -> $5,078 + 7.6% x 35,712
+    assert abs(state_income_tax(150000, 'married', hi)['tax'] - 7792.112) < 1e-6
+    # Head of household top bracket: $38,949 + 11% over $487,500
+    assert abs(state_income_tax(600000 + 12000 + 1144, 'hoh', hi)['tax']
+               - (38949 + 0.11 * 112500)) < 1e-6
+
+
+def test_rhode_island_stepped_phaseout():
+    ri = STATES['rhode-island']
+    # 80,000 - 11,200 - 5,250 = 63,550 x 3.75% = 2,383.125
+    assert abs(state_income_tax(80000, 'single', ri)['tax'] - 2383.125) < 1e-6
+    # At $261,000 nothing is cut yet.
+    assert state_income_tax(261000, 'single', ri)['deduction'] == 11200
+    # 270,000: 9,000 / 7,450 = 1.2 -> rounded up to 2 steps -> keep 60%.
+    d = state_income_tax(270000, 'single', ri)
+    assert abs(d['deduction'] - 6720) < 1e-6 and abs(d['exemptions'] - 3150) < 1e-6
+    # 260,130 taxable: 3,076.875 + 4,959 + 73,680 x 5.99% = 12,449.307
+    assert abs(d['tax'] - 12449.307) < 1e-6
+    # Above $290,800: no deduction or exemption at all.
+    d = state_income_tax(300000, 'married', ri)
+    assert d['deduction'] == 0 and d['exemptions'] == 0
+    assert abs(d['tax'] - 14837.52) < 1e-6
