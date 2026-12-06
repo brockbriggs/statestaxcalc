@@ -1,25 +1,5 @@
-# QUESTIONS — statestaxcalc.com
-Things only Brock can do or decide. Written for someone who hasn't read anything else in this repo (see "Writing for Brock" in CLAUDE.md).
-Answer under **Brock's answer:**, then commit. The next nightly run acts on it and moves the item to Closed.
-Order: TO DO, open questions, Decided (FYI), Closed.
-
----
-
-## TO DO
-
-### TO DO — Wait for FreeTaxUSA and TaxAct approval emails (nothing to do now)
-**Why:** Your CJ account is set up and active, and both applications were submitted on 2026-12-05. They're now waiting for each company to approve the site, usually 2–4 business days. Once approved, the agent adds clearly labeled links to the calculator result pages.
-**Steps:**
-1. When an approval email arrives from CJ, write "approved FreeTaxUSA" and/or "approved TaxAct" under Brock's answer.
-
-**If something looks wrong:** If an email says "declined", paste its reason under Brock's answer.
-**Or:** Open a Claude chat and say: "Check my CJ account for FreeTaxUSA and TaxAct approval status."
-**Brock's answer:**
-
----
-
-## Open questions
-None right now.
+# DECISIONS — log
+What the agent decided on its own (with how to reverse it) and what's been closed. Questions and to-dos for Brock are GitHub issues labeled `brock`, not this file.
 
 ---
 
@@ -32,6 +12,8 @@ None right now.
 - 2026-12-05 — **Affiliate picks: FreeTaxUSA and TaxAct first, TurboTax as a bonus.** These three state their terms on their own websites and share one signup (CJ). H&R Block, TaxSlayer, Cash App Taxes and Jackson Hewitt only appear in third-party listings with conflicting rates, so they're skipped for now. Full notes in docs/affiliate_research.md. Reverse: pick different programs; signing up is free.
 - 2026-12-04 — **State tax numbers are hidden until each state is checked.** The state-by-state tax figures were inherited from an old data file with no sources, and some were years out of date. Google already sees only checked numbers. The agent will also hide the state line when a visitor clicks Calculate, until that state's rates are re-checked against the state's own tax website. Federal tax and Social Security/Medicare still show. States reappear one batch at a time as they're verified (Idaho and the highest-traffic states first). Reverse: show the old numbers again.
 - 2026-12-04 (updated 2026-12-05) — **Overtime deduction rounding.** The overtime deduction shrinks for incomes over $150k single / $300k joint. The IRS instructions confirm those limits and the $12,500 / $25,000 caps. The exact rounding is printed only on the IRS form itself (a PDF the overnight runs can't open), so the site keeps rounding the same way as the tips deduction. Worst case the estimate is off by $100 of deduction (about $24–$37 of tax), and only for high earners. The agent will retry when it can read the form.
+
+---
 
 ---
 

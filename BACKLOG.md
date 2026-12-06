@@ -9,7 +9,7 @@ Every task: `python -m pytest -q tests` passes; new math gets hand-checked tests
 
 - [x] P1 T3 — No tax on overtime calculator (14k) + overtime tax refund calculator (3.1k): page, server-rendered worked example, math + sources shown, in sitemap. Done when route renders numbers in raw HTML and tests cover the deduction cap/phase-out. Evidence: /no-tax-on-overtime-calculator (app.py overtime_calculator, templates/overtime_calculator.html). One URL serves both keywords (refund section on same page, no duplicate). GET form = server-rendered results for any input. tests/test_pages.py checks raw HTML for worked-example numbers ($4,200 / $6,754.80 / $5,830.80 / $924.00) + sitemap; tests/test_taxcalc.py adds cap/phase-out/FICA cases. 21 tests pass (2026-12-03).
 
-- [x] P1 T4a — No tax on tips calculator (1.1k). Split from T4 on 2026-12-03 (see QUESTIONS.md). Evidence: /no-tax-on-tips-calculator (app.py tips_calculator, templates/tips_calculator.html), in sitemap, linked from /all-calculators and the overtime page. tests/test_pages.py checks raw-HTML worked example ($2,380.00 / $590.00 / $1,790.00), $25k per-return cap, phase-out, sitemap. 26 tests pass (2026-12-03).
+- [x] P1 T4a — No tax on tips calculator (1.1k). Split from T4 on 2026-12-03 (see DECISIONS.md / `brock` issues). Evidence: /no-tax-on-tips-calculator (app.py tips_calculator, templates/tips_calculator.html), in sitemap, linked from /all-calculators and the overtime page. tests/test_pages.py checks raw-HTML worked example ($2,380.00 / $590.00 / $1,790.00), $25k per-return cap, phase-out, sitemap. 26 tests pass (2026-12-03).
 
 - [x] P1 T4b — New senior deduction calculator (1.5k). Evidence: /senior-tax-deduction-calculator (app.py senior_calculator, templates/senior_calculator.html), in sitemap + /all-calculators, linked from overtime/tips pages. Engine: taxcalc.taxable_social_security (26 USC 86 tiers, $25k/$32k base, $34k/$44k adjusted, 85% cap) + other_income (no FICA) + 63(f) extra 65+ deduction ($2,050 single/HOH, $1,650 per spouse; Rev. Proc. 2025-32 sec. 4.14(3), read 2026-12-04 at irs.gov/irb/2025-45_IRB). 7 hand-checked engine tests + 5 page tests (raw-HTML worked example $11,300 taxable SS / $2,530.00 → $1,810.00 / $720.00 saved). 38 tests pass (2026-12-04).
 
@@ -19,7 +19,7 @@ Every task: `python -m pytest -q tests` passes; new math gets hand-checked tests
 
 - [ ] P1 — Re-check overtime phase-out rounding against the final IRS Schedule 1-A instructions (WebSearch then WebFetch). Store quote + URL in rules_2026.json. Done when sourced or corrected with a test. blocked: 2026-12-05 confirmed cap + $150k/$300k thresholds from the 2025 Form 1040 instructions (quote in rules_2026.json); the rounding wording is only on Schedule 1-A form lines 19-20 and the form PDF (irs.gov/pub/irs-pdf/f1040s1a.pdf) can't be fetched in unattended runs (draft PDF redirect refused). Retry in an attended session or when a search result serves the form as HTML.
 
-- [x] P1 — Affiliate research for T7 (deadline 2027-01-15): which tax-software companies pay referral commissions (TurboTax, H&R Block, TaxAct, FreeTaxUSA, Cash App Taxes, TaxSlayer); network (Impact, CJ, direct), rate, signup URL, approval requirements. Write the top 2 as a TO DO in QUESTIONS.md with exact signup steps (Writing for Brock). Done when the TO DO exists with sources. Evidence: docs/affiliate_research.md (9 programs, official vs secondary sources, seen 2026-12-05); TO DO in QUESTIONS.md for FreeTaxUSA (CJ, 15%, 90-day cookie, freetaxusa.com/affiliate) + TaxAct (CJ, per-registration, taxact.com/alliance/affiliate-overview), TurboTax optional on same CJ account (2026-12-05).
+- [x] P1 — Affiliate research for T7 (deadline 2027-01-15): which tax-software companies pay referral commissions (TurboTax, H&R Block, TaxAct, FreeTaxUSA, Cash App Taxes, TaxSlayer); network (Impact, CJ, direct), rate, signup URL, approval requirements. Write the top 2 as a TO DO in DECISIONS.md / `brock` issues with exact signup steps (Writing for Brock). Done when the TO DO exists with sources. Evidence: docs/affiliate_research.md (9 programs, official vs secondary sources, seen 2026-12-05); TO DO in DECISIONS.md / `brock` issues for FreeTaxUSA (CJ, 15%, 90-day cookie, freetaxusa.com/affiliate) + TaxAct (CJ, per-registration, taxact.com/alliance/affiliate-overview), TurboTax optional on same CJ account (2026-12-05).
 
 - [ ] P1 — Add affiliate links to the 3 calculator pages (labeled, no pressure copy, current-tax-year tracking links). blocked: Brock's CJ approval (QUESTIONS TO DO 2026-12-05).
 
@@ -37,10 +37,10 @@ Every task: `python -m pytest -q tests` passes; new math gets hand-checked tests
 
 - [ ] P2 — Nevada income tax calculator page (6.8k, KD2): no state income tax; show federal + FICA. Done when live in sitemap.
 
-- [ ] P3 — Thin state pages: merge/noindex plan for the 51 state pages (redirect plan required before removing any). Done when plan is in QUESTIONS.md for Brock.
+- [ ] P3 — Thin state pages: merge/noindex plan for the 51 state pages (redirect plan required before removing any). Done when plan is in DECISIONS.md / `brock` issues for Brock.
 
 ## Brock
 
 - [x] Merge the agent/work PR + PA deploy. Done: hourly PA task deploys main (verified 2026-12-04).
 
-- [ ] T7 monetization: apply to tax-software affiliate programs (TO DO in QUESTIONS.md: FreeTaxUSA + TaxAct via CJ); ads once traffic qualifies.
+- [ ] T7 monetization: apply to tax-software affiliate programs (TO DO in DECISIONS.md / `brock` issues: FreeTaxUSA + TaxAct via CJ); ads once traffic qualifies.
