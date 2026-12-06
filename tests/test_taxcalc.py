@@ -24,8 +24,11 @@ def test_mfj_1099_100k_se_tax_and_half_deduction():
     assert r['payroll']['total'] == 14129.55
     # AGI = 100000 - 14129.55/2
     assert r['agi'] == 92935.23
-    # taxable 60735.225 -> 2480 + 35935.225*12% = 6792.23
-    assert r['federal_income_tax'] == 6792.23
+    # before QBI: 92935.225 - 32200 = 60735.225. QBI = 100000 - 7064.775 =
+    # 92935.225 x 20% = 18587.05, limited to 20% of 60735.225 = 12147.045
+    assert r['qbi_deduction'] == 12147.05
+    # taxable 48588.18 -> 2480 + 23788.18*12% = 5334.58
+    assert r['federal_income_tax'] == 5334.58
 
 
 def test_social_security_wage_base_and_additional_medicare():
@@ -169,3 +172,21 @@ def test_wages_get_fica_other_income_does_not():
     r = calculate(10000, 'single', other_income=10000)
     assert r['payroll']['total'] == 765.00   # 10000 * 7.65%
     assert r['gross_income'] == 20000
+
+
+def test_qbi_deduction_limits():
+    from taxcalc import qbi_deduction
+    # Under the threshold: 20% of QBI, capped at 20% of taxable income.
+    assert abs(qbi_deduction(50000, 100000, 'single') - 10000) < 1e-6
+    assert abs(qbi_deduction(50000, 30000, 'single') - 6000) < 1e-6
+    # Halfway through the $75,000 phase-in range (no W-2 wages): half of 20%.
+    assert abs(qbi_deduction(100000, 201750 + 37500, 'single') - 10000) < 1e-6
+    # Joint range is $150,000 wide from $403,500.
+    assert abs(qbi_deduction(100000, 403500 + 75000, 'married') - 10000) < 1e-6
+    # Past the range only the $400 minimum is left (QBI of $1,000 or more).
+    assert qbi_deduction(100000, 300000, 'single') == 400
+    # Minimum applies at low income; not below $1,000 of QBI.
+    assert qbi_deduction(5000, 1000, 'single') == 400
+    assert qbi_deduction(900, 1000, 'single') == 180
+    # W-2 income gets no QBI deduction.
+    assert calculate(60000, 'single')['qbi_deduction'] == 0

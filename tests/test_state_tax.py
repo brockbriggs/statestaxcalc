@@ -344,3 +344,94 @@ def test_new_mexico_and_dc_pages():
     html = client.get('/tax-calculator/district-of-columbia').get_data(as_text=True)
     assert 'otr.cfo.dc.gov' in html and '$8,600' in html
     assert 'not included yet' not in html.split('id="state_tax"')[1][:200]
+
+
+def test_delaware_brackets_and_personal_credit():
+    de = STATES['delaware']
+    # 80,000 - 3,250 = 76,750. 0% to 2,000; 66 + 195 + 480 + 260 + 1,942.50
+    # (to 60,000) + 16,750 x 6.6% = 1,105.50 -> 4,049 - 110 credit = 3,939
+    r = calculate(80000, 'single', state=de)
+    assert r['state_detail']['tax_before_credits'] == 4049.0
+    assert r['state_tax'] == 3939.0
+    # Joint 150,000 - 6,500 = 143,500: 2,943.50 + 83,500 x 6.6% = 8,454.50 - 220
+    assert abs(state_income_tax(150000, 'married', de)['tax'] - 8234.5) < 1e-6
+    # Taxable under $2,000: no tax, credit never makes it negative.
+    assert state_income_tax(4000, 'single', de)['tax'] == 0
+
+
+def test_hawaii_printed_brackets_and_exemption():
+    hi = STATES['hawaii']
+    # 80,000 - 8,000 - 1,144 = 70,856 -> $2,539 + 7.6% x 22,856 = 4,276.056
+    assert abs(state_income_tax(80000, 'single', hi)['tax'] - 4276.056) < 1e-6
+    # Joint 150,000 - 16,000 - 2,288 = 131,712 -> $5,078 + 7.6% x 35,712
+    assert abs(state_income_tax(150000, 'married', hi)['tax'] - 7792.112) < 1e-6
+    # Head of household top bracket: $38,949 + 11% over $487,500
+    assert abs(state_income_tax(600000 + 12000 + 1144, 'hoh', hi)['tax']
+               - (38949 + 0.11 * 112500)) < 1e-6
+
+
+def test_rhode_island_stepped_phaseout():
+    ri = STATES['rhode-island']
+    # 80,000 - 11,200 - 5,250 = 63,550 x 3.75% = 2,383.125
+    assert abs(state_income_tax(80000, 'single', ri)['tax'] - 2383.125) < 1e-6
+    # At $261,000 nothing is cut yet.
+    assert state_income_tax(261000, 'single', ri)['deduction'] == 11200
+    # 270,000: 9,000 / 7,450 = 1.2 -> rounded up to 2 steps -> keep 60%.
+    d = state_income_tax(270000, 'single', ri)
+    assert abs(d['deduction'] - 6720) < 1e-6 and abs(d['exemptions'] - 3150) < 1e-6
+    # 260,130 taxable: 3,076.875 + 4,959 + 73,680 x 5.99% = 12,449.307
+    assert abs(d['tax'] - 12449.307) < 1e-6
+    # Above $290,800: no deduction or exemption at all.
+    d = state_income_tax(300000, 'married', ri)
+    assert d['deduction'] == 0 and d['exemptions'] == 0
+    assert abs(d['tax'] - 14837.52) < 1e-6
+
+
+def test_north_dakota_starts_from_federal_taxable_income():
+    nd = STATES['north-dakota']
+    # 80,000 - 16,100 federal standard deduction = 63,900 federal taxable;
+    # (63,900 - 49,575) x 1.95% = 279.3375
+    r = calculate(80000, 'single', state=nd)
+    assert r['taxable_income'] == 63900
+    assert abs(r['state_detail']['taxable'] - 63900) < 1e-6
+    assert r['state_tax'] == round(279.3375, 2)
+    # Joint 150,000 - 32,200 = 117,800; (117,800 - 82,800) x 1.95% = 682.50
+    assert calculate(150000, 'married', state=nd)['state_tax'] == 682.5
+    # Federal overtime deduction carries over (ND-1 booklet): 58,900 taxable.
+    r = calculate(80000, 'single', state=nd, overtime_premium=5000)
+    assert r['state_tax'] == round((58900 - 49575) * 0.0195, 2)
+    # Under the 0% band: no tax.
+    assert calculate(40000, 'single', state=nd)['state_tax'] == 0
+
+
+def test_montana_two_rates_on_federal_taxable_income():
+    mt = STATES['montana']
+    # 63,900: 47,500 x 4.7% = 2,232.50 + 16,400 x 5.65% = 926.60 -> 3,159.10
+    assert calculate(80000, 'single', state=mt)['state_tax'] == 3159.1
+    # Joint 117,800: 95,000 x 4.7% = 4,465 + 22,800 x 5.65% = 1,288.20
+    assert calculate(150000, 'married', state=mt)['state_tax'] == 5753.2
+
+
+def test_connecticut_exemption_credit_and_recapture():
+    ct = STATES['connecticut']
+    # Single 50,000: exemption gone (over 44,000). 200 + 40,000 x 4.5% = 2,000;
+    # credit 10% (33,300-60,000) = 200 -> 1,800
+    assert abs(state_income_tax(50000, 'single', ct)['tax'] - 1800) < 1e-6
+    # Single 35,000: exemption 15,000 - 5 x 1,000 = 10,000 -> 25,000 taxable
+    # -> 200 + 675 = 875, minus 10% credit = 787.50
+    d = state_income_tax(35000, 'single', ct)
+    assert d['exemptions'] == 10000 and abs(d['tax'] - 787.5) < 1e-6
+    # Single 80,000: 3,650 bracket tax + 5 x $25 phase-out of the 2% rate
+    # (23,500 over 56,500 rounds up to 5 steps) = 3,775; no credit over 64,500.
+    d = state_income_tax(80000, 'single', ct)
+    assert d['addbacks'] == 125 and abs(d['tax'] - 3775) < 1e-6
+    # Joint 150,000: 6,750 + 500 (phase-out maxed) = 7,250
+    assert abs(state_income_tax(150000, 'married', ct)['tax'] - 7250) < 1e-6
+    # Single 250,000: 14,000 (statute base) + 250 + 250 + 10 x $90 = 15,400
+    assert abs(state_income_tax(250000, 'single', ct)['tax'] - 15400) < 1e-6
+    # Head of household 30,000: 19,000 exemption -> 11,000 x 2% = 220,
+    # credit 35% (27,500-34,000) = 77 -> 143
+    assert abs(state_income_tax(30000, 'hoh', ct)['tax'] - 143) < 1e-6
+    # Recapture maxes match the CT-1040 Table D totals.
+    big = state_income_tax(2000000, 'married', ct)
+    assert big['addbacks'] == 500 + 6800

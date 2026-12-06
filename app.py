@@ -223,6 +223,43 @@ def senior_calculator():
                            rules=rules, is_example=is_example)
 
 
+# Fictional DoorDash driver: $30,000 of pay, 15,000 business miles,
+# $600 for phone and supplies.
+DOORDASH_EXAMPLE = {'filing': 'single', 'earnings': 30000.0, 'miles': 15000.0,
+                    'expenses': 600.0}
+
+
+@app.route('/doordash-tax-calculator')
+def doordash_calculator():
+    a = request.args
+    is_example = 'earnings' not in a
+    inp = dict(DOORDASH_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'earnings': _num(a, 'earnings', 0.0),
+               'miles': _num(a, 'miles', 0.0, hi=500_000.0),
+               'expenses': _num(a, 'expenses', 0.0)}
+    rules = taxcalc.RULES
+    rate = rules['standard_mileage_rate']['business_per_mile']
+    mileage = round(inp['miles'] * rate, 2)
+    profit = max(0.0, inp['earnings'] - mileage - inp['expenses'])
+    r = taxcalc.calculate(profit, inp['filing'], is_1099=True)
+    total = round(r['payroll']['total'] + r['federal_income_tax'], 2)
+    steps = {
+        'rate': rate,
+        'mileage': mileage,
+        'profit': profit,
+        'net_earnings': round(profit * rules['self_employment']['net_earnings_factor'], 2),
+        'before_qbi': round(r['taxable_income'] + r['qbi_deduction'], 2),
+        'total': total,
+        'set_aside_pct': round(total / inp['earnings'] * 100, 1) if inp['earnings'] else 0.0,
+        'quarterly': round(total / 4, 2),
+    }
+    return render_template('doordash_calculator.html', r=r, inp=inp, s=steps,
+                           rules=rules, is_example=is_example)
+
+
 @app.route('/blog')
 def blog_index():
     return render_template('blog_index.html', blogs=blogs)
@@ -290,6 +327,7 @@ def sitemap():
     xml += f'  <url><loc>{domain}/no-tax-on-overtime-calculator</loc><priority>0.9</priority></url>\n'
     xml += f'  <url><loc>{domain}/no-tax-on-tips-calculator</loc><priority>0.9</priority></url>\n'
     xml += f'  <url><loc>{domain}/senior-tax-deduction-calculator</loc><priority>0.9</priority></url>\n'
+    xml += f'  <url><loc>{domain}/doordash-tax-calculator</loc><priority>0.9</priority></url>\n'
 
     # 4. Add State Calculator Pages
     for s in STATES:

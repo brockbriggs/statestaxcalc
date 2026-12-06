@@ -141,12 +141,293 @@
     "has_income_tax": true,
     "top_rate": "6.99%",
     "competitiveness_rank": 47,
-    "description": "Connecticut features a progressive tax system with seven brackets. For 2026, many residents benefit from recently enacted rate cuts to the bottom two brackets (now 2.0% and 4.5%), providing meaningful relief for low-to-middle income families.",
+    "description": "Connecticut taxes income at 2% to 6.99% in seven brackets. There is no standard deduction. Instead, a personal exemption of $15,000 ($24,000 joint, $19,000 head of household) shrinks by $1,000 for each $1,000 of income over $30,000 ($48,000 joint, $38,000 head of household). A personal tax credit then takes 75% down to 1% off the tax for low and middle incomes, and higher incomes pay back the benefit of the 2% rate. These amounts are set in Connecticut law and do not change each year. Source: Connecticut General Statutes and Department of Revenue Services.",
     "brackets": {
-      "single": [[0, 10000, 0.02], [10000, 50000, 0.045], [50000, 100000, 0.055], [100000, 200000, 0.06], [200000, 250000, 0.065], [250000, 500000, 0.069], [500000, 999999999, 0.0699]],
-      "married": [[0, 20000, 0.02], [20000, 100000, 0.045], [100000, 200000, 0.055], [200000, 400000, 0.06], [400000, 500000, 0.065], [500000, 1000000, 0.069], [1000000, 999999999, 0.0699]],
-      "hoh": [[0, 16000, 0.02], [16000, 80000, 0.045], [80000, 160000, 0.055], [160000, 320000, 0.06], [320000, 400000, 0.065], [400000, 800000, 0.069], [800000, 999999999, 0.0699]]
-    }
+      "single": [
+        [0, 10000, 0.02],
+        [10000, 50000, 0.045],
+        [50000, 100000, 0.055],
+        [100000, 200000, 0.06],
+        [200000, 250000, 0.065],
+        [250000, 500000, 0.069],
+        [500000, 999999999, 0.0699]
+      ],
+      "married": [
+        [0, 20000, 0.02],
+        [20000, 100000, 0.045],
+        [100000, 200000, 0.055],
+        [200000, 400000, 0.06],
+        [400000, 500000, 0.065],
+        [500000, 1000000, 0.069],
+        [1000000, 999999999, 0.0699]
+      ],
+      "hoh": [
+        [0, 16000, 0.02],
+        [16000, 80000, 0.045],
+        [80000, 160000, 0.055],
+        [160000, 320000, 0.06],
+        [320000, 400000, 0.065],
+        [400000, 800000, 0.069],
+        [800000, 999999999, 0.0699]
+      ]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-06",
+    "source": "https://cga.ct.gov/2025/pub/chap_229.htm",
+    "source_name": "Connecticut General Statutes §§12-700, 12-702, 12-703 and Department of Revenue Services (CT-1040 instructions)",
+    "std_deduction": {
+      "single": 0,
+      "married": 0,
+      "hoh": 0
+    },
+    "exemption": {
+      "single": 15000,
+      "married": 24000,
+      "hoh": 19000
+    },
+    "exemption_label": "personal exemption (shrinks above $30,000 income, $48,000 joint)",
+    "exemption_phaseout": {
+      "start": {
+        "single": 30000,
+        "married": 48000,
+        "hoh": 38000
+      },
+      "step": 1000,
+      "per_step": 1000
+    },
+    "tax_addbacks": [
+      {
+        "start": {
+          "single": 56500,
+          "married": 100500,
+          "hoh": 78500
+        },
+        "step": {
+          "single": 5000,
+          "married": 5000,
+          "hoh": 4000
+        },
+        "per_step": {
+          "single": 25,
+          "married": 50,
+          "hoh": 40
+        },
+        "max": {
+          "single": 250,
+          "married": 500,
+          "hoh": 400
+        }
+      },
+      {
+        "start": {
+          "single": 105000,
+          "married": 210000,
+          "hoh": 168000
+        },
+        "step": {
+          "single": 5000,
+          "married": 10000,
+          "hoh": 8000
+        },
+        "per_step": {
+          "single": 25,
+          "married": 50,
+          "hoh": 40
+        },
+        "max": {
+          "single": 250,
+          "married": 500,
+          "hoh": 400
+        }
+      },
+      {
+        "start": {
+          "single": 200000,
+          "married": 400000,
+          "hoh": 320000
+        },
+        "step": {
+          "single": 5000,
+          "married": 10000,
+          "hoh": 8000
+        },
+        "per_step": {
+          "single": 90,
+          "married": 180,
+          "hoh": 140
+        },
+        "max": {
+          "single": 2700,
+          "married": 5400,
+          "hoh": 4200
+        }
+      },
+      {
+        "start": {
+          "single": 500000,
+          "married": 1000000,
+          "hoh": 800000
+        },
+        "step": {
+          "single": 5000,
+          "married": 10000,
+          "hoh": 8000
+        },
+        "per_step": {
+          "single": 50,
+          "married": 100,
+          "hoh": 80
+        },
+        "max": {
+          "single": 450,
+          "married": 900,
+          "hoh": 720
+        }
+      }
+    ],
+    "addbacks_label": "phase-out of the 2% rate and recapture (higher incomes only)",
+    "personal_credit_pct": {
+      "single": [
+        [15000, 18800, 0.75],
+        [18800, 19300, 0.7],
+        [19300, 19800, 0.65],
+        [19800, 20300, 0.6],
+        [20300, 20800, 0.55],
+        [20800, 21300, 0.5],
+        [21300, 21800, 0.45],
+        [21800, 22300, 0.4],
+        [22300, 25000, 0.35],
+        [25000, 25500, 0.3],
+        [25500, 26000, 0.25],
+        [26000, 26500, 0.2],
+        [26500, 31300, 0.15],
+        [31300, 31800, 0.14],
+        [31800, 32300, 0.13],
+        [32300, 32800, 0.12],
+        [32800, 33300, 0.11],
+        [33300, 60000, 0.1],
+        [60000, 60500, 0.09],
+        [60500, 61000, 0.08],
+        [61000, 61500, 0.07],
+        [61500, 62000, 0.06],
+        [62000, 62500, 0.05],
+        [62500, 63000, 0.04],
+        [63000, 63500, 0.03],
+        [63500, 64000, 0.02],
+        [64000, 64500, 0.01]
+      ],
+      "married": [
+        [24000, 30000, 0.75],
+        [30000, 30500, 0.7],
+        [30500, 31000, 0.65],
+        [31000, 31500, 0.6],
+        [31500, 32000, 0.55],
+        [32000, 32500, 0.5],
+        [32500, 33000, 0.45],
+        [33000, 33500, 0.4],
+        [33500, 40000, 0.35],
+        [40000, 40500, 0.3],
+        [40500, 41000, 0.25],
+        [41000, 41500, 0.2],
+        [41500, 50000, 0.15],
+        [50000, 50500, 0.14],
+        [50500, 51000, 0.13],
+        [51000, 51500, 0.12],
+        [51500, 52000, 0.11],
+        [52000, 96000, 0.1],
+        [96000, 96500, 0.09],
+        [96500, 97000, 0.08],
+        [97000, 97500, 0.07],
+        [97500, 98000, 0.06],
+        [98000, 98500, 0.05],
+        [98500, 99000, 0.04],
+        [99000, 99500, 0.03],
+        [99500, 100000, 0.02],
+        [100000, 100500, 0.01]
+      ],
+      "hoh": [
+        [19000, 24000, 0.75],
+        [24000, 24500, 0.7],
+        [24500, 25000, 0.65],
+        [25000, 25500, 0.6],
+        [25500, 26000, 0.55],
+        [26000, 26500, 0.5],
+        [26500, 27000, 0.45],
+        [27000, 27500, 0.4],
+        [27500, 34000, 0.35],
+        [34000, 34500, 0.3],
+        [34500, 35000, 0.25],
+        [35000, 35500, 0.2],
+        [35500, 44000, 0.15],
+        [44000, 44500, 0.14],
+        [44500, 45000, 0.13],
+        [45000, 45500, 0.12],
+        [45500, 46000, 0.11],
+        [46000, 74000, 0.1],
+        [74000, 74500, 0.09],
+        [74500, 75000, 0.08],
+        [75000, 75500, 0.07],
+        [75500, 76000, 0.06],
+        [76000, 76500, 0.05],
+        [76500, 77000, 0.04],
+        [77000, 77500, 0.03],
+        [77500, 78000, 0.02],
+        [78000, 78500, 0.01]
+      ]
+    },
+    "personal_credit_label": "personal tax credit (75% to 1% of the tax, by income)",
+    "sources": [
+      {
+        "what": "Brackets 2% to 6.99% (single)",
+        "url": "https://cga.ct.gov/2025/pub/chap_229.htm",
+        "quote": "Not over $10,000 ... 2.0% ... $200.00, plus 4.5% of the excess over $10,000 ... $31,250, plus 6.99% of the excess over $500,000"
+      },
+      {
+        "what": "Brackets (joint)",
+        "url": "https://cga.ct.gov/2025/pub/chap_229.htm",
+        "quote": "Not over $20,000 ... 2.0% ... $400.00, plus 4.5% of the excess over $20,000 ... $62,500, plus 6.99% of the excess over $1,000,000"
+      },
+      {
+        "what": "Brackets (head of household)",
+        "url": "https://cga.ct.gov/2025/pub/chap_229.htm",
+        "quote": "Not over $16,000 ... 2.0% ... $320.00, plus 4.5% of the excess over $16,000 ... $50,000, plus 6.99% of the excess over $800,000"
+      },
+      {
+        "what": "Starts from federal adjusted gross income",
+        "url": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "quote": "Enter your federal adjusted gross income from your 2025 federal income tax return"
+      },
+      {
+        "what": "Personal exemption $15,000 / $24,000 / $19,000, cut $1,000 per $1,000 of income over $30,000 / $48,000 / $38,000 (Table A)",
+        "url": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "quote": "$ 0 $30,000 $15,000 ... $30,000 $31,000 $14,000 ... $44,000 and up $ 0 ... $ 0 $48,000 $24,000 ... $ 0 $38,000 $19,000"
+      },
+      {
+        "what": "Phase-out of the 2% rate: $25 per $5,000 over $56,500 single, up to $250 (Table C); joint $50 per $5,000 over $100,500; head of household $40 per $4,000 over $78,500",
+        "url": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "quote": "$ 56,500 $ 61,500 $ 25 ... $101,500 and up $250"
+      },
+      {
+        "what": "Recapture in three tiers, up to $3,400 single, $6,800 joint, $5,320 head of household (Table D)",
+        "url": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "quote": "$540,000 and up $3,400 ... $1,080,000 and up $6,800 ... $864,000 and up $5,320"
+      },
+      {
+        "what": "Personal tax credit 75% down to 0% by income (Table E)",
+        "url": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "quote": "$15,000 $18,800 .75 ... $64,500 and up .00 ... $100,500 and up .00 ... $78,500 and up .00"
+      },
+      {
+        "what": "Amounts are not indexed; indexing proposed only from tax year 2028 (sHB 5444 analysis)",
+        "url": "https://prdext2.cga.ct.gov/2026/ba/pdf/2026HB-05444-R000667-BA.pdf",
+        "quote": "with the 2028 tax year"
+      }
+    ],
+    "not_included": [
+      "credits for property tax paid, the Connecticut earned income credit and the child tax rebate",
+      "Connecticut additions and subtractions to federal income (for example the pension and Social Security subtractions)",
+      "the Connecticut official tax tables can differ from this math by a few dollars"
+    ]
   },
   {
     "name": "Delaware",
@@ -154,12 +435,89 @@
     "has_income_tax": true,
     "top_rate": "6.6%",
     "competitiveness_rank": 24,
-    "description": "Delaware employs a graduated tax system with rates ranging from 2.2% to 6.6%. Notably, the state applies the same brackets across all filing statuses, though it offers a higher standard deduction for married couples filing jointly.",
+    "description": "Delaware taxes income at 0% to 6.6%, with one schedule for every filing status: no tax on the first $2,000 of taxable income, then 2.2% up to 6.6% over $60,000. Subtract a $3,250 standard deduction ($6,500 joint), then take a $110 personal credit per person off the tax. These amounts are set in Delaware law and do not change each year. Source: Delaware Code, Title 30, and Delaware Division of Revenue.",
     "brackets": {
-      "single": [[2000, 5000, 0.022], [5000, 10000, 0.039], [10000, 20000, 0.048], [20000, 25000, 0.052], [25000, 60000, 0.0555], [60000, 999999999, 0.066]],
-      "married": [[2000, 5000, 0.022], [5000, 10000, 0.039], [10000, 20000, 0.048], [20000, 25000, 0.052], [25000, 60000, 0.0555], [60000, 999999999, 0.066]],
-      "hoh": [[2000, 5000, 0.022], [5000, 10000, 0.039], [10000, 20000, 0.048], [20000, 25000, 0.052], [25000, 60000, 0.0555], [60000, 999999999, 0.066]]
-    }
+      "single": [
+        [0, 2000, 0],
+        [2000, 5000, 0.022],
+        [5000, 10000, 0.039],
+        [10000, 20000, 0.048],
+        [20000, 25000, 0.052],
+        [25000, 60000, 0.0555],
+        [60000, 999999999, 0.066]
+      ],
+      "married": [
+        [0, 2000, 0],
+        [2000, 5000, 0.022],
+        [5000, 10000, 0.039],
+        [10000, 20000, 0.048],
+        [20000, 25000, 0.052],
+        [25000, 60000, 0.0555],
+        [60000, 999999999, 0.066]
+      ],
+      "hoh": [
+        [0, 2000, 0],
+        [2000, 5000, 0.022],
+        [5000, 10000, 0.039],
+        [10000, 20000, 0.048],
+        [20000, 25000, 0.052],
+        [25000, 60000, 0.0555],
+        [60000, 999999999, 0.066]
+      ]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-06",
+    "source": "https://delcode.delaware.gov/title30/c011/sc01/",
+    "source_name": "Delaware Code, Title 30 §§1102, 1105, 1108, 1110, and Delaware Division of Revenue",
+    "std_deduction": {
+      "single": 3250,
+      "married": 6500,
+      "hoh": 3250
+    },
+    "personal_credit": {
+      "single": 110,
+      "married": 220,
+      "hoh": 110
+    },
+    "personal_credit_label": "personal credit ($110 per person)",
+    "sources": [
+      {
+        "what": "Rates 0% to 6.6% (one schedule for all filers, tax years after 2013)",
+        "url": "https://delcode.delaware.gov/title30/c011/sc01/",
+        "quote": "2.2% of taxable income in excess of $2,000 but not in excess of $5,000; ... 6.6% of taxable income in excess of $60,000."
+      },
+      {
+        "what": "Same rates confirmed by the Division of Revenue",
+        "url": "https://revenue.delaware.gov/software-developer/tax-rate-changes/",
+        "quote": "For tax years 2014 and later"
+      },
+      {
+        "what": "Starts from federal adjusted gross income",
+        "url": "https://delcode.delaware.gov/title30/c011/sc01/",
+        "quote": "the federal adjusted gross income as defined in the laws of the United States"
+      },
+      {
+        "what": "Standard deduction $3,250 ($6,500 joint)",
+        "url": "https://delcode.delaware.gov/title30/c011/sc02/index.html",
+        "quote": "the standard deduction of a resident individual shall be $3,250 ... $6,500 if they file a joint return"
+      },
+      {
+        "what": "Personal credit $110 per person",
+        "url": "https://delcode.delaware.gov/title30/c011/sc02/index.html",
+        "quote": "$110 for each personal exemption to which such individual is entitled"
+      },
+      {
+        "what": "New federal tips, overtime and car loan deductions do not reduce Delaware tax",
+        "url": "https://revenue.delaware.gov/tax-season-updates/",
+        "quote": "will not flow through to the Delaware Personal Income Tax"
+      }
+    ],
+    "not_included": [
+      "married couples can file 'combined separate' (each spouse taxed on their own income on one form), which often lowers tax when both work; this estimate uses one joint return",
+      "credits for dependents ($110 each) and the extra $110 credit at age 60",
+      "the extra $2,500 standard deduction at age 65 or for blindness",
+      "the Wilmington city wage tax and Delaware credits such as the earned income credit"
+    ]
   },
   {
     "name": "District of Columbia",
@@ -268,12 +626,148 @@
     "has_income_tax": true,
     "top_rate": "11%",
     "competitiveness_rank": 41,
-    "description": "Hawaii maintains a highly progressive 12-bracket system in 2026. While the state offers a beautiful lifestyle, high earners face a top marginal rate of 11%, one of the highest in the nation. The state frequently updates its rate schedules to reflect cost-of-living adjustments.",
+    "description": "Hawaii taxes income at 1.4% to 11% in twelve brackets. Married couples use brackets twice as wide as single filers; heads of household use brackets 1.5 times as wide. For 2026, Hawaii's standard deduction doubles to $8,000 ($16,000 joint, $12,000 head of household), and each person gets a $1,144 personal exemption. Source: Hawaii State Legislature (Act 46 of 2024) and Hawaii Department of Taxation.",
     "brackets": {
-      "single": [[0, 2400, 0.014], [2400, 4800, 0.032], [4800, 9600, 0.055], [9600, 14400, 0.064], [14400, 19200, 0.068], [19200, 24000, 0.072], [24000, 36000, 0.076], [36000, 48000, 0.079], [48000, 150000, 0.0825], [150000, 175000, 0.09], [175000, 200000, 0.1], [200000, 999999999, 0.11]],
-      "married": [[0, 4800, 0.014], [4800, 9600, 0.032], [9600, 19200, 0.055], [19200, 28800, 0.064], [28800, 38400, 0.068], [38400, 48000, 0.072], [48000, 72000, 0.076], [72000, 96000, 0.079], [96000, 300000, 0.0825], [300000, 350000, 0.09], [350000, 400000, 0.1], [400000, 999999999, 0.11]],
-      "hoh": [[0, 3600, 0.014], [3600, 7200, 0.032], [7200, 14400, 0.055], [14400, 21600, 0.064], [21600, 28800, 0.068], [28800, 36000, 0.072], [36000, 54000, 0.076], [54000, 72000, 0.079], [72000, 225000, 0.0825], [225000, 262500, 0.09], [262500, 300000, 0.1], [300000, 999999999, 0.11]]
-    }
+      "single": [
+        [0, 9600, 0.014],
+        [9600, 14400, 0.032],
+        [14400, 19200, 0.055],
+        [19200, 24000, 0.064],
+        [24000, 36000, 0.068],
+        [36000, 48000, 0.072],
+        [48000, 125000, 0.076],
+        [125000, 175000, 0.079],
+        [175000, 225000, 0.0825],
+        [225000, 275000, 0.09],
+        [275000, 325000, 0.1],
+        [325000, 999999999, 0.11]
+      ],
+      "married": [
+        [0, 19200, 0.014],
+        [19200, 28800, 0.032],
+        [28800, 38400, 0.055],
+        [38400, 48000, 0.064],
+        [48000, 72000, 0.068],
+        [72000, 96000, 0.072],
+        [96000, 250000, 0.076],
+        [250000, 350000, 0.079],
+        [350000, 450000, 0.0825],
+        [450000, 550000, 0.09],
+        [550000, 650000, 0.1],
+        [650000, 999999999, 0.11]
+      ],
+      "hoh": [
+        [0, 14400, 0.014],
+        [14400, 21600, 0.032],
+        [21600, 28800, 0.055],
+        [28800, 36000, 0.064],
+        [36000, 54000, 0.068],
+        [54000, 72000, 0.072],
+        [72000, 187500, 0.076],
+        [187500, 262500, 0.079],
+        [262500, 337500, 0.0825],
+        [337500, 412500, 0.09],
+        [412500, 487500, 0.1],
+        [487500, 999999999, 0.11]
+      ]
+    },
+    "tax_table": {
+      "single": [
+        [0, 9600, 0.014, 0.0],
+        [9600, 14400, 0.032, 173.2],
+        [14400, 19200, 0.055, 504.0],
+        [19200, 24000, 0.064, 676.8],
+        [24000, 36000, 0.068, 773.0],
+        [36000, 48000, 0.072, 917.0],
+        [48000, 125000, 0.076, 1109.0],
+        [125000, 175000, 0.079, 1484.0],
+        [175000, 225000, 0.0825, 2096.5],
+        [225000, 275000, 0.09, 3784.0],
+        [275000, 325000, 0.1, 6534.0],
+        [325000, null, 0.11, 9784.0]
+      ],
+      "married": [
+        [0, 19200, 0.014, 0.0],
+        [19200, 28800, 0.032, 345.4],
+        [28800, 38400, 0.055, 1008.0],
+        [38400, 48000, 0.064, 1353.6],
+        [48000, 72000, 0.068, 1546.0],
+        [72000, 96000, 0.072, 1834.0],
+        [96000, 250000, 0.076, 2218.0],
+        [250000, 350000, 0.079, 2968.0],
+        [350000, 450000, 0.0825, 4193.0],
+        [450000, 550000, 0.09, 7568.0],
+        [550000, 650000, 0.1, 13068.0],
+        [650000, null, 0.11, 19568.0]
+      ],
+      "hoh": [
+        [0, 14400, 0.014, 0.0],
+        [14400, 21600, 0.032, 258.8],
+        [21600, 28800, 0.055, 756.0],
+        [28800, 36000, 0.064, 1015.2],
+        [36000, 54000, 0.068, 1159.0],
+        [54000, 72000, 0.072, 1375.0],
+        [72000, 187500, 0.076, 1663.0],
+        [187500, 262500, 0.079, 2225.5],
+        [262500, 337500, 0.0825, 3144.25],
+        [337500, 412500, 0.09, 5676.0],
+        [412500, 487500, 0.1, 9801.0],
+        [487500, null, 0.11, 14676.0]
+      ]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-06",
+    "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
+    "source_name": "Hawaii State Legislature, Act 46 (SLH 2024), HRS 235-51, 235-2.4, 235-54",
+    "std_deduction": {
+      "single": 8000,
+      "married": 16000,
+      "hoh": 12000
+    },
+    "exemption_per_person": 1144,
+    "sources": [
+      {
+        "what": "Single brackets 1.4% to 11% for tax years after 2024",
+        "url": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
+        "quote": "In the case of any taxable year beginning after December 31, 2024: ... Not over $9,600 1.40% of taxable income ... Over $325,000 $25,966.00 plus 11.00% of excess over $325,000."
+      },
+      {
+        "what": "Joint brackets (HRS 235-51(a))",
+        "url": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
+        "quote": "Not over $19,200 1.40% of taxable income ... Over $48,000 but not over $72,000 $1,718.00 plus 6.80% of excess over $48,000 ... Over $650,000 $51,932.00 plus 11.00% of excess over $650,000."
+      },
+      {
+        "what": "Head of household brackets (HRS 235-51(b))",
+        "url": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
+        "quote": "Not over $14,400 1.40% of taxable income ... Over $36,000 but not over $54,000 $1,289.00 plus 6.80% of excess over $36,000 ... Over $487,500 $38,949.00 plus 11.00% of excess over $487,500."
+      },
+      {
+        "what": "Standard deduction for 2026: $8,000 single, $16,000 joint, $12,000 head of household",
+        "url": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
+        "quote": "For taxable years beginning after December 31, 2025: (i) $16,000 in the case of a joint return ... (ii) $12,000 in the case of a head of household ... (iii) $8,000 in the case of an individual who is not married"
+      },
+      {
+        "what": "Personal exemption $1,144 per person",
+        "url": "https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0235/HRS_0235-0054.htm",
+        "quote": "multiply that number by $1,144, for taxable years beginning after December 31, 1984"
+      },
+      {
+        "what": "2026 still uses the Act 46 schedule (Act 24 of 2026 changes start in 2027)",
+        "url": "https://files.hawaii.gov/tax/stats/trc/docs2025/2026-05-Karacaovali_Presentation_TRC_Legislative_Update.pdf",
+        "quote": "ACTUAL 2025-2026 TAX SCHEDULE - ACT 46"
+      },
+      {
+        "what": "Starts from federal adjusted gross income",
+        "url": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+        "quote": "Report the federal AGI from the appropriate line of federal Form 1040 or 1040-SR."
+      }
+    ],
+    "not_included": [
+      "exemptions for dependents and the extra $1,144 exemption at age 65",
+      "itemized deductions",
+      "the refundable food/excise tax credit, low-income renters' credit and other Hawaii credits",
+      "below $100,000 of taxable income the official Hawaii tax table can differ from the rate schedule by a few dollars"
+    ]
   },
   {
     "name": "Idaho",
@@ -728,14 +1222,47 @@
     "name": "Montana",
     "slug": "montana",
     "has_income_tax": true,
-    "top_rate": "5.9%",
+    "top_rate": "5.65%",
     "competitiveness_rank": 6,
-    "description": "For 2026, Montana has moved to a two-bracket system with a top rate of 5.9%. This streamlined structure, combined with the lack of a state sales tax, makes Montana highly competitive for residents comparing overall tax burdens.",
+    "description": "Montana starts from your federal taxable income, so the federal standard deduction ($16,100 single, $32,200 joint for 2026) carries over and Montana has no deduction or exemption of its own. For 2026, Montana taxes the first $47,500 of taxable income at 4.7% ($95,000 joint, $71,250 head of household) and the rest at 5.65%. Source: Montana Department of Revenue (HB 337, 2025).",
     "brackets": {
-      "single": [[0, 21100, 0.047], [21100, 999999999, 0.059]],
-      "married": [[0, 42200, 0.047], [42200, 999999999, 0.059]],
-      "hoh": [[0, 21100, 0.047], [21100, 999999999, 0.059]]
-    }
+      "single": [
+        [0, 47500, 0.047],
+        [47500, 999999999, 0.0565]
+      ],
+      "married": [
+        [0, 95000, 0.047],
+        [95000, 999999999, 0.0565]
+      ],
+      "hoh": [
+        [0, 71250, 0.047],
+        [71250, 999999999, 0.0565]
+      ]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-06",
+    "source": "https://revenue.mt.gov/news/recent-news/HB-337",
+    "source_name": "Montana Department of Revenue, HB 337 (2025) 2026–2027 changes",
+    "starting_point": "federal_taxable_income",
+    "std_deduction_label": "federal standard deduction and other federal deductions (Montana starts from federal taxable income)",
+    "sources": [
+      {
+        "what": "2026 rates 4.7% and 5.65%; 5.65% starts at $47,500 single, $95,000 joint, $71,250 head of household",
+        "url": "https://revenue.mt.gov/news/recent-news/HB-337",
+        "quote": "4.7% on taxable income* | $0.00 to $95,000 | $0.00 to $71,250 | $0.00 to $47,500 ... 5.65% on taxable income* | over $95,000 | over $71,250 | over $47,500"
+      },
+      {
+        "what": "Starts from federal taxable income",
+        "url": "https://revenue.mt.gov/news/recent-news/tax-simplification-changes-in-effect",
+        "quote": "calculation of Montana taxable income starts with federal taxable income"
+      }
+    ],
+    "not_included": [
+      "the $5,500 subtraction at age 65 and other Montana additions and subtractions",
+      "long-term capital gains, which Montana taxes at 3% and 4.1%",
+      "the Montana earned income credit and other credits",
+      "whether Montana follows the new federal tips, overtime and senior deductions is not yet confirmed by the Department of Revenue (this page's main calculator does not include them)"
+    ]
   },
   {
     "name": "Nebraska",
@@ -964,12 +1491,61 @@
     "has_income_tax": true,
     "top_rate": "2.5%",
     "competitiveness_rank": 11,
-    "description": "North Dakota features some of the lowest income tax rates in the country for 2026, with a top rate of just 2.5%. The state provides several tiers of rates, but many middle-income residents will find themselves in the 1.95% bracket or lower.",
+    "description": "North Dakota starts from your federal taxable income, so the federal standard deduction ($16,100 single, $32,200 joint for 2026) and the new federal deductions carry over. For 2026, the first $49,575 of taxable income is taxed at 0% ($82,800 joint, $66,400 head of household), then 1.95%, and 2.5% over $250,400 ($304,850 joint, $277,600 head of household). Source: North Dakota Office of State Tax Commissioner.",
     "brackets": {
-      "single": [[0, 47150, 0.0], [47150, 238200, 0.0195], [238200, 999999999, 0.025]],
-      "married": [[0, 78775, 0.0], [78775, 289975, 0.0195], [289975, 999999999, 0.025]],
-      "hoh": [[0, 63175, 0.0], [63175, 264100, 0.0195], [264100, 999999999, 0.025]]
-    }
+      "single": [
+        [0, 49575, 0],
+        [49575, 250400, 0.0195],
+        [250400, 999999999, 0.025]
+      ],
+      "married": [
+        [0, 82800, 0],
+        [82800, 304850, 0.0195],
+        [304850, 999999999, 0.025]
+      ],
+      "hoh": [
+        [0, 66400, 0],
+        [66400, 277600, 0.0195],
+        [277600, 999999999, 0.025]
+      ]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-06",
+    "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+    "source_name": "North Dakota Office of State Tax Commissioner, 2026 Form ND-1ES",
+    "starting_point": "federal_taxable_income",
+    "std_deduction_label": "federal standard deduction and other federal deductions (North Dakota starts from federal taxable income)",
+    "sources": [
+      {
+        "what": "Starts from federal taxable income",
+        "url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+        "quote": "Estimated federal taxable income for the 2026 tax year (from worksheet in 2026 Federal Form 1040-ES)"
+      },
+      {
+        "what": "2026 single brackets: 0% to $49,575, 1.95% to $250,400, 2.5% above",
+        "url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+        "quote": "$ 0 $ 49,575 ... 0.00% ... 49,575 250,400 ... 1.95% of amount over $ 49,575 ... 250,400 ... 3,916.09 + 2.50% of amount over 250,400"
+      },
+      {
+        "what": "2026 joint brackets: 0% to $82,800, 1.95% to $304,850, 2.5% above",
+        "url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+        "quote": "$ 0 $ 82,800 ... 0.00% ... 82,800 304,850 ... 1.95% of amount over $ 82,800 ... 304,850 ... 4,329.98 + 2.50% of amount over 304,850"
+      },
+      {
+        "what": "2026 head of household brackets: 0% to $66,400, 1.95% to $277,600, 2.5% above",
+        "url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+        "quote": "$ 0 $ 66,400 ... 0.00% ... 66,400 277,600 ... 1.95% ... 277,600 ... 4,118.40 + 2.50% of amount over 277,600"
+      },
+      {
+        "what": "Federal tips, overtime and senior deductions carry over to North Dakota",
+        "url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+        "quote": "The starting point for computing North Dakota taxable income perpetually conforms to the computation of federal taxable income. ... Tip income and overtime pay exclusions."
+      }
+    ],
+    "not_included": [
+      "North Dakota additions and subtractions to federal taxable income",
+      "North Dakota credits (for example the marriage penalty credit)"
+    ]
   },
   {
     "name": "Ohio",
@@ -1095,12 +1671,77 @@
     "has_income_tax": true,
     "top_rate": "5.99%",
     "competitiveness_rank": 40,
-    "description": "Rhode Island uses a three-bracket progressive system for 2026. For the 2026 tax year, the state has increased its standard deduction to $11,200 for singles and $22,400 for married couples, with thresholds adjusted for inflation to help maintain taxpayer purchasing power.",
+    "description": "Rhode Island taxes income at 3.75%, 4.75% and 5.99%, with one schedule for every filing status. For 2026, subtract an $11,200 standard deduction ($22,400 joint, $16,800 head of household) and a $5,250 personal exemption per person. Both shrink in steps when income is over $261,000 and are gone above $290,800. Source: Rhode Island Division of Taxation.",
     "brackets": {
-      "single": [[0, 75450, 0.0375], [75450, 171550, 0.0475], [171550, 999999999, 0.0599]],
-      "married": [[0, 75450, 0.0375], [75450, 171550, 0.0475], [171550, 999999999, 0.0599]],
-      "hoh": [[0, 75450, 0.0375], [75450, 171550, 0.0475], [171550, 999999999, 0.0599]]
-    }
+      "single": [
+        [0, 82050, 0.0375],
+        [82050, 186450, 0.0475],
+        [186450, 999999999, 0.0599]
+      ],
+      "married": [
+        [0, 82050, 0.0375],
+        [82050, 186450, 0.0475],
+        [186450, 999999999, 0.0599]
+      ],
+      "hoh": [
+        [0, 82050, 0.0375],
+        [82050, 186450, 0.0475],
+        [186450, 999999999, 0.0599]
+      ]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-06",
+    "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
+    "source_name": "Rhode Island Division of Taxation, Advisory ADV 2025-22 (2026 inflation adjustments)",
+    "std_deduction": {
+      "single": 11200,
+      "married": 22400,
+      "hoh": 16800
+    },
+    "exemption_per_person": 5250,
+    "deduction_exemption_phaseout": {
+      "start": 261000,
+      "end": 290800,
+      "step": 7450,
+      "factors": [0.8, 0.6, 0.4, 0.2]
+    },
+    "sources": [
+      {
+        "what": "2026 brackets 3.75% / 4.75% / 5.99% (one schedule for all filers)",
+        "url": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
+        "quote": "82,050 186,450 3,076.88 4.75% 82,050 ... 186,450 ... 8,035.88 5.99% 186,450"
+      },
+      {
+        "what": "2026 standard deduction $11,200 single, $22,400 joint, $16,800 head of household",
+        "url": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
+        "quote": "$11,200 ... $22,400 ... $16,800"
+      },
+      {
+        "what": "2026 personal exemption $5,250",
+        "url": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
+        "quote": "$5,250"
+      },
+      {
+        "what": "Deduction and exemptions phase out between $261,000 and $290,800 in 2026",
+        "url": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
+        "quote": "Phase-out range for standard deduction, exemption amounts by Tax Year ... $261,000 to $290,800 ... If income exceeds the range, the taxpayer cannot claim a standard deduction, personal or dependency exemption amount."
+      },
+      {
+        "what": "Phase-out steps of $7,450 for 2026",
+        "url": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
+        "quote": "will be $7,450 for 2026"
+      },
+      {
+        "what": "How the steps work: round up to the next step; keep 80%, 60%, 40%, 20%",
+        "url": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20Tax%20Rate%20and%20Worksheets.pdf",
+        "quote": "If the result is not a whole number, increase it to the next higher whole number."
+      }
+    ],
+    "not_included": [
+      "exemptions for dependents ($5,250 each)",
+      "the Rhode Island earned income credit and other credits",
+      "Rhode Island additions and subtractions to federal income"
+    ]
   },
   {
     "name": "South Carolina",

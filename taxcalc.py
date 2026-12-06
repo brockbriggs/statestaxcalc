@@ -88,7 +88,30 @@ def state_std_deduction(agi, filing, state):
     return ded
 
 
-def state_income_tax(agi, filing, state, federal_income_tax=0.0):
+def _steps_over(amount, start, step):
+    """Whole steps of `step` (a part of a step counts as a full one) by
+    which amount exceeds start; 0 when not over."""
+    if amount <= start:
+        return 0
+    return math.ceil((amount - start) / step - 1e-9)
+
+
+def state_stepped_phaseout_factor(agi, rule):
+    """Share of the standard deduction and exemptions still allowed under a
+    stepped phase-out (Rhode Island): rule = {"start", "end", "step",
+    "factors"}. Over start, (AGI - start) / step is rounded UP to a whole
+    number n and factors[n-1] applies; over end nothing is allowed."""
+    if not rule or agi <= rule['start']:
+        return 1.0
+    if agi > rule['end']:
+        return 0.0
+    n = math.ceil((agi - rule['start']) / rule['step'] - 1e-9)
+    factors = rule['factors']
+    return factors[n - 1] if n <= len(factors) else 0.0
+
+
+def state_income_tax(agi, filing, state, federal_income_tax=0.0,
+                     federal_taxable_income=None):
     """State tax on state taxable income for a verified state record from
     data/states.json: AGI - state standard deduction - personal exemptions
     (one per filer, no dependents modeled), taxed at the state brackets,
@@ -97,9 +120,18 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0):
     above exemption_agi_limit when a state sets one (e.g. Illinois)."""
     zero = {'agi': agi, 'deduction': 0.0, 'exemptions': 0.0,
             'federal_tax_deduction': 0.0, 'exclusion': 0.0, 'taxable': 0.0,
-            'tax_before_credits': 0.0, 'credits': 0.0, 'tax': 0.0}
+            'addbacks': 0.0, 'tax_before_credits': 0.0, 'credits': 0.0, 'tax': 0.0}
     if not state or not state.get('has_income_tax'):
         return zero
+    if state.get('starting_point') == 'federal_taxable_income':
+        # North Dakota, Montana: start from federal taxable income, so the
+        # federal standard deduction and other federal deductions carry over
+        # and the state has no deduction or exemption of its own.
+        fti = agi if federal_taxable_income is None else federal_taxable_income
+        taxable = max(0.0, fti)
+        before = state_bracket_tax(taxable, state.get('brackets', {}).get(filing, []))
+        return dict(zero, deduction=max(0.0, agi - taxable), taxable=taxable,
+                    tax_before_credits=before, tax=before)
     deduction = state_std_deduction(agi, filing, state)
     filers = 2 if filing == 'married' else 1
     if state.get('exemption'):  # per-return amounts by filing status (e.g. Mississippi)
@@ -109,6 +141,13 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0):
     limit = (state.get('exemption_agi_limit') or {}).get(filing)
     if limit is not None and agi > limit:
         exemptions = 0.0
+    rule = state.get('exemption_phaseout')
+    if rule and exemptions:
+        exemptions = max(0.0, exemptions - _steps_over(agi, rule['start'][filing], rule['step'])
+                         * rule['per_step'])
+    factor = state_stepped_phaseout_factor(agi, state.get('deduction_exemption_phaseout'))
+    deduction *= factor
+    exemptions *= factor
     fed_ded = 0.0
     if state.get('federal_tax_deduction'):
         fed_ded = state_federal_tax_deduction(agi, filing, federal_income_tax,
@@ -125,10 +164,24 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0):
         before = state_table_tax(taxable, state['tax_table'][filing])
     else:
         before = state_bracket_tax(taxable, state.get('brackets', {}).get(filing, []))
+    # Connecticut: extra tax that phases out the low bracket and recaptures
+    # its benefit at higher incomes. Each tier adds per_step for every step
+    # (or part of one) of AGI over start, up to max.
+    addbacks = 0.0
+    for tier in state.get('tax_addbacks') or []:
+        addbacks += min(_steps_over(agi, tier['start'][filing], tier['step'][filing])
+                        * tier['per_step'][filing], tier['max'][filing])
+    before += addbacks
     credit = min(before, float((state.get('personal_credit') or {}).get(filing, 0)))
+    pct_rows = (state.get('personal_credit_pct') or {}).get(filing)
+    if pct_rows:  # Connecticut: credit is a percentage of tax, chosen by AGI
+        pct = next((p for over, not_over, p in pct_rows
+                    if agi > over and (not_over is None or agi <= not_over)), 0.0)
+        credit = before * pct
     return {'agi': agi, 'deduction': deduction, 'exemptions': exemptions,
             'federal_tax_deduction': fed_ded, 'exclusion': exclusion,
-            'taxable': taxable, 'tax_before_credits': before, 'credits': credit, 'tax': before - credit}
+            'taxable': taxable, 'addbacks': addbacks, 'tax_before_credits': before,
+            'credits': credit, 'tax': before - credit}
 
 
 def _phaseout_per_1000(amount, magi, start, per_1000):
@@ -181,6 +234,25 @@ def taxable_social_security(benefits, magi, filing):
     return tier2, provisional
 
 
+def qbi_deduction(qbi, taxable_before, filing):
+    """Section 199A deduction for one non-service business with no W-2 wages
+    or property (a 1099 gig worker). 20% of QBI, limited to 20% of taxable
+    income before this deduction. Above the threshold the wage limit ($0)
+    phases in across the range, so the 20% shrinks to $0. Never below the
+    $400 minimum when QBI is at least $1,000 (199A(i), from 2026)."""
+    q = RULES['qbi_deduction']
+    if qbi <= 0:
+        return 0.0
+    ded = qbi * q['rate']
+    over = taxable_before - q['threshold'][filing]
+    if over > 0:
+        ded *= max(0.0, 1 - over / q['phase_in_range'][filing])
+    ded = min(ded, max(0.0, taxable_before) * q['taxable_income_limit_rate'])
+    if qbi >= q['minimum_qbi']:
+        ded = max(ded, float(q['minimum_deduction']))
+    return ded
+
+
 def calculate(income, filing='single', is_1099=False, state=None,
               overtime_premium=0.0, tips=0.0, seniors=0,
               other_income=0.0, ss_benefits=0.0):
@@ -222,14 +294,20 @@ def calculate(income, filing='single', is_1099=False, state=None,
                      - max(0.0, magi - s['phaseout_start'][filing]) * s['phaseout_rate'])
     senior_ded = per_person * seniors
 
-    taxable = max(0.0, agi - std - addl_std - tips_ded - ot_ded - senior_ded)
+    # QBI deduction (199A) for 1099 net profit, reduced by the deductible
+    # half of self-employment tax (Form 8995 instructions).
+    qbi = (income - pay['se_deduction']) if is_1099 else 0.0
+    before_qbi = max(0.0, agi - std - addl_std - tips_ded - ot_ded - senior_ded)
+    qbi_ded = qbi_deduction(qbi, before_qbi, filing)
+    taxable = max(0.0, before_qbi - qbi_ded)
     income_tax = bracket_tax(taxable, RULES['federal_brackets'][filing])
 
     # Savings from the new deductions, for the overtime/tips/senior pages.
-    no_new = max(0.0, agi - std - addl_std)
+    no_new_before = max(0.0, agi - std - addl_std)
+    no_new = max(0.0, no_new_before - qbi_deduction(qbi, no_new_before, filing))
     new_law_savings = bracket_tax(no_new, RULES['federal_brackets'][filing]) - income_tax
 
-    st = state_income_tax(agi, filing, state, income_tax)
+    st = state_income_tax(agi, filing, state, income_tax, taxable)
     state_tax = st['tax']
 
     federal_total = income_tax + pay['total']
@@ -251,6 +329,8 @@ def calculate(income, filing='single', is_1099=False, state=None,
         'tips_deduction': _r(tips_ded),
         'overtime_deduction': _r(ot_ded),
         'senior_deduction': _r(senior_ded),
+        'qbi': _r(qbi),
+        'qbi_deduction': _r(qbi_ded),
         'taxable_income': _r(taxable),
         'federal_income_tax': _r(income_tax),
         'new_law_savings': _r(new_law_savings),
