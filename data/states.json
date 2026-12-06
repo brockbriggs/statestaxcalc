@@ -720,12 +720,61 @@
     "has_income_tax": true,
     "top_rate": "10.75%",
     "competitiveness_rank": 49,
-    "description": "New Jersey maintains a highly progressive structure in 2026 with seven brackets. Rates range from 1.4% to 10.75%, with the top rate applying to income over $1 million. Brackets for married couples are designed to mitigate the 'marriage penalty' at lower income levels.",
+    "description": "New Jersey taxes income at 1.4% to 10.75%, with separate tables for single filers and for married couples and heads of household. New Jersey has no standard deduction; for 2026 each filer subtracts a $1,000 personal exemption. Source: New Jersey Division of Taxation.",
     "brackets": {
       "single": [[0, 20000, 0.014], [20000, 35000, 0.0175], [35000, 40000, 0.035], [40000, 75000, 0.05525], [75000, 500000, 0.0637], [500000, 1000000, 0.0897], [1000000, 999999999, 0.1075]],
       "married": [[0, 20000, 0.014], [20000, 50000, 0.0175], [50000, 70000, 0.0245], [70000, 80000, 0.035], [80000, 150000, 0.05525], [150000, 500000, 0.0637], [500000, 1000000, 0.0897], [1000000, 999999999, 0.1075]],
       "hoh": [[0, 20000, 0.014], [20000, 50000, 0.0175], [50000, 70000, 0.0245], [70000, 80000, 0.035], [80000, 150000, 0.05525], [150000, 500000, 0.0637], [500000, 1000000, 0.0897], [1000000, 999999999, 0.1075]]
-    }
+    },
+    "tax_table": {
+      "single": [[0, 20000, 0.014, 0], [20000, 35000, 0.0175, 70], [35000, 40000, 0.035, 682.5], [40000, 75000, 0.05525, 1492.5], [75000, 500000, 0.0637, 2126.25], [500000, 1000000, 0.0897, 15126.25], [1000000, null, 0.1075, 32926.25]],
+      "married": [[0, 20000, 0.014, 0], [20000, 50000, 0.0175, 70], [50000, 70000, 0.0245, 420], [70000, 80000, 0.035, 1154.5], [80000, 150000, 0.05525, 2775], [150000, 500000, 0.0637, 4042.5], [500000, 1000000, 0.0897, 17042.5], [1000000, null, 0.1075, 34842.5]],
+      "hoh": [[0, 20000, 0.014, 0], [20000, 50000, 0.0175, 70], [50000, 70000, 0.0245, 420], [70000, 80000, 0.035, 1154.5], [80000, 150000, 0.05525, 2775], [150000, 500000, 0.0637, 4042.5], [500000, 1000000, 0.0897, 17042.5], [1000000, null, 0.1075, 34842.5]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+    "source_name": "New Jersey Division of Taxation, 2026 Form NJ-1040-ES",
+    "std_deduction": {
+      "single": 0,
+      "married": 0,
+      "hoh": 0
+    },
+    "exemption_per_person": 1000,
+    "sources": [
+      {
+        "what": "2026 rate table A (single): 1.4% to 10.75%, tax = income x rate - subtraction",
+        "url": "https://nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+        "quote": "75,000 500,000 .0637 2,126.25"
+      },
+      {
+        "what": "2026 rate table B (married joint, head of household)",
+        "url": "https://nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+        "quote": "70,000 80,000 .035 1,154.50 ... 80,000 150,000 .05525 2,775.00"
+      },
+      {
+        "what": "Personal exemption $1,000 per filer (no standard deduction)",
+        "url": "https://nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+        "quote": "Taxpayer (and either spouse/civil union partner, if filing jointly, or domestic partner) – $1,000 each;"
+      },
+      {
+        "what": "New Jersey does not start from federal AGI; the federal overtime, tips and senior deductions don't apply",
+        "url": "https://www.nj.gov/treasury/taxation/individuals/obbba.shtml",
+        "quote": "is not computed based on federal adjusted gross income"
+      },
+      {
+        "what": "401(k) contributions stay out of New Jersey wages (other retirement plans don't)",
+        "url": "https://www.nj.gov/treasury/taxation/njit5.shtml",
+        "quote": "other than 401(k) Plans"
+      }
+    ],
+    "not_included": [
+      "New Jersey taxes 403(b), 457, government pension (414(h)) and IRA contributions that federal income excludes, so New Jersey income can be higher than federal income for people who make them",
+      "exemptions for dependents ($1,500 each), age 65, blindness or disability, and veterans",
+      "property tax deduction or credit, medical expense deduction, pension exclusion and other New Jersey deductions and credits",
+      "no return is required at income of $10,000 or less ($20,000 joint or head of household), so this estimate may show a small tax there",
+      "local taxes"
+    ]
   },
   {
     "name": "New Mexico",
@@ -942,14 +991,66 @@
     "name": "South Carolina",
     "slug": "south-carolina",
     "has_income_tax": true,
-    "top_rate": "6.0%",
+    "top_rate": "5.21%",
     "competitiveness_rank": 29,
-    "description": "South Carolina continues its multi-year phased reduction of individual income tax rates in 2026, moving toward a goal of a flat 6.0% rate. For 2026, the state has simplified its brackets and updated withholding tables to reflect these ongoing cuts.",
+    "description": "A 2026 South Carolina law (Act 110) taxes income at 1.99% on the first $30,000 of taxable income and 5.21% above that, for all filing statuses. Instead of the federal standard deduction, filers subtract a new South Carolina deduction of up to $15,000 ($22,500 head of household, $30,000 joint) that shrinks as income rises. Source: South Carolina Department of Revenue.",
     "brackets": {
-      "single": [[0, 3460, 0.0], [3460, 17330, 0.03], [17330, 999999999, 0.06]],
-      "married": [[0, 6920, 0.0], [6920, 34660, 0.03], [34660, 999999999, 0.06]],
-      "hoh": [[0, 3460, 0.0], [3460, 17330, 0.03], [17330, 999999999, 0.06]]
-    }
+      "single": [[0, 30000, 0.0199], [30000, 999999999, 0.0521]],
+      "married": [[0, 30000, 0.0199], [30000, 999999999, 0.0521]],
+      "hoh": [[0, 30000, 0.0199], [30000, 999999999, 0.0521]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://dor.sc.gov/sites/dor/files/policies/IL26-20.pdf",
+    "source_name": "South Carolina Department of Revenue, Information Letter #26-20",
+    "std_deduction": {
+      "single": 15000,
+      "married": 30000,
+      "hoh": 22500
+    },
+    "std_deduction_label": "South Carolina income adjusted deduction",
+    "std_deduction_phaseout": {
+      "tiers": {
+        "single": [[40000, 95000, 0.2727272727272727]],
+        "married": [[80000, 190000, 0.2727272727272727]],
+        "hoh": [[60000, 142500, 0.2727272727272727]]
+      },
+      "max_reduction_pct": 1.0,
+      "round_down_to": 10
+    },
+    "sources": [
+      {
+        "what": "New rates and deduction start with the 2026 tax year (H. 4216, Act 110)",
+        "url": "https://www.dor.sc.gov/news/information-about-h-4216",
+        "quote": "H. 4216 is effective beginning with the 2026 tax year, with returns due April 15, 2027."
+      },
+      {
+        "what": "2026 rates: 1.99% up to $30,000; 5.21% minus $966 above (same as 5.21% on income over $30,000)",
+        "url": "https://dor.sc.gov/sites/dor/files/policies/IL26-20.pdf",
+        "quote": "$0 - $29,999 1.99% times taxable income ... $30,000 or more (5.21% times taxable income) minus $966"
+      },
+      {
+        "what": "Deduction maximums $15,000 single / $22,500 head of household / $30,000 joint",
+        "url": "https://www.dor.sc.gov/news/information-about-h-4216",
+        "quote": "$15,000 for single or married filing separately / $22,500 for head of household / $30,000 for married filing jointly or surviving spouse"
+      },
+      {
+        "what": "Single deduction shrinks from $40,000 of income to zero at $95,000",
+        "url": "https://dor.sc.gov/sites/dor/files/policies/IL26-20.pdf",
+        "quote": "$0 to $40,000 $15,000 ... $15,000 reduced by fraction: (AGI – 40,000)/55,000 ... $95,000 or more $0"
+      },
+      {
+        "what": "Head of household: full to $60,000, zero at $142,500; joint: full to $80,000, zero at $190,000",
+        "url": "https://dor.sc.gov/sites/dor/files/policies/IL26-20.pdf",
+        "quote": "$0 to $60,000 $22,500 ... (AGI – 60,000)/82,500 ... $0 to $80,000 $30,000 ... (AGI – 80,000)/110,000 ... $190,000 or more $0"
+      }
+    ],
+    "not_included": [
+      "dependent exemptions",
+      "the age 65 and retirement deductions",
+      "the two-wage-earner credit for married couples (whether it continues in 2026 is not yet confirmed)",
+      "the South Carolina earned income credit and other credits"
+    ]
   },
   {
     "name": "South Dakota",

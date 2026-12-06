@@ -53,6 +53,18 @@ def state_federal_tax_deduction(agi, filing, federal_income_tax, rule):
     return min(max(0.0, federal_income_tax) * pct, rule['cap'][filing])
 
 
+def state_table_tax(taxable, rows):
+    """Official 'income x rate - subtraction' tables (e.g. New Jersey):
+    [[over, not_over or None, rate, subtract], ...]. Uses the state's printed
+    subtraction amounts exactly, which can differ by cents from stacking."""
+    if taxable <= 0:
+        return 0.0
+    for low, high, rate, subtract in rows:
+        if taxable > low and (high is None or taxable <= high):
+            return max(0.0, taxable * rate - subtract)
+    return 0.0
+
+
 def state_std_deduction(agi, filing, state):
     """State standard deduction, reduced at higher AGI when the state sets
     std_deduction_phaseout: {"tiers": {status: [[start, end or None, rate]]},
@@ -102,7 +114,10 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0):
         fed_ded = state_federal_tax_deduction(agi, filing, federal_income_tax,
                                               state['federal_tax_deduction'])
     taxable = max(0.0, agi - deduction - exemptions - fed_ded)
-    before = state_bracket_tax(taxable, state.get('brackets', {}).get(filing, []))
+    if state.get('tax_table'):
+        before = state_table_tax(taxable, state['tax_table'][filing])
+    else:
+        before = state_bracket_tax(taxable, state.get('brackets', {}).get(filing, []))
     credit = min(before, float((state.get('personal_credit') or {}).get(filing, 0)))
     return {'agi': agi, 'deduction': deduction, 'exemptions': exemptions,
             'federal_tax_deduction': fed_ded, 'taxable': taxable,
