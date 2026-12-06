@@ -1,0 +1,28 @@
+# State tax research log (backlog T8)
+
+A state is shown on the site only when data/states.json carries `source`, `verified`, `tax_year: 2026` and a `sources` list with a verbatim quote for every number. Model: state tax = rates × (federal AGI − state standard deduction − personal exemptions). States whose rules don't fit that model stay hidden until the engine handles them.
+
+## Verified (live once merged)
+| Date | States | Notes |
+|---|---|---|
+| 2026-12-05 | Illinois, North Carolina, Michigan, Pennsylvania | flat rates; IL exemption cutoff modeled; PA forgiveness + local EIT listed as not included |
+| 2026-12-05 | Alaska, Florida, Nevada, New Hampshire, South Dakota, Tennessee, Texas, Washington, Wyoming | no tax on wages in 2026; WA 9.9% tax on income over $1M starts 2028 (SB 6346) — re-check before 2028 |
+| 2026-12-05 | Georgia, Mississippi, Virginia, Oklahoma | GA 4.99% (HB 463, retroactive 2026); MS exemption is per return by status; VA has no HOH amount (single used); OK lower edges rebuilt from official tax table and tested against the $95k schedule |
+| 2026-12-05 | Missouri | brackets 0–4.7% (2026 MO-1040ES), federal standard deduction, federal income tax deduction by AGI tier (RSMo 143.171) on modeled federal tax (no credits), $1,400 HOH exemption from 2025 instructions — re-check when 2026 MO-1040 is out; KC/St. Louis earnings tax not included |
+
+## Researched 2026-12-05 but held (primary sources, gaps noted)
+- **Idaho** — 5.3% flat (Idaho Code 63-3024, legislature.idaho.gov/?p=106273) on income over a zero-rate amount ($2,500 single / $5,000 joint, inflation-adjusted yearly). Uses federal standard deduction (2026 withholding table EPB00744 shows "5.3% of the amount over" $16,100 / $32,200). Held: 2026 zero-rate threshold not found; engine needs "federal std deduction" + threshold support.
+- **Arizona** — 2.5% flat (A.R.S. 43-1011). Std deduction indexed like federal (A.R.S. 43-1041); 2026 amounts not published by ADOR yet (likely $16,100 / $32,200 / $24,150). Charitable add-on up to $1,000/$2,000 from 2026. Held: 2026 deduction unconfirmed.
+- **Colorado** — 4.4% for 2026 (DR 0104EP 2026). Starts from federal TAXABLE income; 2026+ adds back the federal overtime deduction; std-deduction add-back over $300k AGI. Held: engine needs federal-taxable-income starting point + add-backs; TABOR temporary rate cut for 2026 unknown.
+- **Indiana** — 2.95% for 2026 (in.gov/dor rates page), $1,000 exemption per person (DN 01). Held: county income tax (by county) is large and unmodeled; new 2026-only state overtime/tips/car-loan deductions (SEA 243) unmodeled.
+- **Kentucky** — 3.5% for 2026, $3,360 standard deduction (revenue.ky.gov 2026 withholding formula + news release). Held: joint-return treatment unconfirmed (one $3,360 vs. one per spouse on a combined return); local occupational taxes unmodeled.
+- **Massachusetts** — 5.0%; 4% surtax over $1,107,750 for 2026 (Circular M 2026). Exemptions $4,400 / $6,800 HOH / $8,800 joint from DRAFT 2026 Form 1. Held: starting point is MA gross income (401(k) not excluded); payroll-contribution deduction up to $2,000 per person unmodeled; exemption source is a draft.
+
+- **Idaho (update)** — 2025 zero-rate amounts $4,811 single / $9,622 joint & HOH (2025 Form 40 booklet EIN00046). 2026 amounts not published yet; H559 (2026) conformed Idaho to the federal tips/overtime/senior deductions (news source only).
+- **Arizona (update)** — ADOR still publishes only 2025 deduction ($15,750 / $23,625 / $31,500). Re-check after ADOR posts 2026 forms.
+- **Ohio** — 2026: 0% up to $26,050, then $332 + 2.75% over $26,050 (ORC 5747.02(A)(3)(c)); exemptions $2,400 / $2,150 / $1,900 / $0 by MAGI (DRAFT 2026 IT 1040 booklet); $20 exemption credit; joint filing credit up to $650; city + school district income taxes. Held: engine needs a bracket base amount (the $332 jump), MAGI-tiered exemptions and credits; exemptions only in a draft.
+- **Iowa** — 3.8% flat (IDR 2025-10-21 release; Iowa Code 422.5). Starts from federal TAXABLE income; $40/$80 personal credit (rule 701-304.3, 2025); no tax at net income ≤ $9,000 ($13,500 joint/HOH) and 4.3%-over-$13,500 alternate; school district surtax. Held: engine needs taxable-income start + credits + alternate calc.
+- **Louisiana** — 3% flat from 2025 (LDR FAQ). 2026 standard deduction $12,875 / $25,750 per withholding rule R-1210-1-26, but RIB 26-005 says final 2026 amounts "may differ slightly". Held until LDR publishes final.
+
+## Not yet researched
+Alabama, Arkansas, California, Connecticut, Delaware, DC, Hawaii, Kansas, Maine, Maryland, Minnesota, Montana, Nebraska, New Jersey, New Mexico, New York, North Dakota, Oregon, Rhode Island, South Carolina, Utah, Vermont, West Virginia, Wisconsin.

@@ -1,0 +1,186 @@
+"""State tax on state taxable income (backlog T8). Hand-checked values.
+Rates/deductions/exemptions come from data/states.json, which cites the
+state's own revenue department or statute for each number."""
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from taxcalc import calculate, state_income_tax  # noqa: E402
+from app import app, state_is_verified  # noqa: E402
+
+with open('data/states.json') as f:
+    STATES = {s['slug']: s for s in json.load(f)['states']}
+
+client = app.test_client()
+
+
+def test_every_verified_state_cites_sources():
+    for slug, s in STATES.items():
+        if state_is_verified(s):
+            assert s['source'].startswith('https://'), slug
+            assert s.get('tax_year') == 2026, slug
+            assert s.get('sources'), slug
+            for src in s['sources']:
+                assert src['url'].startswith('https://') and src['quote'], slug
+
+
+def test_illinois_exemption_and_cutoff():
+    il = STATES['illinois']
+    # 80,000 - 2,925 = 77,075 x 4.95% = 3,815.21
+    assert calculate(80000, 'single', state=il)['state_tax'] == 3815.21
+    # Joint: two exemptions. 150,000 - 5,850 = 144,150 x 4.95% = 7,135.425
+    assert abs(state_income_tax(150000, 'married', il)['tax'] - 7135.425) < 1e-6
+    # At the limit the exemption is still allowed; above it, none.
+    assert abs(state_income_tax(250000, 'single', il)['tax'] - 247075 * 0.0495) < 1e-6
+    assert abs(state_income_tax(250001, 'single', il)['tax'] - 250001 * 0.0495) < 1e-6
+    assert state_income_tax(600000, 'married', il)['exemptions'] == 0
+
+
+def test_north_carolina_standard_deduction():
+    nc = STATES['north-carolina']
+    # 150,000 - 25,500 = 124,500 x 3.99% = 4,967.55
+    assert calculate(150000, 'married', state=nc)['state_tax'] == 4967.55
+    # 60,000 - 19,125 = 40,875 x 3.99% = 1,630.9125
+    assert abs(state_income_tax(60000, 'hoh', nc)['tax'] - 1630.9125) < 1e-6
+    # Income below the deduction: no tax, never negative.
+    assert state_income_tax(10000, 'single', nc)['tax'] == 0
+
+
+def test_michigan_exemption():
+    mi = STATES['michigan']
+    # 50,000 - 5,900 = 44,100 x 4.25% = 1,874.25
+    assert calculate(50000, 'single', state=mi)['state_tax'] == 1874.25
+    # 150,000 - 11,800 = 138,200 x 4.25% = 5,873.50
+    assert calculate(150000, 'married', state=mi)['state_tax'] == 5873.50
+
+
+def test_pennsylvania_no_deduction():
+    pa = STATES['pennsylvania']
+    # 50,000 x 3.07% = 1,535
+    assert calculate(50000, 'single', state=pa)['state_tax'] == 1535.00
+
+
+def test_state_page_renders_sourced_state_math():
+    html = client.get('/tax-calculator/north-carolina').get_data(as_text=True)
+    # Page example: MFJ 150,000 -> NC 4,967.55; take-home 123,185 - 4,967.55
+    assert '$4,968' in html and '$124,500' in html and '$25,500' in html
+    assert '$118,217' in html
+    assert 'ncleg.gov' in html and 'checked 2026-12-05' in html
+    assert 'North Carolina tax not included' not in html
+
+
+def test_calculate_returns_state_detail_for_verified_state():
+    d = client.post('/calculate', json={'income': 80000, 'filing_status': 'single',
+                                        'state_slug': 'illinois'}).get_json()
+    assert d['state_verified'] is True
+    assert d['state_tax'] == 3815.21
+    assert d['state_detail']['exemptions'] == 2925
+    assert abs(d['take_home'] - (80000 - d['federal_tax'] - d['fica_tax'] - 3815.21)) < 0.01
+
+
+NO_TAX = ('alaska', 'florida', 'nevada', 'new-hampshire', 'south-dakota',
+          'tennessee', 'texas', 'washington', 'wyoming')
+
+
+def test_no_income_tax_states_verified_and_zero():
+    for slug in NO_TAX:
+        s = STATES[slug]
+        assert state_is_verified(s) and s['has_income_tax'] is False, slug
+        assert calculate(90000, 'single', state=s)['state_tax'] == 0
+
+
+def test_no_income_tax_state_page_shows_zero_with_source():
+    html = client.get('/tax-calculator/nevada').get_data(as_text=True)
+    assert 'Nevada has no state income tax on wages' in html
+    assert 'tax.nv.gov' in html
+    assert 'Nevada tax not included' not in html
+    # MFJ 150,000: take-home = 150,000 - 15,340 federal - 11,475 FICA
+    assert '$123,185' in html
+
+
+def test_calculate_no_income_tax_state():
+    d = client.post('/calculate', json={'income': 60000, 'filing_status': 'single',
+                                        'state_slug': 'texas'}).get_json()
+    assert d['state_verified'] is True and d['state_tax'] == 0
+    assert abs(d['take_home'] - (60000 - d['federal_tax'] - d['fica_tax'])) < 0.01
+
+
+def test_georgia_2026_flat_rate():
+    ga = STATES['georgia']
+    # 80,000 - 15,000 = 65,000 x 4.99% = 3,243.50
+    assert calculate(80000, 'single', state=ga)['state_tax'] == 3243.50
+    # 150,000 - 30,000 = 120,000 x 4.99% = 5,988
+    assert calculate(150000, 'married', state=ga)['state_tax'] == 5988.00
+
+
+def test_mississippi_zero_bracket_and_exemption_by_status():
+    ms = STATES['mississippi']
+    # 50,000 - 2,300 - 6,000 = 41,700; (41,700 - 10,000) x 4% = 1,268
+    assert calculate(50000, 'single', state=ms)['state_tax'] == 1268.00
+    # HOH: 50,000 - 3,400 - 8,000 = 38,600; 28,600 x 4% = 1,144
+    assert calculate(50000, 'hoh', state=ms)['state_tax'] == 1144.00
+    # Joint: 150,000 - 4,600 - 12,000 = 133,400; 123,400 x 4% = 4,936
+    assert calculate(150000, 'married', state=ms)['state_tax'] == 4936.00
+    assert state_income_tax(18000, 'single', ms)['tax'] == 0  # 9,700 taxable
+
+
+def test_virginia_brackets():
+    va = STATES['virginia']
+    # 60,000 - 8,750 - 930 = 50,320; 720 + (50,320 - 17,000) x 5.75% = 2,635.90
+    assert calculate(60000, 'single', state=va)['state_tax'] == 2635.90
+    # Joint: 150,000 - 17,500 - 1,860 = 130,640; 720 + 113,640 x 5.75% = 7,254.30
+    assert calculate(150000, 'married', state=va)['state_tax'] == 7254.30
+
+
+def test_oklahoma_matches_official_rate_schedule():
+    ok = STATES['oklahoma']
+    # Official 2026 schedule: $4,060 plus 4.5% over $95,000 (single),
+    # $3,845 plus 4.5% over $95,000 (joint / head of household). Edges are
+    # rebuilt from the tax table, so check them against the schedule.
+    from taxcalc import state_bracket_tax
+    assert abs(state_bracket_tax(95000, ok['brackets']['single']) - 4060.25) < 1e-6
+    assert abs(state_bracket_tax(95000, ok['brackets']['married']) - 3845.50) < 1e-6
+    # Tax table row $4,900-4,950 single = $30 (midpoint 4,925 -> 28.75 + 0.875)
+    assert round(state_bracket_tax(4925, ok['brackets']['single'])) == 30
+    # 60,000 single: 60,000 - 6,350 - 1,000 = 52,650
+    # 28.75 + 80.50 + (52,650 - 7,200) x 4.5% = 2,154.50
+    assert calculate(60000, 'single', state=ok)['state_tax'] == 2154.50
+
+
+def test_graduated_state_page_wording():
+    html = client.get('/tax-calculator/virginia').get_data(as_text=True)
+    assert 'taxed at the 2026 Virginia brackets (top rate 5.75%)' in html
+    html = client.get('/tax-calculator/mississippi').get_data(as_text=True)
+    assert 'personal exemption' in html and '$12,000' in html
+
+
+def test_missouri_federal_tax_deduction_and_brackets():
+    mo = STATES['missouri']
+    from taxcalc import state_bracket_tax, state_federal_tax_deduction
+    # Official 2026 table: "Over $9,436 $263 plus 4.7%" (table rounds to dollars)
+    assert round(state_bracket_tax(9436, mo['brackets']['single'])) == 263
+    rule = mo['federal_tax_deduction']
+    assert state_federal_tax_deduction(25000, 'single', 1000, rule) == 350   # 35%
+    assert state_federal_tax_deduction(25001, 'single', 1000, rule) == 250   # 25%
+    assert state_federal_tax_deduction(125001, 'married', 20000, rule) == 0  # 0%
+    assert state_federal_tax_deduction(20000, 'single', 20000, rule) == 5000  # cap
+    # Single 80,000: federal tax 8,770; 15% = 1,315.50 deduction.
+    # 80,000 - 16,100 - 1,315.50 = 62,584.50 taxable
+    # 262.86 (to 9,436) + 53,148.50 x 4.7% = 2,760.84
+    r = calculate(80000, 'single', state=mo)
+    assert r['federal_income_tax'] == 8770.00
+    assert r['state_detail']['federal_tax_deduction'] == 1315.50
+    assert r['state_tax'] == 2760.84
+    # Head of household gets the $1,400 exemption
+    assert calculate(60000, 'hoh', state=mo)['state_detail']['exemptions'] == 1400
+
+
+def test_missouri_page_shows_federal_tax_deduction():
+    html = client.get('/tax-calculator/missouri').get_data(as_text=True)
+    assert 'deduction for federal income tax paid' in html
+    assert 'Kansas City and St. Louis' in html
+    # MFJ 150,000: AGI over 125,000 -> 0% federal deduction; 117,800 taxable
+    assert '$5,356' in html

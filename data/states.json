@@ -20,7 +20,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 4,
     "description": "Alaska remains one of the most tax-friendly states in 2026 with no state income tax and no state-level sales tax. Residents also benefit from the annual Permanent Fund Dividend, making it a top choice for high earners and retirees.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://www.akleg.gov/pdf/11/Bills/Final/CH%201%20SSSLA%201980.pdf",
+    "source_name": "Alaska Legislature, ch. 1 SSSLA 1980 (AS 43.20.012)",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://www.akleg.gov/pdf/11/Bills/Final/CH%201%20SSSLA%201980.pdf",
+        "quote": "The tax imposed by this chapter does not apply to individuals or to fiduciaries."
+      }
+    ],
+    "not_included": []
   },
   {
     "name": "Arizona",
@@ -43,9 +55,9 @@
     "competitiveness_rank": 34,
     "description": "Arkansas has aggressively reduced its income tax rates for 2026, now featuring a top marginal rate of 3.9%. The state continues to use a graduated system that remains competitive for middle and high-income earners in the region.",
     "brackets": {
-      "single": [[0, 5499, 0.00], [5499, 10899, 0.02], [10899, 15599, 0.03], [15599, 25699, 0.034], [25699, 999999999, 0.039]],
-      "married": [[0, 5499, 0.00], [5499, 10899, 0.02], [10899, 15599, 0.03], [15599, 25699, 0.034], [25699, 999999999, 0.039]],
-      "hoh": [[0, 5499, 0.00], [5499, 10899, 0.02], [10899, 15599, 0.03], [15599, 25699, 0.034], [25699, 999999999, 0.039]]
+      "single": [[0, 5499, 0.0], [5499, 10899, 0.02], [10899, 15599, 0.03], [15599, 25699, 0.034], [25699, 999999999, 0.039]],
+      "married": [[0, 5499, 0.0], [5499, 10899, 0.02], [10899, 15599, 0.03], [15599, 25699, 0.034], [25699, 999999999, 0.039]],
+      "hoh": [[0, 5499, 0.0], [5499, 10899, 0.02], [10899, 15599, 0.03], [15599, 25699, 0.034], [25699, 999999999, 0.039]]
     }
   },
   {
@@ -120,7 +132,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 5,
     "description": "Florida remains one of the premier no-tax destinations in 2026. With no state income tax, estate tax, or inheritance tax, it continues to attract massive migration from high-tax states.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1466",
+    "source_name": "Florida Department of Revenue",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1466",
+        "quote": "Florida does not impose a personal income tax, so there are no filing requirements."
+      }
+    ],
+    "not_included": []
   },
   {
     "name": "Georgia",
@@ -128,14 +152,37 @@
     "has_income_tax": true,
     "top_rate": "4.99%",
     "competitiveness_rank": 18,
-    "description": "Georgia has moved to a flat tax system for 2026, dropping the rate to 4.99% as of January. This change marks a significant shift toward a more competitive, single-rate system intended to spur economic growth.",
+    "description": "Georgia taxes income at a flat 4.99% for 2026, after a $15,000 standard deduction ($30,000 married filing jointly). Source: Georgia Department of Revenue.",
     "brackets": {
       "single": [[0, 999999999, 0.0499]],
       "married": [[0, 999999999, 0.0499]],
       "hoh": [[0, 999999999, 0.0499]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+    "source_name": "Georgia Department of Revenue, 2026 Employer's Tax Guide (June 2026)",
+    "std_deduction": {
+      "single": 15000,
+      "married": 30000,
+      "hoh": 15000
+    },
+    "exemption_per_person": 0,
+    "sources": [
+      {
+        "what": "Rate 4.99% for 2026 (HB 463, retroactive to January 1, 2026)",
+        "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+        "quote": "The income tax rate has been reduced from a flat rate of 5.19% to a flat rate of 4.99%."
+      },
+      {
+        "what": "Standard deduction $15,000 single/head of household, $30,000 joint",
+        "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+        "quote": "$30,000 for taxpayers filing Married Filing Jointly ... $15,000 for Single, Head of Household, and Married Filing Separate"
+      }
+    ],
+    "not_included": ["$5,000 deduction per dependent", "Georgia retirement income exclusion", "Georgia credits"]
   },
-    {
+  {
     "name": "Hawaii",
     "slug": "hawaii",
     "has_income_tax": true,
@@ -167,12 +214,45 @@
     "has_income_tax": true,
     "top_rate": "4.95%",
     "competitiveness_rank": 38,
-    "description": "Illinois continues to use a flat 4.95% income tax rate in 2026, meaning all taxpayers pay the same percentage regardless of income level. While the flat rate is simple, the state's overall tax burden is often cited as high due to property and local taxes.",
+    "description": "Illinois taxes income at a flat 4.95% in 2026. Each filer subtracts a $2,925 personal exemption ($5,850 for a married couple filing jointly), but the exemption is not allowed when income is over $250,000 ($500,000 joint). Sources: Illinois Department of Revenue.",
     "brackets": {
       "single": [[0, 999999999, 0.0495]],
       "married": [[0, 999999999, 0.0495]],
       "hoh": [[0, 999999999, 0.0495]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://tax.illinois.gov/research/publications/bulletins/fy-2026-15.html",
+    "source_name": "Illinois Department of Revenue, Bulletin FY 2026-15",
+    "std_deduction": {
+      "single": 0,
+      "married": 0,
+      "hoh": 0
+    },
+    "exemption_per_person": 2925,
+    "exemption_agi_limit": {
+      "single": 250000,
+      "married": 500000,
+      "hoh": 250000
+    },
+    "sources": [
+      {
+        "what": "Rate 4.95% for 2026",
+        "url": "https://tax.illinois.gov/forms/withholding/currentyear/il-700-t-withholding-guide-tables.html",
+        "quote": "Effective January 1, 2026, Tax Rate 4.95%"
+      },
+      {
+        "what": "Personal exemption $2,925 per person for 2026",
+        "url": "https://tax.illinois.gov/research/publications/bulletins/fy-2026-15.html",
+        "quote": "The personal exemption amount for tax year 2026 will increase to $2,925."
+      },
+      {
+        "what": "No exemption above AGI $250,000 ($500,000 joint)",
+        "url": "https://ilga.gov/legislation/ilcs/documents/003500050K204.htm",
+        "quote": "no taxpayer may claim an exemption ... if the taxpayer's adjusted gross income for the taxable year exceeds (i) $500,000, in the case of spouses filing a joint federal tax return ... (ii) $250,000, in the case of all other taxpayers"
+      }
+    ],
+    "not_included": ["Illinois subtractions such as retirement income and Social Security", "exemptions for dependents", "Illinois credits"]
   },
   {
     "name": "Indiana",
@@ -265,7 +345,7 @@
       "hoh": [[0, 1000, 0.02], [1000, 2000, 0.03], [2000, 3000, 0.04], [3000, 150000, 0.0475], [150000, 175000, 0.05], [175000, 225000, 0.0525], [225000, 300000, 0.055], [300000, 600000, 0.0575], [600000, 1200000, 0.0625], [1200000, 999999999, 0.065]]
     }
   },
-    {
+  {
     "name": "Massachusetts",
     "slug": "massachusetts",
     "has_income_tax": true,
@@ -284,12 +364,35 @@
     "has_income_tax": true,
     "top_rate": "4.25%",
     "competitiveness_rank": 16,
-    "description": "Michigan maintains a simple flat tax of 4.25% for the 2026 tax year. The state also provides a personal exemption ($5,900 for 2026) which is subtracted from adjusted gross income before the flat rate is applied, offering a clear and predictable tax structure.",
+    "description": "Michigan taxes income at a flat 4.25% in 2026. Each filer subtracts a $5,900 personal exemption ($11,800 for a married couple filing jointly). Some cities, such as Detroit, add their own income tax. Source: Michigan Department of Treasury.",
     "brackets": {
       "single": [[0, 999999999, 0.0425]],
       "married": [[0, 999999999, 0.0425]],
       "hoh": [[0, 999999999, 0.0425]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://www.michigan.gov/treasury/reference/taxpayer-notices/2026/04/15/425-income-tax-rate-for-individuals-and-fiduciaries-in-2026-tax-year",
+    "source_name": "Michigan Department of Treasury",
+    "std_deduction": {
+      "single": 0,
+      "married": 0,
+      "hoh": 0
+    },
+    "exemption_per_person": 5900,
+    "sources": [
+      {
+        "what": "Rate 4.25% for 2026",
+        "url": "https://www.michigan.gov/treasury/reference/taxpayer-notices/2026/04/15/425-income-tax-rate-for-individuals-and-fiduciaries-in-2026-tax-year",
+        "quote": "the rate in effect under Section 51 for the 2026 tax year is 4.25%"
+      },
+      {
+        "what": "Personal exemption $5,900 for 2026",
+        "url": "https://www.michigan.gov/taxes/business-taxes/withholding/calendar-year-tax-information",
+        "quote": "Personal Exemption: $5,900"
+      }
+    ],
+    "not_included": ["city income taxes (for example Detroit)", "Michigan subtractions such as retirement income", "exemptions for dependents", "Michigan credits"]
   },
   {
     "name": "Minnesota",
@@ -310,12 +413,44 @@
     "has_income_tax": true,
     "top_rate": "4%",
     "competitiveness_rank": 27,
-    "description": "As of 2026, Mississippi has completed its transition to a flat 4.0% income tax rate. Notably, the state exempts the first $10,000 of income for individuals and $20,000 for married couples, effectively making it one of the lowest-tax states in the Southeast.",
+    "description": "Mississippi taxes 2026 income at 4% after the first $10,000 of taxable income, which is untaxed. Filers subtract a standard deduction and personal exemption ($8,300 single, $16,600 married filing jointly, $11,400 head of family). Source: Mississippi Department of Revenue.",
     "brackets": {
       "single": [[0, 10000, 0.0], [10000, 999999999, 0.04]],
-      "married": [[0, 20000, 0.0], [20000, 999999999, 0.04]],
+      "married": [[0, 10000, 0.0], [10000, 999999999, 0.04]],
       "hoh": [[0, 10000, 0.0], [10000, 999999999, 0.04]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://www.dor.ms.gov/general-information",
+    "source_name": "Mississippi Department of Revenue",
+    "std_deduction": {
+      "single": 2300,
+      "married": 4600,
+      "hoh": 3400
+    },
+    "exemption": {
+      "single": 6000,
+      "married": 12000,
+      "hoh": 8000
+    },
+    "sources": [
+      {
+        "what": "2026: 0% on the first $10,000 of taxable income, 4% above",
+        "url": "https://www.dor.ms.gov/sites/default/files/business/Computer%20Payroll%20Flowchart%20-%20updated%208-13-25.pdf",
+        "quote": "TAX is 4.0% of TI in excess of $10,000 ... 0% of the first $10,000"
+      },
+      {
+        "what": "2026 rate table",
+        "url": "https://www.dor.ms.gov/general-information",
+        "quote": "2026: Excess of $10,000 of Taxable Income is taxed @ 4%"
+      },
+      {
+        "what": "Standard deduction $2,300 / $4,600 / $3,400 and exemption $6,000 / $12,000 / $8,000 (single / joint / head of family)",
+        "url": "https://www.dor.ms.gov/general-information",
+        "quote": "Table values on page: Single $2,300 / $6,000; Married filing jointly $4,600 / $12,000; Head of family $3,400 / $8,000"
+      }
+    ],
+    "not_included": ["$1,500 exemption per dependent", "Mississippi exclusions such as retirement income", "Mississippi credits"]
   },
   {
     "name": "Missouri",
@@ -323,12 +458,83 @@
     "has_income_tax": true,
     "top_rate": "4.7%",
     "competitiveness_rank": 12,
-    "description": "Missouri continues its downward rate trend in 2026 with a top marginal rate of 4.7%. The state uses a simplified graduated system where most taxable income above a small base threshold is taxed at this competitive single rate.",
+    "description": "Missouri taxes 2026 income at 0% to 4.7%; the top rate starts at $9,436 of taxable income. Missouri uses the federal standard deduction and lets filers deduct part of their federal income tax (35% down to 0% as income rises, up to $5,000, or $10,000 joint). Sources: Missouri Department of Revenue and Revised Statutes of Missouri.",
     "brackets": {
-      "single": [[0, 1510, 0.02], [1510, 999999999, 0.047]],
-      "married": [[0, 1510, 0.02], [1510, 999999999, 0.047]],
-      "hoh": [[0, 1510, 0.02], [1510, 999999999, 0.047]]
-    }
+      "single": [[0, 1348, 0.0], [1348, 2696, 0.02], [2696, 4044, 0.025], [4044, 5392, 0.03], [5392, 6740, 0.035], [6740, 8088, 0.04], [8088, 9436, 0.045], [9436, 999999999, 0.047]],
+      "married": [[0, 1348, 0.0], [1348, 2696, 0.02], [2696, 4044, 0.025], [4044, 5392, 0.03], [5392, 6740, 0.035], [6740, 8088, 0.04], [8088, 9436, 0.045], [9436, 999999999, 0.047]],
+      "hoh": [[0, 1348, 0.0], [1348, 2696, 0.02], [2696, 4044, 0.025], [4044, 5392, 0.03], [5392, 6740, 0.035], [6740, 8088, 0.04], [8088, 9436, 0.045], [9436, 999999999, 0.047]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://dor.mo.gov/forms/MO-1040ES_2026.pdf",
+    "source_name": "Missouri Department of Revenue, 2026 MO-1040ES; RSMo 143.131, 143.171",
+    "std_deduction": {
+      "single": 16100,
+      "married": 32200,
+      "hoh": 24150
+    },
+    "exemption": {
+      "single": 0,
+      "married": 0,
+      "hoh": 1400
+    },
+    "exemption_label": "head of household exemption",
+    "federal_tax_deduction": {
+      "tiers": [[25000, 0.35], [50000, 0.25], [100000, 0.15], [125000, 0.05], [null, 0.0]],
+      "cap": {
+        "single": 5000,
+        "married": 10000,
+        "hoh": 5000
+      }
+    },
+    "sources": [
+      {
+        "what": "2026 rate table: 0% to $1,348, then 2% to 4.7% over $9,436",
+        "url": "https://dor.mo.gov/forms/MO-1040ES_2026.pdf",
+        "quote": "$0 to $1,348 $0; Over $1,348 ... 2.0% ... Over $8,088 $202 plus 4.5% ... Over $9,436 $263 plus 4.7% of excess over $9,436"
+      },
+      {
+        "what": "Standard deduction equals the federal amount",
+        "url": "https://www.revisor.mo.gov/main/OneSection.aspx?section=143.131",
+        "quote": "The Missouri standard deduction shall be the allowable federal standard deduction."
+      },
+      {
+        "what": "2026 standard deduction $16,100 / $32,200 / $24,150",
+        "url": "https://dor.mo.gov/forms/MO-1040ES_2026.pdf",
+        "quote": "Single - $16,100 ... Head of household - $24,150 ... Married filing joint ... $32,200"
+      },
+      {
+        "what": "Starts from federal adjusted gross income",
+        "url": "https://dor.mo.gov/faq/taxation/individual/general.html",
+        "quote": "begin your Missouri return with your total federal adjusted gross income"
+      },
+      {
+        "what": "Federal income tax deduction percentage by Missouri AGI: 35% / 25% / 15% / 5% / 0%",
+        "url": "https://revisor.mo.gov/main/PageSelect.aspx?section=143.171",
+        "quote": "Table values (RSMo 143.171.2(1)): $25,000 or less 35%; $25,001 to $50,000 25%; $50,001 to $100,000 15%; $100,001 to $125,000 5%; $125,001 or more 0%"
+      },
+      {
+        "what": "Percentage based on Missouri AGI",
+        "url": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "quote": "This percentage is based on the Missouri Adjusted Gross Income reported on Line 6."
+      },
+      {
+        "what": "Cap $5,000 ($10,000 joint)",
+        "url": "https://dor.mo.gov/forms/MO-1040%20Print%20Only_2025.pdf",
+        "quote": "not to exceed $5,000 for an individual or $10,000 for combined filers"
+      },
+      {
+        "what": "No personal exemption while the federal exemption amount is zero",
+        "url": "https://revisor.mo.gov/main/OneSection.aspx?section=143.151",
+        "quote": "provided that the exemption amount as defined under 26 U.S.C. Section 151 is not zero"
+      },
+      {
+        "what": "Head of household exemption $1,400 (2025 instructions, line 15; 2026 forms not yet published)",
+        "url": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "quote": "Additional Exemption for Head of Household and Qualifying Widow(er)"
+      }
+    ],
+    "not_included": ["Kansas City and St. Louis city earnings taxes (collected by the cities, not the state)", "Missouri subtractions such as Social Security and retirement income", "Missouri credits"]
   },
   {
     "name": "Montana",
@@ -363,7 +569,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 20,
     "description": "Nevada continues to have no state income tax on wages or salaries in 2026. This constitutional prohibition remains a cornerstone of the state's tax policy, making it a primary destination for West Coast relocations.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://tax.nv.gov/about-nevada-department-of-taxation/income-tax-in-nevada",
+    "source_name": "Nevada Department of Taxation",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://tax.nv.gov/about-nevada-department-of-taxation/income-tax-in-nevada",
+        "quote": "The State of Nevada does not impose a state income tax on individuals"
+      }
+    ],
+    "not_included": []
   },
   {
     "name": "New Hampshire",
@@ -372,7 +590,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 3,
     "description": "Major Update for 2026: New Hampshire has officially repealed its tax on interest and dividends as of January 1, 2025. This means for the 2026 tax season, New Hampshire has no state-level tax on any form of individual income, including wages and investments.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://revenue.nh.gov/taxes-glance/interest-dividends-tax",
+    "source_name": "New Hampshire Department of Revenue Administration",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://revenue.nh.gov/taxes-glance/interest-dividends-tax",
+        "quote": "The State of New Hampshire does not have an income tax on an individual's reported W-2 wages."
+      }
+    ],
+    "not_included": ["Interest and Dividends Tax repealed for periods after December 31, 2024 (same page)"]
   },
   {
     "name": "New Jersey",
@@ -387,7 +617,7 @@
       "hoh": [[0, 20000, 0.014], [20000, 50000, 0.0175], [50000, 70000, 0.0245], [70000, 80000, 0.035], [80000, 150000, 0.05525], [150000, 500000, 0.0637], [500000, 1000000, 0.0897], [1000000, 999999999, 0.1075]]
     }
   },
-    {
+  {
     "name": "New Mexico",
     "slug": "new-mexico",
     "has_income_tax": true,
@@ -419,12 +649,40 @@
     "has_income_tax": true,
     "top_rate": "3.99%",
     "competitiveness_rank": 13,
-    "description": "For the 2026 tax year, North Carolina has reduced its flat individual income tax rate to 3.99%. This competitive rate applies to all taxable income, simplifying the code while maintaining a high standard deduction for all residents.",
+    "description": "North Carolina taxes income at a flat 3.99% in 2026. The state standard deduction is $12,750 single, $19,125 head of household and $25,500 married filing jointly. Sources: N.C. General Statutes and NC Department of Revenue.",
     "brackets": {
       "single": [[0, 999999999, 0.0399]],
       "married": [[0, 999999999, 0.0399]],
       "hoh": [[0, 999999999, 0.0399]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://ncdor.gov/taxes-forms/individual-income-tax/estimated-income-tax/2026-individual-income-tax-estimator-worksheet",
+    "source_name": "NC Department of Revenue, 2026 estimator worksheet; N.C. Gen. Stat. 105-153.5, 105-153.7",
+    "std_deduction": {
+      "single": 12750,
+      "married": 25500,
+      "hoh": 19125
+    },
+    "exemption_per_person": 0,
+    "sources": [
+      {
+        "what": "Rate 3.99% after 2025",
+        "url": "https://NCleg.net/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.7.pdf",
+        "quote": "After 2025 3.99%"
+      },
+      {
+        "what": "Rate used on the 2026 worksheet",
+        "url": "https://ncdor.gov/taxes-forms/individual-income-tax/estimated-income-tax/2026-individual-income-tax-estimator-worksheet",
+        "quote": "Multiply Line 7 by 0.0399."
+      },
+      {
+        "what": "Standard deduction $12,750 / $25,500 / $19,125 (fixed in statute, not indexed)",
+        "url": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_105/GS_105-153.5.html",
+        "quote": "Married, filing jointly/surviving spouse $25,500 / Head of Household 19,125 / Single 12,750"
+      }
+    ],
+    "not_included": ["North Carolina deductions such as Social Security and some retirement income", "child deduction", "itemized deductions"]
   },
   {
     "name": "North Dakota",
@@ -456,14 +714,52 @@
     "name": "Oklahoma",
     "slug": "oklahoma",
     "has_income_tax": true,
-    "top_rate": "4.75%",
+    "top_rate": "4.5%",
     "competitiveness_rank": 19,
-    "description": "Oklahoma utilizes a six-tier progressive tax system in 2026. Rates range from 0.25% to a top rate of 4.75%. The state recently increased its standard deduction limits, which align with federal levels, to provide relief to lower-income households.",
+    "description": "Oklahoma taxes 2026 income at 0% to 4.5%; the 4.5% rate starts at $7,200 of taxable income ($14,400 married filing jointly or head of household). Filers subtract a standard deduction ($6,350 single, $12,700 joint, $9,350 head of household) and $1,000 per person. Source: Oklahoma Tax Commission.",
     "brackets": {
-      "single": [[0, 1000, 0.0025], [1000, 2500, 0.0075], [2500, 3750, 0.0175], [3750, 4900, 0.0275], [4900, 7200, 0.0375], [7200, 999999999, 0.0475]],
-      "married": [[0, 2000, 0.0025], [2000, 5000, 0.0075], [5000, 7500, 0.0175], [7500, 9800, 0.0275], [9800, 14400, 0.0375], [14400, 999999999, 0.0475]],
-      "hoh": [[0, 2000, 0.0025], [2000, 5000, 0.0075], [5000, 7500, 0.0175], [7500, 9800, 0.0275], [9800, 14400, 0.0375], [14400, 999999999, 0.0475]]
-    }
+      "single": [[0, 3750, 0.0], [3750, 4900, 0.025], [4900, 7200, 0.035], [7200, 999999999, 0.045]],
+      "married": [[0, 7500, 0.0], [7500, 9800, 0.025], [9800, 14400, 0.035], [14400, 999999999, 0.045]],
+      "hoh": [[0, 7500, 0.0], [7500, 9800, 0.025], [9800, 14400, 0.035], [14400, 999999999, 0.045]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+    "source_name": "Oklahoma Tax Commission, 2026 Form 511 instructions",
+    "std_deduction": {
+      "single": 6350,
+      "married": 12700,
+      "hoh": 9350
+    },
+    "exemption_per_person": 1000,
+    "sources": [
+      {
+        "what": "Top rate 4.5% for 2026",
+        "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+        "quote": "The top individual income tax rate decreased to 4.5%."
+      },
+      {
+        "what": "Rate schedule above $95,000; head of household uses the joint column",
+        "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+        "quote": "$4,060 plus 0.045 over $95,000 (single) ... $3,845 plus 0.045 over $95,000 (Married filing joint or head of household)"
+      },
+      {
+        "what": "Lower bracket edges ($3,750 / $4,900 / $7,200 single, doubled for joint) reproduce the official 2026 tax table rows",
+        "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+        "quote": "Tax table rows (single): $3,750-3,800 = $1; $4,900-4,950 = $30"
+      },
+      {
+        "what": "Standard deduction $6,350 / $12,700 / $9,350",
+        "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+        "quote": "Standard deduction table: single $6,350; married filing jointly $12,700; head of household $9,350"
+      },
+      {
+        "what": "Personal exemption $1,000 each",
+        "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+        "quote": "$1,000 for each exemption claimed"
+      }
+    ],
+    "not_included": ["exemptions for dependents and the extra exemption at age 65", "Oklahoma credits such as the sales tax relief credit and state earned income credit", "Oklahoma subtractions such as retirement income"]
   },
   {
     "name": "Oregon",
@@ -484,14 +780,42 @@
     "has_income_tax": true,
     "top_rate": "3.07%",
     "competitiveness_rank": 36,
-    "description": "Pennsylvania maintains a low flat income tax rate of 3.07% for the 2026 tax year. While the state rate is among the lowest in the nation, residents should be aware that many local municipalities and school districts levy their own earned income taxes.",
+    "description": "Pennsylvania taxes income at a flat 3.07% with no standard deduction or personal exemption. Most towns and school districts add a local earned income tax. Low-income households can get some or all of the state tax forgiven. Source: Pennsylvania Department of Revenue.",
     "brackets": {
       "single": [[0, 999999999, 0.0307]],
       "married": [[0, 999999999, 0.0307]],
       "hoh": [[0, 999999999, 0.0307]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax.html",
+    "source_name": "Pennsylvania Department of Revenue",
+    "std_deduction": {
+      "single": 0,
+      "married": 0,
+      "hoh": 0
+    },
+    "exemption_per_person": 0,
+    "sources": [
+      {
+        "what": "Rate 3.07% (set in statute, unchanged since 2004)",
+        "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax.html",
+        "quote": "is levied at the rate of 3.07 percent"
+      },
+      {
+        "what": "No standard deduction or personal exemption",
+        "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax.html",
+        "quote": "does not provide for a standard deduction or personal exemption"
+      },
+      {
+        "what": "Tax Forgiveness for low incomes (not modeled)",
+        "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax/tax-forgiveness.html",
+        "quote": "If your Eligibility Income ... does not exceed: $6,500 / $13,000"
+      }
+    ],
+    "not_included": ["local earned income tax (often 1% or more; Philadelphia is higher)", "Tax Forgiveness, which cancels some or all of the tax for low incomes (eligibility starts at $6,500 single / $13,000 married, higher with children)", "Pennsylvania taxes 401(k) contributions from pay, so taxable wages can be higher than federal"]
   },
-    {
+  {
     "name": "Rhode Island",
     "slug": "rhode-island",
     "has_income_tax": true,
@@ -524,7 +848,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 2,
     "description": "South Dakota remains one of the few states with no personal income tax in 2026. This applies to wages, salaries, capital gains, and investment income, making it one of the most tax-friendly environments in the United States.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://dor.sd.gov/individuals/taxes/",
+    "source_name": "South Dakota Department of Revenue",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://dor.sd.gov/individuals/taxes/",
+        "quote": "South Dakota is one of seven states that does not impose a state income tax."
+      }
+    ],
+    "not_included": []
   },
   {
     "name": "Tennessee",
@@ -533,7 +869,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 8,
     "description": "Tennessee has no state income tax on work income, salaries, or wages in 2026. Following the full repeal of the Hall Income Tax, interest and dividends also remain completely untaxed at the state level.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://revenue.support.tn.gov/hc/en-us/articles/360057595051-GEN-34-Income-Tax-Withholding",
+    "source_name": "Tennessee Department of Revenue",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://revenue.support.tn.gov/hc/en-us/articles/360057595051-GEN-34-Income-Tax-Withholding",
+        "quote": "Tennessee has no state income tax on earned income and therefore has no withholding requirements."
+      }
+    ],
+    "not_included": ["Hall income tax on investment income repealed from 2021 (tn.gov/revenue/taxes/hall-income-tax.html)"]
   },
   {
     "name": "Texas",
@@ -542,7 +890,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 7,
     "description": "Texas maintains its long-standing constitutional prohibition on personal income tax through 2026. The state's tax-free status on individual earnings continues to be a primary driver for corporate and residential relocation.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://tcss.legis.texas.gov/resources/CN/pdf/CN.8.pdf",
+    "source_name": "Texas Constitution Art. 8, Sec. 24-a",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://tcss.legis.texas.gov/resources/CN/pdf/CN.8.pdf",
+        "quote": "The legislature may not impose a tax on the net incomes of individuals"
+      }
+    ],
+    "not_included": []
   },
   {
     "name": "Utah",
@@ -574,14 +934,47 @@
     "name": "Virginia",
     "slug": "virginia",
     "has_income_tax": true,
-    "top_rate": "7.75%",
+    "top_rate": "5.75%",
     "competitiveness_rank": 30,
-    "description": "Significant 2026 Update: Virginia has introduced a new top tax bracket of 7.75% for income exceeding $1 million. Additionally, the state has increased its standard deduction to $10,000 for singles and $20,000 for married couples for the 2026 tax year.",
+    "description": "Virginia taxes income at 2% to 5.75%, with the top rate starting at $17,000 of taxable income. For 2026 filers subtract an $8,750 standard deduction ($17,500 married filing jointly) and a $930 personal exemption per person. Source: Virginia Department of Taxation.",
     "brackets": {
-      "single": [[0, 3000, 0.02], [3000, 5000, 0.03], [5000, 17000, 0.05], [17000, 1000000, 0.0575], [1000000, 999999999, 0.0775]],
-      "married": [[0, 3000, 0.02], [3000, 5000, 0.03], [5000, 17000, 0.05], [17000, 1000000, 0.0575], [1000000, 999999999, 0.0775]],
-      "hoh": [[0, 3000, 0.02], [3000, 5000, 0.03], [5000, 17000, 0.05], [17000, 1000000, 0.0575], [1000000, 999999999, 0.0775]]
-    }
+      "single": [[0, 3000, 0.02], [3000, 5000, 0.03], [5000, 17000, 0.05], [17000, 999999999, 0.0575]],
+      "married": [[0, 3000, 0.02], [3000, 5000, 0.03], [5000, 17000, 0.05], [17000, 999999999, 0.0575]],
+      "hoh": [[0, 3000, 0.02], [3000, 5000, 0.03], [5000, 17000, 0.05], [17000, 999999999, 0.0575]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://tax.virginia.gov/deductions",
+    "source_name": "Virginia Department of Taxation",
+    "std_deduction": {
+      "single": 8750,
+      "married": 17500,
+      "hoh": 8750
+    },
+    "exemption_per_person": 930,
+    "sources": [
+      {
+        "what": "Rates 2% / 3% / 5% / 5.75% (edges $3,000 / $5,000 / $17,000)",
+        "url": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/employer-withholding-instructions.pdf",
+        "quote": "Not over $3,000 2% ... $3,000 $5,000 $60 + (3% of excess over $3,000) ... $5,000 $17,000 $120 + (5% ...) ... $17,000 $720 + (5.75% of excess over $17,000)"
+      },
+      {
+        "what": "Standard deduction $8,750 single / $17,500 joint (Virginia has no separate head-of-household amount)",
+        "url": "https://tax.virginia.gov/deductions",
+        "quote": "Single $8,750 ... Married filing jointly $17,500"
+      },
+      {
+        "what": "Higher deduction runs through 2026; next increase starts 2027",
+        "url": "https://www.tax.virginia.gov/sites/default/files/inline-files/2026-legislative-summary.pdf",
+        "quote": "effective for taxable years beginning on and after January 1, 2027"
+      },
+      {
+        "what": "Personal exemption $930 per person",
+        "url": "https://www.tax.virginia.gov/exemptions",
+        "quote": "Virginia allows an exemption of $930 for each"
+      }
+    ],
+    "not_included": ["exemptions for dependents and the extra exemption at age 65", "Virginia age deduction and other subtractions", "low-income credit and spouse tax adjustment"]
   },
   {
     "name": "Washington",
@@ -590,7 +983,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 45,
     "description": "Washington has no personal income tax on wages in 2026. However, the state maintains a 7% capital gains tax on long-term assets exceeding $250,000. There are ongoing legislative discussions regarding a 9.9% 'Millionaire's Tax' on high earners.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://dor.wa.gov/taxes-rates/income-tax",
+    "source_name": "Washington Department of Revenue",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://dor.wa.gov/taxes-rates/income-tax",
+        "quote": "Washington does not currently have an individual income tax."
+      }
+    ],
+    "not_included": ["capital gains excise tax on long-term gains (dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax)", "a 9.9% tax on income over $1 million (SB 6346) starts January 1, 2028, so it does not apply to 2026"]
   },
   {
     "name": "West Virginia",
@@ -625,7 +1030,19 @@
     "top_rate": "0%",
     "competitiveness_rank": 1,
     "description": "Wyoming ranks #1 on the 2026 State Tax Competitiveness Index. It has no individual or corporate income tax, no estate tax, and maintains a very low effective property tax rate of 0.55%, making it the most tax-friendly state in the country.",
-    "brackets": {}
+    "brackets": {},
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://wyoleg.gov/InterimCommittee/2025/03-202506032-01WyomingtaxstructureratesandcollectionsJune32025.pdf",
+    "source_name": "Wyoming Legislative Service Office, tax structure report (June 3, 2025)",
+    "sources": [
+      {
+        "what": "No state income tax on wages",
+        "url": "https://wyoleg.gov/InterimCommittee/2025/03-202506032-01WyomingtaxstructureratesandcollectionsJune32025.pdf",
+        "quote": "Individual Income Tax 0% (Note Art. 15, Sec. 18) $0"
+      }
+    ],
+    "not_included": []
   }
   ]
 }

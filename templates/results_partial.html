@@ -24,7 +24,20 @@
 
 <p class="small text-light" id="example_math">How the example works: {{ usd(ex.income) }} − {{ usd(ex.standard_deduction) }} standard deduction = {{ usd(ex.taxable_income) }} taxable income, taxed at the 2026 federal brackets = {{ usd(ex.federal_income_tax) }}. FICA is 7.65% of wages = {{ usd(ex.payroll.total) }}. Sources: <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>, <a href="{{ rules.fica.source }}" rel="nofollow">{{ rules.fica.source_name }}</a>.</p>
 
-<p class="small text-light text-center" id="calc_note">2026 federal rules: standard deduction, FICA/self-employment tax per IRS Rev. Proc. 2025-32 and SSA. State tax is estimated on federal AGI before state deductions and credits.</p>
+{% if state_verified %}
+{% set sd = ex.state_detail %}
+<div class="small text-light mb-3" id="state_block">
+{% if state.has_income_tax %}
+<p class="mb-1" id="state_math">How the {{ state.name }} tax works: <span id="sm_agi">{{ usd(sd.agi) }}</span> income{% if state.std_deduction and state.std_deduction.values()|max > 0 %} − <span id="sm_ded">{{ usd(sd.deduction) }}</span> {{ state.name }} standard deduction{% endif %}{% if state.exemption_per_person or state.exemption %} − <span id="sm_ex">{{ usd(sd.exemptions) }}</span> {{ state.exemption_label or "personal exemption" }}{% if state.exemption_agi_limit %} (not allowed over {{ usd(state.exemption_agi_limit.single) }} income, {{ usd(state.exemption_agi_limit.married) }} joint){% endif %}{% endif %}{% if state.federal_tax_deduction %} − <span id="sm_fed">{{ usd(sd.federal_tax_deduction) }}</span> deduction for federal income tax paid{% endif %} = <span id="sm_taxable">{{ usd(sd.taxable) }}</span> taxable{% if state.brackets.single|length > 1 %}, taxed at the 2026 {{ state.name }} brackets (top rate {{ state.top_rate }}){% else %} × {{ state.top_rate }}{% endif %} = <span id="sm_tax">{{ usd(sd.tax) }}</span>.</p>
+{% else %}
+<p class="mb-1" id="state_math">{{ state.name }} has no state income tax on wages, so the state tax is $0.</p>
+{% endif %}
+{% if state.not_included %}<p class="mb-1">Not included: {{ state.not_included|join('; ') }}.</p>{% endif %}
+<p class="mb-0">{{ state.name }} sources (checked {{ state.verified }}): {% for s in state.sources %}<a href="{{ s.url }}" rel="nofollow">{{ s.what }}</a>{% if not loop.last %}; {% endif %}{% endfor %}.</p>
+</div>
+{% endif %}
+
+<p class="small text-light text-center" id="calc_note">2026 federal rules: standard deduction, FICA/self-employment tax per IRS Rev. Proc. 2025-32 and SSA. {% if state_verified %}{% if state.has_income_tax %}{{ state.name }} tax is figured on federal adjusted gross income minus the state's own standard deduction and personal exemptions; state credits and local taxes are not included.{% endif %}{% else %}{{ state.name }} tax is not included until its 2026 rates are checked against the state's own tax website.{% endif %}</p>
 
 <div class="mb-5">
     <canvas id="taxPieChart" height="220"></canvas>
