@@ -184,3 +184,96 @@ def test_missouri_page_shows_federal_tax_deduction():
     assert 'Kansas City and St. Louis' in html
     # MFJ 150,000: AGI over 125,000 -> 0% federal deduction; 117,800 taxable
     assert '$5,356' in html
+
+
+def test_california_brackets_credit_and_surtax():
+    ca = STATES['california']
+    from taxcalc import state_bracket_tax
+    # FTB 2026 schedule X: "75,197 | 384,109 | 3,310.88 + 9.30% ..."
+    assert round(state_bracket_tax(75197, ca['brackets']['single']), 2) == 3310.88
+    # Schedule Y top row base 149,350.54 (the extra 1% over $1M is on top of it)
+    top = state_bracket_tax(1536426, ca['brackets']['married']) - 536426 * 0.01
+    assert round(top, 2) == 149350.54
+    # Single 80,000: 80,000 - 5,900 = 74,100 taxable
+    # 2,054.96 (to 59,498) + 14,602 x 8% = 3,223.12; - 158 credit = 3,065.12
+    r = calculate(80000, 'single', state=ca)
+    assert r['state_detail']['tax_before_credits'] == 3223.12
+    assert r['state_detail']['credits'] == 158
+    assert r['state_tax'] == 3065.12
+    # Joint credit is $316 total
+    assert calculate(150000, 'married', state=ca)['state_detail']['credits'] == 316
+    # Credit never makes tax negative: 15,000 - 5,900 = 9,100 x 1% = 91 < 158
+    assert calculate(15000, 'single', state=ca)['state_tax'] == 0
+
+
+def test_minnesota_brackets_and_deduction_phaseout():
+    mn = STATES['minnesota']
+    from taxcalc import state_std_deduction
+    # Full deduction at or below $244,400
+    assert state_std_deduction(244400, 'single', mn) == 15300
+    # 300,000: cut 3% x 55,600 = 1,668 -> 13,632
+    assert state_std_deduction(300000, 'single', mn) == 13632
+    # 500,000 joint: 3% x 93,400 + 10% x 162,200 = 19,022; cap 80% x 30,600 = 24,480
+    assert state_std_deduction(500000, 'married', mn) == 30600 - 19022
+    # Very high income: capped at an 80% cut
+    assert state_std_deduction(2000000, 'married', mn) == 30600 * 0.2
+    # Single 80,000: 64,700 taxable; 1,782.085 + 31,390 x 6.8% = 3,916.605
+    assert calculate(80000, 'single', state=mn)['state_tax'] == 3916.61
+    # M1 schedule: "33,310 109,430 1,782.09 + 6.80%"
+    assert round(calculate(48610, 'single', state=mn)['state_tax'], 2) == 1782.09
+
+
+def test_california_page_shows_credit_math():
+    html = client.get('/tax-calculator/california').get_data(as_text=True)
+    assert 'personal exemption credit' in html and 'ftb.ca.gov' in html
+    assert 'California tax not included' not in html
+    # MFJ 150,000 page example: 138,200 taxable -> 5,646.24 - 316 = 5,330.24
+    assert '$5,330' in html and '$316' in html
+
+
+def test_minnesota_page_shows_phaseout_label():
+    html = client.get('/tax-calculator/minnesota').get_data(as_text=True)
+    assert 'smaller at higher incomes' in html and 'revenue.state.mn.us' in html
+    assert '$7,413' in html  # MFJ 150,000: 119,400 taxable
+
+
+def test_new_jersey_official_table_and_exemption():
+    nj = STATES['new-jersey']
+    from taxcalc import state_table_tax
+    # Printed Table B rows use 1,154.50 / 2,775.00, so 75,000 joint -> 1,470.50
+    assert state_table_tax(75000, nj['tax_table']['married']) == 75000 * 0.035 - 1154.5
+    # Single 80,000: 80,000 - 1,000 = 79,000 x 6.37% - 2,126.25 = 2,906.05
+    r = calculate(80000, 'single', state=nj)
+    assert r['state_detail']['exemptions'] == 1000 and r['state_detail']['deduction'] == 0
+    assert r['state_tax'] == 2906.05
+    # Joint 150,000: 148,000 x 5.525% - 2,775 = 5,402
+    assert calculate(150000, 'married', state=nj)['state_tax'] == 5402.00
+
+
+def test_south_carolina_2026_deduction_and_rates():
+    sc = STATES['south-carolina']
+    from taxcalc import state_std_deduction
+    assert state_std_deduction(40000, 'single', sc) == 15000
+    # 15,000 x (1 - 10,000/55,000) = 12,272.73 -> rounded down to 12,270
+    assert state_std_deduction(50000, 'single', sc) == 12270
+    # 15,000 x (1 - 22,000/55,000) = 9,000 exactly (no float slip to 8,990)
+    assert state_std_deduction(62000, 'single', sc) == 9000
+    assert state_std_deduction(95000, 'single', sc) == 0
+    assert state_std_deduction(60000, 'hoh', sc) == 22500
+    assert state_std_deduction(190000, 'married', sc) == 0
+    # Single 50,000: 37,730 x 5.21% - 966 = 999.73
+    assert calculate(50000, 'single', state=sc)['state_tax'] == 999.73
+    # Joint 150,000: 30,000 x (1 - 70,000/110,000) = 10,909.09 -> 10,900;
+    # 139,100 x 5.21% - 966 = 6,281.11
+    assert calculate(150000, 'married', state=sc)['state_tax'] == 6281.11
+    # Under $30,000 taxable: 1.99%
+    assert calculate(30000, 'single', state=sc)['state_tax'] == 298.50
+
+
+def test_south_carolina_and_new_jersey_pages():
+    html = client.get('/tax-calculator/south-carolina').get_data(as_text=True)
+    assert 'South Carolina income adjusted deduction' in html and 'dor.sc.gov' in html
+    assert '$6,281' in html
+    html = client.get('/tax-calculator/new-jersey').get_data(as_text=True)
+    assert 'personal exemption' in html and '$5,402' in html
+    assert 'New Jersey tax not included' not in html

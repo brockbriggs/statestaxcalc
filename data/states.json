@@ -66,12 +66,61 @@
     "has_income_tax": true,
     "top_rate": "13.3%",
     "competitiveness_rank": 48,
-    "description": "California maintains a highly progressive tax structure in 2026. While it offers a substantial standard deduction, high earners face a top rate of 13.3%, which increases to 14.3% for income over $1 million due to the mental health surcharge.",
+    "description": "California taxes income at 1% to 12.3%, plus an extra 1% on taxable income over $1 million (13.3% top). For 2026, subtract a $5,900 standard deduction ($11,800 joint or head of household), then take a $158 personal exemption credit ($316 joint) off the tax. Source: California Franchise Tax Board.",
     "brackets": {
-      "single": [[0, 10756, 0.01], [10756, 25499, 0.02], [25499, 40245, 0.04], [40245, 55866, 0.06], [55866, 70606, 0.093], [70606, 360659, 0.103], [360659, 432787, 0.113], [432787, 721314, 0.123], [721314, 1000000, 0.133], [1000000, 999999999, 0.143]],
-      "married": [[0, 21512, 0.01], [21512, 50998, 0.02], [50998, 80490, 0.04], [80490, 111732, 0.06], [111732, 141212, 0.093], [141212, 721318, 0.103], [721318, 865574, 0.113], [865574, 1000000, 0.123], [1000000, 1442628, 0.133], [1442628, 999999999, 0.143]],
-      "hoh": [[0, 21527, 0.01], [21527, 51000, 0.02], [51000, 65744, 0.04], [65744, 81363, 0.06], [81363, 96102, 0.093], [96102, 490494, 0.103], [490494, 588592, 0.113], [588592, 980985, 0.123], [980985, 1000000, 0.133], [1000000, 999999999, 0.143]]
-    }
+      "single": [[0, 11456, 0.01], [11456, 27157, 0.02], [27157, 42861, 0.04], [42861, 59498, 0.06], [59498, 75197, 0.08], [75197, 384109, 0.093], [384109, 460927, 0.103], [460927, 768213, 0.113], [768213, 1000000, 0.123], [1000000, 999999999, 0.133]],
+      "married": [[0, 22912, 0.01], [22912, 54314, 0.02], [54314, 85722, 0.04], [85722, 118996, 0.06], [118996, 150394, 0.08], [150394, 768218, 0.093], [768218, 921854, 0.103], [921854, 1000000, 0.113], [1000000, 1536426, 0.123], [1536426, 999999999, 0.133]],
+      "hoh": [[0, 22927, 0.01], [22927, 54316, 0.02], [54316, 70018, 0.04], [70018, 86654, 0.06], [86654, 102356, 0.08], [102356, 522385, 0.093], [522385, 626864, 0.103], [626864, 1000000, 0.113], [1000000, 1044771, 0.123], [1044771, 999999999, 0.133]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+    "source_name": "California Franchise Tax Board",
+    "std_deduction": {
+      "single": 5900,
+      "married": 11800,
+      "hoh": 11800
+    },
+    "personal_credit": {
+      "single": 158,
+      "married": 316,
+      "hoh": 158
+    },
+    "personal_credit_label": "personal exemption credit",
+    "sources": [
+      {
+        "what": "2026 rate schedules X (single), Y (joint), Z (head of household): 1% to 12.3%",
+        "url": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+        "quote": "75,197 | 384,109 | 3,310.88 + 9.30% of the amount over 75,197 ... 1,536,426 | & OVER | 149,350.54 + 12.30% of the amount over 1,536,426"
+      },
+      {
+        "what": "2026 standard deduction $5,900 single / $11,800 joint or head of household",
+        "url": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+        "quote": "Single or married filing separately | $5,900 ... Joint, surviving spouse, or head of household | $11,800"
+      },
+      {
+        "what": "2026 personal exemption credit $158 / $316 joint",
+        "url": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+        "quote": "Single, separate, and head of household | $158 ... Joint filers or surviving spouses (personal and senior) | $316"
+      },
+      {
+        "what": "Extra 1% (Behavioral Health Services Tax) on taxable income over $1,000,000, same for all filers",
+        "url": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html",
+        "quote": "If your taxable income is more than $1,000,000, compute the Behavioral Health Services Tax"
+      },
+      {
+        "what": "California starts from federal adjusted gross income",
+        "url": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html",
+        "quote": "Federal Adjusted Gross Income (AGI) from federal Form 1040 or 1040-SR, line 11b."
+      }
+    ],
+    "not_included": [
+      "itemized deductions (in California they are often larger than the standard deduction)",
+      "the exemption credit shrinks at very high incomes (2025: above $252,203 single, $504,411 joint; 2026 levels come out in late December), so above those incomes this estimate may be up to $158 ($316 joint) low",
+      "dependent credits, renter's credit and the California earned income credit",
+      "below $100,000 of taxable income the official California tax table can differ from the rate schedule by a few dollars",
+      "State Disability Insurance (SDI), a payroll deduction rather than income tax"
+    ]
   },
   {
     "name": "Colorado",
@@ -400,12 +449,73 @@
     "has_income_tax": true,
     "top_rate": "9.85%",
     "competitiveness_rank": 44,
-    "description": "Minnesota continues to employ one of the nation's most progressive tax systems in 2026, with four brackets and a top rate of 9.85%. For 2026, the state has adjusted bracket thresholds upward to account for inflation, providing minor relief to taxpayers.",
+    "description": "Minnesota taxes income at 5.35% to 9.85% in four brackets. For 2026, subtract a $15,300 standard deduction ($30,600 joint, $23,000 head of household); it shrinks once income passes $244,400. Minnesota has no personal exemption for you or your spouse. Source: Minnesota Department of Revenue.",
     "brackets": {
       "single": [[0, 33310, 0.0535], [33310, 109430, 0.068], [109430, 203150, 0.0785], [203150, 999999999, 0.0985]],
       "married": [[0, 48700, 0.0535], [48700, 193480, 0.068], [193480, 337930, 0.0785], [337930, 999999999, 0.0985]],
       "hoh": [[0, 41010, 0.0535], [41010, 164800, 0.068], [164800, 270060, 0.0785], [270060, 999999999, 0.0985]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://www.revenue.state.mn.us/mndor-pp/21641",
+    "source_name": "Minnesota Department of Revenue",
+    "std_deduction": {
+      "single": 15300,
+      "married": 30600,
+      "hoh": 23000
+    },
+    "std_deduction_phaseout": {
+      "tiers": {
+        "single": [[244400, 337800, 0.03], [337800, null, 0.1]],
+        "married": [[244400, 337800, 0.03], [337800, null, 0.1]],
+        "hoh": [[244400, 337800, 0.03], [337800, null, 0.1]]
+      },
+      "max_reduction_pct": 0.8
+    },
+    "sources": [
+      {
+        "what": "2026 brackets 5.35% / 6.80% / 7.85% / 9.85% (single edges $33,310 / $109,430 / $203,150)",
+        "url": "https://www.revenue.state.mn.us/mndor-pp/21641",
+        "quote": "up to $33,310 ... $33,311 - $109,430 ... $109,431 - $203,150 ... $203,151 and over"
+      },
+      {
+        "what": "2026 joint edges $48,700 / $193,480 / $337,930; head of household $41,010 / $164,800 / $270,060",
+        "url": "https://www.revenue.state.mn.us/mndor-pp/21641",
+        "quote": "up to $48,700 ... $48,701 - $193,480 ... $193,481 - $337,930 ... $337,931 and over"
+      },
+      {
+        "what": "2026 rate schedule check",
+        "url": "https://www.revenue.state.mn.us/sites/default/files/2026-11/m1-inst-26_2.pdf",
+        "quote": "33,310 109,430 1,782.09 + 6.80% 33,310"
+      },
+      {
+        "what": "2026 standard deduction $15,300 single / $30,600 joint / $23,000 head of household",
+        "url": "https://www.revenue.state.mn.us/mndor-pp/21641",
+        "quote": "Married filing joint ... $30,600 ... Single ... $15,300 ... Head of household ... $23,000"
+      },
+      {
+        "what": "Standard deduction cut: 3% of income over $244,400 (up to $337,800) plus 10% over $337,800, at most 80%",
+        "url": "https://www.revenue.state.mn.us/sites/default/files/2026-11/m1-inst-26_2.pdf",
+        "quote": "The standard deduction is reduced by up to 80% if your adjusted gross income exceeds $244,400"
+      },
+      {
+        "what": "Phase-out thresholds for 2026",
+        "url": "https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf",
+        "quote": "1st Phase-Out Threshold 2023 $244,400 ... 2nd Phase-Out Threshold 2023 $337,800"
+      },
+      {
+        "what": "Minnesota starts from federal adjusted gross income",
+        "url": "https://www.revenue.state.mn.us/sites/default/files/2026-11/m1-inst-26_2.pdf",
+        "quote": "Enter your 2026 federal adjusted gross income from line 11a of Form 1040 or 1040-SR"
+      }
+    ],
+    "not_included": [
+      "dependent exemptions ($5,300 each)",
+      "itemized deductions",
+      "Minnesota subtractions such as the Social Security subtraction",
+      "the Working Family Credit, Child Tax Credit and other credits",
+      "below $90,000 of taxable income the official Minnesota tax table can differ from the rate schedule by a few dollars"
+    ]
   },
   {
     "name": "Mississippi",
@@ -610,12 +720,61 @@
     "has_income_tax": true,
     "top_rate": "10.75%",
     "competitiveness_rank": 49,
-    "description": "New Jersey maintains a highly progressive structure in 2026 with seven brackets. Rates range from 1.4% to 10.75%, with the top rate applying to income over $1 million. Brackets for married couples are designed to mitigate the 'marriage penalty' at lower income levels.",
+    "description": "New Jersey taxes income at 1.4% to 10.75%, with separate tables for single filers and for married couples and heads of household. New Jersey has no standard deduction; for 2026 each filer subtracts a $1,000 personal exemption. Source: New Jersey Division of Taxation.",
     "brackets": {
       "single": [[0, 20000, 0.014], [20000, 35000, 0.0175], [35000, 40000, 0.035], [40000, 75000, 0.05525], [75000, 500000, 0.0637], [500000, 1000000, 0.0897], [1000000, 999999999, 0.1075]],
       "married": [[0, 20000, 0.014], [20000, 50000, 0.0175], [50000, 70000, 0.0245], [70000, 80000, 0.035], [80000, 150000, 0.05525], [150000, 500000, 0.0637], [500000, 1000000, 0.0897], [1000000, 999999999, 0.1075]],
       "hoh": [[0, 20000, 0.014], [20000, 50000, 0.0175], [50000, 70000, 0.0245], [70000, 80000, 0.035], [80000, 150000, 0.05525], [150000, 500000, 0.0637], [500000, 1000000, 0.0897], [1000000, 999999999, 0.1075]]
-    }
+    },
+    "tax_table": {
+      "single": [[0, 20000, 0.014, 0], [20000, 35000, 0.0175, 70], [35000, 40000, 0.035, 682.5], [40000, 75000, 0.05525, 1492.5], [75000, 500000, 0.0637, 2126.25], [500000, 1000000, 0.0897, 15126.25], [1000000, null, 0.1075, 32926.25]],
+      "married": [[0, 20000, 0.014, 0], [20000, 50000, 0.0175, 70], [50000, 70000, 0.0245, 420], [70000, 80000, 0.035, 1154.5], [80000, 150000, 0.05525, 2775], [150000, 500000, 0.0637, 4042.5], [500000, 1000000, 0.0897, 17042.5], [1000000, null, 0.1075, 34842.5]],
+      "hoh": [[0, 20000, 0.014, 0], [20000, 50000, 0.0175, 70], [50000, 70000, 0.0245, 420], [70000, 80000, 0.035, 1154.5], [80000, 150000, 0.05525, 2775], [150000, 500000, 0.0637, 4042.5], [500000, 1000000, 0.0897, 17042.5], [1000000, null, 0.1075, 34842.5]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+    "source_name": "New Jersey Division of Taxation, 2026 Form NJ-1040-ES",
+    "std_deduction": {
+      "single": 0,
+      "married": 0,
+      "hoh": 0
+    },
+    "exemption_per_person": 1000,
+    "sources": [
+      {
+        "what": "2026 rate table A (single): 1.4% to 10.75%, tax = income x rate - subtraction",
+        "url": "https://nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+        "quote": "75,000 500,000 .0637 2,126.25"
+      },
+      {
+        "what": "2026 rate table B (married joint, head of household)",
+        "url": "https://nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+        "quote": "70,000 80,000 .035 1,154.50 ... 80,000 150,000 .05525 2,775.00"
+      },
+      {
+        "what": "Personal exemption $1,000 per filer (no standard deduction)",
+        "url": "https://nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+        "quote": "Taxpayer (and either spouse/civil union partner, if filing jointly, or domestic partner) – $1,000 each;"
+      },
+      {
+        "what": "New Jersey does not start from federal AGI; the federal overtime, tips and senior deductions don't apply",
+        "url": "https://www.nj.gov/treasury/taxation/individuals/obbba.shtml",
+        "quote": "is not computed based on federal adjusted gross income"
+      },
+      {
+        "what": "401(k) contributions stay out of New Jersey wages (other retirement plans don't)",
+        "url": "https://www.nj.gov/treasury/taxation/njit5.shtml",
+        "quote": "other than 401(k) Plans"
+      }
+    ],
+    "not_included": [
+      "New Jersey taxes 403(b), 457, government pension (414(h)) and IRA contributions that federal income excludes, so New Jersey income can be higher than federal income for people who make them",
+      "exemptions for dependents ($1,500 each), age 65, blindness or disability, and veterans",
+      "property tax deduction or credit, medical expense deduction, pension exclusion and other New Jersey deductions and credits",
+      "no return is required at income of $10,000 or less ($20,000 joint or head of household), so this estimate may show a small tax there",
+      "local taxes"
+    ]
   },
   {
     "name": "New Mexico",
@@ -832,14 +991,66 @@
     "name": "South Carolina",
     "slug": "south-carolina",
     "has_income_tax": true,
-    "top_rate": "6.0%",
+    "top_rate": "5.21%",
     "competitiveness_rank": 29,
-    "description": "South Carolina continues its multi-year phased reduction of individual income tax rates in 2026, moving toward a goal of a flat 6.0% rate. For 2026, the state has simplified its brackets and updated withholding tables to reflect these ongoing cuts.",
+    "description": "A 2026 South Carolina law (Act 110) taxes income at 1.99% on the first $30,000 of taxable income and 5.21% above that, for all filing statuses. Instead of the federal standard deduction, filers subtract a new South Carolina deduction of up to $15,000 ($22,500 head of household, $30,000 joint) that shrinks as income rises. Source: South Carolina Department of Revenue.",
     "brackets": {
-      "single": [[0, 3460, 0.0], [3460, 17330, 0.03], [17330, 999999999, 0.06]],
-      "married": [[0, 6920, 0.0], [6920, 34660, 0.03], [34660, 999999999, 0.06]],
-      "hoh": [[0, 3460, 0.0], [3460, 17330, 0.03], [17330, 999999999, 0.06]]
-    }
+      "single": [[0, 30000, 0.0199], [30000, 999999999, 0.0521]],
+      "married": [[0, 30000, 0.0199], [30000, 999999999, 0.0521]],
+      "hoh": [[0, 30000, 0.0199], [30000, 999999999, 0.0521]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://dor.sc.gov/sites/dor/files/policies/IL26-20.pdf",
+    "source_name": "South Carolina Department of Revenue, Information Letter #26-20",
+    "std_deduction": {
+      "single": 15000,
+      "married": 30000,
+      "hoh": 22500
+    },
+    "std_deduction_label": "South Carolina income adjusted deduction",
+    "std_deduction_phaseout": {
+      "tiers": {
+        "single": [[40000, 95000, 0.2727272727272727]],
+        "married": [[80000, 190000, 0.2727272727272727]],
+        "hoh": [[60000, 142500, 0.2727272727272727]]
+      },
+      "max_reduction_pct": 1.0,
+      "round_down_to": 10
+    },
+    "sources": [
+      {
+        "what": "New rates and deduction start with the 2026 tax year (H. 4216, Act 110)",
+        "url": "https://www.dor.sc.gov/news/information-about-h-4216",
+        "quote": "H. 4216 is effective beginning with the 2026 tax year, with returns due April 15, 2027."
+      },
+      {
+        "what": "2026 rates: 1.99% up to $30,000; 5.21% minus $966 above (same as 5.21% on income over $30,000)",
+        "url": "https://dor.sc.gov/sites/dor/files/policies/IL26-20.pdf",
+        "quote": "$0 - $29,999 1.99% times taxable income ... $30,000 or more (5.21% times taxable income) minus $966"
+      },
+      {
+        "what": "Deduction maximums $15,000 single / $22,500 head of household / $30,000 joint",
+        "url": "https://www.dor.sc.gov/news/information-about-h-4216",
+        "quote": "$15,000 for single or married filing separately / $22,500 for head of household / $30,000 for married filing jointly or surviving spouse"
+      },
+      {
+        "what": "Single deduction shrinks from $40,000 of income to zero at $95,000",
+        "url": "https://dor.sc.gov/sites/dor/files/policies/IL26-20.pdf",
+        "quote": "$0 to $40,000 $15,000 ... $15,000 reduced by fraction: (AGI – 40,000)/55,000 ... $95,000 or more $0"
+      },
+      {
+        "what": "Head of household: full to $60,000, zero at $142,500; joint: full to $80,000, zero at $190,000",
+        "url": "https://dor.sc.gov/sites/dor/files/policies/IL26-20.pdf",
+        "quote": "$0 to $60,000 $22,500 ... (AGI – 60,000)/82,500 ... $0 to $80,000 $30,000 ... (AGI – 80,000)/110,000 ... $190,000 or more $0"
+      }
+    ],
+    "not_included": [
+      "dependent exemptions",
+      "the age 65 and retirement deductions",
+      "the two-wage-earner credit for married couples (whether it continues in 2026 is not yet confirmed)",
+      "the South Carolina earned income credit and other credits"
+    ]
   },
   {
     "name": "South Dakota",
