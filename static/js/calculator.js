@@ -94,7 +94,8 @@ function updateResults(data, income) {
     if (data.state_verified && data.state_detail) {
         const sd = data.state_detail;
         [['sm_agi', sd.agi], ['sm_ded', sd.deduction], ['sm_ex', sd.exemptions], ['sm_fed', sd.federal_tax_deduction],
-         ['sm_taxable', sd.taxable], ['sm_tax', sd.tax]].forEach(function (p) {
+         ['sm_taxable', sd.taxable], ['sm_before', sd.tax_before_credits], ['sm_credit', sd.credits],
+         ['sm_tax', sd.tax]].forEach(function (p) {
             const el = document.getElementById(p[0]);
             if (el) el.textContent = formatCurrency(p[1]);
         });

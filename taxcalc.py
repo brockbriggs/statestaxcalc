@@ -53,16 +53,42 @@ def state_federal_tax_deduction(agi, filing, federal_income_tax, rule):
     return min(max(0.0, federal_income_tax) * pct, rule['cap'][filing])
 
 
+def state_std_deduction(agi, filing, state):
+    """State standard deduction, reduced at higher AGI when the state sets
+    std_deduction_phaseout: {"tiers": {status: [[start, end or None, rate]]},
+    "max_reduction_pct": 1.0, "round_down_to": 0}. Each tier removes
+    rate x (AGI between start and end); the total cut is capped at
+    max_reduction_pct of the full deduction (Minnesota 80%)."""
+    full = float((state.get('std_deduction') or {}).get(filing, 0))
+    rule = state.get('std_deduction_phaseout')
+    if not rule or full <= 0:
+        return full
+    cut = 0.0
+    for start, end, rate in rule['tiers'].get(filing, []):
+        top = agi if end is None else min(agi, end)
+        if top > start:
+            cut += (top - start) * rate
+    cut = min(cut, full * rule.get('max_reduction_pct', 1.0))
+    ded = max(0.0, full - cut)
+    step = rule.get('round_down_to')
+    if step:
+        ded = math.floor((ded + 1e-6) / step) * step
+    return ded
+
+
 def state_income_tax(agi, filing, state, federal_income_tax=0.0):
     """State tax on state taxable income for a verified state record from
     data/states.json: AGI - state standard deduction - personal exemptions
-    (one per filer, no dependents modeled). Exemptions are dropped entirely
+    (one per filer, no dependents modeled), taxed at the state brackets,
+    minus a flat nonrefundable personal credit when the state has one
+    (e.g. California's exemption credit). Exemptions are dropped entirely
     above exemption_agi_limit when a state sets one (e.g. Illinois)."""
     zero = {'agi': agi, 'deduction': 0.0, 'exemptions': 0.0,
-            'federal_tax_deduction': 0.0, 'taxable': 0.0, 'tax': 0.0}
+            'federal_tax_deduction': 0.0, 'taxable': 0.0,
+            'tax_before_credits': 0.0, 'credits': 0.0, 'tax': 0.0}
     if not state or not state.get('has_income_tax'):
         return zero
-    deduction = float((state.get('std_deduction') or {}).get(filing, 0))
+    deduction = state_std_deduction(agi, filing, state)
     filers = 2 if filing == 'married' else 1
     if state.get('exemption'):  # per-return amounts by filing status (e.g. Mississippi)
         exemptions = float(state['exemption'].get(filing, 0))
@@ -76,9 +102,11 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0):
         fed_ded = state_federal_tax_deduction(agi, filing, federal_income_tax,
                                               state['federal_tax_deduction'])
     taxable = max(0.0, agi - deduction - exemptions - fed_ded)
-    tax = state_bracket_tax(taxable, state.get('brackets', {}).get(filing, []))
+    before = state_bracket_tax(taxable, state.get('brackets', {}).get(filing, []))
+    credit = min(before, float((state.get('personal_credit') or {}).get(filing, 0)))
     return {'agi': agi, 'deduction': deduction, 'exemptions': exemptions,
-            'federal_tax_deduction': fed_ded, 'taxable': taxable, 'tax': tax}
+            'federal_tax_deduction': fed_ded, 'taxable': taxable,
+            'tax_before_credits': before, 'credits': credit, 'tax': before - credit}
 
 
 def _phaseout_per_1000(amount, magi, start, per_1000):

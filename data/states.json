@@ -66,12 +66,61 @@
     "has_income_tax": true,
     "top_rate": "13.3%",
     "competitiveness_rank": 48,
-    "description": "California maintains a highly progressive tax structure in 2026. While it offers a substantial standard deduction, high earners face a top rate of 13.3%, which increases to 14.3% for income over $1 million due to the mental health surcharge.",
+    "description": "California taxes income at 1% to 12.3%, plus an extra 1% on taxable income over $1 million (13.3% top). For 2026, subtract a $5,900 standard deduction ($11,800 joint or head of household), then take a $158 personal exemption credit ($316 joint) off the tax. Source: California Franchise Tax Board.",
     "brackets": {
-      "single": [[0, 10756, 0.01], [10756, 25499, 0.02], [25499, 40245, 0.04], [40245, 55866, 0.06], [55866, 70606, 0.093], [70606, 360659, 0.103], [360659, 432787, 0.113], [432787, 721314, 0.123], [721314, 1000000, 0.133], [1000000, 999999999, 0.143]],
-      "married": [[0, 21512, 0.01], [21512, 50998, 0.02], [50998, 80490, 0.04], [80490, 111732, 0.06], [111732, 141212, 0.093], [141212, 721318, 0.103], [721318, 865574, 0.113], [865574, 1000000, 0.123], [1000000, 1442628, 0.133], [1442628, 999999999, 0.143]],
-      "hoh": [[0, 21527, 0.01], [21527, 51000, 0.02], [51000, 65744, 0.04], [65744, 81363, 0.06], [81363, 96102, 0.093], [96102, 490494, 0.103], [490494, 588592, 0.113], [588592, 980985, 0.123], [980985, 1000000, 0.133], [1000000, 999999999, 0.143]]
-    }
+      "single": [[0, 11456, 0.01], [11456, 27157, 0.02], [27157, 42861, 0.04], [42861, 59498, 0.06], [59498, 75197, 0.08], [75197, 384109, 0.093], [384109, 460927, 0.103], [460927, 768213, 0.113], [768213, 1000000, 0.123], [1000000, 999999999, 0.133]],
+      "married": [[0, 22912, 0.01], [22912, 54314, 0.02], [54314, 85722, 0.04], [85722, 118996, 0.06], [118996, 150394, 0.08], [150394, 768218, 0.093], [768218, 921854, 0.103], [921854, 1000000, 0.113], [1000000, 1536426, 0.123], [1536426, 999999999, 0.133]],
+      "hoh": [[0, 22927, 0.01], [22927, 54316, 0.02], [54316, 70018, 0.04], [70018, 86654, 0.06], [86654, 102356, 0.08], [102356, 522385, 0.093], [522385, 626864, 0.103], [626864, 1000000, 0.113], [1000000, 1044771, 0.123], [1044771, 999999999, 0.133]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+    "source_name": "California Franchise Tax Board",
+    "std_deduction": {
+      "single": 5900,
+      "married": 11800,
+      "hoh": 11800
+    },
+    "personal_credit": {
+      "single": 158,
+      "married": 316,
+      "hoh": 158
+    },
+    "personal_credit_label": "personal exemption credit",
+    "sources": [
+      {
+        "what": "2026 rate schedules X (single), Y (joint), Z (head of household): 1% to 12.3%",
+        "url": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+        "quote": "75,197 | 384,109 | 3,310.88 + 9.30% of the amount over 75,197 ... 1,536,426 | & OVER | 149,350.54 + 12.30% of the amount over 1,536,426"
+      },
+      {
+        "what": "2026 standard deduction $5,900 single / $11,800 joint or head of household",
+        "url": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+        "quote": "Single or married filing separately | $5,900 ... Joint, surviving spouse, or head of household | $11,800"
+      },
+      {
+        "what": "2026 personal exemption credit $158 / $316 joint",
+        "url": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+        "quote": "Single, separate, and head of household | $158 ... Joint filers or surviving spouses (personal and senior) | $316"
+      },
+      {
+        "what": "Extra 1% (Behavioral Health Services Tax) on taxable income over $1,000,000, same for all filers",
+        "url": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html",
+        "quote": "If your taxable income is more than $1,000,000, compute the Behavioral Health Services Tax"
+      },
+      {
+        "what": "California starts from federal adjusted gross income",
+        "url": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html",
+        "quote": "Federal Adjusted Gross Income (AGI) from federal Form 1040 or 1040-SR, line 11b."
+      }
+    ],
+    "not_included": [
+      "itemized deductions (in California they are often larger than the standard deduction)",
+      "the exemption credit shrinks at very high incomes (2025: above $252,203 single, $504,411 joint; 2026 levels come out in late December), so above those incomes this estimate may be up to $158 ($316 joint) low",
+      "dependent credits, renter's credit and the California earned income credit",
+      "below $100,000 of taxable income the official California tax table can differ from the rate schedule by a few dollars",
+      "State Disability Insurance (SDI), a payroll deduction rather than income tax"
+    ]
   },
   {
     "name": "Colorado",
@@ -400,12 +449,73 @@
     "has_income_tax": true,
     "top_rate": "9.85%",
     "competitiveness_rank": 44,
-    "description": "Minnesota continues to employ one of the nation's most progressive tax systems in 2026, with four brackets and a top rate of 9.85%. For 2026, the state has adjusted bracket thresholds upward to account for inflation, providing minor relief to taxpayers.",
+    "description": "Minnesota taxes income at 5.35% to 9.85% in four brackets. For 2026, subtract a $15,300 standard deduction ($30,600 joint, $23,000 head of household); it shrinks once income passes $244,400. Minnesota has no personal exemption for you or your spouse. Source: Minnesota Department of Revenue.",
     "brackets": {
       "single": [[0, 33310, 0.0535], [33310, 109430, 0.068], [109430, 203150, 0.0785], [203150, 999999999, 0.0985]],
       "married": [[0, 48700, 0.0535], [48700, 193480, 0.068], [193480, 337930, 0.0785], [337930, 999999999, 0.0985]],
       "hoh": [[0, 41010, 0.0535], [41010, 164800, 0.068], [164800, 270060, 0.0785], [270060, 999999999, 0.0985]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://www.revenue.state.mn.us/mndor-pp/21641",
+    "source_name": "Minnesota Department of Revenue",
+    "std_deduction": {
+      "single": 15300,
+      "married": 30600,
+      "hoh": 23000
+    },
+    "std_deduction_phaseout": {
+      "tiers": {
+        "single": [[244400, 337800, 0.03], [337800, null, 0.1]],
+        "married": [[244400, 337800, 0.03], [337800, null, 0.1]],
+        "hoh": [[244400, 337800, 0.03], [337800, null, 0.1]]
+      },
+      "max_reduction_pct": 0.8
+    },
+    "sources": [
+      {
+        "what": "2026 brackets 5.35% / 6.80% / 7.85% / 9.85% (single edges $33,310 / $109,430 / $203,150)",
+        "url": "https://www.revenue.state.mn.us/mndor-pp/21641",
+        "quote": "up to $33,310 ... $33,311 - $109,430 ... $109,431 - $203,150 ... $203,151 and over"
+      },
+      {
+        "what": "2026 joint edges $48,700 / $193,480 / $337,930; head of household $41,010 / $164,800 / $270,060",
+        "url": "https://www.revenue.state.mn.us/mndor-pp/21641",
+        "quote": "up to $48,700 ... $48,701 - $193,480 ... $193,481 - $337,930 ... $337,931 and over"
+      },
+      {
+        "what": "2026 rate schedule check",
+        "url": "https://www.revenue.state.mn.us/sites/default/files/2026-11/m1-inst-26_2.pdf",
+        "quote": "33,310 109,430 1,782.09 + 6.80% 33,310"
+      },
+      {
+        "what": "2026 standard deduction $15,300 single / $30,600 joint / $23,000 head of household",
+        "url": "https://www.revenue.state.mn.us/mndor-pp/21641",
+        "quote": "Married filing joint ... $30,600 ... Single ... $15,300 ... Head of household ... $23,000"
+      },
+      {
+        "what": "Standard deduction cut: 3% of income over $244,400 (up to $337,800) plus 10% over $337,800, at most 80%",
+        "url": "https://www.revenue.state.mn.us/sites/default/files/2026-11/m1-inst-26_2.pdf",
+        "quote": "The standard deduction is reduced by up to 80% if your adjusted gross income exceeds $244,400"
+      },
+      {
+        "what": "Phase-out thresholds for 2026",
+        "url": "https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf",
+        "quote": "1st Phase-Out Threshold 2023 $244,400 ... 2nd Phase-Out Threshold 2023 $337,800"
+      },
+      {
+        "what": "Minnesota starts from federal adjusted gross income",
+        "url": "https://www.revenue.state.mn.us/sites/default/files/2026-11/m1-inst-26_2.pdf",
+        "quote": "Enter your 2026 federal adjusted gross income from line 11a of Form 1040 or 1040-SR"
+      }
+    ],
+    "not_included": [
+      "dependent exemptions ($5,300 each)",
+      "itemized deductions",
+      "Minnesota subtractions such as the Social Security subtraction",
+      "the Working Family Credit, Child Tax Credit and other credits",
+      "below $90,000 of taxable income the official Minnesota tax table can differ from the rate schedule by a few dollars"
+    ]
   },
   {
     "name": "Mississippi",
