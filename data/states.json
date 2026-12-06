@@ -335,12 +335,59 @@
     "has_income_tax": true,
     "top_rate": "5.58%",
     "competitiveness_rank": 23,
-    "description": "Kansas uses a simple two-bracket system for 2026. The state has also recently increased its standard deduction and personal exemptions, providing significant relief for families and households compared to previous tax years.",
+    "description": "Kansas taxes income at 5.2% and 5.58%. The 5.58% rate starts at $23,000 of taxable income ($46,000 joint). For 2026, subtract a $3,605 standard deduction ($8,240 joint, $6,180 head of household) and a personal exemption of $9,160 ($18,320 joint, $11,480 head of household). Kansas confirmed there is no rate cut for 2026. Source: Kansas Department of Revenue and Kansas statutes.",
     "brackets": {
       "single": [[0, 23000, 0.052], [23000, 999999999, 0.0558]],
       "married": [[0, 46000, 0.052], [46000, 999999999, 0.0558]],
       "hoh": [[0, 23000, 0.052], [23000, 999999999, 0.0558]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://ksrevisor.gov/statutes/chapters/ch79/079_032_0119.html",
+    "source_name": "Kansas Statutes (K.S.A. 79-32,110, 79-32,119, 79-32,121) and Kansas Department of Revenue",
+    "std_deduction": {
+      "single": 3605,
+      "married": 8240,
+      "hoh": 6180
+    },
+    "exemption": {
+      "single": 9160,
+      "married": 18320,
+      "hoh": 11480
+    },
+    "sources": [
+      {
+        "what": "Rates 5.2% / 5.58%; top rate starts at $23,000 single and head of household, $46,000 joint (2024 and later)",
+        "url": "https://sos.ks.gov/publications/sessionlaws/2024/Special-Chapter-01-SB-1.html",
+        "quote": "Not over $23,000: 5.2% of Kansas taxable income ... Over $23,000: $1,196 plus 5.58% of excess over $23,000 ... Over $46,000: $2,392 plus 5.58% of excess over $46,000"
+      },
+      {
+        "what": "No rate cut for 2026",
+        "url": "https://ksrevenue.gov/taxnotices/notice25-06.pdf",
+        "quote": "there will be no rate reduction for tax year 2026"
+      },
+      {
+        "what": "Standard deduction $3,605 single / $8,240 joint / $6,180 head of household",
+        "url": "https://ksrevisor.gov/statutes/chapters/ch79/079_032_0119.html",
+        "quote": "Single individual filing status, $3,605; married filing status, $8,240; and head of household filing status, $6,180."
+      },
+      {
+        "what": "Personal exemption $9,160 single, $18,320 joint",
+        "url": "https://ksrevisor.gov/statutes/chapters/ch79/079_032_0121.html",
+        "quote": "a personal exemption of $18,320 ... a personal exemption of $9,160"
+      },
+      {
+        "what": "Head of household gets an extra $2,320 ($11,480 total)",
+        "url": "https://ksrevisor.gov/statutes/chapters/ch79/079_032_0121.html",
+        "quote": "an additional Kansas exemption of $2,320 for tax year 2024 and all tax years thereafter"
+      }
+    ],
+    "not_included": [
+      "exemptions for dependents ($2,320 each)",
+      "the extra standard deduction at age 65 or for blindness",
+      "the Kansas earned income credit and other credits",
+      "Kansas additions and subtractions to federal income"
+    ]
   },
   {
     "name": "Kentucky",
@@ -1212,14 +1259,65 @@
     "name": "West Virginia",
     "slug": "west-virginia",
     "has_income_tax": true,
-    "top_rate": "4.82%",
+    "top_rate": "4.58%",
     "competitiveness_rank": 32,
-    "description": "West Virginia has implemented significant rate reductions for 2026, with the top marginal rate dropping to 4.82%. This is part of a series of retroactive tax cuts designed to make the state more competitive in the Appalachian region.",
+    "description": "A 2026 West Virginia law cut income tax rates for 2026 to 2.11% through 4.58%, with the same brackets for every filing status. West Virginia has no standard deduction; each person on the return subtracts a $2,000 exemption. If federal adjusted gross income is $10,000 or less, up to $10,000 of earned income is excluded. Source: West Virginia Tax Division and West Virginia Code.",
     "brackets": {
-      "single": [[0, 10000, 0.0222], [10000, 25000, 0.0296], [25000, 40000, 0.0333], [40000, 60000, 0.0444], [60000, 999999999, 0.0482]],
-      "married": [[0, 10000, 0.0222], [10000, 25000, 0.0296], [25000, 40000, 0.0333], [40000, 60000, 0.0444], [60000, 999999999, 0.0482]],
-      "hoh": [[0, 10000, 0.0222], [10000, 25000, 0.0296], [25000, 40000, 0.0333], [40000, 60000, 0.0444], [60000, 999999999, 0.0482]]
-    }
+      "single": [[0, 10000, 0.0211], [10000, 25000, 0.0281], [25000, 40000, 0.0316], [40000, 60000, 0.0422], [60000, 999999999, 0.0458]],
+      "married": [[0, 10000, 0.0211], [10000, 25000, 0.0281], [25000, 40000, 0.0316], [40000, 60000, 0.0422], [60000, 999999999, 0.0458]],
+      "hoh": [[0, 10000, 0.0211], [10000, 25000, 0.0281], [25000, 40000, 0.0316], [40000, 60000, 0.0422], [60000, 999999999, 0.0458]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-05",
+    "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+    "source_name": "West Virginia Tax Division",
+    "std_deduction": {
+      "single": 0,
+      "married": 0,
+      "hoh": 0
+    },
+    "exemption_per_person": 2000,
+    "earned_income_exclusion": {
+      "agi_at_or_below": {
+        "single": 10000,
+        "married": 10000,
+        "hoh": 10000
+      },
+      "max": 10000
+    },
+    "sources": [
+      {
+        "what": "2026 rate cut, retroactive to January 1, 2026 (SB 392, W. Va. Code 11-21-4j)",
+        "url": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+        "quote": "Effective June 12, 2026, W. Va. Code § 11-21-4j will be codified to reflect a 5% income tax cut … retroactive to January 1, 2026."
+      },
+      {
+        "what": "2026 brackets 2.11% / 2.81% / 3.16% / 4.22% / 4.58% (edges $10,000 / $25,000 / $40,000 / $60,000)",
+        "url": "https://code.wvlegislature.gov/signed_bills/2026%5C2026-RS-SB392-SUB1%20ENR_signed.pdf",
+        "quote": "Not over $10,000: 2.11% of taxable income ... $632.50 plus 3.16% of excess over $25,000 ... $1,950.50 plus 4.58% of excess over $60,000"
+      },
+      {
+        "what": "Starts from federal adjusted gross income; no standard deduction",
+        "url": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "quote": "The starting point for the West Virginia income tax return is your federal adjusted gross income."
+      },
+      {
+        "what": "Personal exemption $2,000 per person (2025 instructions; amount set by statute, not indexed)",
+        "url": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "quote": "The West Virginia personal exemption allowance is $2,000 per allowable exemption"
+      },
+      {
+        "what": "Low-income exclusion of up to $10,000 of earned income when federal AGI is $10,000 or less",
+        "url": "https://code.wvlegislature.gov/11-21-10/",
+        "quote": "not to exceed $10,000 ... federal adjusted gross income of $10,000 or less"
+      }
+    ],
+    "not_included": [
+      "exemptions for dependents ($2,000 each)",
+      "the Family Tax Credit for low-income families",
+      "the Social Security subtraction and other West Virginia subtractions",
+      "the child and dependent care credit and other credits"
+    ]
   },
   {
     "name": "Wisconsin",

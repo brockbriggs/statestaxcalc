@@ -277,3 +277,36 @@ def test_south_carolina_and_new_jersey_pages():
     html = client.get('/tax-calculator/new-jersey').get_data(as_text=True)
     assert 'personal exemption' in html and '$5,402' in html
     assert 'New Jersey tax not included' not in html
+
+
+def test_kansas_brackets_deduction_and_exemptions():
+    ks = STATES['kansas']
+    # Single 80,000: 80,000 - 3,605 - 9,160 = 67,235
+    # 1,196 + 44,235 x 5.58% = 3,664.31
+    assert calculate(80000, 'single', state=ks)['state_tax'] == 3664.31
+    # Joint 150,000: 150,000 - 8,240 - 18,320 = 123,440; 2,392 + 77,440 x 5.58%
+    assert calculate(150000, 'married', state=ks)['state_tax'] == 6713.15
+    # Head of household exemption includes the extra $2,320
+    assert calculate(60000, 'hoh', state=ks)['state_detail']['exemptions'] == 11480
+
+
+def test_west_virginia_2026_rates_and_low_income_exclusion():
+    wv = STATES['west-virginia']
+    from taxcalc import state_bracket_tax
+    # SB 392: "$1,950.50 plus 4.58% of excess over $60,000"
+    assert round(state_bracket_tax(60000, wv['brackets']['single']), 2) == 1950.50
+    # Single 80,000: 78,000 taxable -> 1,950.50 + 18,000 x 4.58% = 2,774.90
+    assert calculate(80000, 'single', state=wv)['state_tax'] == 2774.90
+    # Joint: two $2,000 exemptions
+    assert calculate(150000, 'married', state=wv)['state_tax'] == 5889.30
+    # AGI of $10,000 or less: earned income excluded -> $0
+    assert calculate(9000, 'single', state=wv)['state_tax'] == 0
+    assert calculate(10001, 'single', state=wv)['state_tax'] > 0
+
+
+def test_kansas_and_west_virginia_pages():
+    html = client.get('/tax-calculator/kansas').get_data(as_text=True)
+    assert 'ksrevisor.gov' in html and '$6,713' in html
+    html = client.get('/tax-calculator/west-virginia').get_data(as_text=True)
+    assert 'tax.wv.gov' in html and '$5,889' in html
+    assert 'West Virginia tax not included' not in html
