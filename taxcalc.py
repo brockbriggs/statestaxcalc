@@ -178,6 +178,12 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0,
         pct = next((p for over, not_over, p in pct_rows
                     if agi > over and (not_over is None or agi <= not_over)), 0.0)
         credit = before * pct
+    rule = state.get('taxpayer_credit')
+    if rule:  # Utah: % of the federal standard deduction, cut by % of taxable income over a base
+        fed_std = float(RULES['standard_deduction'][filing])
+        credit = max(0.0, fed_std * rule['rate']
+                     - max(0.0, taxable - rule['phaseout_start'][filing]) * rule['phaseout_rate'])
+        credit = min(before, credit)
     return {'agi': agi, 'deduction': deduction, 'exemptions': exemptions,
             'federal_tax_deduction': fed_ded, 'exclusion': exclusion,
             'taxable': taxable, 'addbacks': addbacks, 'tax_before_credits': before,

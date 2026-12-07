@@ -52,7 +52,8 @@
     "qualifying_portion": "Only the premium above the regular rate (the 'half' of time-and-a-half), FLSA section 7 overtime.",
     "phaseout_start": {"single": 150000, "married": 300000, "hoh": 150000},
     "phaseout_per_1000": 100,
-    "rounding": "UNVERIFIED: modeled like tips (excess MAGI / $1,000, rounded down, x $100). 2025 Form 1040 instructions (read 2026-12-05) confirm the cap and thresholds: 'The deduction amount (after applying the $12,500 ($25,000 if married filing jointly) limit) is reduced if your MAGI is greater than ... Married filing jointly—$300,000. Single, Head of household, or Qualifying surviving spouse—$150,000.' The reduction is computed on Schedule 1-A lines 19-20, whose rounding wording is not yet read (form PDF not fetchable in unattended runs). Max effect of floor vs. ceiling: $100 of deduction.",
+    "rounding": "Excess MAGI divided by $1,000, rounded DOWN to a whole number, times $100 (2026 Schedule 1-A overtime part, lines 25-26; same as tips). 2025 Form 1040 instructions (read 2026-12-05) confirm the cap and thresholds: 'The deduction amount (after applying the $12,500 ($25,000 if married filing jointly) limit) is reduced if your MAGI is greater than ... Married filing jointly—$300,000. Single, Head of household, or Qualifying surviving spouse—$150,000.'",
+    "rounding_source": {"url": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf", "name": "IRS 2026 Schedule 1-A (Form 1040), created 6/16/26", "read": "2026-12-06", "quote": "Divide line 24 by $1,000. If the resulting number isn't a whole number, decrease the result to the next lower whole number. ... Multiply line 25 by $100"},
     "instructions_source": "https://irs.gov/instructions/i1040gi",
     "married_must_file_jointly": true
   },

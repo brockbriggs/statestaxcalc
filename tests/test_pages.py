@@ -335,3 +335,10 @@ def test_state_pages_canonical_and_description():
     html = client.get('/tax-calculator/idaho').get_data(as_text=True)
     assert 'Idaho state tax is not included yet.' in html
     assert html.count('name="description"') == 1
+
+
+def test_overtime_page_cites_schedule_1a_rounding():
+    from app import app
+    html = app.test_client().get('/no-tax-on-overtime-calculator').get_data(as_text=True)
+    assert 'next lower whole number' in html
+    assert 'f1040s1a.pdf' in html

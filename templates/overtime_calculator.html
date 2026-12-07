@@ -109,7 +109,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         <tbody>
             <tr><td>Maximum deduction</td><td>{{ usd(o.cap.single) }}</td><td>{{ usd(o.cap.married) }}</td></tr>
             <tr><td>Phase-out starts at MAGI of</td><td>{{ usd(o.phaseout_start.single) }}</td><td>{{ usd(o.phaseout_start.married) }}</td></tr>
-            <tr><td>Phase-out speed</td><td colspan="2">Deduction drops ${{ o.phaseout_per_1000 }} for each $1,000 of MAGI over the start</td></tr>
+            <tr><td>Phase-out speed</td><td colspan="2">Deduction drops ${{ o.phaseout_per_1000 }} for each full $1,000 of MAGI over the start. A partial $1,000 doesn't count (<a href="{{ o.rounding_source.url }}" rel="nofollow">IRS Schedule 1-A</a>: "decrease the result to the next lower whole number").</td></tr>
             <tr><td>Fully gone at MAGI of</td><td>{{ usd(o.phaseout_start.single + o.cap.single * 1000 / o.phaseout_per_1000) }}</td><td>{{ usd(o.phaseout_start.married + o.cap.married * 1000 / o.phaseout_per_1000) }}</td></tr>
             <tr><td>Tax years</td><td colspan="2">{{ o.years[0] }} through {{ o.years[1] }}</td></tr>
         </tbody>

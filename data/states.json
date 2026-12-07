@@ -920,12 +920,39 @@
     "has_income_tax": true,
     "top_rate": "3.5%",
     "competitiveness_rank": 25,
-    "description": "Kentucky has dropped its flat individual income tax rate to 3.5% effective January 1, 2026. This reduction is part of a sustained legislative effort to modernize the state's tax code and increase long-term economic competitiveness.",
+    "description": "Kentucky taxes income at a flat 3.5% in 2026. Subtract the $3,360 standard deduction first. A married couple filing one joint return gets one $3,360 deduction; couples who file separately on one combined return each take $3,360. Kentucky has no personal exemption. Cities and counties often add their own occupational tax on wages. Sources: Kentucky Department of Revenue.",
     "brackets": {
       "single": [[0, 999999999, 0.035]],
       "married": [[0, 999999999, 0.035]],
       "hoh": [[0, 999999999, 0.035]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-06",
+    "source": "https://revenue.ky.gov/News/Pages/Kentucky-DOR-Announces-2026-Standard-Deduction.aspx",
+    "source_name": "Kentucky Department of Revenue (2026 standard deduction notice, 2026 withholding formula, Form 740 instructions)",
+    "std_deduction": {
+      "single": 3360,
+      "married": 3360,
+      "hoh": 3360
+    },
+    "sources": [
+      {
+        "what": "Rate 3.5% for 2026",
+        "url": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+        "quote": "2026 Kentucky Tax Rate: 3.5% of taxable income"
+      },
+      {
+        "what": "Standard deduction $3,360 for 2026",
+        "url": "https://revenue.ky.gov/News/Pages/Kentucky-DOR-Announces-2026-Standard-Deduction.aspx",
+        "quote": "the standard deduction for 2026 is $3,360, an increase of $90."
+      },
+      {
+        "what": "One standard deduction on a joint return (2025 Form 740 instructions; the rule, not the amount)",
+        "url": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+        "quote": "If filing a joint return, only one $3,270 standard deduction is allowed."
+      }
+    ],
+    "not_included": ["filing separately on a combined return (each spouse takes $3,360, which lowers tax by up to $117.60)", "the Family Size Tax Credit for lower incomes (2026 limits not published yet)", "city and county occupational taxes", "Kentucky subtractions such as pension income and Social Security", "Kentucky credits"]
   },
   {
     "name": "Louisiana",
@@ -1875,14 +1902,61 @@
     "name": "Utah",
     "slug": "utah",
     "has_income_tax": true,
-    "top_rate": "4.55%",
+    "top_rate": "4.45%",
     "competitiveness_rank": 15,
-    "description": "Utah employs a flat individual income tax rate of 4.55% for 2026. The state tax is based on federal adjusted gross income, and Utah also offers a unique taxpayer credit that phases out as income increases.",
+    "description": "Utah taxes income at a flat 4.45% in 2026. Utah has no standard deduction of its own. Instead it gives a taxpayer credit: 6% of your federal standard deduction, cut by 1.3% of your Utah taxable income over $18,696 ($37,392 joint, $28,045 head of household). Sources: Utah Code and the 2026 Utah TC-40 form.",
     "brackets": {
-      "single": [[0, 999999999, 0.0455]],
-      "married": [[0, 999999999, 0.0455]],
-      "hoh": [[0, 999999999, 0.0455]]
-    }
+      "single": [[0, 999999999, 0.0445]],
+      "married": [[0, 999999999, 0.0445]],
+      "hoh": [[0, 999999999, 0.0445]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-06",
+    "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-40.pdf",
+    "source_name": "Utah Code 59-10-104 and Utah State Tax Commission 2026 Form TC-40 (marked FINAL 12/1/26)",
+    "std_deduction": {
+      "single": 0,
+      "married": 0,
+      "hoh": 0
+    },
+    "taxpayer_credit": {
+      "rate": 0.06,
+      "phaseout_rate": 0.013,
+      "phaseout_start": {
+        "single": 18696,
+        "married": 37392,
+        "hoh": 28045
+      }
+    },
+    "personal_credit_label": "taxpayer tax credit (6% of the federal standard deduction, minus 1.3% of income over the base)",
+    "sources": [
+      {
+        "what": "Rate 4.45% from 2026",
+        "url": "https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S104_2026050620260506.pdf",
+        "quote": "4.45%"
+      },
+      {
+        "what": "Tax = Utah taxable income × 4.45% (2026 TC-40)",
+        "url": "https://files.tax.utah.gov/tax/forms/drafts/tc-40.pdf",
+        "quote": "Utah tax - multiply line 7 by 4.45% (.0445)"
+      },
+      {
+        "what": "Credit starts from the federal standard deduction",
+        "url": "https://files.tax.utah.gov/tax/forms/drafts/tc-40.pdf",
+        "quote": "Federal standard or itemized deductions ... Initial credit before phase-out - multiply line 13 by 6% (.06)"
+      },
+      {
+        "what": "Phase-out base amounts for 2026",
+        "url": "https://files.tax.utah.gov/tax/forms/drafts/tc-40.pdf",
+        "quote": "$18,696 (single or married filing separately) ... $28,045 (head of household) ... $37,392 (married filing jointly or qualifying surviving spouse)"
+      },
+      {
+        "what": "Phase-out rate",
+        "url": "https://files.tax.utah.gov/tax/forms/drafts/tc-40.pdf",
+        "quote": "Phase-out amount - multiply line 16 by 1.3% (.013)"
+      }
+    ],
+    "not_included": ["the $2,167 Utah exemption per dependent (it raises the credit)", "itemized deductions and the extra federal standard deduction at 65 or for blindness", "Utah additions and subtractions to federal income", "Utah credits such as the retirement, Social Security and earned income credits"]
   },
   {
     "name": "Vermont",
@@ -2034,12 +2108,63 @@
     "has_income_tax": true,
     "top_rate": "7.65%",
     "competitiveness_rank": 21,
-    "description": "Wisconsin uses a four-tier progressive tax system for 2026. For the 2026 tax year, the state has adjusted its standard deduction to $16,100 for singles and $32,200 for joint filers to match federal inflation adjustments.",
+    "description": "Wisconsin taxes income at 3.5%, 4.4%, 5.3% and 7.65% in 2026. Its standard deduction slides down as income rises: up to $13,960 single, $18,030 head of household and $25,840 joint, and it reaches $0 at about $136,450 of income ($159,690 joint). Each person also gets a $700 exemption. Source: Wisconsin Department of Revenue, 2026 Form 1-ES instructions.",
     "brackets": {
-      "single": [[0, 13810, 0.035], [13810, 27630, 0.044], [27630, 304170, 0.053], [304170, 999999999, 0.0765]],
-      "married": [[0, 18420, 0.035], [18420, 36840, 0.044], [36840, 405550, 0.053], [405550, 999999999, 0.0765]],
-      "hoh": [[0, 13810, 0.035], [13810, 27630, 0.044], [27630, 304170, 0.053], [304170, 999999999, 0.0765]]
-    }
+      "single": [[0, 15110, 0.035], [15110, 51950, 0.044], [51950, 332720, 0.053], [332720, 999999999, 0.0765]],
+      "married": [[0, 20150, 0.035], [20150, 69260, 0.044], [69260, 443630, 0.053], [443630, 999999999, 0.0765]],
+      "hoh": [[0, 15110, 0.035], [15110, 51950, 0.044], [51950, 332720, 0.053], [332720, 999999999, 0.0765]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-06",
+    "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-ES-Inst.pdf",
+    "source_name": "Wisconsin Department of Revenue, 2026 Form 1-ES instructions (2026 tax rate schedules and standard deduction)",
+    "std_deduction": {
+      "single": 13960,
+      "married": 25840,
+      "hoh": 18030
+    },
+    "std_deduction_phaseout": {
+      "tiers": {
+        "single": [[20120, null, 0.12]],
+        "married": [[29040, null, 0.19778]],
+        "hoh": [[20120, 58827, 0.22515], [58827, null, 0.12]]
+      },
+      "max_reduction_pct": 1.0
+    },
+    "exemption_per_person": 700,
+    "sources": [
+      {
+        "what": "2026 brackets, single and head of household: 3.5% to $15,110, 4.4% to $51,950, 5.3% to $332,720, 7.65% above",
+        "url": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-ES-Inst.pdf",
+        "quote": "2026 Tax Rate Schedules for Full-Year Residents ... 528.85 + 4.4% ... 15,110 ... 2,149.81 + 5.3% ... 51,950 ... 17,030.62 + 7.65% ... 332,720"
+      },
+      {
+        "what": "2026 brackets, married filing jointly: 3.5% to $20,150, 4.4% to $69,260, 5.3% to $443,630, 7.65% above",
+        "url": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-ES-Inst.pdf",
+        "quote": "705.25 + 4.4% ... 20,150 ... 2,866.09 + 5.3% ... 69,260 ... 22,707.70 + 7.65% ... 443,630"
+      },
+      {
+        "what": "Standard deduction, single: $13,960, less 12% of income over $20,120, $0 over $136,453",
+        "url": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-ES-Inst.pdf",
+        "quote": "2026 Standard Deduction ... $ 0 $ 20,119 $ 13,960 ... 20,119 136,453 13,960 less 12% ... $ 20,120 ... 136,453 0"
+      },
+      {
+        "what": "Standard deduction, head of household: $18,030, less 22.515% over $20,120 up to $58,827, then $13,960 less 12% over $20,120",
+        "url": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-ES-Inst.pdf",
+        "quote": "$ 0 $ 20,119 $ 18,030 ... 20,119 58,827 18,030 less 22.515% $ 20,120 ... 58,827 136,453 13,960 less 12% ... 20,120"
+      },
+      {
+        "what": "Standard deduction, married filing jointly: $25,840, less 19.778% of income over $29,040, $0 over $159,690",
+        "url": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-ES-Inst.pdf",
+        "quote": "$ 0 $ 29,039 $ 25,840 ... 29,039 159,690 25,840 less 19.778% $ 29,040 ... 159,690 0"
+      },
+      {
+        "what": "Exemption $700 per person (2026 Estimated Income Tax Worksheet)",
+        "url": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-ES-Inst.pdf",
+        "quote": "Your exemptions are $700 for yourself, $700 for your spouse if filing a joint"
+      }
+    ],
+    "not_included": ["exemptions for dependents ($700 each) and the extra $250 at age 65", "Wisconsin additions and subtractions to federal income (for example retirement income)", "Wisconsin credits such as the itemized deduction credit and earned income credit", "married filing separately"]
   },
   {
     "name": "Wyoming",
