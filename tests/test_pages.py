@@ -220,3 +220,118 @@ def test_doordash_linked_and_in_sitemap():
     assert 'https://statestaxcalc.com/doordash-tax-calculator' in xml
     html = client.get('/all-calculators').get_data(as_text=True)
     assert 'href="/doordash-tax-calculator"' in html
+
+
+def test_uber_worked_example_in_raw_html():
+    html = client.get('/uber-tax-calculator').get_data(as_text=True)
+    # $45,000 gross - 11,000 fees - 20,000 mi x 72.5c (14,500) - 900 = 18,600
+    # SE tax 18,600 x 92.35% = 17,177.10 x 15.3% = 2,628.10; AGI 17,285.95;
+    # 1,185.95 before QBI; 20% cap = 237.19 -> $400 minimum; 785.95 x 10% = 78.60
+    # Total 2,706.70; set aside 2,706.70 / 34,000 deposits = 8.0%
+    for s in ('$11,000', '$14,500', '$18,600', '$2,628.10', '$400', '$78.60',
+              '$2,706.70', '$676.67', '8.0%', '1099-K'):
+        assert s in html, s
+    assert 'https://statestaxcalc.com/uber-tax-calculator' in html
+    assert 'uber.com/drive/tax-information/tax-documents' in html
+    assert 'irs.gov/businesses/small-businesses-self-employed/manage-taxes-for-your-gig-work' in html
+
+
+def test_uber_custom_inputs_and_bad_input():
+    html = client.get('/uber-tax-calculator?filing=married&earnings=60000&fees=15000'
+                      '&miles=10000&expenses=500').get_data(as_text=True)
+    # 60,000 - 15,000 - 7,250 - 500 = 37,250
+    assert '$37,250' in html and 'Your estimate' in html
+    r = client.get('/uber-tax-calculator?filing=xx&earnings=abc&fees=-1')
+    assert r.status_code == 200
+    # Fees larger than pay never produce a negative profit
+    html = client.get('/uber-tax-calculator?earnings=1000&fees=5000').get_data(as_text=True)
+    assert '$0' in html
+
+
+def test_uber_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/uber-tax-calculator' in xml
+    html = client.get('/all-calculators').get_data(as_text=True)
+    assert 'href="/uber-tax-calculator"' in html
+    html = client.get('/doordash-tax-calculator').get_data(as_text=True)
+    assert 'href="/uber-tax-calculator"' in html
+
+
+def test_estimated_tax_worked_example_in_raw_html():
+    html = client.get('/quarterly-estimated-tax-calculator').get_data(as_text=True)
+    # $60,000 profit: SE 55,410 x 15.3% = 8,477.73; AGI 55,761.14; QBI capped at
+    # 20% of 39,661.14 = 7,932.23; taxable 31,728.91 -> 1,240 + 19,328.91 x 12%
+    # = 3,559.47; total 12,037.20; 90% = 10,833.48; 100% of 2025 = 8,000 -> 2,000 each
+    for s in ('$8,477.73', '$3,559.47', '$12,037.20', '$10,833.48', '$8,000.00',
+              '$2,000.00', '$3,009.30', 'January 15, 2027', 'February 1, 2027',
+              'January 18, 2028'):
+        assert s in html, s
+    assert 'law.cornell.edu/uscode/text/26/6654' in html
+    assert 'https://statestaxcalc.com/quarterly-estimated-tax-calculator' in html
+
+
+def test_estimated_tax_custom_inputs():
+    # Override + withholding + 110%: 20,000 tax, prior 15,000 x 110% = 16,500,
+    # less 6,000 withheld = 10,500 -> 2,625 each
+    html = client.get('/quarterly-estimated-tax-calculator?filing=married&profit=0'
+                      '&tax_override=20000&withholding=6000&prior_tax=15000'
+                      '&prior_agi=200000').get_data(as_text=True)
+    assert '$16,500.00' in html and '$2,625.00' in html and '110%' in html
+    # No prior return -> 90% only
+    html = client.get('/quarterly-estimated-tax-calculator?tax_override=10000'
+                      '&prior_tax=0&no_prior=1').get_data(as_text=True)
+    assert '$9,000.00' in html and '$2,250.00' in html
+    # Under $1,000 owed -> not required
+    html = client.get('/quarterly-estimated-tax-calculator?tax_override=900'
+                      '&prior_tax=5000&prior_agi=40000').get_data(as_text=True)
+    assert 'Not required' in html
+    assert client.get('/quarterly-estimated-tax-calculator?profit=abc&filing=x').status_code == 200
+
+
+def test_estimated_tax_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/quarterly-estimated-tax-calculator' in xml
+    for page in ('/all-calculators', '/doordash-tax-calculator', '/uber-tax-calculator'):
+        html = client.get(page).get_data(as_text=True)
+        assert 'href="/quarterly-estimated-tax-calculator"' in html, page
+
+
+def test_s_corp_worked_example_in_raw_html():
+    html = client.get('/s-corp-tax-calculator').get_data(as_text=True)
+    for s in ('$22,364.55', '$14,129.55', '$3,825.00', '$42.00', '$44,633',
+              '$10,025.41', '$17,717.41', '$19,217.41', '$3,147'):
+        assert s in html, s
+    assert 'irs.gov/taxtopics/tc759' in html
+    assert 'S-Corporation-Compensation-and-Medical-Insurance-Issues' in html
+    assert 'https://statestaxcalc.com/s-corp-tax-calculator' in html
+
+
+def test_s_corp_custom_inputs():
+    html = client.get('/s-corp-tax-calculator?profit=400000&salary=120000'
+                      '&costs=0&filing=single').get_data(as_text=True)
+    assert '$99,354.09' in html and 'specified service' in html
+    html = client.get('/s-corp-tax-calculator?profit=20000&salary=15000'
+                      '&costs=3000').get_data(as_text=True)
+    assert 'cost you more' in html
+    assert client.get('/s-corp-tax-calculator?profit=x&filing=q').status_code == 200
+
+
+def test_s_corp_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/s-corp-tax-calculator' in xml
+    for page in ('/all-calculators', '/quarterly-estimated-tax-calculator'):
+        assert 'href="/s-corp-tax-calculator"' in client.get(page).get_data(as_text=True), page
+
+
+def test_state_pages_canonical_and_description():
+    html = client.get('/tax-calculator/nevada').get_data(as_text=True)
+    assert '<link rel="canonical" href="https://statestaxcalc.com/tax-calculator/nevada">' in html
+    # Sourced: NV Dept. of Taxation; example $150,000 MFJ -> $123,185 take-home
+    assert 'content="Nevada has no state income tax on wages.' in html
+    assert '$150,000 married → $123,185' in html
+    html = client.get('/tax-calculator/illinois').get_data(as_text=True)
+    assert 'content="2026 Illinois income tax calculator: Illinois state tax' in html
+    # Unverified state never claims its state tax is included
+    html = client.get('/tax-calculator/idaho').get_data(as_text=True)
+    assert 'Idaho state tax is not included yet.' in html
+    assert html.count('name="description"') == 1

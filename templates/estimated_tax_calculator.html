@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% set se = rules.self_employment %}
+{% set fs = rules.filing_status_keys %}
+
+{% set e = rules.estimated_tax %}
+
+{% block title %}Quarterly Estimated Tax Calculator (2026 + 2027) | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="Quarterly estimated tax calculator for 1099 workers and freelancers. Figures your required 2026 payments with the IRS 90% / 100% / 110% safe-harbor rules, the January 15, 2027 deadline, and a 2027 payment plan, with every step and source shown.">
+<link rel="canonical" href="https://statestaxcalc.com/quarterly-estimated-tax-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">Quarterly Estimated Tax Calculator</h1>
+    <p>If no one withholds tax from your pay (freelance, 1099 or gig work), the IRS expects you to pay during the year in four estimated payments. Pay at least the "safe harbor" amount on time and there is no underpayment penalty, even if you owe more when you file. This calculator figures that amount for {{ rules.tax_year }} with the rules on Form 1040-ES, then shows a simple plan for 2027.</p>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-5">
+            <form class="ot-card" method="get" action="/quarterly-estimated-tax-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="profit" class="form-label">2026 self-employment profit ($)</label>
+                    <input id="profit" name="profit" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.profit }}">
+                    <div class="form-text">1099 income minus business expenses (Schedule C profit).</div>
+                </div>
+                <div class="mb-3">
+                    <label for="tax_override" class="form-label">Or: your 2026 total tax, if you know it ($)</label>
+                    <input id="tax_override" name="tax_override" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.tax_override if inp.tax_override else '' }}">
+                    <div class="form-text">Optional. Use this if you also have a job, investments or credits. Leave blank to estimate from profit.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="withholding" class="form-label">2026 federal income tax withheld ($)</label>
+                    <input id="withholding" name="withholding" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.withholding }}">
+                    <div class="form-text">From pay stubs of any W-2 job. Use 0 if none.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="prior_tax" class="form-label">2025 total tax ($)</label>
+                    <input id="prior_tax" name="prior_tax" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.prior_tax }}">
+                    <div class="form-text">Line 24 of your 2025 Form 1040 ("total tax"), not your refund or balance due.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="prior_agi" class="form-label">2025 adjusted gross income ($)</label>
+                    <input id="prior_agi" name="prior_agi" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.prior_agi }}">
+                    <div class="form-text">Line 11 of your 2025 Form 1040.</div>
+                </div>
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" id="no_prior" name="no_prior" value="1" {% if inp.no_prior %}checked{% endif %}>
+                    <label class="form-check-label" for="no_prior">I didn't file a 2025 return (or it covered less than 12 months)</label>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="ot-card" id="results">
+                {% if is_example %}
+                <p class="mb-2"><strong>Worked example</strong> (a fictional freelancer): single, {{ usd(inp.profit) }} profit in 2026, 2025 total tax {{ usd(inp.prior_tax) }}, 2025 AGI {{ usd(inp.prior_agi) }}, no withholding.</p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }})</p>
+                {% endif %}
+                {% if p.payments_needed %}
+                <div class="text-light">Each 2026 quarterly payment</div>
+                <div class="ot-big">{{ usd(p.installment, True) }}</div>
+                <div class="text-light mt-2">{{ usd(p.annual_to_pay, True) }} for the year. Last one due {{ dates['2026'][3] }}.</div>
+                {% else %}
+                <div class="text-light">2026 estimated payments</div>
+                <div class="ot-big">Not required</div>
+                <div class="text-light mt-2">{% if p.current_tax - p.withholding < e.minimum_owed %}You expect to owe less than {{ usd(e.minimum_owed) }} after withholding.{% else %}Your withholding already covers the safe-harbor amount.{% endif %}</div>
+                {% endif %}
+
+                <h2 class="h5 fw-bold text-white mt-4">How we got this</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        {% if use_override %}
+                        <tr><td>1. 2026 total tax (you entered)</td><td class="text-end">{{ usd(p.current_tax, True) }}</td></tr>
+                        {% else %}
+                        <tr><td>1. 2026 tax on {{ usd(inp.profit) }} profit: self-employment tax {{ usd(r.payroll.total, True) }} + income tax {{ usd(r.federal_income_tax, True) }} (taxable income {{ usd(r.taxable_income) }} after the standard and QBI deductions)</td><td class="text-end">{{ usd(p.current_tax, True) }}</td></tr>
+                        {% endif %}
+                        <tr><td>2. 90% of 2026 tax</td><td class="text-end">{{ usd(p.by_current, True) }}</td></tr>
+                        {% if p.by_prior is not none %}
+                        <tr><td>3. {{ "%d" % (p.prior_rate * 100) }}% of 2025 tax{% if p.prior_rate > 1 %} (2025 AGI over {{ usd(e.high_agi_threshold) }}){% endif %}</td><td class="text-end">{{ usd(p.by_prior, True) }}</td></tr>
+                        {% else %}
+                        <tr><td>3. Last year's tax: not used (no 12-month 2025 return)</td><td class="text-end">—</td></tr>
+                        {% endif %}
+                        <tr><td><strong>4. Safe-harbor amount: the smaller of lines 2 and 3</strong></td><td class="text-end"><strong>{{ usd(p.required_annual, True) }}</strong></td></tr>
+                        <tr><td>5. − withholding (counts as paid evenly through the year)</td><td class="text-end">−{{ usd(p.withholding, True) }}</td></tr>
+                        <tr><td>6. Do you owe {{ usd(e.minimum_owed) }} or more after withholding? ({{ usd(p.current_tax, True) }} − {{ usd(p.withholding, True) }})</td><td class="text-end">{{ "Yes" if p.current_tax - p.withholding >= e.minimum_owed else "No" }}</td></tr>
+                        <tr><td><strong>Each payment: line 4 − line 5, ÷ 4</strong></td><td class="text-end"><strong>{{ usd(p.installment, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                {% if p.payments_needed %}
+                <p class="small text-light">Paying the safe-harbor amount avoids the penalty. You still owe the rest of your tax ({{ usd(p.current_tax - p.withholding - p.annual_to_pay, True) }} here) when you file your 2026 return.</p>
+                {% endif %}
+                <p class="small text-light mb-0">Estimate only, not tax advice. State estimated tax is not included.</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="fw-bold text-white mt-5">2026 due dates</h2>
+    <table class="table ot-table mt-3">
+        <thead><tr><th>Payment</th><th>Covers income earned</th><th>Due</th></tr></thead>
+        <tbody>
+            <tr><td>1st</td><td>Jan 1 – Mar 31</td><td>{{ dates['2026'][0] }}</td></tr>
+            <tr><td>2nd</td><td>Apr 1 – May 31</td><td>{{ dates['2026'][1] }}</td></tr>
+            <tr><td>3rd</td><td>Jun 1 – Aug 31</td><td>{{ dates['2026'][2] }}</td></tr>
+            <tr><td>4th</td><td>Sep 1 – Dec 31</td><td>{{ dates['2026'][3] }}</td></tr>
+        </tbody>
+    </table>
+    <p>You can skip the January payment if you file your 2026 return by {{ dates.skip }} and pay everything you owe with it.</p>
+
+    <h2 class="fw-bold text-white mt-5">Planning 2027</h2>
+    {% if ny.agi_known %}
+    <p>The simplest safe harbor for 2027 is last year's tax. Pay {{ "%d" % (ny.rate * 100) }}% of your 2026 tax ({{ usd(p.current_tax, True) }}{% if ny.rate > 1 %}, 110% because your 2026 AGI of {{ usd(r.agi) }} is over {{ usd(e.high_agi_threshold) }}{% endif %}) in four equal parts and there is no penalty, even if you earn more in 2027:</p>
+    <div class="ot-card my-3"><div class="text-light">Each 2027 payment</div><div class="ot-big">{{ usd(ny.installment, True) }}</div><div class="text-light mt-2">{{ usd(ny.annual, True) }} for the year</div></div>
+    {% else %}
+    <p>The simplest safe harbor for 2027 is last year's tax. Pay 100% of your 2026 tax ({{ usd(p.current_tax, True) }}) in four equal parts, {{ usd(ny.installment, True) }} each, and there is no penalty, even if you earn more in 2027. If your 2026 AGI is over {{ usd(e.high_agi_threshold) }}, use 110% instead: {{ usd(ny.installment_110, True) }} each.</p>
+    {% endif %}
+    <table class="table ot-table mt-3">
+        <thead><tr><th>2027 payment</th><th>Due</th></tr></thead>
+        <tbody>
+            {% for d in dates['2027'] %}<tr><td>{{ loop.index }}</td><td>{{ d }}</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    <p class="ot-src">2027 dates follow the law's April 15, June 15, September 15 and January 15 schedule, moved to the next business day when a date falls on a weekend or holiday (January 15, 2028 is a Saturday and January 17 is Martin Luther King Jr. Day). Check them against the 2027 Form 1040-ES once the IRS publishes it.</p>
+
+    <h2 class="fw-bold text-white mt-5">The rules this uses</h2>
+    <table class="table ot-table mt-3">
+        <tbody>
+            <tr><td>Who must pay</td><td>You expect to owe {{ usd(e.minimum_owed) }} or more after withholding and refundable credits</td></tr>
+            <tr><td>Safe-harbor amount</td><td>The smaller of 90% of this year's tax or 100% of last year's tax (110% if last year's AGI was over {{ usd(e.high_agi_threshold) }}, or $75,000 married filing separately). Last year only counts if you filed a 12-month return.</td></tr>
+            <tr><td>Payment size</td><td>25% of the safe-harbor amount on each due date; withholding counts as paid evenly on each date</td></tr>
+            <tr><td>"Tax" means</td><td>Total tax, including self-employment tax (Form 1040 line 24, less a few listed items and refundable credits)</td></tr>
+        </tbody>
+    </table>
+    <p class="ot-src">Sources: <a href="{{ e.source }}" rel="nofollow">{{ e.source_name }}</a>; <a href="{{ e.form_source }}" rel="nofollow">{{ e.form_source_name }}</a> (worksheet lines 9–15, payment dates); <a href="{{ e.faq_source }}" rel="nofollow">{{ e.faq_source_name }}</a> (weekend and holiday rule). Tax on profit: <a href="{{ rules.self_employment.source }}" rel="nofollow">{{ rules.self_employment.source_name }}</a>, <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>, <a href="{{ rules.qbi_deduction.source }}" rel="nofollow">26 U.S.C. 199A</a>.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>It doesn't figure the penalty itself, the annualized-income method for uneven income (Form 2210), farmers' and fishers' special rules, married filing separately, or state estimated tax. If you leave the total-tax box blank, it assumes your self-employment profit is your only income. Drive or deliver? The <a href="/doordash-tax-calculator">DoorDash</a> and <a href="/uber-tax-calculator">Uber</a> calculators work out your profit from pay and miles. Thinking about an S corp? Compare with the <a href="/s-corp-tax-calculator">S corp tax calculator</a>.</p>
+</div>
+{% endblock %}

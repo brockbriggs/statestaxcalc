@@ -5,6 +5,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pytest  # noqa: E402
 from taxcalc import calculate  # noqa: E402
+import taxcalc  # noqa: E402
 
 
 def test_single_w2_150k():
@@ -190,3 +191,61 @@ def test_qbi_deduction_limits():
     assert qbi_deduction(900, 1000, 'single') == 180
     # W-2 income gets no QBI deduction.
     assert calculate(60000, 'single')['qbi_deduction'] == 0
+
+
+def test_estimated_tax_plan_safe_harbor_rules():
+    # 6654(d)(1)(B): lesser of 90% current / 100% prior; (C) 110% if prior AGI > 150k
+    p = taxcalc.estimated_tax_plan(10000, 8000, 52000)
+    assert p['required_annual'] == 8000 and p['installment'] == 2000 and p['used'] == 'prior'
+    p = taxcalc.estimated_tax_plan(12000, 8500, 160000)          # 110% -> 9,350 < 10,800
+    assert p['prior_rate'] == 1.10 and p['required_annual'] == 9350
+    p = taxcalc.estimated_tax_plan(10000, 20000, 52000)          # 90% wins
+    assert p['required_annual'] == 9000 and p['used'] == 'current'
+    p = taxcalc.estimated_tax_plan(10000, None)                   # no prior return
+    assert p['required_annual'] == 9000 and p['by_prior'] is None
+    p = taxcalc.estimated_tax_plan(10000, 0.0, 30000)            # $0 tax last year
+    assert p['required_annual'] == 0 and not p['payments_needed']
+    # Withholding comes off before splitting (6654(g)); $1,000 test (6654(e)(1))
+    p = taxcalc.estimated_tax_plan(10000, 8000, 52000, withholding=4000)
+    assert p['annual_to_pay'] == 4000 and p['installment'] == 1000
+    p = taxcalc.estimated_tax_plan(4900, 8000, 52000, withholding=4000)
+    assert not p['payments_needed'] and p['installment'] == 0
+
+
+def test_estimated_tax_due_dates_weekdays():
+    import datetime
+    e = taxcalc.RULES['estimated_tax']
+    for d in e['due_dates_2026'] + e['due_dates_2027'] + [e['skip_january_if_filed_by']]:
+        assert datetime.date.fromisoformat(d).weekday() < 5, d
+    # Jan 15 2028 is a Saturday; Jan 17 2028 is MLK Day (third Monday) -> Jan 18
+    assert datetime.date(2028, 1, 15).weekday() == 5
+    mondays = [x for x in range(1, 32) if datetime.date(2028, 1, x).weekday() == 0]
+    assert mondays[2] == 17 and e['due_dates_2027'][3] == '2028-01-18'
+
+
+def test_s_corp_compare_hand_checked():
+    c = taxcalc.s_corp_compare(100000, 50000, 'single', 1500)
+    # Sole prop: SE 92,350 x 15.3% = 14,129.55; taxable 61,468.18 -> 8,235.00
+    assert c['sole_prop_total'] == 22364.55
+    # S corp: employer 3,100 + 725 + FUTA 42; K-1 = 100,000 - 50,000 - 3,867 - 1,500
+    assert c['futa'] == 42 and c['k1'] == 44633
+    # QBI 20% x 44,633 = 8,926.60; taxable 69,606.40 -> 5,800 + 19,206.40 x 22%
+    assert c['qbi_deduction'] == 8926.6 and c['income_tax'] == 10025.41
+    assert c['s_corp_total'] == 17717.41 and c['savings'] == 3147.14
+
+
+def test_s_corp_qbi_wage_limit():
+    # Fully above range: wage limit 50% x 120,000 = 60,000 > 20% of K-1 -> no cut
+    c = taxcalc.s_corp_compare(400000, 120000, 'single')
+    assert c['k1'] == 270778 and c['qbi_deduction'] == 54155.6
+    assert c['income_tax'] == 80952.09 and c['s_corp_total'] == 99354.09
+    # Inside the phase-in range: wage limit 20,000 < 41,379.60 tentative
+    c = taxcalc.s_corp_compare(250000, 40000, 'single')
+    over = 230798 - 201750
+    expected = 41379.6 - (41379.6 - 20000) * over / 75000
+    assert c['before_qbi'] == 230798
+    assert abs(c['qbi_deduction'] - expected) < 0.01
+    # 1099 worker (no W-2 wages) unchanged: phase-out to $400 minimum above range
+    assert taxcalc.qbi_deduction(300000, 400000, 'single') == 400
+    # Salary can't exceed profit
+    assert taxcalc.s_corp_compare(30000, 90000)['salary'] == 30000

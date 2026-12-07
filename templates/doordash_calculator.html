@@ -109,11 +109,11 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     <ul>
         <li><strong>Miles are usually the biggest deduction.</strong> At {{ "%.1f" % (m.business_per_mile * 100) }}¢ a mile, 10,000 miles take {{ usd(10000 * m.business_per_mile) }} off your profit. The standard mileage rate covers gas, repairs, insurance and wear, so you can't also deduct those.</li>
         <li><strong>Self-employment tax applies even when income tax is $0.</strong> In the worked example the standard deduction wipes out most income tax, but self-employment tax is still owed on the profit.</li>
-        <li><strong>Pay during the year.</strong> Because nothing is withheld, the IRS expects estimated tax payments each quarter (Form 1040-ES). The calculator splits the total into four equal payments.</li>
+        <li><strong>Pay during the year.</strong> Because nothing is withheld, the IRS expects estimated tax payments each quarter (Form 1040-ES). The calculator splits the total into four equal payments. To pay only the penalty-free minimum, use the <a href="/quarterly-estimated-tax-calculator">quarterly estimated tax calculator</a>.</li>
         <li><strong>You report it on Schedule C.</strong> Your profit there sets both taxes.</li>
     </ul>
 
     <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
-    <p>It does not include a W-2 job alongside DoorDash, state income tax, tax credits (like the earned income credit or child tax credit), the self-employed health insurance deduction, retirement contributions, the new tips deduction, or actual car expenses instead of the mileage rate. Have a regular job with overtime? Try the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a>.</p>
+    <p>It does not include a W-2 job alongside DoorDash, state income tax, tax credits (like the earned income credit or child tax credit), the self-employed health insurance deduction, retirement contributions, the new tips deduction, or actual car expenses instead of the mileage rate. Drive for Uber or Lyft? Try the <a href="/uber-tax-calculator">Uber tax calculator</a>. Have a regular job with overtime? Try the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a>.</p>
 </div>
 {% endblock %}

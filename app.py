@@ -223,6 +223,45 @@ def senior_calculator():
                            rules=rules, is_example=is_example)
 
 
+def _gig_estimate(inp):
+    """Shared 1099 gig math: pay - platform fees - mileage - other costs = profit,
+    then self-employment tax + federal income tax (taxcalc, QBI included)."""
+    rules = taxcalc.RULES
+    rate = rules['standard_mileage_rate']['business_per_mile']
+    mileage = round(inp['miles'] * rate, 2)
+    fees = inp.get('fees', 0.0)
+    profit = max(0.0, inp['earnings'] - fees - mileage - inp['expenses'])
+    r = taxcalc.calculate(profit, inp['filing'], is_1099=True)
+    total = round(r['payroll']['total'] + r['federal_income_tax'], 2)
+    payout = inp['earnings'] - fees
+    steps = {
+        'rate': rate,
+        'fees': fees,
+        'mileage': mileage,
+        'profit': profit,
+        'net_earnings': round(profit * rules['self_employment']['net_earnings_factor'], 2),
+        'before_qbi': round(r['taxable_income'] + r['qbi_deduction'], 2),
+        'total': total,
+        # Share of what actually reaches the bank (gross pay minus app fees).
+        'set_aside_pct': round(total / payout * 100, 1) if payout > 0 else 0.0,
+        'quarterly': round(total / 4, 2),
+    }
+    return r, steps
+
+
+def _gig_inputs(a, example, with_fees=False):
+    if 'earnings' not in a:
+        return dict(example), True
+    f = a.get('filing', 'single')
+    inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+           'earnings': _num(a, 'earnings', 0.0),
+           'miles': _num(a, 'miles', 0.0, hi=500_000.0),
+           'expenses': _num(a, 'expenses', 0.0)}
+    if with_fees:
+        inp['fees'] = _num(a, 'fees', 0.0)
+    return inp, False
+
+
 # Fictional DoorDash driver: $30,000 of pay, 15,000 business miles,
 # $600 for phone and supplies.
 DOORDASH_EXAMPLE = {'filing': 'single', 'earnings': 30000.0, 'miles': 15000.0,
@@ -231,33 +270,105 @@ DOORDASH_EXAMPLE = {'filing': 'single', 'earnings': 30000.0, 'miles': 15000.0,
 
 @app.route('/doordash-tax-calculator')
 def doordash_calculator():
+    inp, is_example = _gig_inputs(request.args, DOORDASH_EXAMPLE)
+    r, steps = _gig_estimate(inp)
+    return render_template('doordash_calculator.html', r=r, inp=inp, s=steps,
+                           rules=taxcalc.RULES, is_example=is_example)
+
+
+# Fictional Uber/Lyft driver: $45,000 gross fares + tips (1099-K), $11,000 of
+# service, booking and airport fees kept by the app, 20,000 business miles,
+# $900 for phone, water and car washes.
+UBER_EXAMPLE = {'filing': 'single', 'earnings': 45000.0, 'fees': 11000.0,
+                'miles': 20000.0, 'expenses': 900.0}
+
+
+@app.route('/uber-tax-calculator')
+def uber_calculator():
+    inp, is_example = _gig_inputs(request.args, UBER_EXAMPLE, with_fees=True)
+    r, steps = _gig_estimate(inp)
+    return render_template('uber_calculator.html', r=r, inp=inp, s=steps,
+                           rules=taxcalc.RULES, is_example=is_example)
+
+
+# Fictional freelancer: $60,000 of 1099 profit in 2026; 2025 return showed
+# $8,000 of total tax and $52,000 AGI; no withholding.
+EST_EXAMPLE = {'filing': 'single', 'profit': 60000.0, 'tax_override': 0.0,
+               'withholding': 0.0, 'prior_tax': 8000.0, 'prior_agi': 52000.0,
+               'no_prior': False}
+
+
+def _fmt_date(iso):
+    d = datetime.strptime(iso, '%Y-%m-%d')
+    return d.strftime('%A, %B ') + str(d.day) + d.strftime(', %Y')
+
+
+@app.route('/quarterly-estimated-tax-calculator')
+def estimated_tax_calculator():
     a = request.args
-    is_example = 'earnings' not in a
-    inp = dict(DOORDASH_EXAMPLE)
+    is_example = 'profit' not in a and 'tax_override' not in a
+    inp = dict(EST_EXAMPLE)
     if not is_example:
         f = a.get('filing', 'single')
         inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
-               'earnings': _num(a, 'earnings', 0.0),
-               'miles': _num(a, 'miles', 0.0, hi=500_000.0),
-               'expenses': _num(a, 'expenses', 0.0)}
-    rules = taxcalc.RULES
-    rate = rules['standard_mileage_rate']['business_per_mile']
-    mileage = round(inp['miles'] * rate, 2)
-    profit = max(0.0, inp['earnings'] - mileage - inp['expenses'])
-    r = taxcalc.calculate(profit, inp['filing'], is_1099=True)
-    total = round(r['payroll']['total'] + r['federal_income_tax'], 2)
-    steps = {
-        'rate': rate,
-        'mileage': mileage,
-        'profit': profit,
-        'net_earnings': round(profit * rules['self_employment']['net_earnings_factor'], 2),
-        'before_qbi': round(r['taxable_income'] + r['qbi_deduction'], 2),
-        'total': total,
-        'set_aside_pct': round(total / inp['earnings'] * 100, 1) if inp['earnings'] else 0.0,
-        'quarterly': round(total / 4, 2),
+               'profit': _num(a, 'profit', 0.0),
+               'tax_override': _num(a, 'tax_override', 0.0),
+               'withholding': _num(a, 'withholding', 0.0),
+               'prior_tax': _num(a, 'prior_tax', 0.0),
+               'prior_agi': _num(a, 'prior_agi', 0.0),
+               'no_prior': a.get('no_prior') == '1'}
+    r = taxcalc.calculate(inp['profit'], inp['filing'], is_1099=True)
+    engine_tax = round(r['payroll']['total'] + r['federal_income_tax'], 2)
+    use_override = inp['tax_override'] > 0
+    current_tax = inp['tax_override'] if use_override else engine_tax
+    plan = taxcalc.estimated_tax_plan(
+        current_tax, None if inp['no_prior'] else inp['prior_tax'],
+        inp['prior_agi'], inp['withholding'])
+    e = taxcalc.RULES['estimated_tax']
+    # 2027: paying 100% (110% if 2026 AGI > $150,000) of the 2026 tax in four
+    # equal parts meets the prior-year test whatever 2027 income turns out to be.
+    agi_known = not use_override
+    rate_2027 = (e['prior_year_rate_high_agi'] if agi_known and r['agi'] > e['high_agi_threshold']
+                 else e['prior_year_rate'])
+    next_year = {
+        'agi_known': agi_known,
+        'rate': rate_2027,
+        'annual': round(current_tax * rate_2027, 2),
+        'installment': round(current_tax * rate_2027 * e['installment_share'], 2),
+        'annual_110': round(current_tax * e['prior_year_rate_high_agi'], 2),
+        'installment_110': round(current_tax * e['prior_year_rate_high_agi'] * e['installment_share'], 2),
     }
-    return render_template('doordash_calculator.html', r=r, inp=inp, s=steps,
-                           rules=rules, is_example=is_example)
+    dates = {
+        '2026': [_fmt_date(d) for d in e['due_dates_2026']],
+        '2027': [_fmt_date(d) for d in e['due_dates_2027']],
+        'skip': _fmt_date(e['skip_january_if_filed_by']),
+    }
+    return render_template('estimated_tax_calculator.html', r=r, inp=inp, p=plan,
+                           engine_tax=engine_tax, use_override=use_override,
+                           ny=next_year, dates=dates, rules=taxcalc.RULES,
+                           is_example=is_example)
+
+
+# Fictional one-owner business: $100,000 profit, owner salary $50,000,
+# $1,500 a year assumed for payroll service and the extra S corp return.
+SCORP_EXAMPLE = {'filing': 'single', 'profit': 100000.0, 'salary': 50000.0,
+                 'costs': 1500.0}
+
+
+@app.route('/s-corp-tax-calculator')
+def s_corp_calculator():
+    a = request.args
+    is_example = 'profit' not in a
+    inp = dict(SCORP_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'profit': _num(a, 'profit', 0.0),
+               'salary': _num(a, 'salary', 0.0),
+               'costs': _num(a, 'costs', 0.0)}
+    c = taxcalc.s_corp_compare(inp['profit'], inp['salary'], inp['filing'], inp['costs'])
+    return render_template('s_corp_calculator.html', c=c, sp=c['sole_prop'], inp=inp,
+                           rules=taxcalc.RULES, is_example=is_example)
 
 
 @app.route('/blog')
@@ -328,6 +439,9 @@ def sitemap():
     xml += f'  <url><loc>{domain}/no-tax-on-tips-calculator</loc><priority>0.9</priority></url>\n'
     xml += f'  <url><loc>{domain}/senior-tax-deduction-calculator</loc><priority>0.9</priority></url>\n'
     xml += f'  <url><loc>{domain}/doordash-tax-calculator</loc><priority>0.9</priority></url>\n'
+    xml += f'  <url><loc>{domain}/uber-tax-calculator</loc><priority>0.9</priority></url>\n'
+    xml += f'  <url><loc>{domain}/quarterly-estimated-tax-calculator</loc><priority>0.9</priority></url>\n'
+    xml += f'  <url><loc>{domain}/s-corp-tax-calculator</loc><priority>0.9</priority></url>\n'
 
     # 4. Add State Calculator Pages
     for s in STATES:
