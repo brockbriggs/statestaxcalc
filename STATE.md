@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-06 (nightly run) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-06 (nightly run c) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Thesis
@@ -11,27 +11,31 @@ New federal deductions (overtime, tips, seniors) and gig/1099 taxes create calcu
 ## Current numbers (dated)
 - 2026-11-30 GSC (6 mo): 10.4k impressions, 6 clicks, ~22 URLs with impressions. DR 0.
 - 2026-11-30 targets (Ahrefs US): no tax on overtime calculator 14k/KD1, overtime tax refund calculator 3.1k/KD1, new senior tax deduction calculator 1.5k/KD4, no tax on tips calculator 1.1k/KD0, s corp tax calculator 1k/KD1, doordash tax calculator 1k/KD0, income tax calculator nevada 6.8k/KD2.
-- statestaxcalc.com is not an Ahrefs project (checked 2026-12-05). No Ahrefs units used 2026-12-06.
+- 2026-12-06 Ahrefs US: uber tax calculator 300/KD1, lyft 70, uber driver 40, uber eats 40; quarterly estimated tax calculator 80/KD37; estimated tax calculator 4.6k/KD64; 1099 tax calculator 7.3k/KD28; nevada income tax calculator 450/KD4.
+- statestaxcalc.com is not an Ahrefs project (checked 2026-12-05). Ahrefs units used 2026-12-06 run c: 210.
 
-## Code state (2026-12-06)
-- main @ ce18a16: overtime, tips, senior calculators; 26 verified states (PRs #3–#11, all merged). Hourly PA task deploys main.
-- Open agent PR, branch agent/2026-12-06-b (4 tasks, unreviewed):
-  - T8 batch 9: DE, HI, RI verified; engine: stepped deduction/exemption phase-out (RI).
-  - T8 batch 10: ND, MT verified; engine: federal-taxable-income starting point.
-  - T8 batch 11: CT verified; engine: exemption phase-out, add-back/recapture tiers, % personal credit.
-  - T5 DoorDash: /doordash-tax-calculator; engine applies QBI (199A) to all 1099 income (lowers prior 1099 estimates); 2026 mileage 72.5¢.
-- 87 tests pass. All federal numbers sourced in data/rules_2026.json.
-- State coverage after merge: 32 of 51 verified. All 51 researched. Held with gaps (docs/state_research.md): ID, AZ, LA, CO, IA, OH, IN, KY, MA, NY, MD, UT, WI, AL, AR, ME, NE, OR, VT.
-- Not modeled: most credits, MFS, car loan interest, blindness deduction, tax-exempt interest, state subtractions, local income taxes, CA credit phase-out, QBI health insurance/retirement/W-2 wage limits, W-2 + 1099 mixed income.
+## Code state (2026-12-06, run c)
+- main @ 2b5b2b8: overtime, tips, senior, DoorDash calculators; 32 verified states (PRs #3–#12 merged). Hourly PA task deploys main.
+- Open agent PR, branch agent/2026-12-06-c (4 tasks, unreviewed):
+  - /uber-tax-calculator: 1099-K gross − app fees − 72.5¢/mi − costs; shared gig math with DoorDash.
+  - /quarterly-estimated-tax-calculator: 90% / 100% / 110% safe harbor, $1,000 test, withholding, 2026 dates, 2027 plan.
+  - /s-corp-tax-calculator: sole prop vs S corp (payroll tax both sides, FUTA, QBI excludes salary, 50% W-2 wage limit).
+  - State pages: canonical + meta description (Nevada leads with "no state income tax").
+- 101 tests pass. All federal numbers sourced in data/rules_2026.json.
+- State coverage: 32 of 51 verified. Held with gaps (docs/state_research.md): ID, AZ, LA, CO, IA, OH, IN, KY, MA, NY, MD, UT, WI, AL, AR, ME, NE, OR, VT.
+- Not modeled: most credits, MFS, car loan interest, blindness deduction, tax-exempt interest, state subtractions, local income taxes, CA credit phase-out, QBI health insurance/retirement/property/specified-service limits, W-2 + 1099 mixed income (estimated-tax page accepts a typed total instead), penalty amount (Form 2210).
 
 ## Blocked
 - Overtime rounding: wording only on Schedule 1-A form lines 19–20 (PDF); not fetchable unattended. Impact ≤ $100 deduction, high earners only.
 - Affiliate links on pages: waiting on FreeTaxUSA/TaxAct approval via CJ (applied 2026-12-05; issue #10).
 
 ## Next agent items
-T5 continued: Uber/Lyft calculator (reuse DoorDash engine), quarterly estimated tax calculator (needs 2026/2027 due dates + safe-harbor rules sourced), S corp calculator. Then Nevada page (6.8k), P3 thin-state plan. Re-check held states as 2026 forms publish (late Dec–Jan): ME HOH phase-out, NE final forms, VT 2026 brackets (IN-114), OR final OR-40, AR low-income tables, AL 2026 Form 40, plus NY/MD/UT/WI/CA credit phase-out/ID/AZ/LA. Hawaii and Montana brackets change for 2027.
+T5 gig set is complete. Remaining Agent items: P3 thin-state plan (merge/noindex plan for Brock), T8 held states as 2026 forms publish (late Dec–Jan): ME HOH phase-out, NE final forms, VT 2026 brackets (IN-114), OR final OR-40, AR low-income tables, AL 2026 Form 40, plus NY/MD/UT/WI/CA credit phase-out/ID/AZ/LA. Hawaii and Montana brackets change for 2027. Overtime rounding (blocked, PDF). Affiliate links (blocked on CJ approval). Candidate for backlog (not added): 1099 tax calculator 7.3k/KD28.
 
 ## Decisions (newest first, keep)
+- 2026-12-06: Uber page starts from 1099-K gross and subtracts app fees; set-aside % is of deposits.
+- 2026-12-06: 2027 estimated-tax dates computed from 6654(c) + weekend/holiday rule until the 2027 Form 1040-ES is out.
+- 2026-12-06: S corp page uses user-entered extra costs; QBI wage limit = 50% of owner salary (no property).
 - 2026-12-06: QBI (199A) applied to all 1099 calculations as one non-service business with no W-2 wages; $400 minimum included.
 - 2026-12-06: States starting from federal taxable income (ND, MT) use the engine's federal taxable income, so federal deductions carry over.
 - 2026-12-06: Hawaii uses the statute's printed bracket base amounts (tax_table), not stacked brackets.
@@ -47,7 +51,7 @@ T5 continued: Uber/Lyft calculator (reuse DoorDash engine), quarterly estimated 
 - 2026-11-30: Pivot from head-term state calculators + blog to new-law and gig calculators.
 
 ## Waiting on Brock
-1. Review/merge the 2026-12-06 agent PR (6 states + DoorDash calculator).
+1. Review/merge the 2026-12-06 run c agent PR (Uber, estimated tax, S corp calculators + state page descriptions).
 2. FreeTaxUSA + TaxAct approval emails from CJ (issue #10; nothing to do until they arrive).
 
 ## Links
