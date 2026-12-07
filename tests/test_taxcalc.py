@@ -258,3 +258,63 @@ def test_s_corp_qbi_wage_limit():
     assert taxcalc.qbi_deduction(300000, 400000, 'single') == 400
     # Salary can't exceed profit
     assert taxcalc.s_corp_compare(30000, 90000)['salary'] == 30000
+
+
+def test_capital_gains_stacking_0_and_15():
+    # Single, $60,000 wages + $30,000 LTCG. Taxable 90,000 - 16,100 = 73,900;
+    # ordinary 43,900 -> 1,240 + 31,500 x 12% = 5,020. 0% room: 49,450 - 43,900
+    # = 5,550; rest 24,450 x 15% = 3,667.50. Total 8,687.50; gain tax 3,667.50.
+    c = taxcalc.capital_gains_tax(60000, 30000, 0, 'single')
+    assert c['ordinary_tax'] == 5020.00
+    assert c['at_0'] == 5550.00 and c['at_15'] == 24450.00 and c['at_20'] == 0.0
+    assert c['income_tax'] == 8687.50
+    assert c['tax_on_gain'] == 3667.50
+
+
+def test_capital_gains_niit_joint():
+    # MFJ $300,000 wages + $100,000 LTCG: all gain at 15% (15,000);
+    # NIIT 3.8% x min(100,000, 400,000 - 250,000) = 3,800.
+    c = taxcalc.capital_gains_tax(300000, 100000, 0, 'married')
+    assert c['at_15'] == 100000.00 and c['niit'] == 3800.00
+    assert c['tax_on_gain'] == 18800.00
+
+
+def test_capital_gains_20_percent_band():
+    # Single $500,000 wages + $100,000 LTCG: taxable 583,900, ordinary 483,900;
+    # 15% to 545,500 -> 61,600; 20% on 38,400. 9,240 + 7,680 + NIIT 3,800.
+    c = taxcalc.capital_gains_tax(500000, 100000, 0, 'single')
+    assert c['at_15'] == 61600.00 and c['at_20'] == 38400.00
+    assert c['tax_on_gain'] == 20720.00
+
+
+def test_capital_gains_short_term_is_ordinary():
+    # HOH $30,000 other + $5,000 short-term + $10,000 long-term: taxable 20,850;
+    # ordinary 10,850 at 10% = 1,085; LTCG all under 66,200 -> 0%.
+    c = taxcalc.capital_gains_tax(30000, 10000, 5000, 'hoh')
+    assert c['income_tax'] == 1085.00 and c['at_0'] == 10000.00
+    assert c['tax_on_gain'] == 500.00
+
+
+def test_se_tax_zero_under_400_net_earnings():
+    # 1402(b)(2): $430 profit x 92.35% = 397.11 < 400 -> no SE tax.
+    assert taxcalc.payroll_tax(430, 'single', True)['total'] == 0.0
+    # $440 x 92.35% = 406.34 -> 406.34 x 15.3% = 62.17
+    assert round(taxcalc.payroll_tax(440, 'single', True)['total'], 2) == 62.17
+
+
+def test_schedule_se_wage_base_cap_with_w2_wages():
+    # $100,000 profit, $150,000 W-2: line 6 = 92,350; line 9 = 184,500 - 150,000
+    # = 34,500; line 10 = 34,500 x 12.4% = 4,278; line 11 = 92,350 x 2.9% =
+    # 2,678.15; line 12 = 6,956.15. Form 8959: 200,000 - 150,000 = 50,000;
+    # (92,350 - 50,000) x 0.9% = 381.15.
+    c = taxcalc.schedule_se(100000, 150000, 'single')
+    assert c['line6'] == 92350.00 and c['line9'] == 34500.00
+    assert c['line10'] == 4278.00 and c['line11'] == 2678.15
+    assert c['line12'] == 6956.15 and c['additional_medicare'] == 381.15
+
+
+def test_schedule_se_w2_above_wage_base_and_minimum():
+    c = taxcalc.schedule_se(50000, 200000, 'married')
+    assert c['line9'] == 0.0 and c['line10'] == 0.0
+    assert c['line12'] == round(50000 * 0.9235 * 0.029, 2)
+    assert taxcalc.schedule_se(430)['line12'] == 0.0 and not taxcalc.schedule_se(430)['owes']

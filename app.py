@@ -12,6 +12,38 @@ app.config['SECRET_KEY'] = SECRET_KEY
 with open('data/states.json') as f:
     STATES = json.load(f)['states']
 
+# Every standalone calculator page, in the order shown on the home page,
+# /all-calculators and each page's "Related calculators" block. Add new
+# calculators here so they are linked site-wide and listed in the sitemap.
+CALCULATORS = [
+    {'url': '/no-tax-on-overtime-calculator', 'name': 'No Tax on Overtime Calculator',
+     'blurb': 'New 2026 deduction for overtime pay, up to $12,500.'},
+    {'url': '/no-tax-on-tips-calculator', 'name': 'No Tax on Tips Calculator',
+     'blurb': 'New deduction for tips, up to $25,000.'},
+    {'url': '/senior-tax-deduction-calculator', 'name': 'Senior Tax Deduction Calculator (65+)',
+     'blurb': 'The new $6,000 deduction for people 65 and older.'},
+    {'url': '/doordash-tax-calculator', 'name': 'DoorDash Tax Calculator (1099)',
+     'blurb': 'Self-employment and income tax for Dashers.'},
+    {'url': '/uber-tax-calculator', 'name': 'Uber & Lyft Tax Calculator (1099)',
+     'blurb': 'Tax on rideshare pay after app fees and miles.'},
+    {'url': '/quarterly-estimated-tax-calculator', 'name': 'Quarterly Estimated Tax Calculator',
+     'blurb': 'How much to pay each quarter, and when.'},
+    {'url': '/s-corp-tax-calculator', 'name': 'S Corp Tax Calculator',
+     'blurb': 'Sole proprietor vs S corp: what you would save.'},
+    {'url': '/1099-tax-calculator', 'name': '1099 Tax Calculator',
+     'blurb': 'Self-employment and income tax for any 1099 income.'},
+    {'url': '/self-employment-tax-calculator', 'name': 'Self-Employment Tax Calculator',
+     'blurb': 'Schedule SE line by line, with a W-2 job too.'},
+    {'url': '/capital-gains-tax-calculator', 'name': 'Capital Gains Tax Calculator',
+     'blurb': 'Tax on selling stock, crypto or property at 0%, 15% or 20%.'},
+]
+
+
+@app.context_processor
+def inject_calculators():
+    return {'calculators': CALCULATORS}
+
+
 @app.route('/')
 def home():
     return render_template('index.html', states=STATES)
@@ -291,6 +323,38 @@ def uber_calculator():
                            rules=taxcalc.RULES, is_example=is_example)
 
 
+# Fictional freelancer: $60,000 of 1099-NEC pay, $8,000 of business costs,
+# no business driving.
+TEN99_EXAMPLE = {'filing': 'single', 'earnings': 60000.0, 'miles': 0.0,
+                 'expenses': 8000.0}
+
+
+@app.route('/1099-tax-calculator')
+def ten99_calculator():
+    inp, is_example = _gig_inputs(request.args, TEN99_EXAMPLE)
+    r, steps = _gig_estimate(inp)
+    return render_template('1099_calculator.html', r=r, inp=inp, s=steps,
+                           rules=taxcalc.RULES, is_example=is_example)
+
+
+# Fictional contractor: single, $80,000 Schedule C profit, no W-2 job.
+SE_EXAMPLE = {'filing': 'single', 'profit': 80000.0, 'w2': 0.0}
+
+
+@app.route('/self-employment-tax-calculator')
+def se_tax_calculator():
+    a = request.args
+    is_example = 'profit' not in a
+    inp = dict(SE_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'profit': _num(a, 'profit', 0.0), 'w2': _num(a, 'w2', 0.0)}
+    c = taxcalc.schedule_se(inp['profit'], inp['w2'], inp['filing'])
+    return render_template('se_tax_calculator.html', c=c, inp=inp,
+                           rules=taxcalc.RULES, is_example=is_example)
+
+
 # Fictional freelancer: $60,000 of 1099 profit in 2026; 2025 return showed
 # $8,000 of total tax and $52,000 AGI; no withholding.
 EST_EXAMPLE = {'filing': 'single', 'profit': 60000.0, 'tax_override': 0.0,
@@ -371,6 +435,29 @@ def s_corp_calculator():
                            rules=taxcalc.RULES, is_example=is_example)
 
 
+# Fictional seller: single, $60,000 salary, sells shares held 3 years for a
+# $30,000 long-term gain.
+CG_EXAMPLE = {'filing': 'single', 'income': 60000.0, 'long_term': 30000.0,
+              'short_term': 0.0}
+
+
+@app.route('/capital-gains-tax-calculator')
+def capital_gains_calculator():
+    a = request.args
+    is_example = 'long_term' not in a and 'short_term' not in a
+    inp = dict(CG_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'income': _num(a, 'income', 0.0),
+               'long_term': _num(a, 'long_term', 0.0),
+               'short_term': _num(a, 'short_term', 0.0)}
+    c = taxcalc.capital_gains_tax(inp['income'], inp['long_term'], inp['short_term'],
+                                  inp['filing'])
+    return render_template('capital_gains_calculator.html', c=c, inp=inp,
+                           rules=taxcalc.RULES, is_example=is_example)
+
+
 @app.route('/blog')
 def blog_index():
     return render_template('blog_index.html', blogs=blogs)
@@ -434,14 +521,9 @@ def sitemap():
     # Add this inside the sitemap() route in app.py
     xml += f'  <url><loc>{domain}/compare</loc><priority>0.9</priority></url>\n'
 
-    # New-law calculators
-    xml += f'  <url><loc>{domain}/no-tax-on-overtime-calculator</loc><priority>0.9</priority></url>\n'
-    xml += f'  <url><loc>{domain}/no-tax-on-tips-calculator</loc><priority>0.9</priority></url>\n'
-    xml += f'  <url><loc>{domain}/senior-tax-deduction-calculator</loc><priority>0.9</priority></url>\n'
-    xml += f'  <url><loc>{domain}/doordash-tax-calculator</loc><priority>0.9</priority></url>\n'
-    xml += f'  <url><loc>{domain}/uber-tax-calculator</loc><priority>0.9</priority></url>\n'
-    xml += f'  <url><loc>{domain}/quarterly-estimated-tax-calculator</loc><priority>0.9</priority></url>\n'
-    xml += f'  <url><loc>{domain}/s-corp-tax-calculator</loc><priority>0.9</priority></url>\n'
+    # Standalone calculators (one list: CALCULATORS)
+    for c in CALCULATORS:
+        xml += f'  <url><loc>{domain}{c["url"]}</loc><priority>0.9</priority></url>\n'
 
     # 4. Add State Calculator Pages
     for s in STATES:

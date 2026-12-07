@@ -204,6 +204,8 @@ def payroll_tax(income, filing, is_1099):
     if is_1099:
         se = RULES['self_employment']
         base = income * se['net_earnings_factor']
+        if base < se['minimum_net_earnings']:  # 1402(b)(2): under $400, no SE tax
+            base = 0.0
         ss = min(base, fica['social_security_wage_base']) * se['social_security_rate']
         med = base * se['medicare_rate']
         addl = max(0.0, base - addl_thr) * fica['additional_medicare_rate']
@@ -352,6 +354,120 @@ def calculate(income, filing='single', is_1099=False, state=None,
         'total_tax': _r(total),
         'effective_rate': _r(total / gross * 100) if gross else 0.0,
         'take_home': _r(gross - total),
+    }
+
+
+def schedule_se(profit, w2_wages=0.0, filing='single'):
+    """2026 Schedule SE Part I, line by line, plus the self-employment part
+    of the 0.9% Additional Medicare Tax (Form 8959 Part II).
+    profit = Schedule C net profit (line 2/3). w2_wages = social security
+    wages and tips from W-2 boxes 3 + 7 (line 8a), also used as Medicare
+    wages for the Form 8959 threshold reduction."""
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    se = RULES['self_employment']
+    fica = RULES['fica']
+    profit = max(0.0, float(profit or 0))
+    w2 = max(0.0, float(w2_wages or 0))
+    l4a = profit * se['net_earnings_factor']
+    owes = l4a >= se['minimum_net_earnings']
+    l6 = l4a if owes else 0.0
+    l7 = fica['social_security_wage_base']
+    l9 = max(0.0, l7 - w2)
+    l10 = min(l6, l9) * se['social_security_rate']
+    l11 = l6 * se['medicare_rate']
+    l12 = l10 + l11
+    l13 = l12 * se['deductible_share']
+    thr = fica['additional_medicare_threshold'][filing]
+    reduced = max(0.0, thr - w2)
+    addl = max(0.0, l6 - reduced) * fica['additional_medicare_rate']
+    return {
+        'filing': filing, 'line3': _r(profit), 'line4a': _r(l4a), 'owes': owes,
+        'line6': _r(l6), 'line7': l7, 'line8a': _r(w2), 'line9': _r(l9),
+        'ss_base': _r(min(l6, l9)), 'line10': _r(l10), 'line11': _r(l11),
+        'line12': _r(l12), 'line13': _r(l13),
+        'addl_threshold': thr, 'addl_reduced_threshold': _r(reduced),
+        'addl_over': _r(max(0.0, l6 - reduced)), 'additional_medicare': _r(addl),
+        'total': _r(l12 + addl),
+        'effective_pct': _r((l12 + addl) / profit * 100) if profit else 0.0,
+    }
+
+
+def capital_gains_tax(other_income, long_term, short_term=0.0, filing='single'):
+    """Federal income tax + net investment income tax on a capital gain.
+
+    other_income = ordinary income before the gain (wages, pension, interest).
+    long_term / short_term = net gains (losses not modeled; negatives -> 0).
+    Follows the Qualified Dividends and Capital Gain Tax Worksheet: ordinary
+    taxable income (including short-term gain) fills the brackets first, then
+    long-term gain is stacked on top at 0% / 15% / 20% using the 2026
+    Rev. Proc. 2025-32 sec. 4.03 amounts. NIIT (1411) = 3.8% of the lesser of
+    the gains or AGI over the threshold (other_income is treated as wages,
+    so it is not investment income). The 'tax on the gain' is the
+    difference against the same return with no gain."""
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    cg = RULES['capital_gains']
+    ni = RULES['net_investment_income_tax']
+    brackets = RULES['federal_brackets'][filing]
+    other = max(0.0, float(other_income or 0))
+    lt = max(0.0, float(long_term or 0))
+    st = max(0.0, float(short_term or 0))
+    std = RULES['standard_deduction'][filing]
+
+    agi = other + st + lt
+    taxable = max(0.0, agi - std)
+    lt_in = min(lt, taxable)             # long-term gain inside taxable income
+    ordinary = taxable - lt_in           # taxed at regular brackets
+    zero_top = cg['max_zero_rate_amount'][filing]
+    fifteen_top = cg['max_15_rate_amount'][filing]
+    at_0 = max(0.0, min(taxable, zero_top) - ordinary)
+    at_15 = max(0.0, min(taxable, fifteen_top) - max(ordinary, zero_top))
+    at_15 = min(at_15, lt_in - at_0)
+    at_20 = max(0.0, lt_in - at_0 - at_15)
+    ordinary_tax = bracket_tax(ordinary, brackets)
+    lt_tax = at_15 * cg['rates'][1] + at_20 * cg['rates'][2]
+    # Worksheet line: the smaller of the split method or regular tax on all.
+    income_tax = min(ordinary_tax + lt_tax, bracket_tax(taxable, brackets))
+
+    nii = lt + st
+    over = max(0.0, agi - ni['threshold'][filing])
+    niit = min(nii, over) * ni['rate']
+
+    base_taxable = max(0.0, other - std)
+    base_tax = bracket_tax(base_taxable, brackets)
+    tax_on_gain = income_tax + niit - base_tax
+    gain = lt + st
+    st_tax = bracket_tax(max(0.0, min(other + st, agi) - std), brackets) - base_tax
+    return {
+        'filing': filing,
+        'other_income': _r(other),
+        'long_term': _r(lt),
+        'short_term': _r(st),
+        'agi': _r(agi),
+        'standard_deduction': _r(std),
+        'taxable_income': _r(taxable),
+        'ordinary_taxable': _r(ordinary),
+        'lt_in_taxable': _r(lt_in),
+        'zero_top': zero_top,
+        'fifteen_top': fifteen_top,
+        'at_0': _r(at_0),
+        'at_15': _r(at_15),
+        'at_20': _r(at_20),
+        'tax_at_15': _r(at_15 * cg['rates'][1]),
+        'tax_at_20': _r(at_20 * cg['rates'][2]),
+        'ordinary_tax': _r(ordinary_tax),
+        'short_term_tax': _r(st_tax),
+        'income_tax': _r(income_tax),
+        'niit_threshold': ni['threshold'][filing],
+        'niit_over': _r(over),
+        'niit': _r(niit),
+        'base_taxable': _r(base_taxable),
+        'base_tax': _r(base_tax),
+        'tax_on_gain': _r(tax_on_gain),
+        'gain': _r(gain),
+        'rate_on_gain': _r(tax_on_gain / gain * 100) if gain else 0.0,
+        'keep': _r(gain - tax_on_gain),
     }
 
 

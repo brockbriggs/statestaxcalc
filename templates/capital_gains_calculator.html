@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% set cg = rules.capital_gains %}
+{% set ni = rules.net_investment_income_tax %}
+{% set hs = rules.home_sale_exclusion %}
+{% set fs = rules.filing_status_keys %}
+
+{% block title %}Capital Gains Tax Calculator 2026: 0%, 15% and 20% Rates | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="Free 2026 capital gains tax calculator. Enter your income and your gain from selling stock, crypto or property to see the federal tax at the 0%, 15% and 20% rates plus the 3.8% net investment income tax, with every step and IRS source shown.">
+<link rel="canonical" href="https://statestaxcalc.com/capital-gains-tax-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">Capital Gains Tax Calculator (2026)</h1>
+    <p>When you sell stock, crypto, a rental or other property for more than you paid, the profit is a capital gain. If you owned it more than one year, it is a long-term gain, taxed at 0%, 15% or 20% depending on your total taxable income. If you owned it one year or less, it is taxed like your paycheck. This calculator estimates the federal tax on your gain for the {{ rules.tax_year }} tax year and shows every step, with IRS sources.</p>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-5">
+            <form class="ot-card" method="get" action="/capital-gains-tax-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="income" class="form-label">Your other income for the year ($)</label>
+                    <input id="income" name="income" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.income }}">
+                    <div class="form-text">Wages, pension, IRA withdrawals and interest. Leave out the gain.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="long_term" class="form-label">Long-term gain ($)</label>
+                    <input id="long_term" name="long_term" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.long_term }}">
+                    <div class="form-text">Owned more than 1 year. Sale price minus what you paid (plus improvements and selling costs).</div>
+                </div>
+                <div class="mb-4">
+                    <label for="short_term" class="form-label">Short-term gain ($)</label>
+                    <input id="short_term" name="short_term" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.short_term }}">
+                    <div class="form-text">Owned 1 year or less.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="ot-card" id="results">
+                {% if is_example %}
+                <p class="mb-2"><strong>Worked example</strong> (a fictional seller): single, {{ usd(inp.income) }} salary, sells shares owned for three years at a {{ usd(inp.long_term) }} long-term gain.</p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[c.filing] }}, {{ usd(c.other_income) }} other income, {{ usd(c.long_term) }} long-term, {{ usd(c.short_term) }} short-term)</p>
+                {% endif %}
+                <div class="text-light">Federal tax on your gain</div>
+                <div class="ot-big" id="cg_total">{{ usd(c.tax_on_gain, True) }}</div>
+                <div class="text-light mt-3">That is {{ c.rate_on_gain }}% of the gain. You keep {{ usd(c.keep, True) }}.</div>
+
+                <h2 class="h5 fw-bold text-white mt-4">How we got this number</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>1. Other income + short-term gain + long-term gain</td><td class="text-end">{{ usd(c.agi) }}</td></tr>
+                        <tr><td>2. − {{ usd(c.standard_deduction) }} standard deduction = taxable income</td><td class="text-end">{{ usd(c.taxable_income) }}</td></tr>
+                        <tr><td>3. Long-term gain inside taxable income</td><td class="text-end">{{ usd(c.lt_in_taxable) }}</td></tr>
+                        <tr><td>4. Ordinary taxable income (line 2 − line 3), taxed at the regular brackets</td><td class="text-end">{{ usd(c.ordinary_taxable) }} → {{ usd(c.ordinary_tax, True) }}</td></tr>
+                        <tr><td>5. Long-term gain at 0% (fits under {{ usd(c.zero_top) }})</td><td class="text-end">{{ usd(c.at_0) }} → $0.00</td></tr>
+                        <tr><td>6. Long-term gain at 15% (up to {{ usd(c.fifteen_top) }})</td><td class="text-end">{{ usd(c.at_15) }} → {{ usd(c.tax_at_15, True) }}</td></tr>
+                        <tr><td>7. Long-term gain at 20% (above {{ usd(c.fifteen_top) }})</td><td class="text-end">{{ usd(c.at_20) }} → {{ usd(c.tax_at_20, True) }}</td></tr>
+                        <tr><td><strong>8. Federal income tax (lines 4 + 6 + 7)</strong></td><td class="text-end"><strong>{{ usd(c.income_tax, True) }}</strong></td></tr>
+                        <tr><td>9. Net investment income tax: 3.8% × the smaller of your gains or income over {{ usd(c.niit_threshold) }} ({{ usd(c.niit_over) }})</td><td class="text-end">{{ usd(c.niit, True) }}</td></tr>
+                        <tr><td>10. Income tax with no gain: {{ usd(c.other_income) }} − {{ usd(c.standard_deduction) }} = {{ usd(c.base_taxable) }} taxable</td><td class="text-end">{{ usd(c.base_tax, True) }}</td></tr>
+                        <tr><td><strong>Tax on the gain (lines 8 + 9 − 10)</strong></td><td class="text-end"><strong>{{ usd(c.tax_on_gain, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Estimate only, not tax advice. State income tax on the gain is not included; most states tax capital gains as regular income. See your <a href="/all-calculators">state's calculator</a>.</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="fw-bold text-white mt-5">2026 capital gains tax rates</h2>
+    <p>The rate depends on your taxable income including the gain. Your other income fills the brackets first; the long-term gain sits on top. So part of a gain can be taxed at 0% and the rest at 15%.</p>
+    <table class="table ot-table mt-3">
+        <thead><tr><th>Filing status</th><th>0% on taxable income up to</th><th>15% up to</th><th>20% above</th></tr></thead>
+        <tbody>
+            {% for k, v in fs.items() %}
+            <tr><td>{{ v }}</td><td>{{ usd(cg.max_zero_rate_amount[k]) }}</td><td>{{ usd(cg.max_15_rate_amount[k]) }}</td><td>{{ usd(cg.max_15_rate_amount[k]) }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p>Short-term gains are added to your other income and taxed at the regular 10% to 37% brackets.</p>
+
+    <h2 class="fw-bold text-white mt-5">The 3.8% net investment income tax</h2>
+    <p>On top of the rates above, a 3.8% tax applies to the smaller of (a) your investment income, including capital gains, or (b) your income over {{ usd(ni.threshold.single) }} (single or head of household) or {{ usd(ni.threshold.married) }} (married filing jointly). These amounts are set in the law and do not rise with inflation.</p>
+
+    <h2 class="fw-bold text-white mt-5">Selling your home</h2>
+    <p>If you sell your main home, you may be able to leave up to {{ usd(hs.exclusion.single) }} of gain out of your income ({{ usd(hs.exclusion.married) }} on a joint return). To qualify, you generally must have owned the home and lived in it as your main home for at least 2 of the 5 years before the sale, and not used the exclusion on another home in the 2 years before. Only gain above the exclusion is taxed: enter that amount as a long-term gain above. Selling a rental or land? The whole gain counts, and part of a rental's gain can be taxed at up to 25% (see below).</p>
+
+    <h2 class="fw-bold text-white mt-5">Good to know</h2>
+    <ul>
+        <li><strong>One day can change the rate.</strong> Long-term means held more than one year. Sell one day too early and the gain is taxed as regular income.</li>
+        <li><strong>Losses help.</strong> Losses offset gains. If losses are larger, up to {{ usd(cg.loss_limit.amount) }} a year can come off other income and the rest carries to later years. This calculator does not take losses; enter your net gain.</li>
+        <li><strong>Special rates.</strong> Gains on collectibles (coins, art) are taxed at up to 28%, and the part of a rental property's gain from past depreciation at up to 25%. This calculator uses the regular 0/15/20% rates only.</li>
+        <li><strong>Quarterly payments.</strong> No tax is withheld from a sale. A large gain can mean you owe estimated tax; see the <a href="/quarterly-estimated-tax-calculator">quarterly estimated tax calculator</a>.</li>
+    </ul>
+
+    <p class="ot-src mt-4">Sources: 2026 rate amounts, <a href="{{ cg.source }}" rel="nofollow">{{ cg.source_name }}</a>. Long-term vs short-term, losses and special rates, <a href="{{ cg.holding_period_source }}" rel="nofollow">{{ cg.holding_period_source_name }}</a>. Net investment income tax, <a href="{{ ni.source }}" rel="nofollow">26 U.S.C. 1411</a> and <a href="{{ ni.topic_source }}" rel="nofollow">IRS Topic no. 559</a>. Home sale, <a href="{{ hs.source }}" rel="nofollow">{{ hs.source_name }}</a>. Brackets, <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>. Standard deduction, <a href="{{ rules.standard_deduction.source }}" rel="nofollow">{{ rules.standard_deduction.source_name }}</a>.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>Capital losses and carryovers, qualified dividends, the 28% and 25% special rates, the extra standard deduction for age 65 or older, the new overtime, tips and senior deductions, itemized deductions, credits, married filing separately, and state tax. It treats your other income as wages, so only the gain counts toward the 3.8% tax.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

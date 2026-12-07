@@ -342,3 +342,97 @@ def test_overtime_page_cites_schedule_1a_rounding():
     html = app.test_client().get('/no-tax-on-overtime-calculator').get_data(as_text=True)
     assert 'next lower whole number' in html
     assert 'f1040s1a.pdf' in html
+
+
+def test_home_page_links_every_calculator():
+    from app import CALCULATORS
+    html = client.get('/').get_data(as_text=True)
+    assert len(CALCULATORS) >= 7
+    for c in CALCULATORS:
+        assert f'href="{c["url"]}"' in html, c['url']
+
+
+def test_each_calculator_links_at_least_three_others():
+    from app import CALCULATORS
+    for c in CALCULATORS:
+        html = client.get(c['url']).get_data(as_text=True)
+        assert 'Related calculators' in html, c['url']
+        others = [o for o in CALCULATORS if o['url'] != c['url']
+                  and f'href="{o["url"]}"' in html]
+        assert len(others) >= 3, c['url']
+
+
+def test_state_page_links_all_calculators():
+    from app import CALCULATORS
+    html = client.get('/tax-calculator/texas').get_data(as_text=True)
+    for c in CALCULATORS:
+        assert f'href="{c["url"]}"' in html, c['url']
+
+
+def test_capital_gains_worked_example_in_raw_html():
+    html = client.get('/capital-gains-tax-calculator').get_data(as_text=True)
+    assert '$3,667.50' in html and '$8,687.50' in html and '$5,550' in html
+    assert '$49,450' in html and '$98,900' in html and '$613,700' in html
+    assert 'https://www.irs.gov/irb/2025-45_IRB' in html
+    assert 'rel="canonical"' in html
+
+
+def test_capital_gains_custom_and_bad_input():
+    html = client.get('/capital-gains-tax-calculator?filing=married&income=300000'
+                      '&long_term=100000').get_data(as_text=True)
+    assert '$3,800.00' in html and '$18,800.00' in html
+    r = client.get('/capital-gains-tax-calculator?filing=x&income=abc&long_term=-5')
+    assert r.status_code == 200
+
+
+def test_capital_gains_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/capital-gains-tax-calculator' in xml
+    assert 'href="/capital-gains-tax-calculator"' in client.get('/all-calculators').get_data(as_text=True)
+
+
+def test_1099_worked_example_in_raw_html():
+    # $60,000 - $8,000 = $52,000 profit; x 92.35% = 48,022 x 15.3% = 7,347.37 SE tax.
+    # AGI 52,000 - 3,673.68 = 48,326.32; - 16,100 = 32,226.32;
+    # QBI = min(20% x 48,326.32, 20% x 32,226.32) = 6,445.26; taxable 25,781.05
+    # -> 1,240 + 13,381.05 x 12% = 2,845.73. Total 10,193.10 = 17.0% of 60,000.
+    html = client.get('/1099-tax-calculator').get_data(as_text=True)
+    assert '$7,347.37' in html and '$6,445' in html and '$2,845.73' in html
+    assert '$10,193.10' in html and '17.0%' in html
+    assert 'rel="canonical" href="https://statestaxcalc.com/1099-tax-calculator"' in html
+
+
+def test_1099_custom_and_bad_input():
+    html = client.get('/1099-tax-calculator?filing=married&earnings=100000&expenses=0'
+                      '&miles=1000').get_data(as_text=True)
+    assert '$725' in html  # 1,000 miles x 72.5 cents
+    assert client.get('/1099-tax-calculator?earnings=abc&filing=zz').status_code == 200
+
+
+def test_1099_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/1099-tax-calculator' in xml
+    assert 'href="/1099-tax-calculator"' in client.get('/').get_data(as_text=True)
+
+
+def test_se_tax_worked_example_in_raw_html():
+    # $80,000 x 92.35% = 73,880; x 12.4% = 9,161.12; x 2.9% = 2,142.52;
+    # total 11,303.64; half 5,651.82.
+    html = client.get('/self-employment-tax-calculator').get_data(as_text=True)
+    for s in ('$73,880.00', '$9,161.12', '$2,142.52', '$11,303.64', '$5,651.82', '$184,500'):
+        assert s in html, s
+    assert 'https://irs.gov/pub/irs-pdf/f1040sse.pdf' in html
+    assert 'Line 10.' in html and 'Line 13.' in html
+
+
+def test_se_tax_page_w2_cap_and_bad_input():
+    html = client.get('/self-employment-tax-calculator?filing=single&profit=100000'
+                      '&w2=150000').get_data(as_text=True)
+    assert '$4,278.00' in html and '$381.15' in html and '$7,337.30' in html
+    assert client.get('/self-employment-tax-calculator?profit=x&w2=-3').status_code == 200
+
+
+def test_se_tax_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/self-employment-tax-calculator' in xml
+    assert 'href="/self-employment-tax-calculator"' in client.get('/1099-tax-calculator').get_data(as_text=True)

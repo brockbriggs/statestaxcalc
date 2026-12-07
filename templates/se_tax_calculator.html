@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% set sse = rules.schedule_se %}
+{% set se = rules.self_employment %}
+{% set fica = rules.fica %}
+{% set fs = rules.filing_status_keys %}
+
+{% block title %}Self-Employment Tax Calculator 2026 (Schedule SE Line by Line) | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="Free 2026 self-employment tax calculator. Enter your business profit (and any W-2 wages) to see your Schedule SE line by line: 92.35% of profit, 12.4% Social Security up to the $184,500 wage base, 2.9% Medicare, the 0.9% Additional Medicare Tax and your half-of-SE-tax deduction.">
+<link rel="canonical" href="https://statestaxcalc.com/self-employment-tax-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">Self-Employment Tax Calculator (2026)</h1>
+    <p>Self-employment tax is the Social Security and Medicare tax for people who work for themselves. An employer would normally pay half; when you are self-employed you pay both halves, 15.3% in total. This calculator fills in the {{ rules.tax_year }} Schedule SE for you, line by line, including the case where you also have a W-2 job.</p>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-5">
+            <form class="ot-card" method="get" action="/self-employment-tax-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text">Only matters for the 0.9% Additional Medicare Tax.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="profit" class="form-label">Business profit ($)</label>
+                    <input id="profit" name="profit" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.profit }}">
+                    <div class="form-text">Net profit from Schedule C: what you earned minus business expenses.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="w2" class="form-label">W-2 wages from a job ($)</label>
+                    <input id="w2" name="w2" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.w2 }}">
+                    <div class="form-text">Social Security wages and tips: boxes 3 and 7 of your W-2s. Leave at 0 if none.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="ot-card" id="results">
+                {% if is_example %}
+                <p class="mb-2"><strong>Worked example</strong> (a fictional contractor): single, {{ usd(inp.profit) }} business profit, no W-2 job.</p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[c.filing] }}, {{ usd(c.line3) }} profit, {{ usd(c.line8a) }} W-2 wages)</p>
+                {% endif %}
+                <div class="text-light">Self-employment tax</div>
+                <div class="ot-big" id="se_total">{{ usd(c.total, True) }}</div>
+                <div class="text-light mt-3">You deduct half of it ({{ usd(c.line13, True) }}) from your income.</div>
+
+                <h2 class="h5 fw-bold text-white mt-4">Your Schedule SE, line by line</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>Line 3. Net profit</td><td class="text-end">{{ usd(c.line3) }}</td></tr>
+                        <tr><td>Line 4a. × 92.35%</td><td class="text-end">{{ usd(c.line4a, True) }}</td></tr>
+                        {% if not c.owes %}
+                        <tr><td colspan="2">Line 4c is under {{ usd(se.minimum_net_earnings) }}, so you don't owe self-employment tax.</td></tr>
+                        {% endif %}
+                        <tr><td>Line 6. Net earnings from self-employment</td><td class="text-end">{{ usd(c.line6, True) }}</td></tr>
+                        <tr><td>Line 7. 2026 Social Security wage base</td><td class="text-end">{{ usd(c.line7) }}</td></tr>
+                        <tr><td>Line 8a. W-2 Social Security wages</td><td class="text-end">{{ usd(c.line8a) }}</td></tr>
+                        <tr><td>Line 9. Line 7 − line 8a (not below $0)</td><td class="text-end">{{ usd(c.line9) }}</td></tr>
+                        <tr><td>Line 10. Smaller of line 6 or line 9 ({{ usd(c.ss_base, True) }}) × 12.4%</td><td class="text-end">{{ usd(c.line10, True) }}</td></tr>
+                        <tr><td>Line 11. Line 6 × 2.9%</td><td class="text-end">{{ usd(c.line11, True) }}</td></tr>
+                        <tr><td><strong>Line 12. Self-employment tax (lines 10 + 11)</strong></td><td class="text-end"><strong>{{ usd(c.line12, True) }}</strong></td></tr>
+                        <tr><td>Line 13. Deduction for half of line 12</td><td class="text-end">{{ usd(c.line13, True) }}</td></tr>
+                        <tr><td>Form 8959: 0.9% Additional Medicare Tax on line 6 over {{ usd(c.addl_reduced_threshold) }} ({{ usd(c.addl_threshold) }} threshold − W-2 wages)</td><td class="text-end">{{ usd(c.additional_medicare, True) }}</td></tr>
+                        <tr><td><strong>Total</strong></td><td class="text-end"><strong>{{ usd(c.total, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Estimate only, not tax advice. This is self-employment tax only; federal income tax is separate. For both together, use the <a href="/1099-tax-calculator">1099 tax calculator</a>.</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="fw-bold text-white mt-5">The 2026 rules this uses</h2>
+    <table class="table ot-table mt-3">
+        <tbody>
+            <tr><td>Share of profit taxed</td><td>92.35% (Schedule SE line 4a)</td></tr>
+            <tr><td>Social Security part</td><td>12.4%, on earnings up to {{ usd(fica.social_security_wage_base) }} minus any W-2 Social Security wages</td></tr>
+            <tr><td>Medicare part</td><td>2.9% on all net earnings, no limit</td></tr>
+            <tr><td>Additional Medicare Tax</td><td>0.9% over {{ usd(fica.additional_medicare_threshold.single) }} single or head of household, {{ usd(fica.additional_medicare_threshold.married) }} married filing jointly; the threshold is lowered by your W-2 wages</td></tr>
+            <tr><td>Minimum</td><td>No self-employment tax if line 4c is under {{ usd(se.minimum_net_earnings) }}</td></tr>
+            <tr><td>Deduction</td><td>Half of line 12 comes off your income on Schedule 1, line 15</td></tr>
+        </tbody>
+    </table>
+    <p class="ot-src">Sources: line text and the {{ usd(fica.social_security_wage_base) }} amount, <a href="{{ sse.source }}" rel="nofollow">{{ sse.source_name }}</a>; Additional Medicare Tax and the $400 rule, <a href="{{ sse.instructions_source }}" rel="nofollow">{{ sse.instructions_source_name }}</a>; wage base, <a href="{{ fica.source }}" rel="nofollow">SSA contribution and benefit base</a>; law, <a href="{{ se.source }}" rel="nofollow">{{ se.source_name }}</a> and <a href="{{ se.minimum_net_earnings_source }}" rel="nofollow">26 U.S.C. 1402(b)</a>.</p>
+
+    <h2 class="fw-bold text-white mt-5">Good to know</h2>
+    <ul>
+        <li><strong>A W-2 job can lower it.</strong> Social Security tax stops at {{ usd(fica.social_security_wage_base) }} of combined pay. If your job already paid Social Security tax on part of that, Schedule SE charges the 12.4% only on the rest. The 2.9% Medicare part has no limit.</li>
+        <li><strong>The real rate is about 14.1% of profit</strong> (15.3% × 92.35%) until you reach the wage base.</li>
+        <li><strong>It's owed even when income tax is $0.</strong> The standard deduction lowers income tax, not self-employment tax.</li>
+        <li><strong>Pay it during the year.</strong> Self-employment tax counts toward your quarterly estimated payments. See the <a href="/quarterly-estimated-tax-calculator">quarterly estimated tax calculator</a>.</li>
+        <li><strong>An S corp changes the math.</strong> Profit paid out beyond a reasonable salary is not subject to this tax. Compare with the <a href="/s-corp-tax-calculator">S corp tax calculator</a>.</li>
+    </ul>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>Church employee income, farm income, the optional methods (Part II), Conservation Reserve Program payments, railroad retirement pay, married filing separately, and income tax. It treats your W-2 Medicare wages (box 5) as equal to your Social Security wages (box 3); if they differ, the Additional Medicare line may be slightly off.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}
