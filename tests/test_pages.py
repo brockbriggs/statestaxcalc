@@ -294,3 +294,30 @@ def test_estimated_tax_linked_and_in_sitemap():
     for page in ('/all-calculators', '/doordash-tax-calculator', '/uber-tax-calculator'):
         html = client.get(page).get_data(as_text=True)
         assert 'href="/quarterly-estimated-tax-calculator"' in html, page
+
+
+def test_s_corp_worked_example_in_raw_html():
+    html = client.get('/s-corp-tax-calculator').get_data(as_text=True)
+    for s in ('$22,364.55', '$14,129.55', '$3,825.00', '$42.00', '$44,633',
+              '$10,025.41', '$17,717.41', '$19,217.41', '$3,147'):
+        assert s in html, s
+    assert 'irs.gov/taxtopics/tc759' in html
+    assert 'S-Corporation-Compensation-and-Medical-Insurance-Issues' in html
+    assert 'https://statestaxcalc.com/s-corp-tax-calculator' in html
+
+
+def test_s_corp_custom_inputs():
+    html = client.get('/s-corp-tax-calculator?profit=400000&salary=120000'
+                      '&costs=0&filing=single').get_data(as_text=True)
+    assert '$99,354.09' in html and 'specified service' in html
+    html = client.get('/s-corp-tax-calculator?profit=20000&salary=15000'
+                      '&costs=3000').get_data(as_text=True)
+    assert 'cost you more' in html
+    assert client.get('/s-corp-tax-calculator?profit=x&filing=q').status_code == 200
+
+
+def test_s_corp_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/s-corp-tax-calculator' in xml
+    for page in ('/all-calculators', '/quarterly-estimated-tax-calculator'):
+        assert 'href="/s-corp-tax-calculator"' in client.get(page).get_data(as_text=True), page

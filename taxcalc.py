@@ -234,19 +234,25 @@ def taxable_social_security(benefits, magi, filing):
     return tier2, provisional
 
 
-def qbi_deduction(qbi, taxable_before, filing):
-    """Section 199A deduction for one non-service business with no W-2 wages
-    or property (a 1099 gig worker). 20% of QBI, limited to 20% of taxable
-    income before this deduction. Above the threshold the wage limit ($0)
-    phases in across the range, so the 20% shrinks to $0. Never below the
-    $400 minimum when QBI is at least $1,000 (199A(i), from 2026)."""
+def qbi_deduction(qbi, taxable_before, filing, w2_wages=0.0):
+    """Section 199A deduction for one non-service business with no qualified
+    property. 20% of QBI, limited to 20% of taxable income before this
+    deduction. Above the threshold the W-2 wage limit (50% of W-2 wages paid
+    by the business, 199A(b)(2)(B)) phases in across the range (b)(3)(B):
+    the excess of 20% of QBI over the wage limit is cut in proportion to how
+    far taxable income is into the range. A 1099 gig worker has $0 of W-2
+    wages, so the 20% shrinks to $0. Never below the $400 minimum when QBI is
+    at least $1,000 (199A(i), from 2026)."""
     q = RULES['qbi_deduction']
     if qbi <= 0:
         return 0.0
-    ded = qbi * q['rate']
+    tentative = qbi * q['rate']
+    wage_limit = max(0.0, w2_wages) * RULES['s_corp']['qbi_wage_limit_rate']
     over = taxable_before - q['threshold'][filing]
-    if over > 0:
-        ded *= max(0.0, 1 - over / q['phase_in_range'][filing])
+    ded = tentative
+    if over > 0 and tentative > wage_limit:
+        ratio = min(1.0, over / q['phase_in_range'][filing])
+        ded = tentative - (tentative - wage_limit) * ratio
     ded = min(ded, max(0.0, taxable_before) * q['taxable_income_limit_rate'])
     if qbi >= q['minimum_qbi']:
         ded = max(ded, float(q['minimum_deduction']))
@@ -375,4 +381,63 @@ def estimated_tax_plan(current_tax, prior_tax=None, prior_agi=0.0, withholding=0
         'payments_needed': needed,
         'annual_to_pay': _r(to_pay),
         'installment': _r(to_pay * e['installment_share']),
+    }
+
+
+def s_corp_compare(profit, salary, filing='single', extra_costs=0.0):
+    """One-owner business: taxes as a sole proprietor vs as an S corp paying
+    the owner a salary. profit = business profit before any owner salary.
+    S corp: employer FICA (3111) and FUTA (0.6% of first $7,000) are business
+    costs; the rest (minus extra_costs) passes through on the K-1 and is not
+    subject to employment tax. QBI excludes the salary (199A(c)(4)(A)) and the
+    salary counts as W-2 wages for the wage limit."""
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    sc = RULES['s_corp']
+    fica = RULES['fica']
+    profit = max(0.0, float(profit or 0))
+    salary = min(max(0.0, float(salary or 0)), profit)
+    extra_costs = max(0.0, float(extra_costs or 0))
+
+    sp = calculate(profit, filing, is_1099=True)
+    sp_total = sp['payroll']['total'] + sp['federal_income_tax']
+
+    er_ss = min(salary, fica['social_security_wage_base']) * sc['employer_social_security_rate']
+    er_med = salary * sc['employer_medicare_rate']
+    futa = min(salary, sc['futa_wage_base']) * sc['futa_net_rate']
+    employer = er_ss + er_med + futa
+    k1 = profit - salary - employer - extra_costs
+    emp = payroll_tax(salary, filing, False)
+    agi = salary + k1
+    std = RULES['standard_deduction'][filing]
+    before_qbi = max(0.0, agi - std)
+    qbi_ded = qbi_deduction(max(0.0, k1), before_qbi, filing, w2_wages=salary)
+    taxable = max(0.0, before_qbi - qbi_ded)
+    income_tax = bracket_tax(taxable, RULES['federal_brackets'][filing])
+    payroll_total = emp['total'] + er_ss + er_med + futa
+    sc_total = payroll_total + income_tax
+    q = RULES['qbi_deduction']
+    return {
+        'filing': filing,
+        'profit': _r(profit),
+        'salary': _r(salary),
+        'extra_costs': _r(extra_costs),
+        'sole_prop': sp,
+        'sole_prop_total': _r(sp_total),
+        'employer_ss': _r(er_ss),
+        'employer_medicare': _r(er_med),
+        'futa': _r(futa),
+        'employee_fica': {k: _r(v) for k, v in emp.items()},
+        'payroll_total': _r(payroll_total),
+        'k1': _r(k1),
+        'agi': _r(agi),
+        'standard_deduction': _r(std),
+        'before_qbi': _r(before_qbi),
+        'qbi_deduction': _r(qbi_ded),
+        'taxable_income': _r(taxable),
+        'income_tax': _r(income_tax),
+        's_corp_total': _r(sc_total),
+        's_corp_total_with_costs': _r(sc_total + extra_costs),
+        'savings': _r(sp_total - sc_total - extra_costs),
+        'above_qbi_threshold': max(sp['taxable_income'] + sp['qbi_deduction'], before_qbi) > q['threshold'][filing],
     }

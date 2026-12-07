@@ -349,6 +349,28 @@ def estimated_tax_calculator():
                            is_example=is_example)
 
 
+# Fictional one-owner business: $100,000 profit, owner salary $50,000,
+# $1,500 a year assumed for payroll service and the extra S corp return.
+SCORP_EXAMPLE = {'filing': 'single', 'profit': 100000.0, 'salary': 50000.0,
+                 'costs': 1500.0}
+
+
+@app.route('/s-corp-tax-calculator')
+def s_corp_calculator():
+    a = request.args
+    is_example = 'profit' not in a
+    inp = dict(SCORP_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'profit': _num(a, 'profit', 0.0),
+               'salary': _num(a, 'salary', 0.0),
+               'costs': _num(a, 'costs', 0.0)}
+    c = taxcalc.s_corp_compare(inp['profit'], inp['salary'], inp['filing'], inp['costs'])
+    return render_template('s_corp_calculator.html', c=c, sp=c['sole_prop'], inp=inp,
+                           rules=taxcalc.RULES, is_example=is_example)
+
+
 @app.route('/blog')
 def blog_index():
     return render_template('blog_index.html', blogs=blogs)
@@ -419,6 +441,7 @@ def sitemap():
     xml += f'  <url><loc>{domain}/doordash-tax-calculator</loc><priority>0.9</priority></url>\n'
     xml += f'  <url><loc>{domain}/uber-tax-calculator</loc><priority>0.9</priority></url>\n'
     xml += f'  <url><loc>{domain}/quarterly-estimated-tax-calculator</loc><priority>0.9</priority></url>\n'
+    xml += f'  <url><loc>{domain}/s-corp-tax-calculator</loc><priority>0.9</priority></url>\n'
 
     # 4. Add State Calculator Pages
     for s in STATES:

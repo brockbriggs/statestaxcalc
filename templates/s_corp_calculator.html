@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% set se = rules.self_employment %}
+{% set fs = rules.filing_status_keys %}
+
+{% set sc = rules.s_corp %}
+{% set q = rules.qbi_deduction %}
+
+{% block title %}S Corp Tax Calculator (2026): S Corp vs Sole Proprietor Savings | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 S corp tax calculator. Compare your federal taxes as a sole proprietor or LLC vs an S corp paying you a salary: self-employment tax, payroll tax, QBI deduction and income tax, with every step and IRS source shown.">
+<link rel="canonical" href="https://statestaxcalc.com/s-corp-tax-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">S Corp Tax Calculator (2026)</h1>
+    <p>As a sole proprietor (or a one-person LLC taxed the default way) you pay 15.3% self-employment tax on almost all of your profit. An S corporation instead pays you a salary, with payroll tax on that salary only; the rest of the profit passes to you without Social Security and Medicare tax. The IRS requires the salary to be reasonable pay for your work. This calculator compares the two for the {{ rules.tax_year }} tax year, federal taxes only, with every step shown.</p>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-5">
+            <form class="ot-card" method="get" action="/s-corp-tax-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="profit" class="form-label">Business profit for the year ($)</label>
+                    <input id="profit" name="profit" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.profit }}" required>
+                    <div class="form-text">Income minus business expenses, before paying yourself.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="salary" class="form-label">Salary the S corp would pay you ($)</label>
+                    <input id="salary" name="salary" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.salary }}">
+                    <div class="form-text">Must be reasonable pay for the work you do. There is no IRS formula; think of what you'd pay someone else to do your job.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="costs" class="form-label">Extra yearly cost of running an S corp ($)</label>
+                    <input id="costs" name="costs" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.costs }}">
+                    <div class="form-text">Payroll service, the separate S corp tax return (Form 1120-S), state fees. Get your own quotes.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Compare</button>
+            </form>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="ot-card" id="results">
+                {% if is_example %}
+                <p class="mb-2"><strong>Worked example</strong> (a fictional one-owner business): single, {{ usd(c.profit) }} profit, {{ usd(c.salary) }} salary, and an assumed {{ usd(c.extra_costs) }} a year of extra S corp costs (an example figure, not a price quote).</p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[c.filing] }}, {{ usd(c.profit) }} profit, {{ usd(c.salary) }} salary, {{ usd(c.extra_costs) }} extra costs)</p>
+                {% endif %}
+                {% if c.savings >= 0 %}
+                <div class="text-light">Estimated yearly savings as an S corp</div>
+                <div class="ot-big">{{ usd(c.savings) }}</div>
+                {% else %}
+                <div class="text-light">An S corp would cost you more by about</div>
+                <div class="ot-big" style="color:#f59e0b">{{ usd(-c.savings) }}</div>
+                {% endif %}
+                <div class="text-light mt-2">Sole proprietor: {{ usd(c.sole_prop_total, True) }} in federal tax. S corp: {{ usd(c.s_corp_total, True) }} in tax + {{ usd(c.extra_costs) }} extra costs = {{ usd(c.s_corp_total_with_costs, True) }}.</div>
+
+                <h2 class="h5 fw-bold text-white mt-4">Sole proprietor</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>1. Self-employment tax: {{ usd(c.profit) }} × 92.35% = {{ usd(sp.payroll.base) }}, × 15.3%{% if sp.payroll.base > rules.fica.social_security_wage_base %} (12.4% part stops at {{ usd(rules.fica.social_security_wage_base) }}){% endif %}</td><td class="text-end">{{ usd(sp.payroll.total, True) }}</td></tr>
+                        <tr><td>2. Adjusted gross income: profit − half of self-employment tax</td><td class="text-end">{{ usd(sp.agi) }}</td></tr>
+                        <tr><td>3. − standard deduction − QBI deduction ({{ usd(sp.qbi_deduction) }})</td><td class="text-end">{{ usd(sp.taxable_income) }}</td></tr>
+                        <tr><td>4. Federal income tax</td><td class="text-end">{{ usd(sp.federal_income_tax, True) }}</td></tr>
+                        <tr><td><strong>Total</strong></td><td class="text-end"><strong>{{ usd(c.sole_prop_total, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+
+                <h2 class="h5 fw-bold text-white mt-4">S corp</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>1. Your share of payroll tax on {{ usd(c.salary) }} salary (7.65%{% if c.employee_fica.additional_medicare > 0 %} + 0.9% Additional Medicare{% endif %})</td><td class="text-end">{{ usd(c.employee_fica.total, True) }}</td></tr>
+                        <tr><td>2. Company's share: Social Security 6.2% + Medicare 1.45%</td><td class="text-end">{{ usd(c.employer_ss + c.employer_medicare, True) }}</td></tr>
+                        <tr><td>3. Federal unemployment tax: 0.6% of the first {{ usd(sc.futa_wage_base) }}</td><td class="text-end">{{ usd(c.futa, True) }}</td></tr>
+                        <tr><td>4. Profit passed to you (K-1): {{ usd(c.profit) }} − salary − lines 2–3 − {{ usd(c.extra_costs) }} costs</td><td class="text-end">{{ usd(c.k1) }}</td></tr>
+                        <tr><td>5. Adjusted gross income: salary + K-1</td><td class="text-end">{{ usd(c.agi) }}</td></tr>
+                        <tr><td>6. − {{ usd(c.standard_deduction) }} standard deduction</td><td class="text-end">{{ usd(c.before_qbi) }}</td></tr>
+                        <tr><td>7. − QBI deduction: 20% of the K-1 profit (salary doesn't count){% if c.above_qbi_threshold %}, limited by 50% of your salary above {{ usd(q.threshold[c.filing]) }}{% endif %}</td><td class="text-end">−{{ usd(c.qbi_deduction) }}</td></tr>
+                        <tr><td>8. Taxable income → federal income tax</td><td class="text-end">{{ usd(c.taxable_income) }} → {{ usd(c.income_tax, True) }}</td></tr>
+                        <tr><td><strong>Total tax (lines 1, 2, 3 and 8)</strong></td><td class="text-end"><strong>{{ usd(c.s_corp_total, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                {% if c.above_qbi_threshold %}
+                <p class="small" style="color:#f59e0b">Your taxable income is above {{ usd(q.threshold[c.filing]) }}. This assumes your business is not a "specified service" business (such as law, health, accounting or consulting; 26 U.S.C. 199A(d)(2) and 1202(e)(3)(A)); for those, the QBI deduction shrinks to $0 above this level in both setups.</p>
+                {% endif %}
+                <p class="small text-light mb-0">Estimate only, not tax advice. Federal taxes only: no state income tax, state S corp taxes or fees, or state unemployment tax.</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="fw-bold text-white mt-5">The 2026 rules this uses</h2>
+    <table class="table ot-table mt-3">
+        <tbody>
+            <tr><td>Self-employment tax (sole proprietor)</td><td>15.3% on 92.35% of profit; the 12.4% Social Security part stops at {{ usd(rules.fica.social_security_wage_base) }}; half is deducted from income</td></tr>
+            <tr><td>Payroll tax (S corp salary)</td><td>7.65% from you + 7.65% from the company (6.2% Social Security up to {{ usd(rules.fica.social_security_wage_base) }}, 1.45% Medicare); 0.9% more on your wages over {{ usd(rules.fica.additional_medicare_threshold.single) }} ({{ usd(rules.fica.additional_medicare_threshold.married) }} joint)</td></tr>
+            <tr><td>Federal unemployment tax (FUTA)</td><td>6.0% of the first {{ usd(sc.futa_wage_base) }} of wages, minus up to 5.4% credit for state unemployment tax = 0.6%</td></tr>
+            <tr><td>Distributions</td><td>Profit paid out beyond a reasonable salary is not subject to employment taxes</td></tr>
+            <tr><td>QBI deduction</td><td>20% of business profit, not counting your salary; above {{ usd(q.threshold.single) }} ({{ usd(q.threshold.married) }} joint) taxable income it's limited to 50% of W-2 wages paid, phased in over {{ usd(q.phase_in_range.single) }} ({{ usd(q.phase_in_range.married) }} joint)</td></tr>
+        </tbody>
+    </table>
+    <p class="ot-src">Sources: reasonable salary and distributions, <a href="{{ sc.reasonable_comp_source }}" rel="nofollow">{{ sc.reasonable_comp_source_name }}</a>; company payroll tax, <a href="{{ sc.employer_fica_source }}" rel="nofollow">{{ sc.employer_fica_source_name }}</a>; Social Security wage base, <a href="{{ rules.fica.source }}" rel="nofollow">{{ rules.fica.source_name }}</a>; FUTA, <a href="{{ sc.futa_source }}" rel="nofollow">{{ sc.futa_source_name }}</a>; self-employment tax, <a href="{{ se.source }}" rel="nofollow">{{ se.source_name }}</a>; QBI, <a href="{{ q.source }}" rel="nofollow">26 U.S.C. 199A(b)(2), (b)(3), (c)(4)</a> and <a href="{{ q.quotes[0].url }}" rel="nofollow">Rev. Proc. 2025-32</a>; brackets, <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>.</p>
+
+    <h2 class="fw-bold text-white mt-5">Good to know</h2>
+    <ul>
+        <li><strong>The salary drives everything.</strong> A lower salary saves payroll tax, but the IRS can treat distributions as wages if your salary is too low for the work you do. It says there are "no specific guidelines" in the law, so pick a number you could defend: what it would cost to hire someone to do your job.</li>
+        <li><strong>Savings shrink at both ends.</strong> At low profit, the extra costs can wipe out the savings. At high profit, the Social Security part of self-employment tax already stops at {{ usd(rules.fica.social_security_wage_base) }}, so there's less to save.</li>
+        <li><strong>The QBI deduction can go down.</strong> As an S corp, your salary doesn't count toward the 20% QBI deduction, so the deduction is smaller. The calculator includes this.</li>
+    </ul>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>State income tax and state S corp taxes or fees, state unemployment tax, health insurance paid by the S corp, retirement plans, other income, credits, and "specified service" business limits on the QBI deduction. Just want the self-employment tax and quarterly payments as a sole proprietor? Use the <a href="/quarterly-estimated-tax-calculator">quarterly estimated tax calculator</a>.</p>
+</div>
+{% endblock %}

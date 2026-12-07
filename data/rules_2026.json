@@ -143,7 +143,7 @@
     "Additional standard deduction for blindness (63(f)(2)); the 65+ amount IS modeled",
     "Tax-exempt interest in the Social Security provisional-income test (86(b)(2)(B))",
     "Credits (child tax credit, EITC, etc.)",
-    "QBI deduction: self-employed health insurance, retirement contributions, W-2 wages or property of the business, specified service businesses above the threshold",
+    "QBI deduction: self-employed health insurance, retirement contributions, qualified property (2.5% UBIA), specified service businesses above the threshold (the 50% W-2 wage limit IS modeled for the S corp calculator)",
     "Married filing separately",
     "Car loan interest deduction",
     "State standard deductions, exemptions and credits (state tax is applied to federal AGI)"
@@ -255,5 +255,67 @@
         "text": "If the due date for making an estimated tax payment falls on a Saturday, Sunday, or legal holiday, the payment will be on time if you make it on the next day that's not a Saturday, Sunday, or legal holiday."
       }
     ]
+  },
+  "s_corp": {
+    "verified": "2026-12-06",
+    "employer_social_security_rate": 0.062,
+    "employer_medicare_rate": 0.0145,
+    "employer_fica_source": "https://www.law.cornell.edu/uscode/text/26/3111",
+    "employer_fica_source_name": "26 U.S.C. 3111(a), (b)",
+    "futa_net_rate": 0.006,
+    "futa_wage_base": 7000,
+    "futa_source": "https://www.irs.gov/taxtopics/tc759",
+    "futa_source_name": "IRS Topic no. 759 (FUTA)",
+    "futa_note": "0.6% assumes the full 5.4% state credit; credit-reduction states pay more. State unemployment tax not modeled.",
+    "qbi_wage_limit_rate": 0.5,
+    "reasonable_comp_source": "https://www.irs.gov/businesses/small-businesses-self-employed/S-Corporation-Compensation-and-Medical-Insurance-Issues",
+    "reasonable_comp_source_name": "IRS: S Corporation Compensation and Medical Insurance Issues",
+    "quotes": [
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/3111",
+        "text": "equal to 6.2 percent of the wages (as defined in section 3121(a)) paid by the employer"
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/3111",
+        "text": "equal to 1.45 percent of the wages (as defined in section 3121(a)) paid by the employer"
+      },
+      {
+        "url": "https://www.irs.gov/taxtopics/tc759",
+        "text": "The FUTA tax rate is 6.0%. The tax applies to the first $7,000 you paid to each employee as wages during the year."
+      },
+      {
+        "url": "https://www.irs.gov/taxtopics/tc759",
+        "text": "the FUTA tax rate after credit is 0.6%"
+      },
+      {
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/S-Corporation-Compensation-and-Medical-Insurance-Issues",
+        "text": "S corporations must pay reasonable compensation to a shareholder-employee in return for services that the employee provides to the corporation before non-wage distributions may be made"
+      },
+      {
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/S-Corporation-Compensation-and-Medical-Insurance-Issues",
+        "text": "non-wage distributions (which are not subject to employment taxes)"
+      },
+      {
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/S-Corporation-Compensation-and-Medical-Insurance-Issues",
+        "text": "The IRS has the authority to reclassify payments made to shareholders from non-wage distributions"
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/wage-compensation-for-s-corporation-officers",
+        "text": "There are no specific guidelines for reasonable compensation in the Code or the Regulations."
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/199A",
+        "text": "(c)(4) Qualified business income shall not include— (A) reasonable compensation paid to the taxpayer by any qualified trade or business of the taxpayer"
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/199A",
+        "text": "(b)(2)(B) the greater of— (i) 50 percent of the W–2 wages with respect to the qualified trade or business, or (ii) the sum of 25 percent of the W–2 wages ... plus 2.5 percent of the unadjusted basis"
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/199A",
+        "text": "(b)(3)(B)(ii) The amount determined under this subparagraph is the amount which bears the same ratio to the excess amount as— [taxable income over threshold] bears to $75,000 ($150,000 in the case of a joint return)."
+      }
+    ],
+    "model_note": "One-owner S corp vs sole proprietor. Business has no qualified property (2.5% UBIA prong = 0), so the 199A wage limit is 50% of the owner's W-2 salary. Specified service businesses (199A(d)) above the threshold not modeled. State tax, state S corp fees, state unemployment tax, health insurance and retirement not modeled."
   }
 }
