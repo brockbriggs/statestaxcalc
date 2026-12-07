@@ -357,6 +357,42 @@ def calculate(income, filing='single', is_1099=False, state=None,
     }
 
 
+def schedule_se(profit, w2_wages=0.0, filing='single'):
+    """2026 Schedule SE Part I, line by line, plus the self-employment part
+    of the 0.9% Additional Medicare Tax (Form 8959 Part II).
+    profit = Schedule C net profit (line 2/3). w2_wages = social security
+    wages and tips from W-2 boxes 3 + 7 (line 8a), also used as Medicare
+    wages for the Form 8959 threshold reduction."""
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    se = RULES['self_employment']
+    fica = RULES['fica']
+    profit = max(0.0, float(profit or 0))
+    w2 = max(0.0, float(w2_wages or 0))
+    l4a = profit * se['net_earnings_factor']
+    owes = l4a >= se['minimum_net_earnings']
+    l6 = l4a if owes else 0.0
+    l7 = fica['social_security_wage_base']
+    l9 = max(0.0, l7 - w2)
+    l10 = min(l6, l9) * se['social_security_rate']
+    l11 = l6 * se['medicare_rate']
+    l12 = l10 + l11
+    l13 = l12 * se['deductible_share']
+    thr = fica['additional_medicare_threshold'][filing]
+    reduced = max(0.0, thr - w2)
+    addl = max(0.0, l6 - reduced) * fica['additional_medicare_rate']
+    return {
+        'filing': filing, 'line3': _r(profit), 'line4a': _r(l4a), 'owes': owes,
+        'line6': _r(l6), 'line7': l7, 'line8a': _r(w2), 'line9': _r(l9),
+        'ss_base': _r(min(l6, l9)), 'line10': _r(l10), 'line11': _r(l11),
+        'line12': _r(l12), 'line13': _r(l13),
+        'addl_threshold': thr, 'addl_reduced_threshold': _r(reduced),
+        'addl_over': _r(max(0.0, l6 - reduced)), 'additional_medicare': _r(addl),
+        'total': _r(l12 + addl),
+        'effective_pct': _r((l12 + addl) / profit * 100) if profit else 0.0,
+    }
+
+
 def capital_gains_tax(other_income, long_term, short_term=0.0, filing='single'):
     """Federal income tax + net investment income tax on a capital gain.
 

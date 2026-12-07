@@ -413,3 +413,26 @@ def test_1099_linked_and_in_sitemap():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
     assert 'https://statestaxcalc.com/1099-tax-calculator' in xml
     assert 'href="/1099-tax-calculator"' in client.get('/').get_data(as_text=True)
+
+
+def test_se_tax_worked_example_in_raw_html():
+    # $80,000 x 92.35% = 73,880; x 12.4% = 9,161.12; x 2.9% = 2,142.52;
+    # total 11,303.64; half 5,651.82.
+    html = client.get('/self-employment-tax-calculator').get_data(as_text=True)
+    for s in ('$73,880.00', '$9,161.12', '$2,142.52', '$11,303.64', '$5,651.82', '$184,500'):
+        assert s in html, s
+    assert 'https://irs.gov/pub/irs-pdf/f1040sse.pdf' in html
+    assert 'Line 10.' in html and 'Line 13.' in html
+
+
+def test_se_tax_page_w2_cap_and_bad_input():
+    html = client.get('/self-employment-tax-calculator?filing=single&profit=100000'
+                      '&w2=150000').get_data(as_text=True)
+    assert '$4,278.00' in html and '$381.15' in html and '$7,337.30' in html
+    assert client.get('/self-employment-tax-calculator?profit=x&w2=-3').status_code == 200
+
+
+def test_se_tax_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/self-employment-tax-calculator' in xml
+    assert 'href="/self-employment-tax-calculator"' in client.get('/1099-tax-calculator').get_data(as_text=True)

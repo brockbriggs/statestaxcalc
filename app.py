@@ -32,6 +32,8 @@ CALCULATORS = [
      'blurb': 'Sole proprietor vs S corp: what you would save.'},
     {'url': '/1099-tax-calculator', 'name': '1099 Tax Calculator',
      'blurb': 'Self-employment and income tax for any 1099 income.'},
+    {'url': '/self-employment-tax-calculator', 'name': 'Self-Employment Tax Calculator',
+     'blurb': 'Schedule SE line by line, with a W-2 job too.'},
     {'url': '/capital-gains-tax-calculator', 'name': 'Capital Gains Tax Calculator',
      'blurb': 'Tax on selling stock, crypto or property at 0%, 15% or 20%.'},
 ]
@@ -332,6 +334,24 @@ def ten99_calculator():
     inp, is_example = _gig_inputs(request.args, TEN99_EXAMPLE)
     r, steps = _gig_estimate(inp)
     return render_template('1099_calculator.html', r=r, inp=inp, s=steps,
+                           rules=taxcalc.RULES, is_example=is_example)
+
+
+# Fictional contractor: single, $80,000 Schedule C profit, no W-2 job.
+SE_EXAMPLE = {'filing': 'single', 'profit': 80000.0, 'w2': 0.0}
+
+
+@app.route('/self-employment-tax-calculator')
+def se_tax_calculator():
+    a = request.args
+    is_example = 'profit' not in a
+    inp = dict(SE_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'profit': _num(a, 'profit', 0.0), 'w2': _num(a, 'w2', 0.0)}
+    c = taxcalc.schedule_se(inp['profit'], inp['w2'], inp['filing'])
+    return render_template('se_tax_calculator.html', c=c, inp=inp,
                            rules=taxcalc.RULES, is_example=is_example)
 
 

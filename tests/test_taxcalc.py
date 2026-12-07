@@ -300,3 +300,21 @@ def test_se_tax_zero_under_400_net_earnings():
     assert taxcalc.payroll_tax(430, 'single', True)['total'] == 0.0
     # $440 x 92.35% = 406.34 -> 406.34 x 15.3% = 62.17
     assert round(taxcalc.payroll_tax(440, 'single', True)['total'], 2) == 62.17
+
+
+def test_schedule_se_wage_base_cap_with_w2_wages():
+    # $100,000 profit, $150,000 W-2: line 6 = 92,350; line 9 = 184,500 - 150,000
+    # = 34,500; line 10 = 34,500 x 12.4% = 4,278; line 11 = 92,350 x 2.9% =
+    # 2,678.15; line 12 = 6,956.15. Form 8959: 200,000 - 150,000 = 50,000;
+    # (92,350 - 50,000) x 0.9% = 381.15.
+    c = taxcalc.schedule_se(100000, 150000, 'single')
+    assert c['line6'] == 92350.00 and c['line9'] == 34500.00
+    assert c['line10'] == 4278.00 and c['line11'] == 2678.15
+    assert c['line12'] == 6956.15 and c['additional_medicare'] == 381.15
+
+
+def test_schedule_se_w2_above_wage_base_and_minimum():
+    c = taxcalc.schedule_se(50000, 200000, 'married')
+    assert c['line9'] == 0.0 and c['line10'] == 0.0
+    assert c['line12'] == round(50000 * 0.9235 * 0.029, 2)
+    assert taxcalc.schedule_se(430)['line12'] == 0.0 and not taxcalc.schedule_se(430)['owes']

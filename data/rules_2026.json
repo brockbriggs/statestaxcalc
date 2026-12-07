@@ -143,6 +143,31 @@
     "business_per_mile": 0.725,
     "quote": "72.5 cents per mile driven for business use, up 2.5 cents from 2025."
   },
+  "schedule_se": {
+    "source": "https://irs.gov/pub/irs-pdf/f1040sse.pdf",
+    "source_name": "IRS Schedule SE (Form 1040) 2026 (created 4/27/26)",
+    "instructions_source": "https://www.irs.gov/instructions/i1040sse",
+    "instructions_source_name": "Instructions for Schedule SE (Form 1040) (2026)",
+    "verified": "2026-12-07",
+    "lines": {
+      "4a": "If line 3 is more than zero, multiply line 3 by 92.35% (0.9235). Otherwise, enter amount from line 3.",
+      "4c": "Combine lines 4a and 4b. If less than $400, stop; you don't owe self-employment tax.",
+      "7": "Maximum amount of combined wages and self-employment earnings subject to social security tax or the 6.2% portion of the 7.65% railroad retirement (tier 1) tax for 2026. [$184,500]",
+      "8a": "Total social security wages and tips (total of boxes 3 and 7 on Form(s) W-2) and railroad retirement (tier 1) compensation. If $184,500 or more, skip lines 8b through 10, and go to line 11.",
+      "9": "Subtract line 8d from line 7. If zero or less, enter -0- here and on line 10 and go to line 11.",
+      "10": "Multiply the smaller of line 6 or line 9 by 12.4% (0.124).",
+      "11": "Multiply line 6 by 2.9% (0.029).",
+      "12": "Self-employment tax. Add lines 10 and 11.",
+      "13": "Deduction for one-half of self-employment tax. Multiply line 12 by 50% (0.50). Enter here and on Schedule 1 (Form 1040), line 15."
+    },
+    "wage_base_quote": "For 2026, the maximum amount of self-employment income subject to social security tax is $184,500.",
+    "additional_medicare_quotes": [
+      "A 0.9% Additional Medicare Tax may apply to you if the total amount on line 6 of all your Schedules SE exceeds one of the following threshold amounts.",
+      "If you have both wages and self-employment income, the threshold amount for applying the Additional Medicare Tax on the self-employment income is reduced (but not below zero) by the amount of wages subject to Additional Medicare Tax.",
+      "Use Form 8959, Additional Medicare Tax, to figure this tax."
+    ],
+    "note": "Calculator treats W-2 Medicare wages (box 5) as equal to social security wages (box 3 + 7) for the Additional Medicare threshold reduction."
+  },
   "capital_gains": {
     "source": "https://www.irs.gov/irb/2025-45_IRB",
     "source_name": "IRS Rev. Proc. 2025-32 sec. 4.03, Maximum Capital Gains Rate (IRB 2025-45); 26 U.S.C. 1(h), 1(j)(5)",
