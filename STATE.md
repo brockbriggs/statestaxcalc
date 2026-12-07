@@ -1,37 +1,34 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-06 (nightly run d) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-06 (weekly backlog refill) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Thesis
-New federal deductions (overtime, tips, seniors) and gig/1099 taxes create calculator searches with almost no competition. The existing domain + state pages give a head start. Filing season Jan–Apr 2027 is the window.
+New federal deductions (overtime, tips, seniors, car loan interest) and gig/1099 taxes create calculator searches with almost no competition. Filing season Jan–Apr 2027 is the window.
 
 ## Goal metric
 5,000 organic clicks Jan–Apr 2027. New calculators merged + deployed by 2027-01-05. Affiliate or ads live by 2027-01-15.
 
 ## Current numbers (dated)
-- 2026-11-30 GSC (6 mo): 10.4k impressions, 6 clicks, ~22 URLs with impressions. DR 0.
-- 2026-11-30 targets (Ahrefs US): no tax on overtime calculator 14k/KD1, overtime tax refund calculator 3.1k/KD1, new senior tax deduction calculator 1.5k/KD4, no tax on tips calculator 1.1k/KD0, s corp tax calculator 1k/KD1, doordash tax calculator 1k/KD0, income tax calculator nevada 6.8k/KD2.
-- 2026-12-06 Ahrefs US: uber tax calculator 300/KD1, lyft 70, uber driver 40, uber eats 40; quarterly estimated tax calculator 80/KD37; estimated tax calculator 4.6k/KD64; 1099 tax calculator 7.3k/KD28; nevada income tax calculator 450/KD4.
-- statestaxcalc.com is not an Ahrefs project (checked 2026-12-05). Ahrefs units used 2026-12-06 run d: 0 (run c: 210).
+- 2026-11-30 GSC (6 mo): 10.4k impressions, 6 clicks. DR 0. GSC not in Ahrefs yet (issue #15), so no striking-distance data.
+- 2026-12-06 Ahrefs US (data/raw/ahrefs_keywords_us_2026-12-06.csv): capital gains tax calculator 15k/KD5; no tax on overtime calculator 13k/KD2; self employment tax calculator 8.4k/KD21; 1099 tax calculator 7.3k/KD28; schedule 1-a 6.3k/KD3; car loan interest deduction 5.3k/KD22; child tax credit calculator 1.4k/KD1; trump account calculator 1.5k/KD0; no tax on tips calculator 1k/KD0; new senior tax deduction calculator 1.5k/KD4.
+- 2026-12-06 new guidance found (WebSearch): Rev. Proc. 2026-35 (2027 inflation numbers, Nov 2026); car loan interest regs (Fed. Reg. 2026-09-08); final tipped-occupation regs; possible July 1, 2026 mileage-rate change (to verify).
+- Ahrefs units used 2026-12-06 weekly refill: 6,732 (workspace 117,689 / 200,000 before this run; resets 2026-12-29).
 
-## Code state (2026-12-06, run d)
-- main @ 1c8db31: overtime, tips, senior, DoorDash, Uber, quarterly estimated tax, S corp calculators; 32 verified states (PRs #3–#13 merged). Hourly PA task deploys main.
-- Open agent PR, branch agent/2026-12-06-d (4 tasks, unreviewed):
-  - Overtime phase-out rounding sourced: 2026 Schedule 1-A lines 25–26 round down per whole $1,000 (engine already did; page now quotes it).
-  - State tax: Kentucky + Utah (engine: Utah taxpayer credit phase-out), Wisconsin (sliding deduction). 35 of 51 verified.
-  - P3 plan: docs/state_pages_plan.md (no merges; noindex still-unverified state pages after 2027-02-15).
-- 108 tests pass. All federal numbers sourced in data/rules_2026.json.
-- Held states (16, gaps in docs/state_research.md): waiting on 2026 forms — ID, AZ, LA, MD, ME (HOH phase-out; std deduction revised 5/20/26), NE (drafts only), VT, OR, AR, AL; need engine work — NY (§601(d-5) recapture), OH, MA, IN, CO, IA.
-- Not modeled: most credits, MFS, car loan interest, blindness deduction, tax-exempt interest, state subtractions, local income taxes, CA credit phase-out, QBI health insurance/retirement/property/specified-service limits, W-2 + 1099 mixed income, penalty amount (Form 2210).
+## Code state (2026-12-06)
+- main @ 21d3e73: overtime, tips, senior, DoorDash, Uber, quarterly estimated tax, S corp calculators; 35 of 51 states verified (PR #14 merged). Hourly PA task deploys main.
+- Open agent PR: branch agent/2026-12-06-e (this plan only; no code changes).
+- Held states (16, gaps in docs/state_research.md): waiting on 2026 forms — ID, AZ, LA, MD, ME, NE, VT, OR, AR, AL; need engine work — NY, OH, MA, IN, CO, IA.
+- Not modeled: most credits, MFS, car loan interest, blindness deduction, tax-exempt interest, state subtractions, local income taxes, QBI limits beyond the wage limit, mixed W-2 + 1099, Form 2210 penalty.
+
+## Backlog
+Unchecked, unblocked Agent items: 32 (30 added 2026-12-06). Top: internal links from home page; capital gains, 1099, self-employment tax, car loan interest, child tax credit calculators; Schedule 1-A guide; tips final regs; mileage check; overtime/senior page expansions.
 
 ## Blocked
-- Affiliate links on pages: waiting on FreeTaxUSA/TaxAct approval via CJ (applied 2026-12-05; issue #10).
+- Affiliate links on pages: waiting on FreeTaxUSA/TaxAct approval via CJ (issue #10).
 - Noindex of still-unverified state pages: not before 2027-02-15.
 
-## Next agent items
-P2 home-page rate badges only for verified states (NY shows unverified 10.9%). T8 held states as 2026 forms publish (late Dec–Jan); NY engine work (std deduction $8,000/$16,050/$11,200 frozen since 2018 per §614(f) + tax.ny.gov) is the biggest remaining state. Hawaii and Montana brackets change for 2027. Candidate for backlog (not added): 1099 tax calculator 7.3k/KD28.
-
 ## Decisions (newest first, keep)
+- 2026-12-06: Weekly plan: new-law + 1099 calculators before remaining states; separate 1099 and self-employment tax pages.
 - 2026-12-06: State pages: no merges/redirects; still-unverified pages noindexed after 2027-02-15 (docs/state_pages_plan.md).
 - 2026-12-06: Kentucky joint return uses one $3,360 deduction (Form 740 instructions); combined-separate filing listed as not included.
 - 2026-12-06: Uber page starts from 1099-K gross and subtracts app fees; set-aside % is of deposits.
@@ -52,8 +49,9 @@ P2 home-page rate badges only for verified states (NY shows unverified 10.9%). T
 - 2026-11-30: Pivot from head-term state calculators + blog to new-law and gig calculators.
 
 ## Waiting on Brock
-1. Review/merge the 2026-12-06 run d agent PR (overtime rounding source, KY/UT/WI state tax, state pages plan).
-2. FreeTaxUSA + TaxAct approval emails from CJ (issue #10; nothing to do until they arrive).
+1. Review/merge the 2026-12-06 weekly-plan PR (backlog only).
+2. Connect Search Console to Ahrefs (issue #15, ~5 min).
+3. FreeTaxUSA + TaxAct approval emails from CJ (issue #10).
 
 ## Links
 Site: statestaxcalc.com | Repo: github.com/brockbriggs/statestaxcalc | GSC: Brock's account
