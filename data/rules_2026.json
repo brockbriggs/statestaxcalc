@@ -147,5 +147,33 @@
     "Married filing separately",
     "Car loan interest deduction",
     "State standard deductions, exemptions and credits (state tax is applied to federal AGI)"
-  ]
+  ],
+  "gig_platforms": {
+    "note": "Not tax numbers; platform document facts used for page copy and input labels. Uber says it does not provide tax advice.",
+    "verified": "2026-12-06",
+    "uber": {
+      "source": "https://www.uber.com/drive/tax-information/tax-documents",
+      "source_name": "Uber: Tax information for drivers (tax documents)",
+      "quotes": [
+        "Your 1099-K is an official IRS tax document that reports your annual on-trip gross earnings.",
+        "Gross earnings are the total amount paid by riders and Uber Eats users for the rides and/or deliveries you completed.",
+        "You'll get a 1099-K if you received $20,000 or more in customer payments.",
+        "This official IRS tax document reports promotions, referrals, and other miscellaneous payments for the year.",
+        "Only drivers and couriers who received $2000 or more of these types of payments will receive a 1099-NEC.",
+        "Your Form 1099-K now separately reports tips processed through Uber.",
+        "the deposits reflect your net earnings (what you received after fees, insurance coverage, and more)",
+        "Some of the fees deducted from your gross earnings may be tax-deductible. You can find these details in your annual Uber tax summary.",
+        "other business-related expenses such as: ... Service and booking fees ... City and airport fees"
+      ]
+    },
+    "irs_gig": {
+      "source": "https://www.irs.gov/businesses/small-businesses-self-employed/manage-taxes-for-your-gig-work",
+      "source_name": "IRS: Manage taxes for your gig work",
+      "quotes": [
+        "You must report all income on your tax return, even if you don't receive Forms 1099 from the businesses that pay you.",
+        "You can lower the amount of tax you owe by deducting certain expenses.",
+        "If you earn money for gig work as an independent contractor, you may have to pay quarterly estimated taxes."
+      ]
+    }
+  }
 }

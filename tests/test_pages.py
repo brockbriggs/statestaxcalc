@@ -220,3 +220,38 @@ def test_doordash_linked_and_in_sitemap():
     assert 'https://statestaxcalc.com/doordash-tax-calculator' in xml
     html = client.get('/all-calculators').get_data(as_text=True)
     assert 'href="/doordash-tax-calculator"' in html
+
+
+def test_uber_worked_example_in_raw_html():
+    html = client.get('/uber-tax-calculator').get_data(as_text=True)
+    # $45,000 gross - 11,000 fees - 20,000 mi x 72.5c (14,500) - 900 = 18,600
+    # SE tax 18,600 x 92.35% = 17,177.10 x 15.3% = 2,628.10; AGI 17,285.95;
+    # 1,185.95 before QBI; 20% cap = 237.19 -> $400 minimum; 785.95 x 10% = 78.60
+    # Total 2,706.70; set aside 2,706.70 / 34,000 deposits = 8.0%
+    for s in ('$11,000', '$14,500', '$18,600', '$2,628.10', '$400', '$78.60',
+              '$2,706.70', '$676.67', '8.0%', '1099-K'):
+        assert s in html, s
+    assert 'https://statestaxcalc.com/uber-tax-calculator' in html
+    assert 'uber.com/drive/tax-information/tax-documents' in html
+    assert 'irs.gov/businesses/small-businesses-self-employed/manage-taxes-for-your-gig-work' in html
+
+
+def test_uber_custom_inputs_and_bad_input():
+    html = client.get('/uber-tax-calculator?filing=married&earnings=60000&fees=15000'
+                      '&miles=10000&expenses=500').get_data(as_text=True)
+    # 60,000 - 15,000 - 7,250 - 500 = 37,250
+    assert '$37,250' in html and 'Your estimate' in html
+    r = client.get('/uber-tax-calculator?filing=xx&earnings=abc&fees=-1')
+    assert r.status_code == 200
+    # Fees larger than pay never produce a negative profit
+    html = client.get('/uber-tax-calculator?earnings=1000&fees=5000').get_data(as_text=True)
+    assert '$0' in html
+
+
+def test_uber_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/uber-tax-calculator' in xml
+    html = client.get('/all-calculators').get_data(as_text=True)
+    assert 'href="/uber-tax-calculator"' in html
+    html = client.get('/doordash-tax-calculator').get_data(as_text=True)
+    assert 'href="/uber-tax-calculator"' in html
