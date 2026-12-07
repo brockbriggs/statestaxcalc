@@ -175,5 +175,85 @@
         "If you earn money for gig work as an independent contractor, you may have to pay quarterly estimated taxes."
       ]
     }
+  },
+  "estimated_tax": {
+    "source": "https://www.law.cornell.edu/uscode/text/26/6654",
+    "source_name": "26 U.S.C. 6654 (c), (d), (e), (g), (h)",
+    "form_source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+    "form_source_name": "IRS Form 1040-ES (2026)",
+    "faq_source": "https://www.irs.gov/faqs/estimated-tax",
+    "faq_source_name": "IRS: Estimated tax FAQs",
+    "verified": "2026-12-06",
+    "current_year_rate": 0.9,
+    "prior_year_rate": 1.0,
+    "prior_year_rate_high_agi": 1.1,
+    "high_agi_threshold": 150000,
+    "high_agi_threshold_note": "$75,000 if married filing separately (not offered on this site).",
+    "minimum_owed": 1000,
+    "installment_share": 0.25,
+    "due_dates_2026": [
+      "2026-04-15",
+      "2026-06-15",
+      "2026-09-15",
+      "2027-01-15"
+    ],
+    "skip_january_if_filed_by": "2027-02-01",
+    "due_dates_2027": [
+      "2027-04-15",
+      "2027-06-15",
+      "2027-09-15",
+      "2028-01-18"
+    ],
+    "due_dates_2027_note": "Computed: 6654(c)(2) dates April 15, June 15, September 15, January 15; IRS FAQ moves a date on a Saturday, Sunday or legal holiday to the next business day. Jan 15 2028 is a Saturday and Jan 17 2028 is Martin Luther King Jr. Day (third Monday in January, 5 U.S.C. 6103), so Jan 18 2028. Re-check against the 2027 Form 1040-ES when published.",
+    "quotes": [
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/6654",
+        "text": "the amount of any required installment shall be 25 percent of the required annual payment."
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/6654",
+        "text": "the lesser of— (i) 90 percent of the tax shown on the return for the taxable year ... (ii) 100 percent of the tax shown on the return of the individual for the preceding taxable year."
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/6654",
+        "text": "Clause (ii) shall not apply if the preceding taxable year was not a taxable year of 12 months or if the individual did not file a return for such preceding taxable year."
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/6654",
+        "text": "exceeds $150,000, clause (ii) of subparagraph (B) shall be applied by substituting \"110 percent\" for \"100 percent\"."
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/6654",
+        "text": "1st | April 15; 2nd | June 15; 3rd | September 15; 4th | January 15 of the following taxable year."
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+        "text": "1st payment ... April 15, 2026; 2nd payment ... June 15, 2026; 3rd payment ... Sept. 15, 2026; 4th payment ... Jan. 15, 2027*"
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+        "text": "You don't have to make the payment due January 15, 2027, if you file your 2026 tax return by February 1, 2027, and pay the entire balance due with your return."
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+        "text": "Line 9: Self-employment tax ... Line 11a: Add lines 8 through 10 ... 11c: Total 2026 estimated tax ... 12a: Multiply line 11c by 90% ... 12c: Required annual payment to avoid a penalty. Enter the smaller of line 12a or 12b"
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+        "text": "If the AGI shown on your 2025 return is more than $150,000 ($75,000 if married filing separately for 2026), enter 110% of your 2025 tax"
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+        "text": "14b: Subtract line 13 from line 11c. Is the result less than $1,000? Yes. Stop here. You are not required to make estimated tax payments."
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+        "text": "The tax shown on your 2025 Form 1040 or 1040-SR is the amount on Form 1040 or 1040-SR, line 24, reduced by: [listed items incl. refundable credits]"
+      },
+      {
+        "url": "https://www.irs.gov/faqs/estimated-tax",
+        "text": "If the due date for making an estimated tax payment falls on a Saturday, Sunday, or legal holiday, the payment will be on time if you make it on the next day that's not a Saturday, Sunday, or legal holiday."
+      }
+    ]
   }
 }

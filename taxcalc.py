@@ -341,3 +341,38 @@ def calculate(income, filing='single', is_1099=False, state=None,
         'effective_rate': _r(total / gross * 100) if gross else 0.0,
         'take_home': _r(gross - total),
     }
+
+
+def estimated_tax_plan(current_tax, prior_tax=None, prior_agi=0.0, withholding=0.0):
+    """Required estimated payments under 26 U.S.C. 6654 / Form 1040-ES.
+    current_tax = this year's total tax (income tax + self-employment tax).
+    prior_tax = last year's tax (Form 1040 line 24 less listed items), or
+    None when no 12-month return was filed (then only the 90% test applies).
+    prior_agi decides 100% vs 110%. Withholding counts as paid evenly on each
+    due date (6654(g)), so it comes off the annual amount before splitting."""
+    e = RULES['estimated_tax']
+    current_tax = max(0.0, float(current_tax or 0))
+    withholding = max(0.0, float(withholding or 0))
+    by_current = current_tax * e['current_year_rate']
+    prior_rate = None
+    by_prior = None
+    if prior_tax is not None:
+        prior_rate = (e['prior_year_rate_high_agi'] if prior_agi > e['high_agi_threshold']
+                      else e['prior_year_rate'])
+        by_prior = max(0.0, float(prior_tax)) * prior_rate
+    required = by_current if by_prior is None else min(by_current, by_prior)
+    owed_after_withholding = current_tax - withholding
+    needed = owed_after_withholding >= e['minimum_owed'] and required - withholding > 0
+    to_pay = max(0.0, required - withholding) if needed else 0.0
+    return {
+        'current_tax': _r(current_tax),
+        'by_current': _r(by_current),
+        'prior_rate': prior_rate,
+        'by_prior': None if by_prior is None else _r(by_prior),
+        'used': 'current' if by_prior is None or by_current <= by_prior else 'prior',
+        'required_annual': _r(required),
+        'withholding': _r(withholding),
+        'payments_needed': needed,
+        'annual_to_pay': _r(to_pay),
+        'installment': _r(to_pay * e['installment_share']),
+    }

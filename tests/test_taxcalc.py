@@ -5,6 +5,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pytest  # noqa: E402
 from taxcalc import calculate  # noqa: E402
+import taxcalc  # noqa: E402
 
 
 def test_single_w2_150k():
@@ -190,3 +191,33 @@ def test_qbi_deduction_limits():
     assert qbi_deduction(900, 1000, 'single') == 180
     # W-2 income gets no QBI deduction.
     assert calculate(60000, 'single')['qbi_deduction'] == 0
+
+
+def test_estimated_tax_plan_safe_harbor_rules():
+    # 6654(d)(1)(B): lesser of 90% current / 100% prior; (C) 110% if prior AGI > 150k
+    p = taxcalc.estimated_tax_plan(10000, 8000, 52000)
+    assert p['required_annual'] == 8000 and p['installment'] == 2000 and p['used'] == 'prior'
+    p = taxcalc.estimated_tax_plan(12000, 8500, 160000)          # 110% -> 9,350 < 10,800
+    assert p['prior_rate'] == 1.10 and p['required_annual'] == 9350
+    p = taxcalc.estimated_tax_plan(10000, 20000, 52000)          # 90% wins
+    assert p['required_annual'] == 9000 and p['used'] == 'current'
+    p = taxcalc.estimated_tax_plan(10000, None)                   # no prior return
+    assert p['required_annual'] == 9000 and p['by_prior'] is None
+    p = taxcalc.estimated_tax_plan(10000, 0.0, 30000)            # $0 tax last year
+    assert p['required_annual'] == 0 and not p['payments_needed']
+    # Withholding comes off before splitting (6654(g)); $1,000 test (6654(e)(1))
+    p = taxcalc.estimated_tax_plan(10000, 8000, 52000, withholding=4000)
+    assert p['annual_to_pay'] == 4000 and p['installment'] == 1000
+    p = taxcalc.estimated_tax_plan(4900, 8000, 52000, withholding=4000)
+    assert not p['payments_needed'] and p['installment'] == 0
+
+
+def test_estimated_tax_due_dates_weekdays():
+    import datetime
+    e = taxcalc.RULES['estimated_tax']
+    for d in e['due_dates_2026'] + e['due_dates_2027'] + [e['skip_january_if_filed_by']]:
+        assert datetime.date.fromisoformat(d).weekday() < 5, d
+    # Jan 15 2028 is a Saturday; Jan 17 2028 is MLK Day (third Monday) -> Jan 18
+    assert datetime.date(2028, 1, 15).weekday() == 5
+    mondays = [x for x in range(1, 32) if datetime.date(2028, 1, x).weekday() == 0]
+    assert mondays[2] == 17 and e['due_dates_2027'][3] == '2028-01-18'

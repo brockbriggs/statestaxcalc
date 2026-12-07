@@ -119,7 +119,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         <li><strong>Two forms, sometimes zero.</strong> Uber sends a 1099-K if riders paid you $20,000 or more, and a 1099-NEC for $2,000 or more of promotions and referrals. The IRS says you must report all income "even if you don't receive Forms 1099". Use your tax summary for the full total.</li>
         <li><strong>Miles are the biggest deduction.</strong> At {{ "%.1f" % (m.business_per_mile * 100) }}¢ a mile, 20,000 miles take {{ usd(20000 * m.business_per_mile) }} off your profit. The standard mileage rate covers gas, repairs, insurance and wear, so you can't also deduct those.</li>
         <li><strong>Self-employment tax applies even when income tax is low.</strong> It's charged on almost all of your profit, so for many drivers it is the bigger of the two taxes.</li>
-        <li><strong>Pay during the year.</strong> Nothing is withheld, so the IRS expects quarterly estimated payments (Form 1040-ES). The calculator splits the total into four equal payments.</li>
+        <li><strong>Pay during the year.</strong> Nothing is withheld, so the IRS expects quarterly estimated payments (Form 1040-ES). The calculator splits the total into four equal payments. To pay only the penalty-free minimum, use the <a href="/quarterly-estimated-tax-calculator">quarterly estimated tax calculator</a>.</li>
         <li><strong>Drive for Lyft or DoorDash too?</strong> Add all your platforms' gross pay, fees and miles together for one combined estimate. DoorDash only? Use the <a href="/doordash-tax-calculator">DoorDash tax calculator</a>.</li>
     </ul>
 

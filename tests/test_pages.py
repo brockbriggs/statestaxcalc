@@ -255,3 +255,42 @@ def test_uber_linked_and_in_sitemap():
     assert 'href="/uber-tax-calculator"' in html
     html = client.get('/doordash-tax-calculator').get_data(as_text=True)
     assert 'href="/uber-tax-calculator"' in html
+
+
+def test_estimated_tax_worked_example_in_raw_html():
+    html = client.get('/quarterly-estimated-tax-calculator').get_data(as_text=True)
+    # $60,000 profit: SE 55,410 x 15.3% = 8,477.73; AGI 55,761.14; QBI capped at
+    # 20% of 39,661.14 = 7,932.23; taxable 31,728.91 -> 1,240 + 19,328.91 x 12%
+    # = 3,559.47; total 12,037.20; 90% = 10,833.48; 100% of 2025 = 8,000 -> 2,000 each
+    for s in ('$8,477.73', '$3,559.47', '$12,037.20', '$10,833.48', '$8,000.00',
+              '$2,000.00', '$3,009.30', 'January 15, 2027', 'February 1, 2027',
+              'January 18, 2028'):
+        assert s in html, s
+    assert 'law.cornell.edu/uscode/text/26/6654' in html
+    assert 'https://statestaxcalc.com/quarterly-estimated-tax-calculator' in html
+
+
+def test_estimated_tax_custom_inputs():
+    # Override + withholding + 110%: 20,000 tax, prior 15,000 x 110% = 16,500,
+    # less 6,000 withheld = 10,500 -> 2,625 each
+    html = client.get('/quarterly-estimated-tax-calculator?filing=married&profit=0'
+                      '&tax_override=20000&withholding=6000&prior_tax=15000'
+                      '&prior_agi=200000').get_data(as_text=True)
+    assert '$16,500.00' in html and '$2,625.00' in html and '110%' in html
+    # No prior return -> 90% only
+    html = client.get('/quarterly-estimated-tax-calculator?tax_override=10000'
+                      '&prior_tax=0&no_prior=1').get_data(as_text=True)
+    assert '$9,000.00' in html and '$2,250.00' in html
+    # Under $1,000 owed -> not required
+    html = client.get('/quarterly-estimated-tax-calculator?tax_override=900'
+                      '&prior_tax=5000&prior_agi=40000').get_data(as_text=True)
+    assert 'Not required' in html
+    assert client.get('/quarterly-estimated-tax-calculator?profit=abc&filing=x').status_code == 200
+
+
+def test_estimated_tax_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/quarterly-estimated-tax-calculator' in xml
+    for page in ('/all-calculators', '/doordash-tax-calculator', '/uber-tax-calculator'):
+        html = client.get(page).get_data(as_text=True)
+        assert 'href="/quarterly-estimated-tax-calculator"' in html, page

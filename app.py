@@ -291,6 +291,64 @@ def uber_calculator():
                            rules=taxcalc.RULES, is_example=is_example)
 
 
+# Fictional freelancer: $60,000 of 1099 profit in 2026; 2025 return showed
+# $8,000 of total tax and $52,000 AGI; no withholding.
+EST_EXAMPLE = {'filing': 'single', 'profit': 60000.0, 'tax_override': 0.0,
+               'withholding': 0.0, 'prior_tax': 8000.0, 'prior_agi': 52000.0,
+               'no_prior': False}
+
+
+def _fmt_date(iso):
+    d = datetime.strptime(iso, '%Y-%m-%d')
+    return d.strftime('%A, %B ') + str(d.day) + d.strftime(', %Y')
+
+
+@app.route('/quarterly-estimated-tax-calculator')
+def estimated_tax_calculator():
+    a = request.args
+    is_example = 'profit' not in a and 'tax_override' not in a
+    inp = dict(EST_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'profit': _num(a, 'profit', 0.0),
+               'tax_override': _num(a, 'tax_override', 0.0),
+               'withholding': _num(a, 'withholding', 0.0),
+               'prior_tax': _num(a, 'prior_tax', 0.0),
+               'prior_agi': _num(a, 'prior_agi', 0.0),
+               'no_prior': a.get('no_prior') == '1'}
+    r = taxcalc.calculate(inp['profit'], inp['filing'], is_1099=True)
+    engine_tax = round(r['payroll']['total'] + r['federal_income_tax'], 2)
+    use_override = inp['tax_override'] > 0
+    current_tax = inp['tax_override'] if use_override else engine_tax
+    plan = taxcalc.estimated_tax_plan(
+        current_tax, None if inp['no_prior'] else inp['prior_tax'],
+        inp['prior_agi'], inp['withholding'])
+    e = taxcalc.RULES['estimated_tax']
+    # 2027: paying 100% (110% if 2026 AGI > $150,000) of the 2026 tax in four
+    # equal parts meets the prior-year test whatever 2027 income turns out to be.
+    agi_known = not use_override
+    rate_2027 = (e['prior_year_rate_high_agi'] if agi_known and r['agi'] > e['high_agi_threshold']
+                 else e['prior_year_rate'])
+    next_year = {
+        'agi_known': agi_known,
+        'rate': rate_2027,
+        'annual': round(current_tax * rate_2027, 2),
+        'installment': round(current_tax * rate_2027 * e['installment_share'], 2),
+        'annual_110': round(current_tax * e['prior_year_rate_high_agi'], 2),
+        'installment_110': round(current_tax * e['prior_year_rate_high_agi'] * e['installment_share'], 2),
+    }
+    dates = {
+        '2026': [_fmt_date(d) for d in e['due_dates_2026']],
+        '2027': [_fmt_date(d) for d in e['due_dates_2027']],
+        'skip': _fmt_date(e['skip_january_if_filed_by']),
+    }
+    return render_template('estimated_tax_calculator.html', r=r, inp=inp, p=plan,
+                           engine_tax=engine_tax, use_override=use_override,
+                           ny=next_year, dates=dates, rules=taxcalc.RULES,
+                           is_example=is_example)
+
+
 @app.route('/blog')
 def blog_index():
     return render_template('blog_index.html', blogs=blogs)
@@ -360,6 +418,7 @@ def sitemap():
     xml += f'  <url><loc>{domain}/senior-tax-deduction-calculator</loc><priority>0.9</priority></url>\n'
     xml += f'  <url><loc>{domain}/doordash-tax-calculator</loc><priority>0.9</priority></url>\n'
     xml += f'  <url><loc>{domain}/uber-tax-calculator</loc><priority>0.9</priority></url>\n'
+    xml += f'  <url><loc>{domain}/quarterly-estimated-tax-calculator</loc><priority>0.9</priority></url>\n'
 
     # 4. Add State Calculator Pages
     for s in STATES:
