@@ -92,6 +92,15 @@ def test_overtime_phaseout_single_rounds_down_per_1000():
     assert calculate(160500, 'single', overtime_premium=20000)['overtime_deduction'] == 11500
 
 
+def test_overtime_rounding_is_sourced_from_schedule_1a():
+    import json
+    o = json.load(open('data/rules_2026.json'))['no_tax_on_overtime']
+    assert 'UNVERIFIED' not in o['rounding']
+    assert 'next lower whole number' in o['rounding_source']['quote']
+    # Joint: MAGI 310999 -> excess 10999 -> 10 whole thousands -> 25000 - 1000
+    assert calculate(310999, 'married', overtime_premium=30000)['overtime_deduction'] == 24000
+
+
 def test_overtime_phaseout_fully_gone_single():
     # 150000 + 12500/100*1000 = 275000 -> zero; 274999 -> 124 -> 100 left
     assert calculate(275000, 'single', overtime_premium=12500)['overtime_deduction'] == 0
