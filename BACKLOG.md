@@ -46,7 +46,11 @@ Every task: `python -m pytest -q tests` passes; new math gets hand-checked tests
 
 - [x] P2 — Nevada income tax calculator page (6.8k, KD2): no state income tax; show federal + FICA. Done when live in sitemap. Evidence (2026-12-06 run c): served by the existing /tax-calculator/nevada (in sitemap; title "Nevada Income Tax Calculator (2026)"; server-renders $150,000 MFJ → $15,340 federal + $11,475 FICA + $0 Nevada → $123,185, Nevada $0 sourced to NV Dept. of Taxation). A second Nevada URL would duplicate it, so none was made. Added what the page lacked: canonical URL + meta description on all 51 state pages (Nevada's leads with "no state income tax" and the example numbers; unverified states say state tax isn't included yet). tests/test_pages.py +1 test (101 pass).
 
-- [ ] P3 — Thin state pages: merge/noindex plan for the 51 state pages (redirect plan required before removing any). Done when plan is in DECISIONS.md / `brock` issues for Brock.
+- [x] P3 — Thin state pages: merge/noindex plan for the 51 state pages (redirect plan required before removing any). Done when plan is in DECISIONS.md / `brock` issues for Brock. Evidence (2026-12-06 run d): docs/state_pages_plan.md + DECISIONS.md "Decided (FYI)": no merges/redirects; 35 verified pages carry unique sourced math; 16 held pages stay indexed until 2027-02-15, then noindex + out of sitemap if still unverified (reversible, page stays live). No Brock decision needed (SEO call, reversible).
+
+- [ ] P2 — Home page cards: show the state rate badge only for verified states (New York shows an unverified "10.9%"). Done when a test checks an unverified state card has no rate. (From P3 plan, 2026-12-06.)
+
+- [ ] P3 — On/after 2027-02-15: noindex + drop from sitemap any state page still unverified (docs/state_pages_plan.md). blocked: date (2027-02-15).
 
 ## Brock
 
