@@ -321,3 +321,17 @@ def test_s_corp_linked_and_in_sitemap():
     assert 'https://statestaxcalc.com/s-corp-tax-calculator' in xml
     for page in ('/all-calculators', '/quarterly-estimated-tax-calculator'):
         assert 'href="/s-corp-tax-calculator"' in client.get(page).get_data(as_text=True), page
+
+
+def test_state_pages_canonical_and_description():
+    html = client.get('/tax-calculator/nevada').get_data(as_text=True)
+    assert '<link rel="canonical" href="https://statestaxcalc.com/tax-calculator/nevada">' in html
+    # Sourced: NV Dept. of Taxation; example $150,000 MFJ -> $123,185 take-home
+    assert 'content="Nevada has no state income tax on wages.' in html
+    assert '$150,000 married → $123,185' in html
+    html = client.get('/tax-calculator/illinois').get_data(as_text=True)
+    assert 'content="2026 Illinois income tax calculator: Illinois state tax' in html
+    # Unverified state never claims its state tax is included
+    html = client.get('/tax-calculator/idaho').get_data(as_text=True)
+    assert 'Idaho state tax is not included yet.' in html
+    assert html.count('name="description"') == 1
