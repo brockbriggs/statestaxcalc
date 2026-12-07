@@ -471,3 +471,32 @@ def test_utah_and_kentucky_pages_show_state_math():
     assert 'taxpayer tax credit' in html and 'TC-40' in html
     html = client.get('/tax-calculator/kentucky').get_data(as_text=True)
     assert 'Kentucky standard deduction' in html and '$3,360' in html
+
+
+def test_wisconsin_sliding_deduction_and_brackets():
+    wi = STATES['wisconsin']
+    assert state_is_verified(wi)
+    # Single 80,000: deduction 13,960 - 12% x 59,880 = 6,774.40; exemption 700
+    # taxable 72,525.60 -> 2,149.81 + 5.3% x 20,575.60 = 3,240.32
+    d = state_income_tax(80000, 'single', wi)
+    assert abs(d['deduction'] - 6774.40) < 1e-6 and d['exemptions'] == 700
+    assert abs(d['tax'] - 3240.32) < 0.01
+    # Joint 150,000: 25,840 - 19.778% x 120,960 = 1,916.53; exemptions 1,400
+    # taxable 146,683.47 -> 2,866.09 + 5.3% x 77,423.47 = 6,969.53
+    d = state_income_tax(150000, 'married', wi)
+    assert abs(d['deduction'] - 1916.53) < 0.01 and abs(d['tax'] - 6969.53) < 0.01
+    # Head of household 40,000: 18,030 - 22.515% x 19,880 = 13,554.02
+    assert abs(state_income_tax(40000, 'hoh', wi)['deduction'] - 13554.02) < 0.01
+    # Head of household 80,000 uses the 12% row: 13,960 - 12% x 59,880 = 6,774.40
+    # (the two printed rows meet 4 cents apart at 58,827; we allow that)
+    assert abs(state_income_tax(80000, 'hoh', wi)['deduction'] - 6774.40) < 0.05
+    # Deduction gone above 136,453 single / 159,690 joint
+    assert state_income_tax(140000, 'single', wi)['deduction'] == 0
+    assert state_income_tax(160000, 'married', wi)['deduction'] == 0
+    # Low income: 15,000 single -> 340 taxable x 3.5% = 11.90
+    assert abs(state_income_tax(15000, 'single', wi)['tax'] - 11.90) < 1e-6
+
+
+def test_wisconsin_page_shows_state_math():
+    html = client.get('/tax-calculator/wisconsin').get_data(as_text=True)
+    assert 'Wisconsin standard deduction' in html and '2026-Form1-ES-Inst.pdf' in html

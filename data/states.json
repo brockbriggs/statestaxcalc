@@ -2108,12 +2108,63 @@
     "has_income_tax": true,
     "top_rate": "7.65%",
     "competitiveness_rank": 21,
-    "description": "Wisconsin uses a four-tier progressive tax system for 2026. For the 2026 tax year, the state has adjusted its standard deduction to $16,100 for singles and $32,200 for joint filers to match federal inflation adjustments.",
+    "description": "Wisconsin taxes income at 3.5%, 4.4%, 5.3% and 7.65% in 2026. Its standard deduction slides down as income rises: up to $13,960 single, $18,030 head of household and $25,840 joint, and it reaches $0 at about $136,450 of income ($159,690 joint). Each person also gets a $700 exemption. Source: Wisconsin Department of Revenue, 2026 Form 1-ES instructions.",
     "brackets": {
-      "single": [[0, 13810, 0.035], [13810, 27630, 0.044], [27630, 304170, 0.053], [304170, 999999999, 0.0765]],
-      "married": [[0, 18420, 0.035], [18420, 36840, 0.044], [36840, 405550, 0.053], [405550, 999999999, 0.0765]],
-      "hoh": [[0, 13810, 0.035], [13810, 27630, 0.044], [27630, 304170, 0.053], [304170, 999999999, 0.0765]]
-    }
+      "single": [[0, 15110, 0.035], [15110, 51950, 0.044], [51950, 332720, 0.053], [332720, 999999999, 0.0765]],
+      "married": [[0, 20150, 0.035], [20150, 69260, 0.044], [69260, 443630, 0.053], [443630, 999999999, 0.0765]],
+      "hoh": [[0, 15110, 0.035], [15110, 51950, 0.044], [51950, 332720, 0.053], [332720, 999999999, 0.0765]]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-06",
+    "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-ES-Inst.pdf",
+    "source_name": "Wisconsin Department of Revenue, 2026 Form 1-ES instructions (2026 tax rate schedules and standard deduction)",
+    "std_deduction": {
+      "single": 13960,
+      "married": 25840,
+      "hoh": 18030
+    },
+    "std_deduction_phaseout": {
+      "tiers": {
+        "single": [[20120, null, 0.12]],
+        "married": [[29040, null, 0.19778]],
+        "hoh": [[20120, 58827, 0.22515], [58827, null, 0.12]]
+      },
+      "max_reduction_pct": 1.0
+    },
+    "exemption_per_person": 700,
+    "sources": [
+      {
+        "what": "2026 brackets, single and head of household: 3.5% to $15,110, 4.4% to $51,950, 5.3% to $332,720, 7.65% above",
+        "url": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-ES-Inst.pdf",
+        "quote": "2026 Tax Rate Schedules for Full-Year Residents ... 528.85 + 4.4% ... 15,110 ... 2,149.81 + 5.3% ... 51,950 ... 17,030.62 + 7.65% ... 332,720"
+      },
+      {
+        "what": "2026 brackets, married filing jointly: 3.5% to $20,150, 4.4% to $69,260, 5.3% to $443,630, 7.65% above",
+        "url": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-ES-Inst.pdf",
+        "quote": "705.25 + 4.4% ... 20,150 ... 2,866.09 + 5.3% ... 69,260 ... 22,707.70 + 7.65% ... 443,630"
+      },
+      {
+        "what": "Standard deduction, single: $13,960, less 12% of income over $20,120, $0 over $136,453",
+        "url": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-ES-Inst.pdf",
+        "quote": "2026 Standard Deduction ... $ 0 $ 20,119 $ 13,960 ... 20,119 136,453 13,960 less 12% ... $ 20,120 ... 136,453 0"
+      },
+      {
+        "what": "Standard deduction, head of household: $18,030, less 22.515% over $20,120 up to $58,827, then $13,960 less 12% over $20,120",
+        "url": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-ES-Inst.pdf",
+        "quote": "$ 0 $ 20,119 $ 18,030 ... 20,119 58,827 18,030 less 22.515% $ 20,120 ... 58,827 136,453 13,960 less 12% ... 20,120"
+      },
+      {
+        "what": "Standard deduction, married filing jointly: $25,840, less 19.778% of income over $29,040, $0 over $159,690",
+        "url": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-ES-Inst.pdf",
+        "quote": "$ 0 $ 29,039 $ 25,840 ... 29,039 159,690 25,840 less 19.778% $ 29,040 ... 159,690 0"
+      },
+      {
+        "what": "Exemption $700 per person (2026 Estimated Income Tax Worksheet)",
+        "url": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-ES-Inst.pdf",
+        "quote": "Your exemptions are $700 for yourself, $700 for your spouse if filing a joint"
+      }
+    ],
+    "not_included": ["exemptions for dependents ($700 each) and the extra $250 at age 65", "Wisconsin additions and subtractions to federal income (for example retirement income)", "Wisconsin credits such as the itemized deduction credit and earned income credit", "married filing separately"]
   },
   {
     "name": "Wyoming",
