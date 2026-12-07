@@ -204,6 +204,8 @@ def payroll_tax(income, filing, is_1099):
     if is_1099:
         se = RULES['self_employment']
         base = income * se['net_earnings_factor']
+        if base < se['minimum_net_earnings']:  # 1402(b)(2): under $400, no SE tax
+            base = 0.0
         ss = min(base, fica['social_security_wage_base']) * se['social_security_rate']
         med = base * se['medicare_rate']
         addl = max(0.0, base - addl_thr) * fica['additional_medicare_rate']

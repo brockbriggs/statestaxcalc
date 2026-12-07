@@ -30,6 +30,8 @@ CALCULATORS = [
      'blurb': 'How much to pay each quarter, and when.'},
     {'url': '/s-corp-tax-calculator', 'name': 'S Corp Tax Calculator',
      'blurb': 'Sole proprietor vs S corp: what you would save.'},
+    {'url': '/1099-tax-calculator', 'name': '1099 Tax Calculator',
+     'blurb': 'Self-employment and income tax for any 1099 income.'},
     {'url': '/capital-gains-tax-calculator', 'name': 'Capital Gains Tax Calculator',
      'blurb': 'Tax on selling stock, crypto or property at 0%, 15% or 20%.'},
 ]
@@ -316,6 +318,20 @@ def uber_calculator():
     inp, is_example = _gig_inputs(request.args, UBER_EXAMPLE, with_fees=True)
     r, steps = _gig_estimate(inp)
     return render_template('uber_calculator.html', r=r, inp=inp, s=steps,
+                           rules=taxcalc.RULES, is_example=is_example)
+
+
+# Fictional freelancer: $60,000 of 1099-NEC pay, $8,000 of business costs,
+# no business driving.
+TEN99_EXAMPLE = {'filing': 'single', 'earnings': 60000.0, 'miles': 0.0,
+                 'expenses': 8000.0}
+
+
+@app.route('/1099-tax-calculator')
+def ten99_calculator():
+    inp, is_example = _gig_inputs(request.args, TEN99_EXAMPLE)
+    r, steps = _gig_estimate(inp)
+    return render_template('1099_calculator.html', r=r, inp=inp, s=steps,
                            rules=taxcalc.RULES, is_example=is_example)
 
 

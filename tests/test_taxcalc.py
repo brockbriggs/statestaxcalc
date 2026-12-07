@@ -293,3 +293,10 @@ def test_capital_gains_short_term_is_ordinary():
     c = taxcalc.capital_gains_tax(30000, 10000, 5000, 'hoh')
     assert c['income_tax'] == 1085.00 and c['at_0'] == 10000.00
     assert c['tax_on_gain'] == 500.00
+
+
+def test_se_tax_zero_under_400_net_earnings():
+    # 1402(b)(2): $430 profit x 92.35% = 397.11 < 400 -> no SE tax.
+    assert taxcalc.payroll_tax(430, 'single', True)['total'] == 0.0
+    # $440 x 92.35% = 406.34 -> 406.34 x 15.3% = 62.17
+    assert round(taxcalc.payroll_tax(440, 'single', True)['total'], 2) == 62.17

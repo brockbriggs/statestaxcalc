@@ -32,6 +32,9 @@
     "social_security_rate": 0.124,
     "medicare_rate": 0.029,
     "deductible_share": 0.5,
+    "minimum_net_earnings": 400,
+    "minimum_net_earnings_source": "https://www.law.cornell.edu/uscode/text/26/1402",
+    "minimum_net_earnings_note": "26 U.S.C. 1402(b)(2): self-employment income excludes net earnings from self-employment if such net earnings for the taxable year are less than $400. Net earnings = 92.35% of Schedule C profit.",
     "deductible_share_note": "Half of SE tax (excluding Additional Medicare Tax) is an above-the-line deduction under 164(f)."
   },
   "no_tax_on_tips": {

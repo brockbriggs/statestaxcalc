@@ -389,3 +389,27 @@ def test_capital_gains_linked_and_in_sitemap():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
     assert 'https://statestaxcalc.com/capital-gains-tax-calculator' in xml
     assert 'href="/capital-gains-tax-calculator"' in client.get('/all-calculators').get_data(as_text=True)
+
+
+def test_1099_worked_example_in_raw_html():
+    # $60,000 - $8,000 = $52,000 profit; x 92.35% = 48,022 x 15.3% = 7,347.37 SE tax.
+    # AGI 52,000 - 3,673.68 = 48,326.32; - 16,100 = 32,226.32;
+    # QBI = min(20% x 48,326.32, 20% x 32,226.32) = 6,445.26; taxable 25,781.05
+    # -> 1,240 + 13,381.05 x 12% = 2,845.73. Total 10,193.10 = 17.0% of 60,000.
+    html = client.get('/1099-tax-calculator').get_data(as_text=True)
+    assert '$7,347.37' in html and '$6,445' in html and '$2,845.73' in html
+    assert '$10,193.10' in html and '17.0%' in html
+    assert 'rel="canonical" href="https://statestaxcalc.com/1099-tax-calculator"' in html
+
+
+def test_1099_custom_and_bad_input():
+    html = client.get('/1099-tax-calculator?filing=married&earnings=100000&expenses=0'
+                      '&miles=1000').get_data(as_text=True)
+    assert '$725' in html  # 1,000 miles x 72.5 cents
+    assert client.get('/1099-tax-calculator?earnings=abc&filing=zz').status_code == 200
+
+
+def test_1099_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/1099-tax-calculator' in xml
+    assert 'href="/1099-tax-calculator"' in client.get('/').get_data(as_text=True)
