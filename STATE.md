@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-06 (weekly backlog refill) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-07 (nightly run) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Thesis
@@ -12,22 +12,25 @@ New federal deductions (overtime, tips, seniors, car loan interest) and gig/1099
 - 2026-11-30 GSC (6 mo): 10.4k impressions, 6 clicks. DR 0. GSC not in Ahrefs yet (issue #15), so no striking-distance data.
 - 2026-12-06 Ahrefs US (data/raw/ahrefs_keywords_us_2026-12-06.csv): capital gains tax calculator 15k/KD5; no tax on overtime calculator 13k/KD2; self employment tax calculator 8.4k/KD21; 1099 tax calculator 7.3k/KD28; schedule 1-a 6.3k/KD3; car loan interest deduction 5.3k/KD22; child tax credit calculator 1.4k/KD1; trump account calculator 1.5k/KD0; no tax on tips calculator 1k/KD0; new senior tax deduction calculator 1.5k/KD4.
 - 2026-12-06 new guidance found (WebSearch): Rev. Proc. 2026-35 (2027 inflation numbers, Nov 2026); car loan interest regs (Fed. Reg. 2026-09-08); final tipped-occupation regs; possible July 1, 2026 mileage-rate change (to verify).
-- Ahrefs units used 2026-12-06 weekly refill: 6,732 (workspace 117,689 / 200,000 before this run; resets 2026-12-29).
+- Ahrefs units used 2026-12-06 weekly refill: 6,732 (workspace 117,689 / 200,000 before; resets 2026-12-29). 2026-12-07 nightly: 0.
 
-## Code state (2026-12-06)
-- main @ 21d3e73: overtime, tips, senior, DoorDash, Uber, quarterly estimated tax, S corp calculators; 35 of 51 states verified (PR #14 merged). Hourly PA task deploys main.
-- Open agent PR: branch agent/2026-12-06-e (this plan only; no code changes).
+## Code state (2026-12-07)
+- main @ 21d3e73: overtime, tips, senior, DoorDash, Uber, quarterly estimated tax, S corp calculators; 35 of 51 states verified. Hourly PA task deploys main.
+- Open agent PR #16, branch agent/2026-12-06-e: weekly plan + 4 tasks from 2026-12-07: site-wide calculator links (app.CALCULATORS), capital gains, 1099 and self-employment tax calculators (10 calculators total). 127 tests pass.
 - Held states (16, gaps in docs/state_research.md): waiting on 2026 forms — ID, AZ, LA, MD, ME, NE, VT, OR, AR, AL; need engine work — NY, OH, MA, IN, CO, IA.
-- Not modeled: most credits, MFS, car loan interest, blindness deduction, tax-exempt interest, state subtractions, local income taxes, QBI limits beyond the wage limit, mixed W-2 + 1099, Form 2210 penalty.
+- Not modeled: most credits, MFS, car loan interest, blindness deduction, tax-exempt interest, state subtractions, local income taxes, QBI limits beyond the wage limit, mixed W-2 + 1099 (except on the SE tax page), Form 2210 penalty, capital losses / 28% / 25% rates.
+- Local screenshots render unstyled because the Bootstrap CDN is blocked in the agent sandbox; not a site issue.
 
 ## Backlog
-Unchecked, unblocked Agent items: 32 (30 added 2026-12-06). Top: internal links from home page; capital gains, 1099, self-employment tax, car loan interest, child tax credit calculators; Schedule 1-A guide; tips final regs; mileage check; overtime/senior page expansions.
+Unchecked, unblocked Agent items: 28. Next: car loan interest deduction, child tax credit calculators; Schedule 1-A guide; tips final regs; mileage check; overtime/senior page expansions.
 
 ## Blocked
 - Affiliate links on pages: waiting on FreeTaxUSA/TaxAct approval via CJ (issue #10).
 - Noindex of still-unverified state pages: not before 2027-02-15.
 
 ## Decisions (newest first, keep)
+- 2026-12-07: One calculator list (app.CALCULATORS) drives home/directory/state/sitemap/related links.
+- 2026-12-07: No SE tax when net earnings < $400 (1402(b)(2)); capital gains page = tax vs. not selling, no losses.
 - 2026-12-06: Weekly plan: new-law + 1099 calculators before remaining states; separate 1099 and self-employment tax pages.
 - 2026-12-06: State pages: no merges/redirects; still-unverified pages noindexed after 2027-02-15 (docs/state_pages_plan.md).
 - 2026-12-06: Kentucky joint return uses one $3,360 deduction (Form 740 instructions); combined-separate filing listed as not included.
@@ -49,7 +52,7 @@ Unchecked, unblocked Agent items: 32 (30 added 2026-12-06). Top: internal links 
 - 2026-11-30: Pivot from head-term state calculators + blog to new-law and gig calculators.
 
 ## Waiting on Brock
-1. Review/merge the 2026-12-06 weekly-plan PR (backlog only).
+1. Review/merge PR #16 (weekly plan + 3 new calculators + site-wide links).
 2. Connect Search Console to Ahrefs (issue #15, ~5 min).
 3. FreeTaxUSA + TaxAct approval emails from CJ (issue #10).
 
