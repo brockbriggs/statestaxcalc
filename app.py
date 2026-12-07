@@ -12,6 +12,32 @@ app.config['SECRET_KEY'] = SECRET_KEY
 with open('data/states.json') as f:
     STATES = json.load(f)['states']
 
+# Every standalone calculator page, in the order shown on the home page,
+# /all-calculators and each page's "Related calculators" block. Add new
+# calculators here so they are linked site-wide and listed in the sitemap.
+CALCULATORS = [
+    {'url': '/no-tax-on-overtime-calculator', 'name': 'No Tax on Overtime Calculator',
+     'blurb': 'New 2026 deduction for overtime pay, up to $12,500.'},
+    {'url': '/no-tax-on-tips-calculator', 'name': 'No Tax on Tips Calculator',
+     'blurb': 'New deduction for tips, up to $25,000.'},
+    {'url': '/senior-tax-deduction-calculator', 'name': 'Senior Tax Deduction Calculator (65+)',
+     'blurb': 'The new $6,000 deduction for people 65 and older.'},
+    {'url': '/doordash-tax-calculator', 'name': 'DoorDash Tax Calculator (1099)',
+     'blurb': 'Self-employment and income tax for Dashers.'},
+    {'url': '/uber-tax-calculator', 'name': 'Uber & Lyft Tax Calculator (1099)',
+     'blurb': 'Tax on rideshare pay after app fees and miles.'},
+    {'url': '/quarterly-estimated-tax-calculator', 'name': 'Quarterly Estimated Tax Calculator',
+     'blurb': 'How much to pay each quarter, and when.'},
+    {'url': '/s-corp-tax-calculator', 'name': 'S Corp Tax Calculator',
+     'blurb': 'Sole proprietor vs S corp: what you would save.'},
+]
+
+
+@app.context_processor
+def inject_calculators():
+    return {'calculators': CALCULATORS}
+
+
 @app.route('/')
 def home():
     return render_template('index.html', states=STATES)
@@ -434,14 +460,9 @@ def sitemap():
     # Add this inside the sitemap() route in app.py
     xml += f'  <url><loc>{domain}/compare</loc><priority>0.9</priority></url>\n'
 
-    # New-law calculators
-    xml += f'  <url><loc>{domain}/no-tax-on-overtime-calculator</loc><priority>0.9</priority></url>\n'
-    xml += f'  <url><loc>{domain}/no-tax-on-tips-calculator</loc><priority>0.9</priority></url>\n'
-    xml += f'  <url><loc>{domain}/senior-tax-deduction-calculator</loc><priority>0.9</priority></url>\n'
-    xml += f'  <url><loc>{domain}/doordash-tax-calculator</loc><priority>0.9</priority></url>\n'
-    xml += f'  <url><loc>{domain}/uber-tax-calculator</loc><priority>0.9</priority></url>\n'
-    xml += f'  <url><loc>{domain}/quarterly-estimated-tax-calculator</loc><priority>0.9</priority></url>\n'
-    xml += f'  <url><loc>{domain}/s-corp-tax-calculator</loc><priority>0.9</priority></url>\n'
+    # Standalone calculators (one list: CALCULATORS)
+    for c in CALCULATORS:
+        xml += f'  <url><loc>{domain}{c["url"]}</loc><priority>0.9</priority></url>\n'
 
     # 4. Add State Calculator Pages
     for s in STATES:

@@ -128,12 +128,12 @@
 
         <div class="row mt-5">
             <div class="col-12">
-                <h2 class="h4 fw-bold text-white mb-3">New 2026 federal deductions</h2>
-                <p class="text-light">Three new federal deductions can lower your federal income tax in {{ state.name }} and every other state. Each calculator shows its math and IRS sources.</p>
+                <h2 class="h4 fw-bold text-white mb-3">New-law and self-employed calculators</h2>
+                <p class="text-light">These federal calculators work the same in {{ state.name }} and every other state. Each one shows its math and IRS sources.</p>
                 <div class="row row-cols-1 row-cols-md-3 g-3">
-                    <div class="col"><a href="/no-tax-on-overtime-calculator" class="btn btn-outline-light w-100 text-start py-3 border-secondary">No Tax on Overtime Calculator</a></div>
-                    <div class="col"><a href="/no-tax-on-tips-calculator" class="btn btn-outline-light w-100 text-start py-3 border-secondary">No Tax on Tips Calculator</a></div>
-                    <div class="col"><a href="/senior-tax-deduction-calculator" class="btn btn-outline-light w-100 text-start py-3 border-secondary">Senior Tax Deduction Calculator (65+)</a></div>
+                    {% for c in calculators %}
+                    <div class="col"><a href="{{ c.url }}" class="btn btn-outline-light w-100 text-start py-3 border-secondary">{{ c.name }}</a></div>
+                    {% endfor %}
                 </div>
             </div>
         </div>

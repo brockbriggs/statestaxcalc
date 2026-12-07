@@ -342,3 +342,28 @@ def test_overtime_page_cites_schedule_1a_rounding():
     html = app.test_client().get('/no-tax-on-overtime-calculator').get_data(as_text=True)
     assert 'next lower whole number' in html
     assert 'f1040s1a.pdf' in html
+
+
+def test_home_page_links_every_calculator():
+    from app import CALCULATORS
+    html = client.get('/').get_data(as_text=True)
+    assert len(CALCULATORS) >= 7
+    for c in CALCULATORS:
+        assert f'href="{c["url"]}"' in html, c['url']
+
+
+def test_each_calculator_links_at_least_three_others():
+    from app import CALCULATORS
+    for c in CALCULATORS:
+        html = client.get(c['url']).get_data(as_text=True)
+        assert 'Related calculators' in html, c['url']
+        others = [o for o in CALCULATORS if o['url'] != c['url']
+                  and f'href="{o["url"]}"' in html]
+        assert len(others) >= 3, c['url']
+
+
+def test_state_page_links_all_calculators():
+    from app import CALCULATORS
+    html = client.get('/tax-calculator/texas').get_data(as_text=True)
+    for c in CALCULATORS:
+        assert f'href="{c["url"]}"' in html, c['url']

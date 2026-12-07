@@ -1,0 +1,15 @@
+{# Shared "Related calculators" block. Lists every calculator in
+   app.CALCULATORS except the page it is on. #}
+<section class="mt-5" aria-labelledby="related-calcs">
+    <h2 id="related-calcs" class="fw-bold text-white">Related calculators</h2>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mt-1">
+        {% for c in calculators if c.url != request.path %}
+        <div class="col">
+            <a href="{{ c.url }}" class="btn btn-outline-light w-100 text-start py-3 border-secondary hover-lift">
+                <span class="d-block fw-bold">{{ c.name }}</span>
+                <span class="d-block small text-light">{{ c.blurb }}</span>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
