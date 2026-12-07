@@ -30,6 +30,8 @@ CALCULATORS = [
      'blurb': 'How much to pay each quarter, and when.'},
     {'url': '/s-corp-tax-calculator', 'name': 'S Corp Tax Calculator',
      'blurb': 'Sole proprietor vs S corp: what you would save.'},
+    {'url': '/capital-gains-tax-calculator', 'name': 'Capital Gains Tax Calculator',
+     'blurb': 'Tax on selling stock, crypto or property at 0%, 15% or 20%.'},
 ]
 
 
@@ -394,6 +396,29 @@ def s_corp_calculator():
                'costs': _num(a, 'costs', 0.0)}
     c = taxcalc.s_corp_compare(inp['profit'], inp['salary'], inp['filing'], inp['costs'])
     return render_template('s_corp_calculator.html', c=c, sp=c['sole_prop'], inp=inp,
+                           rules=taxcalc.RULES, is_example=is_example)
+
+
+# Fictional seller: single, $60,000 salary, sells shares held 3 years for a
+# $30,000 long-term gain.
+CG_EXAMPLE = {'filing': 'single', 'income': 60000.0, 'long_term': 30000.0,
+              'short_term': 0.0}
+
+
+@app.route('/capital-gains-tax-calculator')
+def capital_gains_calculator():
+    a = request.args
+    is_example = 'long_term' not in a and 'short_term' not in a
+    inp = dict(CG_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'income': _num(a, 'income', 0.0),
+               'long_term': _num(a, 'long_term', 0.0),
+               'short_term': _num(a, 'short_term', 0.0)}
+    c = taxcalc.capital_gains_tax(inp['income'], inp['long_term'], inp['short_term'],
+                                  inp['filing'])
+    return render_template('capital_gains_calculator.html', c=c, inp=inp,
                            rules=taxcalc.RULES, is_example=is_example)
 
 

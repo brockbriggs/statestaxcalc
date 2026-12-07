@@ -258,3 +258,38 @@ def test_s_corp_qbi_wage_limit():
     assert taxcalc.qbi_deduction(300000, 400000, 'single') == 400
     # Salary can't exceed profit
     assert taxcalc.s_corp_compare(30000, 90000)['salary'] == 30000
+
+
+def test_capital_gains_stacking_0_and_15():
+    # Single, $60,000 wages + $30,000 LTCG. Taxable 90,000 - 16,100 = 73,900;
+    # ordinary 43,900 -> 1,240 + 31,500 x 12% = 5,020. 0% room: 49,450 - 43,900
+    # = 5,550; rest 24,450 x 15% = 3,667.50. Total 8,687.50; gain tax 3,667.50.
+    c = taxcalc.capital_gains_tax(60000, 30000, 0, 'single')
+    assert c['ordinary_tax'] == 5020.00
+    assert c['at_0'] == 5550.00 and c['at_15'] == 24450.00 and c['at_20'] == 0.0
+    assert c['income_tax'] == 8687.50
+    assert c['tax_on_gain'] == 3667.50
+
+
+def test_capital_gains_niit_joint():
+    # MFJ $300,000 wages + $100,000 LTCG: all gain at 15% (15,000);
+    # NIIT 3.8% x min(100,000, 400,000 - 250,000) = 3,800.
+    c = taxcalc.capital_gains_tax(300000, 100000, 0, 'married')
+    assert c['at_15'] == 100000.00 and c['niit'] == 3800.00
+    assert c['tax_on_gain'] == 18800.00
+
+
+def test_capital_gains_20_percent_band():
+    # Single $500,000 wages + $100,000 LTCG: taxable 583,900, ordinary 483,900;
+    # 15% to 545,500 -> 61,600; 20% on 38,400. 9,240 + 7,680 + NIIT 3,800.
+    c = taxcalc.capital_gains_tax(500000, 100000, 0, 'single')
+    assert c['at_15'] == 61600.00 and c['at_20'] == 38400.00
+    assert c['tax_on_gain'] == 20720.00
+
+
+def test_capital_gains_short_term_is_ordinary():
+    # HOH $30,000 other + $5,000 short-term + $10,000 long-term: taxable 20,850;
+    # ordinary 10,850 at 10% = 1,085; LTCG all under 66,200 -> 0%.
+    c = taxcalc.capital_gains_tax(30000, 10000, 5000, 'hoh')
+    assert c['income_tax'] == 1085.00 and c['at_0'] == 10000.00
+    assert c['tax_on_gain'] == 500.00

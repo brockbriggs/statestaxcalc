@@ -140,6 +140,79 @@
     "business_per_mile": 0.725,
     "quote": "72.5 cents per mile driven for business use, up 2.5 cents from 2025."
   },
+  "capital_gains": {
+    "source": "https://www.irs.gov/irb/2025-45_IRB",
+    "source_name": "IRS Rev. Proc. 2025-32 sec. 4.03, Maximum Capital Gains Rate (IRB 2025-45); 26 U.S.C. 1(h), 1(j)(5)",
+    "verified": "2026-12-07",
+    "quote": "Rev. Proc. 2025-32 sec. 4.03 (read 2026-12-07 at irs.gov/irb/2025-45_IRB): for taxable years beginning in 2026, Maximum Zero Rate Amount / Maximum 15% Rate Amount: Married Individuals Filing Joint Returns and Surviving Spouse $98,900 / $613,700; Married Individuals Filing Separate Returns $49,450 / $306,850; Heads of Household $66,200 / $579,600; All Other Individuals $49,450 / $545,500.",
+    "max_zero_rate_amount": {
+      "single": 49450,
+      "married": 98900,
+      "hoh": 66200
+    },
+    "max_15_rate_amount": {
+      "single": 545500,
+      "married": 613700,
+      "hoh": 579600
+    },
+    "rates": [
+      0.0,
+      0.15,
+      0.2
+    ],
+    "method": "Qualified Dividends and Capital Gain Tax Worksheet (Form 1040 instructions): ordinary taxable income fills the brackets first; long-term gain stacked on top is taxed 0% up to the zero-rate amount, 15% up to the 15% amount, 20% above.",
+    "holding_period_source": "https://www.irs.gov/taxtopics/tc409",
+    "holding_period_source_name": "IRS Topic no. 409, Capital gains and losses",
+    "holding_period_quotes": [
+      "Generally, if you hold the asset for more than one year before you dispose of it, your capital gain or loss is long-term.",
+      "If you hold it one year or less, your capital gain or loss is short-term.",
+      "Net short-term capital gains are subject to taxation as ordinary income at graduated tax rates.",
+      "Net capital gains from selling collectibles (such as coins or art) are taxed at a maximum 28% rate.",
+      "The portion of any unrecaptured section 1250 gain from selling section 1250 real property is taxed at a maximum 25% rate."
+    ],
+    "loss_limit": {
+      "amount": 3000,
+      "married_separate": 1500,
+      "quote": "the lesser of $3,000 ($1,500 if married filing separately)",
+      "note": "Net capital loss deductible against other income per year; the rest carries forward (Topic 409). Losses are not modeled in the calculator."
+    }
+  },
+  "net_investment_income_tax": {
+    "source": "https://www.law.cornell.edu/uscode/text/26/1411",
+    "source_name": "26 U.S.C. 1411; IRS Topic no. 559, Net investment income tax",
+    "topic_source": "https://www.irs.gov/taxtopics/tc559",
+    "verified": "2026-12-07",
+    "rate": 0.038,
+    "threshold": {
+      "single": 200000,
+      "married": 250000,
+      "hoh": 200000
+    },
+    "quotes": [
+      "$250,000 for married filing jointly or qualifying surviving spouse",
+      "$125,000 for married filing separately",
+      "$200,000 for single or head of household"
+    ],
+    "formula": "3.8% of the lesser of net investment income or modified AGI over the threshold (1411(a)(1)). The threshold amounts are written into 1411(b) as fixed dollar amounts; the statute has no inflation adjustment for them."
+  },
+  "home_sale_exclusion": {
+    "source": "https://www.irs.gov/taxtopics/tc701",
+    "source_name": "IRS Topic no. 701, Sale of your home; 26 U.S.C. 121",
+    "statute": "https://www.law.cornell.edu/uscode/text/26/121",
+    "verified": "2026-12-07",
+    "exclusion": {
+      "single": 250000,
+      "married": 500000,
+      "hoh": 250000
+    },
+    "quotes": [
+      "may qualify to exclude up to $250,000 of that gain from your income",
+      "up to $500,000 of that gain if you file a joint return with your spouse",
+      "owned the home for at least 24 months (2 years) out of the last 5 years leading up to the date of the sale",
+      "used the home as a residence for at least 24 months (2 years) of the previous 5 years",
+      "not eligible for the exclusion if you excluded the gain from the sale of another home during the two-year period"
+    ]
+  },
   "not_modeled": [
     "Additional standard deduction for blindness (63(f)(2)); the 65+ amount IS modeled",
     "Tax-exempt interest in the Social Security provisional-income test (86(b)(2)(B))",
@@ -147,7 +220,8 @@
     "QBI deduction: self-employed health insurance, retirement contributions, qualified property (2.5% UBIA), specified service businesses above the threshold (the 50% W-2 wage limit IS modeled for the S corp calculator)",
     "Married filing separately",
     "Car loan interest deduction",
-    "State standard deductions, exemptions and credits (state tax is applied to federal AGI)"
+    "State standard deductions, exemptions and credits (state tax is applied to federal AGI)",
+    "Capital gains calculator: capital losses and carryovers, qualified dividends entered separately, 28% collectibles gain, 25% unrecaptured section 1250 gain, home sale exclusion math (explained only), state tax on gains"
   ],
   "gig_platforms": {
     "note": "Not tax numbers; platform document facts used for page copy and input labels. Uber says it does not provide tax advice.",

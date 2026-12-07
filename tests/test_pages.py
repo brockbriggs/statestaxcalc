@@ -367,3 +367,25 @@ def test_state_page_links_all_calculators():
     html = client.get('/tax-calculator/texas').get_data(as_text=True)
     for c in CALCULATORS:
         assert f'href="{c["url"]}"' in html, c['url']
+
+
+def test_capital_gains_worked_example_in_raw_html():
+    html = client.get('/capital-gains-tax-calculator').get_data(as_text=True)
+    assert '$3,667.50' in html and '$8,687.50' in html and '$5,550' in html
+    assert '$49,450' in html and '$98,900' in html and '$613,700' in html
+    assert 'https://www.irs.gov/irb/2025-45_IRB' in html
+    assert 'rel="canonical"' in html
+
+
+def test_capital_gains_custom_and_bad_input():
+    html = client.get('/capital-gains-tax-calculator?filing=married&income=300000'
+                      '&long_term=100000').get_data(as_text=True)
+    assert '$3,800.00' in html and '$18,800.00' in html
+    r = client.get('/capital-gains-tax-calculator?filing=x&income=abc&long_term=-5')
+    assert r.status_code == 200
+
+
+def test_capital_gains_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/capital-gains-tax-calculator' in xml
+    assert 'href="/capital-gains-tax-calculator"' in client.get('/all-calculators').get_data(as_text=True)
