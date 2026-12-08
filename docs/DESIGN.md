@@ -35,6 +35,8 @@ Head keywords for research: "no tax on overtime calculator", "[state] income tax
 | turbotax.intuit.com taxcaster | #2 "income tax calculator", ~404k visits/mo | Brand trust; a multi-step flow. Not something to copy; shows how valuable this keyword is |
 | nerdwallet.com mortgage calculator | Best-in-class calculator | Inputs left, result right; breakdown chart; summary stats |
 
+Visual check 2026-12-08 (phone, Chrome): jupid (#2 "no tax on overtime calculator") puts its H1, a paragraph and the whole form before any result on a phone, so its answer is 2+ screens down. Result-first on phone beats the #2 page outright.
+
 ## Plan
 
 ### Rules
