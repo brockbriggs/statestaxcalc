@@ -1,4 +1,5 @@
 """Route tests: calculator pages must server-render numbers in raw HTML."""
+import json
 import os
 import sys
 
@@ -197,20 +198,29 @@ def test_calculator_js_respects_state_verified():
 
 def test_doordash_worked_example_in_raw_html():
     html = client.get('/doordash-tax-calculator').get_data(as_text=True)
-    # $30,000 - 15,000 mi x 72.5c (10,875) - 600 = 18,525 profit
-    # SE tax 18,525 x 92.35% x 15.3% = 2,617.50; AGI 17,216.25;
-    # 1,116.25 before QBI; QBI = $400 minimum; 716.25 x 10% = 71.63
-    for s in ('$10,875', '$18,525', '$2,617.50', '$400', '$71.63', '$2,689.13', '9.0%'):
+    # 7,500 mi x 72.5c (5,437.50) + 7,500 mi x 76c (5,700) = 11,137.50
+    # $30,000 - 11,137.50 - 600 = 18,262.50 profit
+    # SE tax 18,262.50 x 92.35% = 16,865.42 x 15.3% = 2,580.41; AGI 16,972.30;
+    # 872.30 before QBI; QBI = $400 minimum; 472.30 x 10% = 47.23
+    # Total 2,627.64 = 8.8% of 30,000
+    for s in ('$5,437.50', '$5,700', '$11,137.50', '$18,262.50', '$2,580.41', '$400',
+              '$47.23', '$2,627.64', '8.8%'):
         assert s in html, s
     assert 'https://statestaxcalc.com/doordash-tax-calculator' in html
     assert 'irs.gov/newsroom/irs-sets-2026-business-standard-mileage-rate' in html
+    assert 'irs.gov/tax-professionals/standard-mileage-rates' in html
+    assert 'name="miles_h1"' in html and 'name="miles_h2"' in html
 
 
 def test_doordash_custom_inputs_and_bad_input():
     html = client.get('/doordash-tax-calculator?filing=married&earnings=80000'
-                      '&miles=20000&expenses=1000').get_data(as_text=True)
-    # profit 80,000 - 14,500 - 1,000 = 64,500
+                      '&miles_h1=20000&miles_h2=0&expenses=1000').get_data(as_text=True)
+    # profit 80,000 - 20,000 x 72.5c (14,500) - 1,000 = 64,500
     assert '$64,500' in html and 'Your estimate' in html
+    html = client.get('/doordash-tax-calculator?earnings=80000'
+                      '&miles_h1=0&miles_h2=20000&expenses=1000').get_data(as_text=True)
+    # profit 80,000 - 20,000 x 76c (15,200) - 1,000 = 63,800
+    assert '$15,200' in html and '$63,800' in html
     r = client.get('/doordash-tax-calculator?filing=xx&earnings=abc&miles=-5')
     assert r.status_code == 200
 
@@ -224,12 +234,13 @@ def test_doordash_linked_and_in_sitemap():
 
 def test_uber_worked_example_in_raw_html():
     html = client.get('/uber-tax-calculator').get_data(as_text=True)
-    # $45,000 gross - 11,000 fees - 20,000 mi x 72.5c (14,500) - 900 = 18,600
-    # SE tax 18,600 x 92.35% = 17,177.10 x 15.3% = 2,628.10; AGI 17,285.95;
-    # 1,185.95 before QBI; 20% cap = 237.19 -> $400 minimum; 785.95 x 10% = 78.60
-    # Total 2,706.70; set aside 2,706.70 / 34,000 deposits = 8.0%
-    for s in ('$11,000', '$14,500', '$18,600', '$2,628.10', '$400', '$78.60',
-              '$2,706.70', '$676.67', '8.0%', '1099-K'):
+    # Miles: 10,000 x 72.5c (7,250) + 10,000 x 76c (7,600) = 14,850
+    # $45,000 gross - 11,000 fees - 14,850 - 900 = 18,250
+    # SE tax 18,250 x 92.35% = 16,853.88 x 15.3% = 2,578.64; AGI 16,960.68;
+    # 860.68 before QBI; $400 minimum; 460.68 x 10% = 46.07
+    # Total 2,624.71 (656.18 a quarter); set aside 2,624.71 / 34,000 deposits = 7.7%
+    for s in ('$11,000', '$7,250', '$7,600', '$14,850', '$18,250', '$2,578.64', '$400',
+              '$46.07', '$2,624.71', '$656.18', '7.7%', '1099-K'):
         assert s in html, s
     assert 'https://statestaxcalc.com/uber-tax-calculator' in html
     assert 'uber.com/drive/tax-information/tax-documents' in html
@@ -238,7 +249,7 @@ def test_uber_worked_example_in_raw_html():
 
 def test_uber_custom_inputs_and_bad_input():
     html = client.get('/uber-tax-calculator?filing=married&earnings=60000&fees=15000'
-                      '&miles=10000&expenses=500').get_data(as_text=True)
+                      '&miles_h1=10000&miles_h2=0&expenses=500').get_data(as_text=True)
     # 60,000 - 15,000 - 7,250 - 500 = 37,250
     assert '$37,250' in html and 'Your estimate' in html
     r = client.get('/uber-tax-calculator?filing=xx&earnings=abc&fees=-1')
@@ -404,8 +415,8 @@ def test_1099_worked_example_in_raw_html():
 
 def test_1099_custom_and_bad_input():
     html = client.get('/1099-tax-calculator?filing=married&earnings=100000&expenses=0'
-                      '&miles=1000').get_data(as_text=True)
-    assert '$725' in html  # 1,000 miles x 72.5 cents
+                      '&miles_h1=1000&miles_h2=1000').get_data(as_text=True)
+    assert '$725' in html and '$760' in html and '$1,485' in html  # 72.5c + 76c
     assert client.get('/1099-tax-calculator?earnings=abc&filing=zz').status_code == 200
 
 
@@ -436,3 +447,21 @@ def test_se_tax_linked_and_in_sitemap():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
     assert 'https://statestaxcalc.com/self-employment-tax-calculator' in xml
     assert 'href="/self-employment-tax-calculator"' in client.get('/1099-tax-calculator').get_data(as_text=True)
+
+
+def test_mileage_rates_2026_sourced():
+    m = json.load(open('data/rules_2026.json'))['standard_mileage_rate']
+    assert m['business_jan_jun'] == 0.725 and m['business_jul_dec'] == 0.76
+    assert m['source'] == 'https://www.irs.gov/tax-professionals/standard-mileage-rates'
+    assert '76 cents/mile' in m['quotes'][0]['text']
+    assert '72.5 cents' in m['quotes'][1]['text']
+
+
+def test_old_single_miles_link_splits_half_and_half():
+    # Old links send one yearly total: 10,000 -> 5,000 x 72.5c (3,625) + 5,000 x 76c (3,800)
+    html = client.get('/uber-tax-calculator?earnings=60000&fees=15000'
+                      '&miles=10000&expenses=500').get_data(as_text=True)
+    assert '$3,625' in html and '$3,800' in html and '$7,425' in html
+    assert 'split half before and half after July 1' in html
+    # 60,000 - 15,000 - 7,425 - 500 = 37,075
+    assert '$37,075' in html

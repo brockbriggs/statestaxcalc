@@ -259,15 +259,22 @@ def _gig_estimate(inp):
     """Shared 1099 gig math: pay - platform fees - mileage - other costs = profit,
     then self-employment tax + federal income tax (taxcalc, QBI included)."""
     rules = taxcalc.RULES
-    rate = rules['standard_mileage_rate']['business_per_mile']
-    mileage = round(inp['miles'] * rate, 2)
+    m = rules['standard_mileage_rate']
+    # 2026 has two business rates: Jan. 1-June 30 and July 1-Dec. 31.
+    rate1, rate2 = m['business_jan_jun'], m['business_jul_dec']
+    mileage1 = round(inp['miles_h1'] * rate1, 2)
+    mileage2 = round(inp['miles_h2'] * rate2, 2)
+    mileage = round(mileage1 + mileage2, 2)
     fees = inp.get('fees', 0.0)
     profit = max(0.0, inp['earnings'] - fees - mileage - inp['expenses'])
     r = taxcalc.calculate(profit, inp['filing'], is_1099=True)
     total = round(r['payroll']['total'] + r['federal_income_tax'], 2)
     payout = inp['earnings'] - fees
     steps = {
-        'rate': rate,
+        'rate1': rate1,
+        'rate2': rate2,
+        'mileage1': mileage1,
+        'mileage2': mileage2,
         'fees': fees,
         'mileage': mileage,
         'profit': profit,
@@ -281,23 +288,39 @@ def _gig_estimate(inp):
     return r, steps
 
 
+def _split_miles(inp):
+    """Fill miles (yearly total) from the two half-year fields."""
+    inp['miles'] = inp['miles_h1'] + inp['miles_h2']
+    return inp
+
+
 def _gig_inputs(a, example, with_fees=False):
     if 'earnings' not in a:
-        return dict(example), True
+        return _split_miles(dict(example)), True
     f = a.get('filing', 'single')
     inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
            'earnings': _num(a, 'earnings', 0.0),
-           'miles': _num(a, 'miles', 0.0, hi=500_000.0),
-           'expenses': _num(a, 'expenses', 0.0)}
+           'expenses': _num(a, 'expenses', 0.0),
+           'miles_split': False}
+    if 'miles_h1' in a or 'miles_h2' in a:
+        inp['miles_h1'] = _num(a, 'miles_h1', 0.0, hi=500_000.0)
+        inp['miles_h2'] = _num(a, 'miles_h2', 0.0, hi=500_000.0)
+    else:
+        # One yearly total (older links): half before July 1, half after.
+        total = _num(a, 'miles', 0.0, hi=500_000.0)
+        inp['miles_h1'] = inp['miles_h2'] = total / 2
+        inp['miles_split'] = total > 0
+    _split_miles(inp)
     if with_fees:
         inp['fees'] = _num(a, 'fees', 0.0)
     return inp, False
 
 
-# Fictional DoorDash driver: $30,000 of pay, 15,000 business miles,
+# Fictional DoorDash driver: $30,000 of pay, 15,000 business miles (7,500
+# before July 1, 7,500 after),
 # $600 for phone and supplies.
-DOORDASH_EXAMPLE = {'filing': 'single', 'earnings': 30000.0, 'miles': 15000.0,
-                    'expenses': 600.0}
+DOORDASH_EXAMPLE = {'filing': 'single', 'earnings': 30000.0, 'miles_h1': 7500.0,
+                    'miles_h2': 7500.0, 'expenses': 600.0, 'miles_split': False}
 
 
 @app.route('/doordash-tax-calculator')
@@ -309,10 +332,12 @@ def doordash_calculator():
 
 
 # Fictional Uber/Lyft driver: $45,000 gross fares + tips (1099-K), $11,000 of
-# service, booking and airport fees kept by the app, 20,000 business miles,
+# service, booking and airport fees kept by the app, 20,000 business miles
+# (10,000 before July 1 and 10,000 after),
 # $900 for phone, water and car washes.
 UBER_EXAMPLE = {'filing': 'single', 'earnings': 45000.0, 'fees': 11000.0,
-                'miles': 20000.0, 'expenses': 900.0}
+                'miles_h1': 10000.0, 'miles_h2': 10000.0, 'expenses': 900.0,
+                'miles_split': False}
 
 
 @app.route('/uber-tax-calculator')
@@ -325,8 +350,8 @@ def uber_calculator():
 
 # Fictional freelancer: $60,000 of 1099-NEC pay, $8,000 of business costs,
 # no business driving.
-TEN99_EXAMPLE = {'filing': 'single', 'earnings': 60000.0, 'miles': 0.0,
-                 'expenses': 8000.0}
+TEN99_EXAMPLE = {'filing': 'single', 'earnings': 60000.0, 'miles_h1': 0.0,
+                 'miles_h2': 0.0, 'expenses': 8000.0, 'miles_split': False}
 
 
 @app.route('/1099-tax-calculator')

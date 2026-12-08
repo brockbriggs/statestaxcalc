@@ -137,11 +137,20 @@
     "model_note": "Applied to 1099 net profit as one non-service business with no W-2 wages or property, so above the threshold the deduction phases out to $0 across the phase-in range (199A(b)(2)(B) wage limit = $0). QBI = net profit minus the deductible half of SE tax; health insurance and retirement contributions not modeled."
   },
   "standard_mileage_rate": {
-    "source": "https://www.irs.gov/newsroom/irs-sets-2026-business-standard-mileage-rate-at-725-cents-per-mile-up-25-cents",
-    "source_name": "IRS IR-2025-128 (Notice 2026-10)",
-    "verified": "2026-12-06",
-    "business_per_mile": 0.725,
-    "quote": "72.5 cents per mile driven for business use, up 2.5 cents from 2025."
+    "source": "https://www.irs.gov/tax-professionals/standard-mileage-rates",
+    "source_name": "IRS Standard Mileage Rates (2026: Jan. 1–June 30 and July 1–Dec. 31)",
+    "verified": "2026-12-08",
+    "note": "The IRS raised the 2026 rates mid-year. Miles driven Jan. 1–June 30, 2026 use 72.5 cents; miles driven July 1–Dec. 31, 2026 use 76 cents. When a user gives one yearly total, the site splits it half before July 1 and half after and says so.",
+    "business_jan_jun": 0.725,
+    "business_jul_dec": 0.76,
+    "medical_moving_jan_jun": 0.205,
+    "medical_moving_jul_dec": 0.235,
+    "quotes": [
+      {"url": "https://www.irs.gov/tax-professionals/standard-mileage-rates", "text": "2026 mileage rates (July 1 – Dec. 31) ... Self-employed and business: 76 cents/mile", "note": "IRS page last reviewed or updated 28-Jul-2026 (read 2026-12-08). Its 'Mileage rates for all years' table lists business 72.5 for 2026 (Jan. 1 – June 30) and 76 for 2026 (July 1 – Dec. 31); medical or military moving 20.5 then 23.5. The table cites IR-2026-29 for the July 1 row."},
+      {"url": "https://www.irs.gov/newsroom/irs-sets-2026-business-standard-mileage-rate-at-725-cents-per-mile-up-25-cents", "text": "72.5 cents per mile driven for business use, up 2.5 cents from 2025.", "note": "IR-2025-128, Dec. 29, 2025 (Notice 2026-10): rates 'Beginning Jan. 1, 2026'; still the rate for miles driven Jan. 1–June 30, 2026."}
+    ],
+    "jan_jun_source": "https://www.irs.gov/newsroom/irs-sets-2026-business-standard-mileage-rate-at-725-cents-per-mile-up-25-cents",
+    "jan_jun_source_name": "IRS IR-2025-128 (Notice 2026-10)"
   },
   "schedule_se": {
     "source": "https://irs.gov/pub/irs-pdf/f1040sse.pdf",

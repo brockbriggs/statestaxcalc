@@ -1,0 +1,2 @@
+{# Mileage step text: "15,000 miles: 7,500 × 72.5¢ + 7,500 × 76¢". #}
+Mileage: {{ "{:,.0f}".format(inp.miles) }} miles = {{ "{:,.0f}".format(inp.miles_h1) }} × {{ "%.1f" % (s.rate1 * 100) }}¢ ({{ usd(s.mileage1, True) }}) + {{ "{:,.0f}".format(inp.miles_h2) }} × {{ "%.0f" % (s.rate2 * 100) }}¢ ({{ usd(s.mileage2, True) }}){% if inp.miles_split %}, your total split half before and half after July 1{% endif %}

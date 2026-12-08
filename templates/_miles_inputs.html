@@ -1,0 +1,15 @@
+{# Two half-year mileage inputs: the IRS changed the 2026 business rate on July 1. #}
+<fieldset class="mb-3">
+    <legend class="form-label fs-6 mb-1">Business miles driven</legend>
+    <div class="row g-2">
+        <div class="col-6">
+            <label for="miles_h1" class="form-label small">Jan. 1 – June 30 ({{ "%.1f" % (m.business_jan_jun * 100) }}¢)</label>
+            <input id="miles_h1" name="miles_h1" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.miles_h1 }}">
+        </div>
+        <div class="col-6">
+            <label for="miles_h2" class="form-label small">July 1 – Dec. 31 ({{ "%.0f" % (m.business_jul_dec * 100) }}¢)</label>
+            <input id="miles_h2" name="miles_h2" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.miles_h2 }}">
+        </div>
+    </div>
+    <div class="form-text">{{ miles_hint }} The IRS raised the 2026 rate from {{ "%.1f" % (m.business_jan_jun * 100) }}¢ to {{ "%.0f" % (m.business_jul_dec * 100) }}¢ a mile on July 1, so enter each half of the year. Only know the yearly total? Put half in each box.</div>
+</fieldset>

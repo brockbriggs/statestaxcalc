@@ -12,7 +12,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block title %}Uber Tax Calculator (2026): Uber + Lyft Driver Taxes | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="2026 Uber and Lyft tax calculator for rideshare drivers. Start from the gross on your 1099-K, subtract app fees and 72.5¢ a mile, and see self-employment tax, federal income tax and how much to set aside, step by step.">
+<meta name="description" content="2026 Uber and Lyft tax calculator for rideshare drivers. Start from the gross on your 1099-K, subtract app fees and the 72.5¢/76¢ IRS mileage rates, and see self-employment tax, federal income tax and how much to set aside, step by step.">
 <link rel="canonical" href="https://statestaxcalc.com/uber-tax-calculator">
 <style>
     .ot-wrap { max-width: 980px; }
@@ -53,11 +53,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                     <input id="fees" name="fees" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.fees }}">
                     <div class="form-text">Service, booking, city and airport fees. Find them in the fees section of your yearly tax summary. Entered deposits instead of gross? Put $0 here.</div>
                 </div>
-                <div class="mb-3">
-                    <label for="miles" class="form-label">Business miles driven</label>
-                    <input id="miles" name="miles" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.miles }}">
-                    <div class="form-text">Miles with a rider and driving to a pickup. Keep a mileage log.</div>
-                </div>
+                {% set miles_hint = 'Miles with a rider and driving to a pickup. Keep a mileage log.' %}{% include '_miles_inputs.html' %}
                 <div class="mb-4">
                     <label for="expenses" class="form-label">Other business costs ($)</label>
                     <input id="expenses" name="expenses" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.expenses }}">
@@ -84,10 +80,10 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                     <tbody>
                         <tr><td>1. Gross earnings (1099-K + 1099-NEC)</td><td class="text-end">{{ usd(inp.earnings) }}</td></tr>
                         <tr><td>2. Fees the app kept</td><td class="text-end">−{{ usd(s.fees) }}</td></tr>
-                        <tr><td>3. Mileage: {{ "{:,.0f}".format(inp.miles) }} miles × {{ "%.1f" % (s.rate * 100) }}¢</td><td class="text-end">−{{ usd(s.mileage) }}</td></tr>
+                        <tr><td>3. {% include '_miles_step.html' %}</td><td class="text-end">−{{ usd(s.mileage, True) }}</td></tr>
                         <tr><td>4. Other business costs</td><td class="text-end">−{{ usd(inp.expenses) }}</td></tr>
-                        <tr><td><strong>Profit</strong></td><td class="text-end"><strong>{{ usd(s.profit) }}</strong></td></tr>
-                        <tr><td>5. Self-employment tax: {{ usd(s.profit) }} × 92.35% = {{ usd(s.net_earnings) }}, × 15.3%</td><td class="text-end">{{ usd(r.payroll.total, True) }}</td></tr>
+                        <tr><td><strong>Profit</strong></td><td class="text-end"><strong>{{ usd(s.profit, True) }}</strong></td></tr>
+                        <tr><td>5. Self-employment tax: {{ usd(s.profit, True) }} × 92.35% = {{ usd(s.net_earnings) }}, × 15.3%</td><td class="text-end">{{ usd(r.payroll.total, True) }}</td></tr>
                         <tr><td>6. Adjusted gross income: profit − half of self-employment tax ({{ usd(r.payroll.se_deduction) }})</td><td class="text-end">{{ usd(r.agi) }}</td></tr>
                         <tr><td>7. − {{ usd(r.standard_deduction) }} standard deduction</td><td class="text-end">{{ usd(s.before_qbi) }}</td></tr>
                         <tr><td>8. − qualified business income (QBI) deduction: 20% of {{ usd(r.qbi) }}, at most 20% of line 7{% if r.qbi >= q.minimum_qbi %}, at least {{ usd(q.minimum_deduction) }}{% endif %}</td><td class="text-end">−{{ usd(r.qbi_deduction) }}</td></tr>
@@ -104,7 +100,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     <h2 class="fw-bold text-white mt-5">The 2026 rules this uses</h2>
     <table class="table ot-table mt-3">
         <tbody>
-            <tr><td>Standard mileage rate (business)</td><td>{{ "%.1f" % (m.business_per_mile * 100) }}¢ per mile</td></tr>
+            <tr><td>Standard mileage rate (business)</td><td>{{ "%.1f" % (m.business_jan_jun * 100) }}¢ per mile for miles driven Jan. 1 – June 30, 2026; {{ "%.0f" % (m.business_jul_dec * 100) }}¢ per mile from July 1 – Dec. 31, 2026</td></tr>
             <tr><td>Self-employment tax</td><td>15.3% (12.4% Social Security + 2.9% Medicare) on 92.35% of profit; half of it is deducted from income</td></tr>
             <tr><td>Standard deduction</td><td>{{ usd(rules.standard_deduction.single) }} single, {{ usd(rules.standard_deduction.married) }} married filing jointly, {{ usd(rules.standard_deduction.hoh) }} head of household</td></tr>
             <tr><td>QBI deduction</td><td>20% of business profit (after half of self-employment tax), at most 20% of taxable income; at least {{ usd(q.minimum_deduction) }} if business income is {{ usd(q.minimum_qbi) }} or more (new for 2026)</td></tr>
@@ -117,7 +113,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     <ul>
         <li><strong>Your 1099-K is bigger than your deposits.</strong> Uber says the 1099-K reports "gross earnings": the total riders paid, including tips. Your bank deposits are after Uber's fees. Start from the gross and subtract the fees. (If you only know your deposits, enter those as earnings and $0 fees.) Uber's own pages say some of these fees "may be tax-deductible" and point to the fees section of your yearly tax summary.</li>
         <li><strong>Two forms, sometimes zero.</strong> Uber sends a 1099-K if riders paid you $20,000 or more, and a 1099-NEC for $2,000 or more of promotions and referrals. The IRS says you must report all income "even if you don't receive Forms 1099". Use your tax summary for the full total.</li>
-        <li><strong>Miles are the biggest deduction.</strong> At {{ "%.1f" % (m.business_per_mile * 100) }}¢ a mile, 20,000 miles take {{ usd(20000 * m.business_per_mile) }} off your profit. The standard mileage rate covers gas, repairs, insurance and wear, so you can't also deduct those.</li>
+        <li><strong>Miles are the biggest deduction.</strong> At {{ "%.0f" % (m.business_jul_dec * 100) }}¢ a mile (the rate since July 1, 2026), 20,000 miles take {{ usd(20000 * m.business_jul_dec) }} off your profit. The standard mileage rate covers gas, repairs, insurance and wear, so you can't also deduct those.</li>
         <li><strong>Self-employment tax applies even when income tax is low.</strong> It's charged on almost all of your profit, so for many drivers it is the bigger of the two taxes.</li>
         <li><strong>Pay during the year.</strong> Nothing is withheld, so the IRS expects quarterly estimated payments (Form 1040-ES). The calculator splits the total into four equal payments. To pay only the penalty-free minimum, use the <a href="/quarterly-estimated-tax-calculator">quarterly estimated tax calculator</a>.</li>
         <li><strong>Drive for Lyft or DoorDash too?</strong> Add all your platforms' gross pay, fees and miles together for one combined estimate. DoorDash only? Use the <a href="/doordash-tax-calculator">DoorDash tax calculator</a>.</li>
