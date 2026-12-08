@@ -3,6 +3,19 @@ Priority order, top = next. Agent takes the top unchecked Agent item that isn't 
 Check off in the same commit that finishes it, with evidence. Never delete items; mark dropped ones `[x] ~~...~~ dropped: why`.
 Every task: `python -m pytest -q tests` passes; new math gets hand-checked tests; every number sourced in data/rules_2026.json.
 
+## Design
+Design tasks. Process: docs/DESIGN_LOOP.md (one Design item per nightly run, done first). Plan + audit: docs/DESIGN.md. YMYL: design tasks never change a tax number, rule or source. Shots before/after at 375 and 1280 px in every PR.
+
+- [x] P1 Design: self-host Bootstrap 5.3.3, Font Awesome 6.5.1 (or swap its few icons for inline SVG) and Chart.js 4.4.1 under static/vendor/ (copied from npm, versions pinned) — templates — fixes line 8 — Done when: no cdn.jsdelivr.net / cdnjs links in templates; shots.py renders styled pages with no --route flags.
+  Done 2026-12-08 (interactive): Bootstrap 5.3.3 CSS+JS and Chart.js 4.4.1 copied from npm into static/vendor/; Font Awesome dropped (only 3 icons used: search, share, file) for inline SVG; Chart.js now loads once (was twice on state pages). No outside hosts left in templates. 143 tests pass. Shots without --route: docs/design/shots/2026-12-08/*-after-*.jpg match the audit shots; the home search icon now shows.
+- [ ] P1 Design: complete server-rendered default result on state pages (Idaho shows "Click Calculate" for state tax today) and live recalculation on input; remove "Calculate" buttons — templates/state page, static/js — fixes line 3 — Done when: every result line of /tax-calculator/idaho has a number on load; tests pass.
+- [ ] P1 Design: result card directly under the H1 on phone (hero numbers from the worked example) + sticky mini-result bar while editing inputs — overtime, tips, senior, car-loan, state templates — fixes line 1 — Done when: the answer is on the first phone screen of the 4 calculator audit pages.
+- [ ] P1 Design: home — replace the zip box + "Compare states" and the unverifiable "Trusted by thousands" line with a state picker and the 3 new-law calculators as cards — templates/index — fixes lines 1, 6.
+- [ ] P2 Design: stat row under hero numbers (effective rate, bracket, "deduction used $X / $12,500" bar) on overtime and tips — fixes line 4.
+- [ ] P2 Design: breakdown bar (take-home / federal / state / FICA) on state and compare pages — fixes line 4.
+- [ ] P2 Design: state pages get SmartAsset's breakdown table (federal / FICA / state, each with marginal and effective rate, then take-home), with the rarely used inputs folded under "More options" — fixes lines 4, 5 — Done when: the table shows real numbers on load, not dashes.
+- [ ] P3 Design: Re-audit (docs/DESIGN_LOOP.md stage 1) after the items above ship.
+
 ## Agent
 
 - [x] T2 — Primary-source rules for overtime, tips, senior deductions, SE tax. Evidence: data/rules_2026.json + taxcalc.py + 13 passing tests (5aec93a).
