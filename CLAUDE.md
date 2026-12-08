@@ -39,6 +39,7 @@ Brock merges PRs here by hand. GitHub runs the same checks on every PR (.github/
 2. Branch: at most one open agent PR to main. If an open PR has a head branch starting with `agent/`, check it out and continue it. If not, create `agent/<YYYY-MM-DD>` from origin/main (add -b, -c if that name exists).
 3. Read STATE.md, BACKLOG.md, every `brock` issue (open + recently closed) with its comments, and every comment on the open agent PR (`gh api repos/brockbriggs/statestaxcalc/issues/<n>/comments` and `.../pulls/<n>/comments`). Act on Brock's answers first (then comment "🤖 Done: ..." and close), then requested changes, then new tasks.
 4. Take the top unchecked Agent item whose `blocked:` note is clear. If it's blocked on Brock, make sure one `brock` issue covers it.
+4a. Design: take ONE unblocked `## Design` item in BACKLOG.md first, following docs/DESIGN_LOOP.md stage 5 (before/after screenshots with scripts/shots.py, shots in the PR body). It counts toward the run's task limit.
 5. Verify with this repo's checks before committing. A task is done only with evidence: passing check, file path, or URL.
 6. One commit per task. Check the item off in BACKLOG.md in that same commit, with evidence.
 7. Stop when: the run's task count is reached or no unblocked Agent items remain (never invent work), or the open PR already holds 6+ unreviewed tasks.
