@@ -489,3 +489,29 @@ def test_car_loan_linked_and_in_sitemap():
     assert 'https://statestaxcalc.com/car-loan-interest-deduction-calculator' in xml
     assert 'href="/car-loan-interest-deduction-calculator"' in client.get('/').get_data(as_text=True)
     assert 'href="/car-loan-interest-deduction-calculator"' in client.get('/no-tax-on-tips-calculator').get_data(as_text=True)
+
+
+def test_overtime_pay_worked_example_in_raw_html():
+    # $25/h, 40 + 10 h x 52: week $1,375.00, year $71,500; qualified 125 x 52 = 6,500.
+    # Taxable 71,500 - 16,100 = 55,400 -> 6,900; minus 6,500 -> 48,900 -> 5,620; saves 1,280.
+    html = client.get('/overtime-calculator').get_data(as_text=True)
+    for s in ('$1,375.00', '$71,500', '$37.50', '$125.00', '$6,500.00', '$1,280.00',
+              'taxed at 12%', 'flat 22%'):
+        assert s in html, s
+    assert 'dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay' in html
+    assert 'irs.gov/publications/p15' in html
+    assert 'href="/no-tax-on-overtime-calculator?filing=single&amp;wages=71500&amp;rate=25&amp;hours=10&amp;weeks=52"' in html
+    assert html.count('<h1') == 1
+
+
+def test_overtime_pay_custom_and_bad_input():
+    html = client.get('/overtime-calculator?rate=20&regular=40&overtime=5&double=4'
+                      '&weeks=50&filing=married').get_data(as_text=True)
+    assert 'Your estimate' in html and '$1,110.00' in html and '$55,500' in html
+    assert client.get('/overtime-calculator?rate=abc&filing=zz').status_code == 200
+
+
+def test_overtime_pay_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/overtime-calculator' in xml
+    assert 'href="/overtime-calculator"' in client.get('/no-tax-on-overtime-calculator').get_data(as_text=True)

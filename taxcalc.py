@@ -32,6 +32,14 @@ def bracket_tax(taxable, brackets):
     return tax
 
 
+def marginal_rate(taxable, filing='single'):
+    """Federal bracket rate on the next dollar of taxable income."""
+    for upper, rate in RULES['federal_brackets'].get(filing, RULES['federal_brackets']['single']):
+        if upper is None or taxable < upper:
+            return rate
+    return RULES['federal_brackets']['single'][-1][1]
+
+
 def state_bracket_tax(taxable, brackets):
     """State data format: [[low, high, rate], ...]."""
     tax = 0.0
@@ -195,6 +203,26 @@ def _phaseout_per_1000(amount, magi, start, per_1000):
     if excess <= 0:
         return amount
     return max(0.0, amount - math.floor(excess / 1000) * per_1000)
+
+
+def qualified_overtime_premium(rate, overtime_hours):
+    """26 U.S.C. 225(c): only the premium above the regular rate counts --
+    the 'half' of FLSA time-and-a-half (0.5 x regular rate x hours over 40)."""
+    return round(max(0.0, rate) * 0.5 * max(0.0, overtime_hours), 2)
+
+
+def overtime_pay(rate, regular_hours, overtime_hours, double_hours=0.0):
+    """One week of pay: FLSA time-and-a-half on hours over 40 (29 U.S.C.
+    207(a)(1)); double time is employer/state policy, not federal law."""
+    f = RULES['flsa_overtime']
+    rate = max(0.0, rate)
+    regular = round(rate * max(0.0, regular_hours), 2)
+    ot = round(rate * f['multiplier'] * max(0.0, overtime_hours), 2)
+    dt = round(rate * 2 * max(0.0, double_hours), 2)
+    return {'regular': regular, 'overtime': ot, 'double': dt,
+            'total': round(regular + ot + dt, 2),
+            'ot_rate': round(rate * f['multiplier'], 4), 'dt_rate': round(rate * 2, 4),
+            'qualified_premium': qualified_overtime_premium(rate, overtime_hours)}
 
 
 def car_loan_interest_deduction(interest, magi, filing):

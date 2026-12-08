@@ -342,3 +342,21 @@ def test_car_loan_interest_in_calculate():
     assert r['taxable_income'] == 90200
     assert r['federal_income_tax'] == 14556
     assert r['new_law_savings'] == 484
+
+
+def test_overtime_pay_and_qualified_premium():
+    # $25/h, 40 + 10 h: 1,000 + 10 x 37.50 = 1,375; qualified premium 10 x 12.50 = 125
+    w = taxcalc.overtime_pay(25, 40, 10)
+    assert w['regular'] == 1000 and w['overtime'] == 375 and w['total'] == 1375
+    assert w['qualified_premium'] == 125
+    # Double time is extra pay but adds nothing to the qualified premium
+    w = taxcalc.overtime_pay(20, 40, 5, 4)
+    assert w['overtime'] == 150 and w['double'] == 160 and w['total'] == 1110
+    assert w['qualified_premium'] == 50
+    assert taxcalc.qualified_overtime_premium(30, 10) == 150
+
+
+def test_marginal_rate():
+    assert taxcalc.marginal_rate(48900, 'single') == 0.12
+    assert taxcalc.marginal_rate(50400, 'single') == 0.22
+    assert taxcalc.marginal_rate(10**7, 'married') == 0.37

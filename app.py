@@ -39,6 +39,8 @@ CALCULATORS = [
      'blurb': 'Tax on selling stock, crypto or property at 0%, 15% or 20%.'},
     {'url': '/car-loan-interest-deduction-calculator', 'name': 'Car Loan Interest Deduction Calculator',
      'blurb': 'New deduction for interest on a new U.S.-built car, up to $10,000.'},
+    {'url': '/overtime-calculator', 'name': 'Overtime Pay Calculator',
+     'blurb': 'Time-and-a-half pay per week and year, and how much is tax-free.'},
 ]
 
 
@@ -158,7 +160,8 @@ def overtime_calculator():
             'weeks': _num(a, 'weeks', 0.0, hi=53.0),
             'qualified': _num(a, 'qualified', 0.0),
         }
-    from_hours = round(inp['rate'] * 0.5 * inp['hours'] * inp['weeks'], 2)
+    from_hours = round(taxcalc.qualified_overtime_premium(inp['rate'], inp['hours'])
+                       * inp['weeks'], 2)
     premium = inp['qualified'] if inp['qualified'] > 0 else from_hours
     r = taxcalc.calculate(inp['wages'], inp['filing'], overtime_premium=premium)
     rules = taxcalc.RULES
@@ -245,6 +248,36 @@ def car_loan_calculator():
     }
     return render_template('car_loan_calculator.html', r=r, inp=inp, s=steps,
                            rules=rules, c=c, is_example=is_example)
+
+
+# Fictional worker: $25/hour, 40 regular + 10 overtime hours, 52 weeks.
+OT_PAY_EXAMPLE = {'filing': 'single', 'rate': 25.0, 'regular': 40.0,
+                  'overtime': 10.0, 'double': 0.0, 'weeks': 52.0}
+
+
+@app.route('/overtime-calculator')
+def overtime_pay_calculator():
+    a = request.args
+    is_example = 'rate' not in a
+    inp = dict(OT_PAY_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'rate': _num(a, 'rate', 0.0, hi=10_000.0),
+               'regular': _num(a, 'regular', 40.0, hi=40.0),
+               'overtime': _num(a, 'overtime', 0.0, hi=128.0),
+               'double': _num(a, 'double', 0.0, hi=128.0),
+               'weeks': _num(a, 'weeks', 52.0, hi=53.0)}
+    w = taxcalc.overtime_pay(inp['rate'], inp['regular'], inp['overtime'], inp['double'])
+    weeks = inp['weeks']
+    year = {k: round(w[k] * weeks, 2) for k in ('regular', 'overtime', 'double', 'total',
+                                               'qualified_premium')}
+    r = taxcalc.calculate(year['total'], inp['filing'],
+                          overtime_premium=year['qualified_premium'])
+    rules = taxcalc.RULES
+    tax_rate = taxcalc.marginal_rate(r['taxable_income'], inp['filing'])
+    return render_template('overtime_pay_calculator.html', w=w, y=year, r=r, inp=inp,
+                           rules=rules, tax_rate=tax_rate, is_example=is_example)
 
 
 # Fictional retiree, age 67: $24,000 Social Security, $30,000 pension + IRA.

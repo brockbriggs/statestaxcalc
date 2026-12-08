@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% macro num(x) -%}{{ ("%.2f" % x).rstrip('0').rstrip('.') }}{%- endmacro %}
+{% set fs = rules.filing_status_keys %}
+{% set fl = rules.flsa_overtime %}
+{% set sw = rules.supplemental_withholding %}
+{% set o = rules.no_tax_on_overtime %}
+
+{% block title %}Overtime Calculator (2026): Time-and-a-Half Pay and Tax | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="Free overtime calculator. Enter your hourly rate and hours to see time-and-a-half pay per week and per year, how much of it counts for the 2026 no-tax-on-overtime deduction, and whether overtime is taxed more. Math and sources shown.">
+<link rel="canonical" href="https://statestaxcalc.com/overtime-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">Overtime Calculator (2026)</h1>
+    <p>Work out your overtime pay at time and a half, for one week and for the year. Under federal law, most hourly workers get at least 1.5 times their regular rate for every hour over 40 in a week. The calculator also shows how much of that pay counts for the new federal overtime deduction and answers "is overtime taxed more?"</p>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-5">
+            <form class="ot-card" method="get" action="/overtime-calculator">
+                <div class="mb-3">
+                    <label for="rate" class="form-label">Regular hourly rate ($)</label>
+                    <input id="rate" name="rate" type="number" min="0" step="0.01" class="form-control form-control-lg" value="{{ num(inp.rate) }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="regular" class="form-label">Regular hours per week (up to 40)</label>
+                    <input id="regular" name="regular" type="number" min="0" max="40" step="0.25" class="form-control form-control-lg" value="{{ num(inp.regular) }}">
+                </div>
+                <div class="mb-3">
+                    <label for="overtime" class="form-label">Overtime hours per week (over 40)</label>
+                    <input id="overtime" name="overtime" type="number" min="0" step="0.25" class="form-control form-control-lg" value="{{ num(inp.overtime) }}">
+                    <div class="form-text">Paid at 1.5 times your rate.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="double" class="form-label">Double-time hours per week (optional)</label>
+                    <input id="double" name="double" type="number" min="0" step="0.25" class="form-control form-control-lg" value="{{ num(inp.double) }}">
+                    <div class="form-text">Only if your employer or state pays double time. Federal law doesn't require it.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="weeks" class="form-label">Weeks a year you work this schedule</label>
+                    <input id="weeks" name="weeks" type="number" min="0" max="53" step="1" class="form-control form-control-lg" value="{{ num(inp.weeks) }}">
+                </div>
+                <div class="mb-4">
+                    <label for="filing" class="form-label">Filing status (for the tax part)</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="ot-card" id="results">
+                {% if is_example %}
+                <p class="mb-2"><strong>Worked example</strong> (a fictional worker): {{ usd(inp.rate, True) }} an hour, {{ num(inp.regular) }} regular + {{ num(inp.overtime) }} overtime hours a week, {{ num(inp.weeks) }} weeks, single.</p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ usd(inp.rate, True) }}/hour, {{ num(inp.regular) }} + {{ num(inp.overtime) }} overtime{% if inp.double %} + {{ num(inp.double) }} double-time{% endif %} hours, {{ num(inp.weeks) }} weeks)</p>
+                {% endif %}
+                <div class="text-light">Pay for one week</div>
+                <div class="ot-big">{{ usd(w.total, True) }}</div>
+                <div class="text-light mt-3">Pay for the year, before tax</div>
+                <div class="ot-big">{{ usd(y.total) }}</div>
+
+                <h2 class="h5 fw-bold text-white mt-4">How we got these numbers</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>1. Regular pay: {{ num(inp.regular) }} hours × {{ usd(inp.rate, True) }}</td><td class="text-end">{{ usd(w.regular, True) }}</td></tr>
+                        <tr><td>2. Overtime rate: {{ usd(inp.rate, True) }} × 1.5 = {{ usd(w.ot_rate, True) }}; × {{ num(inp.overtime) }} hours</td><td class="text-end">{{ usd(w.overtime, True) }}</td></tr>
+                        {% if inp.double %}<tr><td>3. Double time: {{ usd(w.dt_rate, True) }} × {{ num(inp.double) }} hours</td><td class="text-end">{{ usd(w.double, True) }}</td></tr>{% endif %}
+                        <tr><td><strong>Weekly pay</strong></td><td class="text-end"><strong>{{ usd(w.total, True) }}</strong></td></tr>
+                        <tr><td>Yearly pay: {{ usd(w.total, True) }} × {{ num(inp.weeks) }} weeks</td><td class="text-end">{{ usd(y.total, True) }}</td></tr>
+                        <tr><td>Overtime part of yearly pay</td><td class="text-end">{{ usd(y.overtime, True) }}</td></tr>
+                    </tbody>
+                </table>
+
+                <h2 class="h5 fw-bold text-white mt-4">How much counts for the no-tax-on-overtime deduction</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>Only the "half" counts: {{ usd(inp.rate, True) }} × 0.5 × {{ num(inp.overtime) }} hours</td><td class="text-end">{{ usd(w.qualified_premium, True) }} a week</td></tr>
+                        <tr><td>× {{ num(inp.weeks) }} weeks = qualified overtime</td><td class="text-end">{{ usd(y.qualified_premium, True) }}</td></tr>
+                        <tr><td>Deduction after the {{ usd(o.cap[inp.filing]) }} cap and income limit</td><td class="text-end">{{ usd(r.overtime_deduction, True) }}</td></tr>
+                        <tr><td><strong>Federal income tax it saves</strong></td><td class="text-end"><strong>{{ usd(r.new_law_savings, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Estimate only, not tax advice. Assumes this pay is your only income. Full step-by-step: <a href="/no-tax-on-overtime-calculator?filing={{ inp.filing }}&amp;wages={{ '%.0f' % y.total }}&amp;rate={{ num(inp.rate) }}&amp;hours={{ num(inp.overtime) }}&amp;weeks={{ num(inp.weeks) }}">open these numbers in the no tax on overtime calculator</a>.</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="fw-bold text-white mt-5">The federal overtime rule</h2>
+    <ul>
+        <li><strong>Time and a half after 40 hours.</strong> Covered workers "{{ fl.quotes[0].text }}"</li>
+        <li><strong>The week is fixed.</strong> "{{ fl.quotes[2].text }}" "{{ fl.quotes[3].text }}" So 30 hours one week and 50 the next means 10 overtime hours, not zero.</li>
+        <li><strong>No federal weekend, holiday or daily overtime.</strong> "{{ fl.quotes[1].text }}" Some states (for example California) and many union contracts add daily overtime or double time; enter those hours in the double-time box.</li>
+        <li>Salaried workers above the federal pay limit and some jobs are exempt and don't get overtime.</li>
+    </ul>
+    <p class="ot-src">Source: <a href="{{ fl.source }}" rel="nofollow">{{ fl.source_name }}</a>; <a href="{{ fl.statute }}" rel="nofollow">29 U.S.C. 207</a>. Checked {{ fl.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">Is overtime taxed more?</h2>
+    <p><strong>No.</strong> On your tax return, overtime is taxed at the same bracket rates as the rest of your pay. In the worked example your last dollars of income are taxed at {{ "%.0f" % (tax_rate * 100) }}%, plus 7.65% Social Security and Medicare.</p>
+    <p>It can <em>look</em> taxed more because of withholding. The IRS lists overtime as a kind of supplemental pay: "{{ sw.quotes[0].text }}". When an employer pays it separately, it may withhold a flat 22% for federal income tax ("{{ sw.quotes[2].text }}"), which can be more than your bracket rate. But "{{ sw.quotes[1].text }}" Either way, withholding is only a prepayment. Anything withheld above your actual tax comes back in your refund.</p>
+    <p>And for {{ o.years[0] }}–{{ o.years[1] }}, the new deduction makes the "half" part of time and a half partly tax-free, up to {{ usd(o.cap.single) }} ({{ usd(o.cap.married) }} for joint filers).</p>
+    <p class="ot-src">Sources: <a href="{{ sw.source }}" rel="nofollow">{{ sw.source_name }}</a>; <a href="{{ o.source }}" rel="nofollow">{{ o.source_name }}</a>; brackets <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>It uses a simple hourly rate. If you also get bonuses, shift pay or commissions, your overtime rate may be higher, because some of that pay can count toward your "regular rate." It does not figure state overtime rules for you, other income, tax credits or state tax. To see your full overtime tax savings with your real yearly pay, use the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a>.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

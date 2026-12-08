@@ -63,6 +63,34 @@
     ],
     "magi_note": "MAGI = AGI plus excluded foreign/territory income (sections 911, 931, 933). The calculator assumes none, so MAGI = AGI. Effective date of T.D. 10054: November 9, 2026; published 91 FR 57214 (Sept. 8, 2026)."
   },
+  "flsa_overtime": {
+    "source": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay",
+    "source_name": "U.S. Dept. of Labor WHD Fact Sheet #23 (rev. Oct. 2019); 29 U.S.C. 207(a)(1)",
+    "statute": "https://www.law.cornell.edu/uscode/text/29/207",
+    "verified": "2026-12-08",
+    "weekly_hours": 40,
+    "multiplier": 1.5,
+    "quotes": [
+      {"url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay", "text": "must receive overtime pay for hours worked in excess of 40 in a workweek at a rate not less than time and one-half their regular rates of pay."},
+      {"url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay", "text": "The Act does not require overtime pay for work on Saturdays, Sundays, holidays, or regular days of rest, as such."},
+      {"url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay", "text": "An employee's workweek is a fixed and regularly recurring period of 168 hours -- seven consecutive 24-hour periods."},
+      {"url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay", "text": "Averaging of hours over two or more weeks is not permitted."}
+    ],
+    "note": "Double time and daily overtime are not federal rules; some employers and states (e.g. California) require them. The calculator labels double time as employer/state policy."
+  },
+  "supplemental_withholding": {
+    "source": "https://www.irs.gov/publications/p15",
+    "source_name": "IRS Publication 15 (2026), Employer's Tax Guide, section 7",
+    "verified": "2026-12-08",
+    "flat_rate": 0.22,
+    "over_1m_rate": 0.37,
+    "quotes": [
+      {"url": "https://www.irs.gov/publications/p15", "text": "Supplemental wages are wage payments to an employee that aren't regular wages. They include, but aren't limited to, bonuses, commissions, overtime pay"},
+      {"url": "https://www.irs.gov/publications/p15", "text": "employers have the option to treat overtime pay and tips as regular wages instead of supplemental wages."},
+      {"url": "https://www.irs.gov/publications/p15", "text": "Withhold a flat 22% (no other percentage allowed)."}
+    ],
+    "note": "Withholding is a prepayment, not the tax. The return taxes overtime at the same bracket rates as other wages."
+  },
   "no_tax_on_tips": {
     "source": "https://www.law.cornell.edu/uscode/text/26/224",
     "source_name": "26 U.S.C. 224; IRS Schedule 1-A Part II",
