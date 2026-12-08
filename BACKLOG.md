@@ -13,6 +13,7 @@ Design tasks. Process: docs/DESIGN_LOOP.md (one Design item per nightly run, don
 - [ ] P1 Design: home — replace the zip box + "Compare states" and the unverifiable "Trusted by thousands" line with a state picker and the 3 new-law calculators as cards — templates/index — fixes lines 1, 6.
 - [ ] P2 Design: stat row under hero numbers (effective rate, bracket, "deduction used $X / $12,500" bar) on overtime and tips — fixes line 4.
 - [ ] P2 Design: breakdown bar (take-home / federal / state / FICA) on state and compare pages — fixes line 4.
+- [ ] P2 Design: state pages get SmartAsset's breakdown table (federal / FICA / state, each with marginal and effective rate, then take-home), with the rarely used inputs folded under "More options" — fixes lines 4, 5 — Done when: the table shows real numbers on load, not dashes.
 - [ ] P3 Design: Re-audit (docs/DESIGN_LOOP.md stage 1) after the items above ship.
 
 ## Agent

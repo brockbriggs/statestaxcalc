@@ -25,11 +25,14 @@ Top problems:
 Shots: docs/design/shots/2026-12-08/
 
 ## Benchmarks
+2026-12-08 research: Ahrefs SERPs (US) + each page read live. Rows below are from that pass.
 Head keywords for research: "no tax on overtime calculator", "[state] income tax calculator".
 | Site | Why it matters | What to take |
 |---|---|---|
 | jupid.com/overtime-tax-calculator | #2 "no tax on overtime calculator", ~8.4k visits/mo | Live results (no button); two hero numbers (take-home overtime, savings); 3 stats (effective rate, bracket, "deduction used $6,250 / $12,500"); a plain line on when the money arrives (refund vs W-4) |
 | timesheets.com, turbotax blog | #7, #8 | Explainer around a simple calculator |
+| smartasset.com/taxes/income-taxes | #1 "income tax calculator", ~210k visits/mo, DR 84 | A breakdown table: federal / FICA / state / local, each with marginal and effective rate, then take-home pay; advanced options (credits, dependents, pre-tax) folded away. Weak spot: every result reads "$--" until you press Calculate, so our prefilled, live result is an edge |
+| turbotax.intuit.com taxcaster | #2 "income tax calculator", ~404k visits/mo | Brand trust; a multi-step flow. Not something to copy; shows how valuable this keyword is |
 | nerdwallet.com mortgage calculator | Best-in-class calculator | Inputs left, result right; breakdown chart; summary stats |
 
 ## Plan
