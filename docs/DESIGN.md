@@ -4,8 +4,7 @@ YMYL: a design task never changes a tax number, rule or source. Tests must pass.
 
 ## Serve locally
 `python3 -c "from app import app; app.run(port=8773)" &` → base `http://localhost:8773`.
-Until the CDN files are self-hosted (Design task 1), pass these to shots.py after `cd /tmp/vend && npm i bootstrap@5.3.3 @fortawesome/fontawesome-free@6.5.1 chart.js@4.4.1`:
-`--route "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css=/tmp/vend/node_modules/bootstrap/dist/css/bootstrap.min.css" --route "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css=/tmp/vend/node_modules/@fortawesome/fontawesome-free/css/all.min.css" --route "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js=/tmp/vend/node_modules/bootstrap/dist/js/bootstrap.bundle.min.js" --route "https://cdn.jsdelivr.net/npm/chart.js=/tmp/vend/node_modules/chart.js/dist/chart.umd.js"`
+CSS/JS are self-hosted in static/vendor/ since 2026-12-08, so no --route flags are needed.
 
 ## Audit pages
 `/` `/no-tax-on-overtime-calculator` `/no-tax-on-tips-calculator` `/senior-tax-deduction-calculator` `/tax-calculator/idaho` `/compare/idaho-vs-utah` `/all-calculators`
