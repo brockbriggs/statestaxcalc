@@ -41,6 +41,8 @@ CALCULATORS = [
      'blurb': 'New deduction for interest on a new U.S.-built car, up to $10,000.'},
     {'url': '/overtime-calculator', 'name': 'Overtime Pay Calculator',
      'blurb': 'Time-and-a-half pay per week and year, and how much is tax-free.'},
+    {'url': '/401k-withdrawal-tax-calculator', 'name': '401(k) & IRA Withdrawal Tax Calculator',
+     'blurb': 'Income tax and the 10% early withdrawal penalty on a withdrawal.'},
 ]
 
 
@@ -278,6 +280,43 @@ def overtime_pay_calculator():
     tax_rate = taxcalc.marginal_rate(r['taxable_income'], inp['filing'])
     return render_template('overtime_pay_calculator.html', w=w, y=year, r=r, inp=inp,
                            rules=rules, tax_rate=tax_rate, is_example=is_example)
+
+
+# Fictional saver: age 50, single, $60,000 of W-2 pay, takes $20,000 out of a
+# 401(k) while still working (no exception).
+WITHDRAWAL_EXAMPLE = {'filing': 'single', 'account': 'plan', 'age': 50.0,
+                      'separated': False, 'wages': 60000.0, 'amount': 20000.0}
+
+
+@app.route('/401k-withdrawal-tax-calculator')
+def withdrawal_calculator():
+    a = request.args
+    is_example = 'amount' not in a
+    inp = dict(WITHDRAWAL_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        acct = a.get('account', 'plan')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'account': acct if acct in ('plan', 'ira') else 'plan',
+               'age': _num(a, 'age', 50.0, hi=120.0),
+               'separated': a.get('separated') == '1',
+               'wages': _num(a, 'wages', 0.0),
+               'amount': _num(a, 'amount', 0.0)}
+    seniors = 1 if inp['age'] >= 65 else 0
+    base = taxcalc.calculate(inp['wages'], inp['filing'], seniors=seniors)
+    r = taxcalc.calculate(inp['wages'], inp['filing'], seniors=seniors,
+                          other_income=inp['amount'])
+    ew = taxcalc.early_withdrawal(inp['amount'], inp['age'], inp['account'],
+                                  inp['separated'])
+    extra = round(r['federal_income_tax'] - base['federal_income_tax'], 2)
+    total = round(extra + ew['penalty'], 2)
+    steps = {'extra_tax': extra, 'total': total,
+             'balance_due': round(total - ew['withholding'], 2),
+             'keep': round(inp['amount'] - total, 2),
+             'pct': math.floor(total / inp['amount'] * 1000 + 0.5) / 10 if inp['amount'] else 0.0,
+             'senior_lost': round(base['senior_deduction'] - r['senior_deduction'], 2)}
+    return render_template('withdrawal_calculator.html', r=r, base=base, ew=ew, s=steps,
+                           inp=inp, rules=taxcalc.RULES, is_example=is_example)
 
 
 # Fictional retiree, age 67: $24,000 Social Security, $30,000 pension + IRA.

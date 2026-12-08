@@ -515,3 +515,35 @@ def test_overtime_pay_linked_and_in_sitemap():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
     assert 'https://statestaxcalc.com/overtime-calculator' in xml
     assert 'href="/overtime-calculator"' in client.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
+
+
+def test_withdrawal_worked_example_in_raw_html():
+    # Single, $60,000 wages: taxable 43,900 -> 1,240 + 31,500 x 12% = 5,020.
+    # + $20,000: taxable 63,900 -> 5,800 + 13,500 x 22% = 8,770. Extra 3,750.
+    # 10% = 2,000. Total 5,750 (28.8%); keep 14,250; withheld 20% = 4,000; owed 1,750.
+    html = client.get('/401k-withdrawal-tax-calculator').get_data(as_text=True)
+    for s in ('$5,020.00', '$8,770.00', '$3,750.00', '$2,000.00', '$5,750.00',
+              '$14,250.00', '28.8%', '$4,000.00', '$1,750.00', 'Still owed when you file'):
+        assert s in html, s
+    assert 'irs.gov/taxtopics/tc558' in html and 'irs.gov/taxtopics/tc413' in html
+    assert html.count('<h1') == 1
+
+
+def test_withdrawal_age55_exception_and_ira():
+    q = '/401k-withdrawal-tax-calculator?filing=single&wages=60000&amount=20000&age=56'
+    html = client.get(q + '&account=plan&separated=1').get_data(as_text=True)
+    assert 'left this employer in or after the year you turned 55' in html
+    assert '$3,750.00' in html and '$0.00' in html
+    html = client.get(q + '&account=ira&separated=1').get_data(as_text=True)
+    # IRA: 10% still applies; withholding 10% = 2,000; total 5,750 -> owed 3,750
+    assert '$5,750.00' in html and '$2,000.00' in html
+    assert client.get('/401k-withdrawal-tax-calculator?amount=x&age=y&filing=z').status_code == 200
+
+
+def test_withdrawal_senior_deduction_interaction():
+    # Age 67, single, no wages, $100,000 IRA withdrawal: senior deduction 6,000
+    # cut by 6% x (100,000 - 75,000) = 1,500 -> 4,500 (lost 1,500 vs. no withdrawal).
+    html = client.get('/401k-withdrawal-tax-calculator?filing=single&wages=0&amount=100000'
+                      '&age=67&account=ira').get_data(as_text=True)
+    assert 'senior deduction by $1,500.00' in html
+    assert 'https://statestaxcalc.com/401k-withdrawal-tax-calculator' in client.get('/sitemap.xml').get_data(as_text=True)

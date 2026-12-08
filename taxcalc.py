@@ -225,6 +225,22 @@ def overtime_pay(rate, regular_hours, overtime_hours, double_hours=0.0):
             'qualified_premium': qualified_overtime_premium(rate, overtime_hours)}
 
 
+def early_withdrawal(amount, age, account='plan', separated_55=False):
+    """26 U.S.C. 72(t): 10% additional tax on the taxable part of a
+    withdrawal before age 59 1/2, unless an exception applies. The age-55
+    separation-from-service exception is for employer plans, not IRAs.
+    Also returns the federal withholding the payer will take: 20% mandatory
+    on a plan distribution paid to you, 10% default for an IRA."""
+    e = RULES['early_withdrawal']
+    amount = max(0.0, amount)
+    early = age < e['age']
+    excepted = early and account == 'plan' and separated_55
+    penalty = round(amount * e['additional_tax_rate'], 2) if early and not excepted else 0.0
+    wh_rate = e['plan_withholding'] if account == 'plan' else e['ira_default_withholding']
+    return {'early': early, 'excepted': excepted, 'penalty': penalty,
+            'withholding_rate': wh_rate, 'withholding': round(amount * wh_rate, 2)}
+
+
 def car_loan_interest_deduction(interest, magi, filing):
     """26 U.S.C. 163(h)(4); 26 CFR 1.163-16(h). Up to $10,000 per return,
     cut $200 for each $1,000 OR PORTION of MAGI over the threshold (rounded

@@ -91,6 +91,29 @@
     ],
     "note": "Withholding is a prepayment, not the tax. The return taxes overtime at the same bracket rates as other wages."
   },
+  "early_withdrawal": {
+    "source": "https://www.irs.gov/taxtopics/tc558",
+    "source_name": "IRS Topic 558 (plans) and Topic 557 (IRAs); 26 U.S.C. 72(t)",
+    "statute": "https://www.law.cornell.edu/uscode/text/26/72",
+    "ira_source": "https://www.irs.gov/taxtopics/tc557",
+    "exceptions_source": "https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions",
+    "withholding_source": "https://www.irs.gov/individuals/international-taxpayers/pensions-and-annuity-withholding",
+    "rollover_source": "https://www.irs.gov/taxtopics/tc413",
+    "verified": "2026-12-08",
+    "additional_tax_rate": 0.10,
+    "age": 59.5,
+    "separation_age_plans": 55,
+    "plan_withholding": 0.20,
+    "ira_default_withholding": 0.10,
+    "quotes": [
+      {"url": "https://www.irs.gov/taxtopics/tc558", "text": "The additional tax is equal to 10% of the portion of the distribution that's includible in gross income.", "note": "Topic 558, last reviewed 09-Nov-2026"},
+      {"url": "https://www.irs.gov/taxtopics/tc557", "text": "Generally, early distributions are those you receive from an IRA before reaching age 59½.", "note": "Topic 557, last reviewed 19-Nov-2026"},
+      {"url": "https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions", "text": "the employee separates from service during or after the year the employee reaches age 55", "note": "IRS exceptions table (page marked historical; last updated 13-Nov-2026): Qualified plans yes, IRA no; 26 U.S.C. 72(t)(2)(A)(v). Age 50 for public safety employees of governmental plans (72(t)(10)). Other rows used on the page: disability, death, substantially equal payments, medical > 7.5% AGI, birth/adoption up to $5,000, emergency up to $1,000 (both plan + IRA); first-time homebuyer up to $10,000 and higher education (IRA only)."},
+      {"url": "https://www.irs.gov/taxtopics/tc413", "text": "is subject to mandatory income tax withholding (generally at a rate of 20%)", "note": "Topic 413: any taxable eligible rollover distribution paid to you from an employer plan. 'Mandatory withholding doesn't apply to a direct rollover.'"},
+      {"url": "https://www.irs.gov/individuals/international-taxpayers/pensions-and-annuity-withholding", "text": "is 10% of the distribution.", "note": "Default rate for a nonperiodic distribution; 'Distributions from an IRA that are payable on demand are treated as nonperiodic payments.' 'A payee can ask the payer to withhold at any rate (from 0% to 100%)' (not for eligible rollover distributions, where 20% can't be lowered). Last reviewed 22-Jul-2026."}
+    ],
+    "note": "Traditional (pre-tax) money only. Roth distributions, after-tax basis, 457(b) plans, required minimum distributions and state tax are not modeled."
+  },
   "no_tax_on_tips": {
     "source": "https://www.law.cornell.edu/uscode/text/26/224",
     "source_name": "26 U.S.C. 224; IRS Schedule 1-A Part II",

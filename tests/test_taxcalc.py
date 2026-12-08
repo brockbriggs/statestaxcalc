@@ -360,3 +360,15 @@ def test_marginal_rate():
     assert taxcalc.marginal_rate(48900, 'single') == 0.12
     assert taxcalc.marginal_rate(50400, 'single') == 0.22
     assert taxcalc.marginal_rate(10**7, 'married') == 0.37
+
+
+def test_early_withdrawal_penalty_and_exceptions():
+    ew = taxcalc.early_withdrawal(20000, 50, 'plan')
+    assert ew['penalty'] == 2000 and ew['withholding'] == 4000
+    # Age-55 separation exception: plans only
+    assert taxcalc.early_withdrawal(20000, 56, 'plan', separated_55=True)['penalty'] == 0
+    assert taxcalc.early_withdrawal(20000, 56, 'ira', separated_55=True)['penalty'] == 2000
+    # 59 1/2 or older: no penalty; IRA default withholding 10%
+    ew = taxcalc.early_withdrawal(20000, 59.5, 'ira')
+    assert ew['penalty'] == 0 and ew['withholding'] == 2000
+    assert taxcalc.early_withdrawal(20000, 59, 'ira')['penalty'] == 2000
