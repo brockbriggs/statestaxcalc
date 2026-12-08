@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% macro num(x) -%}{{ ("%.1f" % x).rstrip('0').rstrip('.') }}{%- endmacro %}
+{% set fs = rules.filing_status_keys %}
+{% set e = rules.early_withdrawal %}
+{% set acct_name = '401(k) or other employer plan' if inp.account == 'plan' else 'traditional IRA' %}
+
+{% block title %}401(k) Withdrawal Tax Calculator (2026): Early Withdrawal Penalty + Tax | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 401(k) and IRA withdrawal tax calculator. See the federal income tax on a withdrawal, the 10% early withdrawal penalty before age 59½, the age-55 exception, and how much is withheld vs. what you'll owe. Math and IRS sources shown.">
+<link rel="canonical" href="https://statestaxcalc.com/401k-withdrawal-tax-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">401(k) and IRA Withdrawal Tax Calculator (2026)</h1>
+    <p>Money you take out of a traditional 401(k), 403(b) or IRA is added to your income and taxed at your normal rates. Take it out before age 59½ and you usually owe an extra 10% on top. This calculator shows both for the {{ rules.tax_year }} tax year, what your plan will withhold, and what you'll actually keep.</p>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-5">
+            <form class="ot-card" method="get" action="/401k-withdrawal-tax-calculator">
+                <div class="mb-3">
+                    <label for="account" class="form-label">Where the money comes from</label>
+                    <select id="account" name="account" class="form-select form-select-lg">
+                        <option value="plan" {% if inp.account == 'plan' %}selected{% endif %}>401(k), 403(b) or other employer plan</option>
+                        <option value="ira" {% if inp.account == 'ira' %}selected{% endif %}>Traditional IRA</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="amount" class="form-label">Amount you're taking out ($)</label>
+                    <input id="amount" name="amount" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.amount }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="age" class="form-label">Your age when you take it out</label>
+                    <input id="age" name="age" type="number" min="0" max="120" step="0.5" class="form-control form-control-lg" value="{{ num(inp.age) }}">
+                    <div class="form-text">Enter 59.5 if you're at least 59 and a half.</div>
+                </div>
+                <div class="mb-3 form-check">
+                    <input id="separated" name="separated" type="checkbox" value="1" class="form-check-input" {% if inp.separated %}checked{% endif %}>
+                    <label for="separated" class="form-check-label">I left this employer in or after the year I turned 55 (employer plans only)</label>
+                </div>
+                <div class="mb-3">
+                    <label for="wages" class="form-label">Other pay for the year ($)</label>
+                    <input id="wages" name="wages" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.wages }}">
+                    <div class="form-text">W-2 wages. Enter 0 if retired.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="ot-card" id="results">
+                {% if is_example %}
+                <p class="mb-2"><strong>Worked example</strong> (a fictional saver): age {{ num(inp.age) }}, single, still working with {{ usd(inp.wages) }} of pay, takes {{ usd(inp.amount) }} out of a 401(k).</p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, age {{ num(inp.age) }}, {{ usd(inp.amount) }} from a {{ acct_name }}, {{ usd(inp.wages) }} other pay)</p>
+                {% endif %}
+                <div class="text-light">Total federal tax on this withdrawal</div>
+                <div class="ot-big">{{ usd(s.total, True) }}</div>
+                <div class="text-light mt-3">You keep, after federal tax ({{ s.pct }}% goes to tax)</div>
+                <div class="ot-big">{{ usd(s.keep, True) }}</div>
+
+                <h2 class="h5 fw-bold text-white mt-4">How we got these numbers</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>1. Taxable income without the withdrawal: {{ usd(base.agi) }} − {{ usd(base.standard_deduction + base.additional_standard_deduction + base.senior_deduction) }} deductions</td><td class="text-end">{{ usd(base.taxable_income) }} → tax {{ usd(base.federal_income_tax, True) }}</td></tr>
+                        <tr><td>2. With the {{ usd(inp.amount) }} withdrawal added to income</td><td class="text-end">{{ usd(r.taxable_income) }} → tax {{ usd(r.federal_income_tax, True) }}</td></tr>
+                        <tr><td><strong>Extra income tax from the withdrawal</strong></td><td class="text-end"><strong>{{ usd(s.extra_tax, True) }}</strong></td></tr>
+                        <tr><td>3. Early withdrawal penalty (10% additional tax):
+                            {% if not ew.early %}age {{ num(inp.age) }} is 59½ or older, so none
+                            {% elif ew.excepted %}none — you left this employer in or after the year you turned 55
+                            {% else %}{{ usd(inp.amount) }} × 10%, taken before age 59½{% endif %}</td>
+                            <td class="text-end">{{ usd(ew.penalty, True) }}</td></tr>
+                        <tr><td><strong>Total federal tax</strong></td><td class="text-end"><strong>{{ usd(s.total, True) }}</strong></td></tr>
+                        <tr><td>4. Withheld when you take it out: {{ "%.0f" % (ew.withholding_rate * 100) }}% {% if inp.account == 'plan' %}(required for a plan payout paid to you){% else %}(IRA default; you can pick another rate){% endif %}</td><td class="text-end">{{ usd(ew.withholding, True) }}</td></tr>
+                        <tr><td><strong>{% if s.balance_due >= 0 %}Still owed when you file{% else %}Comes back in your refund{% endif %}</strong></td><td class="text-end"><strong>{{ usd(s.balance_due|abs, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                {% if s.senior_lost > 0 %}<p class="small text-light">The withdrawal raises your income, which cuts your 65+ senior deduction by {{ usd(s.senior_lost, True) }}. That's included above.</p>{% endif %}
+                <p class="small text-light mb-0">Estimate only, not tax advice. Federal tax only; most states also tax withdrawals. Social Security and Medicare tax don't apply to withdrawals.</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="fw-bold text-white mt-5">The rules this uses</h2>
+    <table class="table ot-table mt-3">
+        <thead><tr><th>Rule</th><th>401(k) / employer plan</th><th>Traditional IRA</th></tr></thead>
+        <tbody>
+            <tr><td>Taxed as income</td><td colspan="2">Yes, the whole pre-tax amount, at your normal federal rates</td></tr>
+            <tr><td>10% additional tax before age 59½</td><td>Yes, unless an exception applies</td><td>Yes, unless an exception applies</td></tr>
+            <tr><td>Left the job in or after the year you turned 55</td><td>No 10% (age 50 for some public safety workers)</td><td>Still 10%</td></tr>
+            <tr><td>Federal withholding</td><td>20%, can't be lowered (none on a direct rollover)</td><td>10% unless you choose another rate (0%–100%)</td></tr>
+        </tbody>
+    </table>
+    <p class="ot-src">“{{ e.quotes[0].text }}” (<a href="{{ e.source }}" rel="nofollow">IRS Topic 558</a>). “{{ e.quotes[1].text }}” (<a href="{{ e.ira_source }}" rel="nofollow">IRS Topic 557</a>). Age 55: “{{ e.quotes[2].text }}” (<a href="{{ e.exceptions_source }}" rel="nofollow">IRS exceptions table</a>; <a href="{{ e.statute }}" rel="nofollow">26 U.S.C. 72(t)</a>). Withholding: plan payouts “{{ e.quotes[3].text }}” (<a href="{{ e.rollover_source }}" rel="nofollow">IRS Topic 413</a>); IRA default “{{ e.quotes[4].text }}” (<a href="{{ e.withholding_source }}" rel="nofollow">IRS pensions and annuity withholding</a>). Brackets: <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>. Checked {{ e.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">Other ways to avoid the 10%</h2>
+    <p>The income tax still applies, but the extra 10% doesn't if the money is taken:</p>
+    <ul>
+        <li>After total and permanent disability, or by your heirs after your death (plans and IRAs).</li>
+        <li>As a series of substantially equal payments over your life (plans and IRAs).</li>
+        <li>For unreimbursed medical bills above 7.5% of your adjusted gross income (plans and IRAs).</li>
+        <li>Up to $5,000 per child for a birth or adoption, or up to $1,000 a year for a personal or family emergency (plans and IRAs).</li>
+        <li>Up to $10,000 for a first-time home purchase, or for college costs (IRAs only).</li>
+    </ul>
+    <p>Each has conditions; see the <a href="{{ e.exceptions_source }}" rel="nofollow">IRS exceptions table</a>. This calculator only applies the age-55 exception. If another one fits you, the 10% line above would be $0.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>Roth accounts (qualified Roth withdrawals aren't taxed; earnings taken early can be), after-tax money in the account, 457(b) plans, required minimum distributions, other income besides pay, tax credits, married filing separately and state tax. Over 65? It does include the new senior deduction and the extra 65+ standard deduction for one filer. Living on Social Security too? Try the <a href="/senior-tax-deduction-calculator">senior tax deduction calculator</a>.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

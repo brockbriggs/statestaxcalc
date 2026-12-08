@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, jsonify, abort
 import json
+import math
 from config import SECRET_KEY
 import markdown
 from data.blog_posts import blogs
@@ -36,6 +37,12 @@ CALCULATORS = [
      'blurb': 'Schedule SE line by line, with a W-2 job too.'},
     {'url': '/capital-gains-tax-calculator', 'name': 'Capital Gains Tax Calculator',
      'blurb': 'Tax on selling stock, crypto or property at 0%, 15% or 20%.'},
+    {'url': '/car-loan-interest-deduction-calculator', 'name': 'Car Loan Interest Deduction Calculator',
+     'blurb': 'New deduction for interest on a new U.S.-built car, up to $10,000.'},
+    {'url': '/overtime-calculator', 'name': 'Overtime Pay Calculator',
+     'blurb': 'Time-and-a-half pay per week and year, and how much is tax-free.'},
+    {'url': '/401k-withdrawal-tax-calculator', 'name': '401(k) & IRA Withdrawal Tax Calculator',
+     'blurb': 'Income tax and the 10% early withdrawal penalty on a withdrawal.'},
 ]
 
 
@@ -155,7 +162,8 @@ def overtime_calculator():
             'weeks': _num(a, 'weeks', 0.0, hi=53.0),
             'qualified': _num(a, 'qualified', 0.0),
         }
-    from_hours = round(inp['rate'] * 0.5 * inp['hours'] * inp['weeks'], 2)
+    from_hours = round(taxcalc.qualified_overtime_premium(inp['rate'], inp['hours'])
+                       * inp['weeks'], 2)
     premium = inp['qualified'] if inp['qualified'] > 0 else from_hours
     r = taxcalc.calculate(inp['wages'], inp['filing'], overtime_premium=premium)
     rules = taxcalc.RULES
@@ -211,6 +219,106 @@ def tips_calculator():
                            rules=rules, is_example=is_example)
 
 
+# Fictional buyer: single, $108,500 of W-2 pay, $4,000 of interest in 2026 on
+# a loan for a new U.S.-assembled SUV bought in 2025.
+CAR_LOAN_EXAMPLE = {'filing': 'single', 'wages': 108500.0, 'interest': 4000.0}
+
+
+@app.route('/car-loan-interest-deduction-calculator')
+def car_loan_calculator():
+    a = request.args
+    is_example = 'wages' not in a and 'interest' not in a
+    inp = dict(CAR_LOAN_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'wages': _num(a, 'wages', 0.0), 'interest': _num(a, 'interest', 0.0)}
+    r = taxcalc.calculate(inp['wages'], inp['filing'], car_loan_interest=inp['interest'])
+    rules = taxcalc.RULES
+    c = rules['car_loan_interest']
+    f = inp['filing']
+    capped = min(inp['interest'], c['cap'])
+    excess = max(0.0, r['agi'] - c['phaseout_start'][f])
+    steps = {
+        'capped': capped,
+        'phaseout_start': c['phaseout_start'][f],
+        'excess': excess,
+        'units': math.ceil(excess / 1000) if excess > 0 else 0,
+        'reduction': capped - r['car_loan_deduction'],
+        'taxable_without': max(0.0, r['agi'] - r['standard_deduction']),
+        'tax_without': round(r['federal_income_tax'] + r['new_law_savings'], 2),
+    }
+    return render_template('car_loan_calculator.html', r=r, inp=inp, s=steps,
+                           rules=rules, c=c, is_example=is_example)
+
+
+# Fictional worker: $25/hour, 40 regular + 10 overtime hours, 52 weeks.
+OT_PAY_EXAMPLE = {'filing': 'single', 'rate': 25.0, 'regular': 40.0,
+                  'overtime': 10.0, 'double': 0.0, 'weeks': 52.0}
+
+
+@app.route('/overtime-calculator')
+def overtime_pay_calculator():
+    a = request.args
+    is_example = 'rate' not in a
+    inp = dict(OT_PAY_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'rate': _num(a, 'rate', 0.0, hi=10_000.0),
+               'regular': _num(a, 'regular', 40.0, hi=40.0),
+               'overtime': _num(a, 'overtime', 0.0, hi=128.0),
+               'double': _num(a, 'double', 0.0, hi=128.0),
+               'weeks': _num(a, 'weeks', 52.0, hi=53.0)}
+    w = taxcalc.overtime_pay(inp['rate'], inp['regular'], inp['overtime'], inp['double'])
+    weeks = inp['weeks']
+    year = {k: round(w[k] * weeks, 2) for k in ('regular', 'overtime', 'double', 'total',
+                                               'qualified_premium')}
+    r = taxcalc.calculate(year['total'], inp['filing'],
+                          overtime_premium=year['qualified_premium'])
+    rules = taxcalc.RULES
+    tax_rate = taxcalc.marginal_rate(r['taxable_income'], inp['filing'])
+    return render_template('overtime_pay_calculator.html', w=w, y=year, r=r, inp=inp,
+                           rules=rules, tax_rate=tax_rate, is_example=is_example)
+
+
+# Fictional saver: age 50, single, $60,000 of W-2 pay, takes $20,000 out of a
+# 401(k) while still working (no exception).
+WITHDRAWAL_EXAMPLE = {'filing': 'single', 'account': 'plan', 'age': 50.0,
+                      'separated': False, 'wages': 60000.0, 'amount': 20000.0}
+
+
+@app.route('/401k-withdrawal-tax-calculator')
+def withdrawal_calculator():
+    a = request.args
+    is_example = 'amount' not in a
+    inp = dict(WITHDRAWAL_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        acct = a.get('account', 'plan')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'account': acct if acct in ('plan', 'ira') else 'plan',
+               'age': _num(a, 'age', 50.0, hi=120.0),
+               'separated': a.get('separated') == '1',
+               'wages': _num(a, 'wages', 0.0),
+               'amount': _num(a, 'amount', 0.0)}
+    seniors = 1 if inp['age'] >= 65 else 0
+    base = taxcalc.calculate(inp['wages'], inp['filing'], seniors=seniors)
+    r = taxcalc.calculate(inp['wages'], inp['filing'], seniors=seniors,
+                          other_income=inp['amount'])
+    ew = taxcalc.early_withdrawal(inp['amount'], inp['age'], inp['account'],
+                                  inp['separated'])
+    extra = round(r['federal_income_tax'] - base['federal_income_tax'], 2)
+    total = round(extra + ew['penalty'], 2)
+    steps = {'extra_tax': extra, 'total': total,
+             'balance_due': round(total - ew['withholding'], 2),
+             'keep': round(inp['amount'] - total, 2),
+             'pct': math.floor(total / inp['amount'] * 1000 + 0.5) / 10 if inp['amount'] else 0.0,
+             'senior_lost': round(base['senior_deduction'] - r['senior_deduction'], 2)}
+    return render_template('withdrawal_calculator.html', r=r, base=base, ew=ew, s=steps,
+                           inp=inp, rules=taxcalc.RULES, is_example=is_example)
+
+
 # Fictional retiree, age 67: $24,000 Social Security, $30,000 pension + IRA.
 SENIOR_EXAMPLE = {'filing': 'single', 'seniors': 1, 'ss': 24000.0,
                   'other': 30000.0, 'wages': 0.0}
@@ -259,15 +367,22 @@ def _gig_estimate(inp):
     """Shared 1099 gig math: pay - platform fees - mileage - other costs = profit,
     then self-employment tax + federal income tax (taxcalc, QBI included)."""
     rules = taxcalc.RULES
-    rate = rules['standard_mileage_rate']['business_per_mile']
-    mileage = round(inp['miles'] * rate, 2)
+    m = rules['standard_mileage_rate']
+    # 2026 has two business rates: Jan. 1-June 30 and July 1-Dec. 31.
+    rate1, rate2 = m['business_jan_jun'], m['business_jul_dec']
+    mileage1 = round(inp['miles_h1'] * rate1, 2)
+    mileage2 = round(inp['miles_h2'] * rate2, 2)
+    mileage = round(mileage1 + mileage2, 2)
     fees = inp.get('fees', 0.0)
     profit = max(0.0, inp['earnings'] - fees - mileage - inp['expenses'])
     r = taxcalc.calculate(profit, inp['filing'], is_1099=True)
     total = round(r['payroll']['total'] + r['federal_income_tax'], 2)
     payout = inp['earnings'] - fees
     steps = {
-        'rate': rate,
+        'rate1': rate1,
+        'rate2': rate2,
+        'mileage1': mileage1,
+        'mileage2': mileage2,
         'fees': fees,
         'mileage': mileage,
         'profit': profit,
@@ -281,23 +396,39 @@ def _gig_estimate(inp):
     return r, steps
 
 
+def _split_miles(inp):
+    """Fill miles (yearly total) from the two half-year fields."""
+    inp['miles'] = inp['miles_h1'] + inp['miles_h2']
+    return inp
+
+
 def _gig_inputs(a, example, with_fees=False):
     if 'earnings' not in a:
-        return dict(example), True
+        return _split_miles(dict(example)), True
     f = a.get('filing', 'single')
     inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
            'earnings': _num(a, 'earnings', 0.0),
-           'miles': _num(a, 'miles', 0.0, hi=500_000.0),
-           'expenses': _num(a, 'expenses', 0.0)}
+           'expenses': _num(a, 'expenses', 0.0),
+           'miles_split': False}
+    if 'miles_h1' in a or 'miles_h2' in a:
+        inp['miles_h1'] = _num(a, 'miles_h1', 0.0, hi=500_000.0)
+        inp['miles_h2'] = _num(a, 'miles_h2', 0.0, hi=500_000.0)
+    else:
+        # One yearly total (older links): half before July 1, half after.
+        total = _num(a, 'miles', 0.0, hi=500_000.0)
+        inp['miles_h1'] = inp['miles_h2'] = total / 2
+        inp['miles_split'] = total > 0
+    _split_miles(inp)
     if with_fees:
         inp['fees'] = _num(a, 'fees', 0.0)
     return inp, False
 
 
-# Fictional DoorDash driver: $30,000 of pay, 15,000 business miles,
+# Fictional DoorDash driver: $30,000 of pay, 15,000 business miles (7,500
+# before July 1, 7,500 after),
 # $600 for phone and supplies.
-DOORDASH_EXAMPLE = {'filing': 'single', 'earnings': 30000.0, 'miles': 15000.0,
-                    'expenses': 600.0}
+DOORDASH_EXAMPLE = {'filing': 'single', 'earnings': 30000.0, 'miles_h1': 7500.0,
+                    'miles_h2': 7500.0, 'expenses': 600.0, 'miles_split': False}
 
 
 @app.route('/doordash-tax-calculator')
@@ -309,10 +440,12 @@ def doordash_calculator():
 
 
 # Fictional Uber/Lyft driver: $45,000 gross fares + tips (1099-K), $11,000 of
-# service, booking and airport fees kept by the app, 20,000 business miles,
+# service, booking and airport fees kept by the app, 20,000 business miles
+# (10,000 before July 1 and 10,000 after),
 # $900 for phone, water and car washes.
 UBER_EXAMPLE = {'filing': 'single', 'earnings': 45000.0, 'fees': 11000.0,
-                'miles': 20000.0, 'expenses': 900.0}
+                'miles_h1': 10000.0, 'miles_h2': 10000.0, 'expenses': 900.0,
+                'miles_split': False}
 
 
 @app.route('/uber-tax-calculator')
@@ -325,8 +458,8 @@ def uber_calculator():
 
 # Fictional freelancer: $60,000 of 1099-NEC pay, $8,000 of business costs,
 # no business driving.
-TEN99_EXAMPLE = {'filing': 'single', 'earnings': 60000.0, 'miles': 0.0,
-                 'expenses': 8000.0}
+TEN99_EXAMPLE = {'filing': 'single', 'earnings': 60000.0, 'miles_h1': 0.0,
+                 'miles_h2': 0.0, 'expenses': 8000.0, 'miles_split': False}
 
 
 @app.route('/1099-tax-calculator')

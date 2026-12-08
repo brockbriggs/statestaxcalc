@@ -37,6 +37,83 @@
     "minimum_net_earnings_note": "26 U.S.C. 1402(b)(2): self-employment income excludes net earnings from self-employment if such net earnings for the taxable year are less than $400. Net earnings = 92.35% of Schedule C profit.",
     "deductible_share_note": "Half of SE tax (excluding Additional Medicare Tax) is an above-the-line deduction under 164(f)."
   },
+  "car_loan_interest": {
+    "source": "https://www.irs.gov/irb/2026-39_irb",
+    "source_name": "T.D. 10054, 26 CFR 1.163-16 (IRB 2026-39); 26 U.S.C. 163(h)(4)",
+    "statute": "https://www.law.cornell.edu/uscode/text/26/163",
+    "flyer": "https://www.irs.gov/pub/irs-pdf/p6126.pdf",
+    "form_page": "https://www.irs.gov/newsroom/schedule-1-a-additional-deductions-what-to-know-about-the-new-form",
+    "verified": "2026-12-08",
+    "years": [2025, 2028],
+    "cap": 10000,
+    "phaseout_start": {"single": 100000, "married": 200000, "hoh": 100000},
+    "phaseout_per_1000": 200,
+    "rounding": "Excess MAGI divided by $1,000, rounded UP to a whole number ('or portion thereof'); T.D. 10054 1.163-16(h)(3)(ii)(B) Example 2. Opposite of the tips/overtime rounding.",
+    "quotes": [
+      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(h)(1)", "text": "may not exceed $10,000 per Federal tax return regardless of filing status."},
+      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(h)(2)", "text": "reduced (but not below zero) by $200 for each $1,000 (or portion thereof) ... exceeds $100,000 or, in the case of a joint Federal income tax return, by which the modified adjusted gross income exceeds $200,000."},
+      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(h)(3)(ii)(B) Example 2", "text": "$200 x 25 ($24,200 / $1,000 = 24.2 (which is then rounded up to 25))"},
+      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(a)(1)", "text": "a taxable year beginning after December 31, 2024, and before January 1, 2029."},
+      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(a)(2)(ii)", "text": "Under section 63(b)(7) of the Code, the deduction for QPVLI allowable under section 163(h)(4) may be taken by a taxpayer without regard to whether the taxpayer itemizes deductions or takes the standard deduction."},
+      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(c)(5)", "text": "unless the taxpayer reports the VIN of the purchased APV on the Federal tax return for the taxable year"},
+      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(d)(4)", "text": "The amount of the new loan that is an SPVL is limited to the outstanding balance of the refinanced loan as of the date of the refinancing."},
+      {"url": "https://www.irs.gov/pub/irs-pdf/p6126.pdf", "where": "IRS Publication 6126 (Rev. 10-2026)", "text": "A qualified vehicle includes a car, minivan, van, SUV, pick-up truck or motorcycle, with a gross vehicle weight rating of less than 14,000 pounds and has undergone final assembly in the United States."},
+      {"url": "https://www.irs.gov/pub/irs-pdf/p6126.pdf", "where": "IRS Publication 6126 (Rev. 10-2026)", "text": "the interest must be paid on a loan for a vehicle that is new, for personal use and purchased after December 31, 2024."},
+      {"url": "https://www.irs.gov/newsroom/schedule-1-a-additional-deductions-what-to-know-about-the-new-form", "where": "IRS FS-2026-04", "text": "The loan is secured by a first lien on the purchased vehicle."}
+    ],
+    "magi_note": "MAGI = AGI plus excluded foreign/territory income (sections 911, 931, 933). The calculator assumes none, so MAGI = AGI. Effective date of T.D. 10054: November 9, 2026; published 91 FR 57214 (Sept. 8, 2026)."
+  },
+  "flsa_overtime": {
+    "source": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay",
+    "source_name": "U.S. Dept. of Labor WHD Fact Sheet #23 (rev. Oct. 2019); 29 U.S.C. 207(a)(1)",
+    "statute": "https://www.law.cornell.edu/uscode/text/29/207",
+    "verified": "2026-12-08",
+    "weekly_hours": 40,
+    "multiplier": 1.5,
+    "quotes": [
+      {"url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay", "text": "must receive overtime pay for hours worked in excess of 40 in a workweek at a rate not less than time and one-half their regular rates of pay."},
+      {"url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay", "text": "The Act does not require overtime pay for work on Saturdays, Sundays, holidays, or regular days of rest, as such."},
+      {"url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay", "text": "An employee's workweek is a fixed and regularly recurring period of 168 hours -- seven consecutive 24-hour periods."},
+      {"url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay", "text": "Averaging of hours over two or more weeks is not permitted."}
+    ],
+    "note": "Double time and daily overtime are not federal rules; some employers and states (e.g. California) require them. The calculator labels double time as employer/state policy."
+  },
+  "supplemental_withholding": {
+    "source": "https://www.irs.gov/publications/p15",
+    "source_name": "IRS Publication 15 (2026), Employer's Tax Guide, section 7",
+    "verified": "2026-12-08",
+    "flat_rate": 0.22,
+    "over_1m_rate": 0.37,
+    "quotes": [
+      {"url": "https://www.irs.gov/publications/p15", "text": "Supplemental wages are wage payments to an employee that aren't regular wages. They include, but aren't limited to, bonuses, commissions, overtime pay"},
+      {"url": "https://www.irs.gov/publications/p15", "text": "employers have the option to treat overtime pay and tips as regular wages instead of supplemental wages."},
+      {"url": "https://www.irs.gov/publications/p15", "text": "Withhold a flat 22% (no other percentage allowed)."}
+    ],
+    "note": "Withholding is a prepayment, not the tax. The return taxes overtime at the same bracket rates as other wages."
+  },
+  "early_withdrawal": {
+    "source": "https://www.irs.gov/taxtopics/tc558",
+    "source_name": "IRS Topic 558 (plans) and Topic 557 (IRAs); 26 U.S.C. 72(t)",
+    "statute": "https://www.law.cornell.edu/uscode/text/26/72",
+    "ira_source": "https://www.irs.gov/taxtopics/tc557",
+    "exceptions_source": "https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions",
+    "withholding_source": "https://www.irs.gov/individuals/international-taxpayers/pensions-and-annuity-withholding",
+    "rollover_source": "https://www.irs.gov/taxtopics/tc413",
+    "verified": "2026-12-08",
+    "additional_tax_rate": 0.10,
+    "age": 59.5,
+    "separation_age_plans": 55,
+    "plan_withholding": 0.20,
+    "ira_default_withholding": 0.10,
+    "quotes": [
+      {"url": "https://www.irs.gov/taxtopics/tc558", "text": "The additional tax is equal to 10% of the portion of the distribution that's includible in gross income.", "note": "Topic 558, last reviewed 09-Nov-2026"},
+      {"url": "https://www.irs.gov/taxtopics/tc557", "text": "Generally, early distributions are those you receive from an IRA before reaching age 59½.", "note": "Topic 557, last reviewed 19-Nov-2026"},
+      {"url": "https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions", "text": "the employee separates from service during or after the year the employee reaches age 55", "note": "IRS exceptions table (page marked historical; last updated 13-Nov-2026): Qualified plans yes, IRA no; 26 U.S.C. 72(t)(2)(A)(v). Age 50 for public safety employees of governmental plans (72(t)(10)). Other rows used on the page: disability, death, substantially equal payments, medical > 7.5% AGI, birth/adoption up to $5,000, emergency up to $1,000 (both plan + IRA); first-time homebuyer up to $10,000 and higher education (IRA only)."},
+      {"url": "https://www.irs.gov/taxtopics/tc413", "text": "is subject to mandatory income tax withholding (generally at a rate of 20%)", "note": "Topic 413: any taxable eligible rollover distribution paid to you from an employer plan. 'Mandatory withholding doesn't apply to a direct rollover.'"},
+      {"url": "https://www.irs.gov/individuals/international-taxpayers/pensions-and-annuity-withholding", "text": "is 10% of the distribution.", "note": "Default rate for a nonperiodic distribution; 'Distributions from an IRA that are payable on demand are treated as nonperiodic payments.' 'A payee can ask the payer to withhold at any rate (from 0% to 100%)' (not for eligible rollover distributions, where 20% can't be lowered). Last reviewed 22-Jul-2026."}
+    ],
+    "note": "Traditional (pre-tax) money only. Roth distributions, after-tax basis, 457(b) plans, required minimum distributions and state tax are not modeled."
+  },
   "no_tax_on_tips": {
     "source": "https://www.law.cornell.edu/uscode/text/26/224",
     "source_name": "26 U.S.C. 224; IRS Schedule 1-A Part II",
@@ -137,11 +214,20 @@
     "model_note": "Applied to 1099 net profit as one non-service business with no W-2 wages or property, so above the threshold the deduction phases out to $0 across the phase-in range (199A(b)(2)(B) wage limit = $0). QBI = net profit minus the deductible half of SE tax; health insurance and retirement contributions not modeled."
   },
   "standard_mileage_rate": {
-    "source": "https://www.irs.gov/newsroom/irs-sets-2026-business-standard-mileage-rate-at-725-cents-per-mile-up-25-cents",
-    "source_name": "IRS IR-2025-128 (Notice 2026-10)",
-    "verified": "2026-12-06",
-    "business_per_mile": 0.725,
-    "quote": "72.5 cents per mile driven for business use, up 2.5 cents from 2025."
+    "source": "https://www.irs.gov/tax-professionals/standard-mileage-rates",
+    "source_name": "IRS Standard Mileage Rates (2026: Jan. 1–June 30 and July 1–Dec. 31)",
+    "verified": "2026-12-08",
+    "note": "The IRS raised the 2026 rates mid-year. Miles driven Jan. 1–June 30, 2026 use 72.5 cents; miles driven July 1–Dec. 31, 2026 use 76 cents. When a user gives one yearly total, the site splits it half before July 1 and half after and says so.",
+    "business_jan_jun": 0.725,
+    "business_jul_dec": 0.76,
+    "medical_moving_jan_jun": 0.205,
+    "medical_moving_jul_dec": 0.235,
+    "quotes": [
+      {"url": "https://www.irs.gov/tax-professionals/standard-mileage-rates", "text": "2026 mileage rates (July 1 – Dec. 31) ... Self-employed and business: 76 cents/mile", "note": "IRS page last reviewed or updated 28-Jul-2026 (read 2026-12-08). Its 'Mileage rates for all years' table lists business 72.5 for 2026 (Jan. 1 – June 30) and 76 for 2026 (July 1 – Dec. 31); medical or military moving 20.5 then 23.5. The table cites IR-2026-29 for the July 1 row."},
+      {"url": "https://www.irs.gov/newsroom/irs-sets-2026-business-standard-mileage-rate-at-725-cents-per-mile-up-25-cents", "text": "72.5 cents per mile driven for business use, up 2.5 cents from 2025.", "note": "IR-2025-128, Dec. 29, 2025 (Notice 2026-10): rates 'Beginning Jan. 1, 2026'; still the rate for miles driven Jan. 1–June 30, 2026."}
+    ],
+    "jan_jun_source": "https://www.irs.gov/newsroom/irs-sets-2026-business-standard-mileage-rate-at-725-cents-per-mile-up-25-cents",
+    "jan_jun_source_name": "IRS IR-2025-128 (Notice 2026-10)"
   },
   "schedule_se": {
     "source": "https://irs.gov/pub/irs-pdf/f1040sse.pdf",
@@ -247,7 +333,7 @@
     "Credits (child tax credit, EITC, etc.)",
     "QBI deduction: self-employed health insurance, retirement contributions, qualified property (2.5% UBIA), specified service businesses above the threshold (the 50% W-2 wage limit IS modeled for the S corp calculator)",
     "Married filing separately",
-    "Car loan interest deduction",
+    "Car loan interest deduction: MAGI add-backs for excluded foreign income (911/931/933), refinanced loans, mixed personal/business use (the deduction itself IS modeled)",
     "State standard deductions, exemptions and credits (state tax is applied to federal AGI)",
     "Capital gains calculator: capital losses and carryovers, qualified dividends entered separately, 28% collectibles gain, 25% unrecaptured section 1250 gain, home sale exclusion math (explained only), state tax on gains"
   ],

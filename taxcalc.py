@@ -32,6 +32,14 @@ def bracket_tax(taxable, brackets):
     return tax
 
 
+def marginal_rate(taxable, filing='single'):
+    """Federal bracket rate on the next dollar of taxable income."""
+    for upper, rate in RULES['federal_brackets'].get(filing, RULES['federal_brackets']['single']):
+        if upper is None or taxable < upper:
+            return rate
+    return RULES['federal_brackets']['single'][-1][1]
+
+
 def state_bracket_tax(taxable, brackets):
     """State data format: [[low, high, rate], ...]."""
     tax = 0.0
@@ -197,6 +205,54 @@ def _phaseout_per_1000(amount, magi, start, per_1000):
     return max(0.0, amount - math.floor(excess / 1000) * per_1000)
 
 
+def qualified_overtime_premium(rate, overtime_hours):
+    """26 U.S.C. 225(c): only the premium above the regular rate counts --
+    the 'half' of FLSA time-and-a-half (0.5 x regular rate x hours over 40)."""
+    return round(max(0.0, rate) * 0.5 * max(0.0, overtime_hours), 2)
+
+
+def overtime_pay(rate, regular_hours, overtime_hours, double_hours=0.0):
+    """One week of pay: FLSA time-and-a-half on hours over 40 (29 U.S.C.
+    207(a)(1)); double time is employer/state policy, not federal law."""
+    f = RULES['flsa_overtime']
+    rate = max(0.0, rate)
+    regular = round(rate * max(0.0, regular_hours), 2)
+    ot = round(rate * f['multiplier'] * max(0.0, overtime_hours), 2)
+    dt = round(rate * 2 * max(0.0, double_hours), 2)
+    return {'regular': regular, 'overtime': ot, 'double': dt,
+            'total': round(regular + ot + dt, 2),
+            'ot_rate': round(rate * f['multiplier'], 4), 'dt_rate': round(rate * 2, 4),
+            'qualified_premium': qualified_overtime_premium(rate, overtime_hours)}
+
+
+def early_withdrawal(amount, age, account='plan', separated_55=False):
+    """26 U.S.C. 72(t): 10% additional tax on the taxable part of a
+    withdrawal before age 59 1/2, unless an exception applies. The age-55
+    separation-from-service exception is for employer plans, not IRAs.
+    Also returns the federal withholding the payer will take: 20% mandatory
+    on a plan distribution paid to you, 10% default for an IRA."""
+    e = RULES['early_withdrawal']
+    amount = max(0.0, amount)
+    early = age < e['age']
+    excepted = early and account == 'plan' and separated_55
+    penalty = round(amount * e['additional_tax_rate'], 2) if early and not excepted else 0.0
+    wh_rate = e['plan_withholding'] if account == 'plan' else e['ira_default_withholding']
+    return {'early': early, 'excepted': excepted, 'penalty': penalty,
+            'withholding_rate': wh_rate, 'withholding': round(amount * wh_rate, 2)}
+
+
+def car_loan_interest_deduction(interest, magi, filing):
+    """26 U.S.C. 163(h)(4); 26 CFR 1.163-16(h). Up to $10,000 per return,
+    cut $200 for each $1,000 OR PORTION of MAGI over the threshold (rounded
+    UP, unlike the tips/overtime deductions)."""
+    c = RULES['car_loan_interest']
+    amount = min(max(0.0, float(interest or 0)), c['cap'])
+    excess = magi - c['phaseout_start'].get(filing, c['phaseout_start']['single'])
+    if excess <= 0:
+        return amount
+    return max(0.0, amount - math.ceil(excess / 1000) * c['phaseout_per_1000'])
+
+
 def payroll_tax(income, filing, is_1099):
     """FICA for W-2 wages or SE tax for 1099 net profit."""
     fica = RULES['fica']
@@ -269,13 +325,14 @@ def qbi_deduction(qbi, taxable_before, filing, w2_wages=0.0):
 
 def calculate(income, filing='single', is_1099=False, state=None,
               overtime_premium=0.0, tips=0.0, seniors=0,
-              other_income=0.0, ss_benefits=0.0):
+              other_income=0.0, ss_benefits=0.0, car_loan_interest=0.0):
     """Return a full breakdown. income = gross W-2 wages or 1099 net profit,
     including any overtime and tips. overtime_premium = only the 'half' of
     time-and-a-half. seniors = number of filers age 65+ (0-2).
     other_income = fully taxable income with no payroll tax (pensions, IRA
     withdrawals, taxable interest). ss_benefits = Social Security benefits
-    received (taxed under 26 U.S.C. 86)."""
+    received (taxed under 26 U.S.C. 86). car_loan_interest = interest paid on
+    a qualifying new-vehicle loan (26 U.S.C. 163(h)(4))."""
     if filing not in FILING_STATUSES:
         filing = 'single'
     income = max(0.0, float(income or 0))
@@ -308,10 +365,12 @@ def calculate(income, filing='single', is_1099=False, state=None,
                      - max(0.0, magi - s['phaseout_start'][filing]) * s['phaseout_rate'])
     senior_ded = per_person * seniors
 
+    car_ded = car_loan_interest_deduction(car_loan_interest, magi, filing)
+
     # QBI deduction (199A) for 1099 net profit, reduced by the deductible
     # half of self-employment tax (Form 8995 instructions).
     qbi = (income - pay['se_deduction']) if is_1099 else 0.0
-    before_qbi = max(0.0, agi - std - addl_std - tips_ded - ot_ded - senior_ded)
+    before_qbi = max(0.0, agi - std - addl_std - tips_ded - ot_ded - senior_ded - car_ded)
     qbi_ded = qbi_deduction(qbi, before_qbi, filing)
     taxable = max(0.0, before_qbi - qbi_ded)
     income_tax = bracket_tax(taxable, RULES['federal_brackets'][filing])
@@ -343,6 +402,7 @@ def calculate(income, filing='single', is_1099=False, state=None,
         'tips_deduction': _r(tips_ded),
         'overtime_deduction': _r(ot_ded),
         'senior_deduction': _r(senior_ded),
+        'car_loan_deduction': _r(car_ded),
         'qbi': _r(qbi),
         'qbi_deduction': _r(qbi_ded),
         'taxable_income': _r(taxable),

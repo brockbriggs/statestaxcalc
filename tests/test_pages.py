@@ -1,4 +1,5 @@
 """Route tests: calculator pages must server-render numbers in raw HTML."""
+import json
 import os
 import sys
 
@@ -197,20 +198,29 @@ def test_calculator_js_respects_state_verified():
 
 def test_doordash_worked_example_in_raw_html():
     html = client.get('/doordash-tax-calculator').get_data(as_text=True)
-    # $30,000 - 15,000 mi x 72.5c (10,875) - 600 = 18,525 profit
-    # SE tax 18,525 x 92.35% x 15.3% = 2,617.50; AGI 17,216.25;
-    # 1,116.25 before QBI; QBI = $400 minimum; 716.25 x 10% = 71.63
-    for s in ('$10,875', '$18,525', '$2,617.50', '$400', '$71.63', '$2,689.13', '9.0%'):
+    # 7,500 mi x 72.5c (5,437.50) + 7,500 mi x 76c (5,700) = 11,137.50
+    # $30,000 - 11,137.50 - 600 = 18,262.50 profit
+    # SE tax 18,262.50 x 92.35% = 16,865.42 x 15.3% = 2,580.41; AGI 16,972.30;
+    # 872.30 before QBI; QBI = $400 minimum; 472.30 x 10% = 47.23
+    # Total 2,627.64 = 8.8% of 30,000
+    for s in ('$5,437.50', '$5,700', '$11,137.50', '$18,262.50', '$2,580.41', '$400',
+              '$47.23', '$2,627.64', '8.8%'):
         assert s in html, s
     assert 'https://statestaxcalc.com/doordash-tax-calculator' in html
     assert 'irs.gov/newsroom/irs-sets-2026-business-standard-mileage-rate' in html
+    assert 'irs.gov/tax-professionals/standard-mileage-rates' in html
+    assert 'name="miles_h1"' in html and 'name="miles_h2"' in html
 
 
 def test_doordash_custom_inputs_and_bad_input():
     html = client.get('/doordash-tax-calculator?filing=married&earnings=80000'
-                      '&miles=20000&expenses=1000').get_data(as_text=True)
-    # profit 80,000 - 14,500 - 1,000 = 64,500
+                      '&miles_h1=20000&miles_h2=0&expenses=1000').get_data(as_text=True)
+    # profit 80,000 - 20,000 x 72.5c (14,500) - 1,000 = 64,500
     assert '$64,500' in html and 'Your estimate' in html
+    html = client.get('/doordash-tax-calculator?earnings=80000'
+                      '&miles_h1=0&miles_h2=20000&expenses=1000').get_data(as_text=True)
+    # profit 80,000 - 20,000 x 76c (15,200) - 1,000 = 63,800
+    assert '$15,200' in html and '$63,800' in html
     r = client.get('/doordash-tax-calculator?filing=xx&earnings=abc&miles=-5')
     assert r.status_code == 200
 
@@ -224,12 +234,13 @@ def test_doordash_linked_and_in_sitemap():
 
 def test_uber_worked_example_in_raw_html():
     html = client.get('/uber-tax-calculator').get_data(as_text=True)
-    # $45,000 gross - 11,000 fees - 20,000 mi x 72.5c (14,500) - 900 = 18,600
-    # SE tax 18,600 x 92.35% = 17,177.10 x 15.3% = 2,628.10; AGI 17,285.95;
-    # 1,185.95 before QBI; 20% cap = 237.19 -> $400 minimum; 785.95 x 10% = 78.60
-    # Total 2,706.70; set aside 2,706.70 / 34,000 deposits = 8.0%
-    for s in ('$11,000', '$14,500', '$18,600', '$2,628.10', '$400', '$78.60',
-              '$2,706.70', '$676.67', '8.0%', '1099-K'):
+    # Miles: 10,000 x 72.5c (7,250) + 10,000 x 76c (7,600) = 14,850
+    # $45,000 gross - 11,000 fees - 14,850 - 900 = 18,250
+    # SE tax 18,250 x 92.35% = 16,853.88 x 15.3% = 2,578.64; AGI 16,960.68;
+    # 860.68 before QBI; $400 minimum; 460.68 x 10% = 46.07
+    # Total 2,624.71 (656.18 a quarter); set aside 2,624.71 / 34,000 deposits = 7.7%
+    for s in ('$11,000', '$7,250', '$7,600', '$14,850', '$18,250', '$2,578.64', '$400',
+              '$46.07', '$2,624.71', '$656.18', '7.7%', '1099-K'):
         assert s in html, s
     assert 'https://statestaxcalc.com/uber-tax-calculator' in html
     assert 'uber.com/drive/tax-information/tax-documents' in html
@@ -238,7 +249,7 @@ def test_uber_worked_example_in_raw_html():
 
 def test_uber_custom_inputs_and_bad_input():
     html = client.get('/uber-tax-calculator?filing=married&earnings=60000&fees=15000'
-                      '&miles=10000&expenses=500').get_data(as_text=True)
+                      '&miles_h1=10000&miles_h2=0&expenses=500').get_data(as_text=True)
     # 60,000 - 15,000 - 7,250 - 500 = 37,250
     assert '$37,250' in html and 'Your estimate' in html
     r = client.get('/uber-tax-calculator?filing=xx&earnings=abc&fees=-1')
@@ -404,8 +415,8 @@ def test_1099_worked_example_in_raw_html():
 
 def test_1099_custom_and_bad_input():
     html = client.get('/1099-tax-calculator?filing=married&earnings=100000&expenses=0'
-                      '&miles=1000').get_data(as_text=True)
-    assert '$725' in html  # 1,000 miles x 72.5 cents
+                      '&miles_h1=1000&miles_h2=1000').get_data(as_text=True)
+    assert '$725' in html and '$760' in html and '$1,485' in html  # 72.5c + 76c
     assert client.get('/1099-tax-calculator?earnings=abc&filing=zz').status_code == 200
 
 
@@ -436,3 +447,103 @@ def test_se_tax_linked_and_in_sitemap():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
     assert 'https://statestaxcalc.com/self-employment-tax-calculator' in xml
     assert 'href="/self-employment-tax-calculator"' in client.get('/1099-tax-calculator').get_data(as_text=True)
+
+
+def test_mileage_rates_2026_sourced():
+    m = json.load(open('data/rules_2026.json'))['standard_mileage_rate']
+    assert m['business_jan_jun'] == 0.725 and m['business_jul_dec'] == 0.76
+    assert m['source'] == 'https://www.irs.gov/tax-professionals/standard-mileage-rates'
+    assert '76 cents/mile' in m['quotes'][0]['text']
+    assert '72.5 cents' in m['quotes'][1]['text']
+
+
+def test_old_single_miles_link_splits_half_and_half():
+    # Old links send one yearly total: 10,000 -> 5,000 x 72.5c (3,625) + 5,000 x 76c (3,800)
+    html = client.get('/uber-tax-calculator?earnings=60000&fees=15000'
+                      '&miles=10000&expenses=500').get_data(as_text=True)
+    assert '$3,625' in html and '$3,800' in html and '$7,425' in html
+    assert 'split half before and half after July 1' in html
+    # 60,000 - 15,000 - 7,425 - 500 = 37,075
+    assert '$37,075' in html
+
+
+def test_car_loan_worked_example_in_raw_html():
+    html = client.get('/car-loan-interest-deduction-calculator').get_data(as_text=True)
+    for s in ('$2,200', '$484.00', '$8,500 over', 'rounded up = 9', '$1,800',
+              '$15,040.00', '$14,556.00', '$149,000', '$249,000'):
+        assert s in html, s
+    assert 'irs.gov/irb/2026-39_irb' in html and 'irs-pdf/p6126.pdf' in html
+    assert 'rel="canonical" href="https://statestaxcalc.com/car-loan-interest-deduction-calculator"' in html
+    assert html.count('<h1') == 1
+
+
+def test_car_loan_custom_and_bad_input():
+    html = client.get('/car-loan-interest-deduction-calculator?filing=married&wages=150000'
+                      '&interest=12000').get_data(as_text=True)
+    assert 'Your estimate' in html and 'no reduction' in html and '$10,000' in html
+    assert client.get('/car-loan-interest-deduction-calculator?wages=abc&filing=zz').status_code == 200
+
+
+def test_car_loan_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/car-loan-interest-deduction-calculator' in xml
+    assert 'href="/car-loan-interest-deduction-calculator"' in client.get('/').get_data(as_text=True)
+    assert 'href="/car-loan-interest-deduction-calculator"' in client.get('/no-tax-on-tips-calculator').get_data(as_text=True)
+
+
+def test_overtime_pay_worked_example_in_raw_html():
+    # $25/h, 40 + 10 h x 52: week $1,375.00, year $71,500; qualified 125 x 52 = 6,500.
+    # Taxable 71,500 - 16,100 = 55,400 -> 6,900; minus 6,500 -> 48,900 -> 5,620; saves 1,280.
+    html = client.get('/overtime-calculator').get_data(as_text=True)
+    for s in ('$1,375.00', '$71,500', '$37.50', '$125.00', '$6,500.00', '$1,280.00',
+              'taxed at 12%', 'flat 22%'):
+        assert s in html, s
+    assert 'dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay' in html
+    assert 'irs.gov/publications/p15' in html
+    assert 'href="/no-tax-on-overtime-calculator?filing=single&amp;wages=71500&amp;rate=25&amp;hours=10&amp;weeks=52"' in html
+    assert html.count('<h1') == 1
+
+
+def test_overtime_pay_custom_and_bad_input():
+    html = client.get('/overtime-calculator?rate=20&regular=40&overtime=5&double=4'
+                      '&weeks=50&filing=married').get_data(as_text=True)
+    assert 'Your estimate' in html and '$1,110.00' in html and '$55,500' in html
+    assert client.get('/overtime-calculator?rate=abc&filing=zz').status_code == 200
+
+
+def test_overtime_pay_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/overtime-calculator' in xml
+    assert 'href="/overtime-calculator"' in client.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
+
+
+def test_withdrawal_worked_example_in_raw_html():
+    # Single, $60,000 wages: taxable 43,900 -> 1,240 + 31,500 x 12% = 5,020.
+    # + $20,000: taxable 63,900 -> 5,800 + 13,500 x 22% = 8,770. Extra 3,750.
+    # 10% = 2,000. Total 5,750 (28.8%); keep 14,250; withheld 20% = 4,000; owed 1,750.
+    html = client.get('/401k-withdrawal-tax-calculator').get_data(as_text=True)
+    for s in ('$5,020.00', '$8,770.00', '$3,750.00', '$2,000.00', '$5,750.00',
+              '$14,250.00', '28.8%', '$4,000.00', '$1,750.00', 'Still owed when you file'):
+        assert s in html, s
+    assert 'irs.gov/taxtopics/tc558' in html and 'irs.gov/taxtopics/tc413' in html
+    assert html.count('<h1') == 1
+
+
+def test_withdrawal_age55_exception_and_ira():
+    q = '/401k-withdrawal-tax-calculator?filing=single&wages=60000&amount=20000&age=56'
+    html = client.get(q + '&account=plan&separated=1').get_data(as_text=True)
+    assert 'left this employer in or after the year you turned 55' in html
+    assert '$3,750.00' in html and '$0.00' in html
+    html = client.get(q + '&account=ira&separated=1').get_data(as_text=True)
+    # IRA: 10% still applies; withholding 10% = 2,000; total 5,750 -> owed 3,750
+    assert '$5,750.00' in html and '$2,000.00' in html
+    assert client.get('/401k-withdrawal-tax-calculator?amount=x&age=y&filing=z').status_code == 200
+
+
+def test_withdrawal_senior_deduction_interaction():
+    # Age 67, single, no wages, $100,000 IRA withdrawal: senior deduction 6,000
+    # cut by 6% x (100,000 - 75,000) = 1,500 -> 4,500 (lost 1,500 vs. no withdrawal).
+    html = client.get('/401k-withdrawal-tax-calculator?filing=single&wages=0&amount=100000'
+                      '&age=67&account=ira').get_data(as_text=True)
+    assert 'senior deduction by $1,500.00' in html
+    assert 'https://statestaxcalc.com/401k-withdrawal-tax-calculator' in client.get('/sitemap.xml').get_data(as_text=True)
