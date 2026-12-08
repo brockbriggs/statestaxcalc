@@ -318,3 +318,27 @@ def test_schedule_se_w2_above_wage_base_and_minimum():
     assert c['line9'] == 0.0 and c['line10'] == 0.0
     assert c['line12'] == round(50000 * 0.9235 * 0.029, 2)
     assert taxcalc.schedule_se(430)['line12'] == 0.0 and not taxcalc.schedule_se(430)['owes']
+
+
+def test_car_loan_interest_cap_and_round_up_phaseout():
+    # 26 CFR 1.163-16(h)(3)(ii)(B) Example 2: $24,200 over -> 25 x $200 = $5,000 off
+    assert taxcalc.car_loan_interest_deduction(7000, 124200, 'single') == 2000
+    # Cap $10,000 per return, no phase-out under the threshold
+    assert taxcalc.car_loan_interest_deduction(12000, 90000, 'married') == 10000
+    # Joint threshold $200,000: $1 over a full $10,000 -> 11 x $200 = $2,200 off
+    assert taxcalc.car_loan_interest_deduction(10000, 210001, 'married') == 7800
+    # Single: $149,000 MAGI leaves $200; anything over is $0
+    assert taxcalc.car_loan_interest_deduction(10000, 149000, 'single') == 200
+    assert taxcalc.car_loan_interest_deduction(10000, 149001, 'single') == 0
+    # Head of household uses the $100,000 threshold; $1,000 over exactly -> 1 x $200
+    assert taxcalc.car_loan_interest_deduction(5000, 101000, 'hoh') == 4800
+
+
+def test_car_loan_interest_in_calculate():
+    # Single $108,500 wages: AGI 108,500, $8,500 over -> 9 x 200 = 1,800 off $4,000 = $2,200.
+    # Taxable 92,400 -> 1,240 + 4,560 + 42,000 x 22% = 15,040; with it 90,200 -> 14,556.
+    r = taxcalc.calculate(108500, 'single', car_loan_interest=4000)
+    assert r['car_loan_deduction'] == 2200
+    assert r['taxable_income'] == 90200
+    assert r['federal_income_tax'] == 14556
+    assert r['new_law_savings'] == 484

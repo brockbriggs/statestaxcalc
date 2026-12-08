@@ -465,3 +465,27 @@ def test_old_single_miles_link_splits_half_and_half():
     assert 'split half before and half after July 1' in html
     # 60,000 - 15,000 - 7,425 - 500 = 37,075
     assert '$37,075' in html
+
+
+def test_car_loan_worked_example_in_raw_html():
+    html = client.get('/car-loan-interest-deduction-calculator').get_data(as_text=True)
+    for s in ('$2,200', '$484.00', '$8,500 over', 'rounded up = 9', '$1,800',
+              '$15,040.00', '$14,556.00', '$149,000', '$249,000'):
+        assert s in html, s
+    assert 'irs.gov/irb/2026-39_irb' in html and 'irs-pdf/p6126.pdf' in html
+    assert 'rel="canonical" href="https://statestaxcalc.com/car-loan-interest-deduction-calculator"' in html
+    assert html.count('<h1') == 1
+
+
+def test_car_loan_custom_and_bad_input():
+    html = client.get('/car-loan-interest-deduction-calculator?filing=married&wages=150000'
+                      '&interest=12000').get_data(as_text=True)
+    assert 'Your estimate' in html and 'no reduction' in html and '$10,000' in html
+    assert client.get('/car-loan-interest-deduction-calculator?wages=abc&filing=zz').status_code == 200
+
+
+def test_car_loan_linked_and_in_sitemap():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://statestaxcalc.com/car-loan-interest-deduction-calculator' in xml
+    assert 'href="/car-loan-interest-deduction-calculator"' in client.get('/').get_data(as_text=True)
+    assert 'href="/car-loan-interest-deduction-calculator"' in client.get('/no-tax-on-tips-calculator').get_data(as_text=True)

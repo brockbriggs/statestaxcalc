@@ -197,6 +197,18 @@ def _phaseout_per_1000(amount, magi, start, per_1000):
     return max(0.0, amount - math.floor(excess / 1000) * per_1000)
 
 
+def car_loan_interest_deduction(interest, magi, filing):
+    """26 U.S.C. 163(h)(4); 26 CFR 1.163-16(h). Up to $10,000 per return,
+    cut $200 for each $1,000 OR PORTION of MAGI over the threshold (rounded
+    UP, unlike the tips/overtime deductions)."""
+    c = RULES['car_loan_interest']
+    amount = min(max(0.0, float(interest or 0)), c['cap'])
+    excess = magi - c['phaseout_start'].get(filing, c['phaseout_start']['single'])
+    if excess <= 0:
+        return amount
+    return max(0.0, amount - math.ceil(excess / 1000) * c['phaseout_per_1000'])
+
+
 def payroll_tax(income, filing, is_1099):
     """FICA for W-2 wages or SE tax for 1099 net profit."""
     fica = RULES['fica']
@@ -269,13 +281,14 @@ def qbi_deduction(qbi, taxable_before, filing, w2_wages=0.0):
 
 def calculate(income, filing='single', is_1099=False, state=None,
               overtime_premium=0.0, tips=0.0, seniors=0,
-              other_income=0.0, ss_benefits=0.0):
+              other_income=0.0, ss_benefits=0.0, car_loan_interest=0.0):
     """Return a full breakdown. income = gross W-2 wages or 1099 net profit,
     including any overtime and tips. overtime_premium = only the 'half' of
     time-and-a-half. seniors = number of filers age 65+ (0-2).
     other_income = fully taxable income with no payroll tax (pensions, IRA
     withdrawals, taxable interest). ss_benefits = Social Security benefits
-    received (taxed under 26 U.S.C. 86)."""
+    received (taxed under 26 U.S.C. 86). car_loan_interest = interest paid on
+    a qualifying new-vehicle loan (26 U.S.C. 163(h)(4))."""
     if filing not in FILING_STATUSES:
         filing = 'single'
     income = max(0.0, float(income or 0))
@@ -308,10 +321,12 @@ def calculate(income, filing='single', is_1099=False, state=None,
                      - max(0.0, magi - s['phaseout_start'][filing]) * s['phaseout_rate'])
     senior_ded = per_person * seniors
 
+    car_ded = car_loan_interest_deduction(car_loan_interest, magi, filing)
+
     # QBI deduction (199A) for 1099 net profit, reduced by the deductible
     # half of self-employment tax (Form 8995 instructions).
     qbi = (income - pay['se_deduction']) if is_1099 else 0.0
-    before_qbi = max(0.0, agi - std - addl_std - tips_ded - ot_ded - senior_ded)
+    before_qbi = max(0.0, agi - std - addl_std - tips_ded - ot_ded - senior_ded - car_ded)
     qbi_ded = qbi_deduction(qbi, before_qbi, filing)
     taxable = max(0.0, before_qbi - qbi_ded)
     income_tax = bracket_tax(taxable, RULES['federal_brackets'][filing])
@@ -343,6 +358,7 @@ def calculate(income, filing='single', is_1099=False, state=None,
         'tips_deduction': _r(tips_ded),
         'overtime_deduction': _r(ot_ded),
         'senior_deduction': _r(senior_ded),
+        'car_loan_deduction': _r(car_ded),
         'qbi': _r(qbi),
         'qbi_deduction': _r(qbi_ded),
         'taxable_income': _r(taxable),

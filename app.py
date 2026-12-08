@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, jsonify, abort
 import json
+import math
 from config import SECRET_KEY
 import markdown
 from data.blog_posts import blogs
@@ -36,6 +37,8 @@ CALCULATORS = [
      'blurb': 'Schedule SE line by line, with a W-2 job too.'},
     {'url': '/capital-gains-tax-calculator', 'name': 'Capital Gains Tax Calculator',
      'blurb': 'Tax on selling stock, crypto or property at 0%, 15% or 20%.'},
+    {'url': '/car-loan-interest-deduction-calculator', 'name': 'Car Loan Interest Deduction Calculator',
+     'blurb': 'New deduction for interest on a new U.S.-built car, up to $10,000.'},
 ]
 
 
@@ -209,6 +212,39 @@ def tips_calculator():
     }
     return render_template('tips_calculator.html', r=r, inp=inp, s=steps,
                            rules=rules, is_example=is_example)
+
+
+# Fictional buyer: single, $108,500 of W-2 pay, $4,000 of interest in 2026 on
+# a loan for a new U.S.-assembled SUV bought in 2025.
+CAR_LOAN_EXAMPLE = {'filing': 'single', 'wages': 108500.0, 'interest': 4000.0}
+
+
+@app.route('/car-loan-interest-deduction-calculator')
+def car_loan_calculator():
+    a = request.args
+    is_example = 'wages' not in a and 'interest' not in a
+    inp = dict(CAR_LOAN_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'wages': _num(a, 'wages', 0.0), 'interest': _num(a, 'interest', 0.0)}
+    r = taxcalc.calculate(inp['wages'], inp['filing'], car_loan_interest=inp['interest'])
+    rules = taxcalc.RULES
+    c = rules['car_loan_interest']
+    f = inp['filing']
+    capped = min(inp['interest'], c['cap'])
+    excess = max(0.0, r['agi'] - c['phaseout_start'][f])
+    steps = {
+        'capped': capped,
+        'phaseout_start': c['phaseout_start'][f],
+        'excess': excess,
+        'units': math.ceil(excess / 1000) if excess > 0 else 0,
+        'reduction': capped - r['car_loan_deduction'],
+        'taxable_without': max(0.0, r['agi'] - r['standard_deduction']),
+        'tax_without': round(r['federal_income_tax'] + r['new_law_savings'], 2),
+    }
+    return render_template('car_loan_calculator.html', r=r, inp=inp, s=steps,
+                           rules=rules, c=c, is_example=is_example)
 
 
 # Fictional retiree, age 67: $24,000 Social Security, $30,000 pension + IRA.

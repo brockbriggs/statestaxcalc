@@ -37,6 +37,32 @@
     "minimum_net_earnings_note": "26 U.S.C. 1402(b)(2): self-employment income excludes net earnings from self-employment if such net earnings for the taxable year are less than $400. Net earnings = 92.35% of Schedule C profit.",
     "deductible_share_note": "Half of SE tax (excluding Additional Medicare Tax) is an above-the-line deduction under 164(f)."
   },
+  "car_loan_interest": {
+    "source": "https://www.irs.gov/irb/2026-39_irb",
+    "source_name": "T.D. 10054, 26 CFR 1.163-16 (IRB 2026-39); 26 U.S.C. 163(h)(4)",
+    "statute": "https://www.law.cornell.edu/uscode/text/26/163",
+    "flyer": "https://www.irs.gov/pub/irs-pdf/p6126.pdf",
+    "form_page": "https://www.irs.gov/newsroom/schedule-1-a-additional-deductions-what-to-know-about-the-new-form",
+    "verified": "2026-12-08",
+    "years": [2025, 2028],
+    "cap": 10000,
+    "phaseout_start": {"single": 100000, "married": 200000, "hoh": 100000},
+    "phaseout_per_1000": 200,
+    "rounding": "Excess MAGI divided by $1,000, rounded UP to a whole number ('or portion thereof'); T.D. 10054 1.163-16(h)(3)(ii)(B) Example 2. Opposite of the tips/overtime rounding.",
+    "quotes": [
+      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(h)(1)", "text": "may not exceed $10,000 per Federal tax return regardless of filing status."},
+      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(h)(2)", "text": "reduced (but not below zero) by $200 for each $1,000 (or portion thereof) ... exceeds $100,000 or, in the case of a joint Federal income tax return, by which the modified adjusted gross income exceeds $200,000."},
+      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(h)(3)(ii)(B) Example 2", "text": "$200 x 25 ($24,200 / $1,000 = 24.2 (which is then rounded up to 25))"},
+      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(a)(1)", "text": "a taxable year beginning after December 31, 2024, and before January 1, 2029."},
+      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(a)(2)(ii)", "text": "Under section 63(b)(7) of the Code, the deduction for QPVLI allowable under section 163(h)(4) may be taken by a taxpayer without regard to whether the taxpayer itemizes deductions or takes the standard deduction."},
+      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(c)(5)", "text": "unless the taxpayer reports the VIN of the purchased APV on the Federal tax return for the taxable year"},
+      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(d)(4)", "text": "The amount of the new loan that is an SPVL is limited to the outstanding balance of the refinanced loan as of the date of the refinancing."},
+      {"url": "https://www.irs.gov/pub/irs-pdf/p6126.pdf", "where": "IRS Publication 6126 (Rev. 10-2026)", "text": "A qualified vehicle includes a car, minivan, van, SUV, pick-up truck or motorcycle, with a gross vehicle weight rating of less than 14,000 pounds and has undergone final assembly in the United States."},
+      {"url": "https://www.irs.gov/pub/irs-pdf/p6126.pdf", "where": "IRS Publication 6126 (Rev. 10-2026)", "text": "the interest must be paid on a loan for a vehicle that is new, for personal use and purchased after December 31, 2024."},
+      {"url": "https://www.irs.gov/newsroom/schedule-1-a-additional-deductions-what-to-know-about-the-new-form", "where": "IRS FS-2026-04", "text": "The loan is secured by a first lien on the purchased vehicle."}
+    ],
+    "magi_note": "MAGI = AGI plus excluded foreign/territory income (sections 911, 931, 933). The calculator assumes none, so MAGI = AGI. Effective date of T.D. 10054: November 9, 2026; published 91 FR 57214 (Sept. 8, 2026)."
+  },
   "no_tax_on_tips": {
     "source": "https://www.law.cornell.edu/uscode/text/26/224",
     "source_name": "26 U.S.C. 224; IRS Schedule 1-A Part II",
@@ -256,7 +282,7 @@
     "Credits (child tax credit, EITC, etc.)",
     "QBI deduction: self-employed health insurance, retirement contributions, qualified property (2.5% UBIA), specified service businesses above the threshold (the 50% W-2 wage limit IS modeled for the S corp calculator)",
     "Married filing separately",
-    "Car loan interest deduction",
+    "Car loan interest deduction: MAGI add-backs for excluded foreign income (911/931/933), refinanced loans, mixed personal/business use (the deduction itself IS modeled)",
     "State standard deductions, exemptions and credits (state tax is applied to federal AGI)",
     "Capital gains calculator: capital losses and carryovers, qualified dividends entered separately, 28% collectibles gain, 25% unrecaptured section 1250 gain, home sale exclusion math (explained only), state tax on gains"
   ],
