@@ -989,6 +989,12 @@ PAYCHECK_EXAMPLES = {
                        'salary': 52000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
                        'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                        'allowances': 1, 'extra_allowances': 0},
+    # allowances = dependents claimed on Form G-4; both_working = married
+    # couple who both have income (GA Table E column 3).
+    'georgia': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                'salary': 48000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                'k401': 100.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                'allowances': 0, 'extra_allowances': 0, 'both_working': False},
 }
 
 
@@ -1003,7 +1009,8 @@ def paycheck_for(slug, inp):
     state_wh = None
     if slug in taxcalc.RULES.get('state_withholding', {}):
         state_wh = {'slug': slug, 'allowances': inp.get('allowances', 0),
-                    'extra_allowances': inp.get('extra_allowances', 0)}
+                    'extra_allowances': inp.get('extra_allowances', 0),
+                    'both_working': inp.get('both_working', False)}
     return taxcalc.paycheck(inp['frequency'], inp['filing'],
                             salary=inp['salary'] if inp['pay_type'] == 'salary' else None,
                             hourly_rate=inp['rate'], hours=inp['hours'],
@@ -1054,7 +1061,8 @@ def paycheck_calculator(slug):
                'step4c': _num(a, 'step4c', 0.0, hi=1_000_000.0),
                'wacares_exempt': a.get('wacares_exempt') == '1',
                'allowances': int(_num(a, 'allowances', 0.0, hi=99.0)),
-               'extra_allowances': int(_num(a, 'extra_allowances', 0.0, hi=99.0))}
+               'extra_allowances': int(_num(a, 'extra_allowances', 0.0, hi=99.0)),
+               'both_working': a.get('both_working') == '1'}
     p = paycheck_for(slug, inp)
     others = [s for s in STATES if paycheck_page_ok(s) and s['slug'] != slug]
     return render_template('paycheck_calculator.html', state=state, p=p, inp=inp,

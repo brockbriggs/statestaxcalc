@@ -1823,6 +1823,73 @@
         }
       ],
       "table_note": "NC-30's percentage-method worksheets list the per-period standard deduction for 'Single, Married, or Surviving Spouse' (weekly $245.19, biweekly $490.38, semimonthly $531.25, monthly $1,062.50) and for Head of Household (weekly $367.79, biweekly $735.58, semimonthly $796.88, monthly $1,593.75); each allowance is $48.08 weekly, $96.15 biweekly, $104.17 semimonthly, $208.33 monthly ($2,500 a year). Withholding uses 4.09% (3.99% + 0.1%), so it runs a little above the 3.99% tax on purpose. NC-30 says wages have 'the same meaning as in section 3401 of the Internal Revenue Code', so pre-tax 401(k) and section 125 health are left out, as for federal withholding."
+    },
+    "georgia": {
+      "method": "ga_percentage",
+      "name": "Georgia income tax withholding (2026 Employer's Tax Guide, percentage method)",
+      "source": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+      "source_name": "Georgia Department of Revenue, 2026 Employer's Tax Guide (revised September 2026), Table E, page 51",
+      "page": "https://dor.georgia.gov/employers-tax-guide",
+      "verified": "2026-12-09",
+      "rate": 0.0499,
+      "rate_before_may_11": 0.0519,
+      "standard_deduction": {
+        "mfj_one_working": {
+          "weekly": 576.92,
+          "biweekly": 1153.85,
+          "semimonthly": 1250.0,
+          "monthly": 2500.0
+        },
+        "single_hoh": {
+          "weekly": 288.46,
+          "biweekly": 576.92,
+          "semimonthly": 625.0,
+          "monthly": 1250.0
+        },
+        "mfs_or_both_working": {
+          "weekly": 288.46,
+          "biweekly": 576.92,
+          "semimonthly": 625.0,
+          "monthly": 1250.0
+        }
+      },
+      "dependent": {
+        "weekly": 96.15,
+        "biweekly": 192.31,
+        "semimonthly": 208.33,
+        "monthly": 416.67
+      },
+      "quotes": [
+        {
+          "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+          "text": "The income tax rate has been reduced from a flat rate of 5.19% to a flat rate of 4.99%."
+        },
+        {
+          "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+          "text": "can begin withholding at the new rate of 4.99%, starting May 11, 2026"
+        },
+        {
+          "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+          "text": "Subtract from the taxable wages the applicable standard deduction as indicated in column (1) - (3) of Table E."
+        },
+        {
+          "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+          "text": "If employees claim dependents, subtract from the amount arrived at in (1) the appropriate dependent amount as set out in column (4) of Table E."
+        },
+        {
+          "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+          "text": "Multiply the amount arrived in (2) by 4.99%"
+        },
+        {
+          "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+          "text": "Married couples, both having income, should use the standard deduction allowed in column (3) of Table E."
+        },
+        {
+          "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+          "text": "Contributions must be deducted from gross wages prior to the calculation of taxable income."
+        }
+      ],
+      "table_note": "Table E (page 51) gives the per-period standard deduction: married filing jointly with one spouse working weekly $576.92, biweekly $1,153.85, semimonthly $1,250.00, monthly $2,500.00 ($30,000 a year); single, head of household, married filing separately, and married couples who both work: weekly $288.46, biweekly $576.92, semimonthly $625.00, monthly $1,250.00 ($15,000 a year). Each dependent is weekly $96.15, biweekly $192.31, semimonthly $208.33, monthly $416.67 ($5,000 a year). The guide's own example: married, semimonthly $2,000.00, one dependent: $2,000 − $1,250 − $208.33 = $541.67 × 4.99% = $27.03. The 4.99% rate applies from May 11, 2026; checks paid earlier in 2026 were withheld at 5.19%. Page 28 says 401(k), profit-sharing and deferred-compensation contributions come out of wages first ('Georgia follows the federal guidelines governing such plans')."
     }
   },
   "gambling": {

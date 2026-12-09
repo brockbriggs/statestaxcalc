@@ -805,12 +805,14 @@ def _per_allowance_row(rows, n):
 
 
 def state_withholding(slug, wages, frequency='biweekly', filing='single',
-                      allowances=0, extra_allowances=0):
+                      allowances=0, extra_allowances=0, both_working=False):
     """State income tax withheld from one paycheck (rules_2026.json
     state_withholding). wages = this check's wages after pre-tax 401(k) and
     section 125 health. Returns None for states without a withholding rule.
     California: EDD 2026 Method B. Illinois: IL-700-T 2026 formula.
-    North Carolina: NC-30 2026 percentage method."""
+    North Carolina: NC-30 2026 percentage method. Georgia: 2026 Employer's
+    Tax Guide percentage method (allowances = dependents; both_working picks
+    Table E column 3 for married filing jointly)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -830,6 +832,20 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'allowance_total': _r(allow), 'net': _r(net), 'rate': rule['rate'],
                 'exact': _r(net * rule['rate']),
                 'withholding': float(math.floor(net * rule['rate'] + 0.5))}
+    if rule['method'] == 'ga_percentage':
+        # GA 2026 Employer's Tax Guide p.51: wages - Table E standard deduction
+        # - dependents x Table E column 4, x 4.99% (guide example rounds to cents).
+        if filing == 'married':
+            col = 'mfs_or_both_working' if both_working else 'mfj_one_working'
+        else:
+            col = 'single_hoh'
+        std = rule['standard_deduction'][col][frequency]
+        dep = allowances * rule['dependent'][frequency]
+        net = max(0.0, wages - std - dep)
+        return {'method': 'ga_percentage', 'wages': _r(wages), 'periods': periods,
+                'column': col, 'standard_deduction': std, 'dependent_each': rule['dependent'][frequency],
+                'dependent_total': _r(dep), 'net': _r(net), 'rate': rule['rate'],
+                'withholding': _r(net * rule['rate'])}
     if rule['method'] == 'il_formula':
         allowance_total = allowances * rule['line1_allowance'] + extra_allowances * rule['line2_allowance']
         per_period = allowance_total / periods
@@ -909,7 +925,8 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
     swh = None
     if state_wh:
         swh = state_withholding(state_wh['slug'], income_tax_wages, frequency, filing,
-                                state_wh.get('allowances', 0), state_wh.get('extra_allowances', 0))
+                                state_wh.get('allowances', 0), state_wh.get('extra_allowances', 0),
+                                state_wh.get('both_working', False))
     state_income_tax = swh['withholding'] if swh else 0.0
     net = _r(gross - wh['withholding'] - ss - med - k401 - health - state_total - state_income_tax)
     thr = pd['additional_medicare_withholding_threshold']

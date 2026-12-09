@@ -131,3 +131,50 @@ def test_north_carolina_paycheck_page():
     assert 'Form NC-4' in html and 'extra_allowances' not in html
     assert '/paycheck-calculator/north-carolina' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/north-carolina<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+GA = taxcalc.RULES['state_withholding']['georgia']
+
+
+def test_ga_percentage_method_matches_guide_example():
+    # GA 2026 Employer's Tax Guide p.51 Example #1: married, semimonthly $2,000, 1 dependent:
+    # 2,000 - 1,250 - 208.33 = 541.67 x 4.99% = 27.03
+    r = taxcalc.state_withholding('georgia', 2000, 'semimonthly', 'married', 1)
+    assert r['net'] == 541.67 and r['withholding'] == 27.03
+    # Married, both working: Table E column 3 ($625 semimonthly): 2,000 - 625 - 208.33 = 1,166.67 x .0499 = 58.22
+    assert taxcalc.state_withholding('georgia', 2000, 'semimonthly', 'married', 1, both_working=True)['withholding'] == 58.22
+    # Single and HOH share column 2. Biweekly $1,746.15: 1,746.15 - 576.92 = 1,169.23 x .0499 = 58.34
+    assert taxcalc.state_withholding('georgia', 1746.15, 'biweekly', 'single', 0)['withholding'] == 58.34
+    assert taxcalc.state_withholding('georgia', 1746.15, 'biweekly', 'hoh', 0)['withholding'] == 58.34
+    # Below the standard deduction: nothing withheld.
+    assert taxcalc.state_withholding('georgia', 250, 'weekly', 'single', 0)['withholding'] == 0.0
+
+
+def test_ga_period_amounts_match_annual_figures():
+    periods = taxcalc.RULES['withholding_pub15t']['pay_periods']
+    for freq, n in periods.items():
+        assert abs(GA['standard_deduction']['mfj_one_working'][freq] * n - 30000) < 1
+        assert abs(GA['standard_deduction']['single_hoh'][freq] * n - 15000) < 1
+        assert abs(GA['standard_deduction']['mfs_or_both_working'][freq] * n - 15000) < 1
+        assert abs(GA['dependent'][freq] * n - 5000) < 1
+    import json
+    ga_state = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'georgia')
+    assert GA['rate'] == ga_state['brackets']['single'][0][2] == 0.0499  # same 4.99% as the state page
+
+
+def test_georgia_paycheck_page():
+    html = client.get('/paycheck-calculator/georgia').get_data(as_text=True)
+    # 1,846.15 - 125.69 federal - 114.46 SS - 26.77 Medicare - 58.34 GA - 100.00 401(k) = 1,420.89
+    assert '$58.34' in html and '$1,420.89' in html and '$1,169.23' in html
+    assert 'dor.georgia.gov/document/document/2026-employers-tax-guide' in html
+    assert 'Form G-4' in html and 'both_working' in html and 'extra_allowances' not in html
+    married = client.get('/paycheck-calculator/georgia?pay_type=salary&salary=48000&frequency=semimonthly'
+                         '&filing=married&allowances=1&both_working=1').get_data(as_text=True)
+    assert '$58.22' in married and 'both spouses working' in married
+    assert '/paycheck-calculator/georgia' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/georgia<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_nc_example_sentence_reads_cleanly():
+    html = client.get('/paycheck-calculator/north-carolina').get_data(as_text=True)
+    assert 'number of allowance.' not in html and 'Form NC-4 with 1 allowance.' in html
