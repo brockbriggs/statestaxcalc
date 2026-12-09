@@ -216,8 +216,21 @@ def overtime_calculator():
         'taxable_without': max(0.0, r['agi'] - r['standard_deduction']),
         'tax_without': round(r['federal_income_tax'] + r['new_law_savings'], 2),
     }
+    # FAQ example: fixed fictional case from rules_2026.json, computed by the engine.
+    fx = o['faq']['example']
+    fr = taxcalc.calculate(fx['wages'], fx['filing'], overtime_premium=fx['premium'])
+    fq = {
+        'wages': fx['wages'], 'premium': fx['premium'], 'filing': fx['filing'],
+        'start': o['phaseout_start'][fx['filing']],
+        'excess': max(0.0, fr['agi'] - o['phaseout_start'][fx['filing']]),
+        'steps': int(max(0.0, fr['agi'] - o['phaseout_start'][fx['filing']]) // 1000),
+        'deduction': fr['overtime_deduction'], 'savings': fr['new_law_savings'],
+        'taxable_without': max(0.0, fr['agi'] - fr['standard_deduction']),
+        'std': fr['standard_deduction'],
+    }
+    fq['reduction'] = fq['steps'] * o['phaseout_per_1000']
     return render_template('overtime_calculator.html', r=r, inp=inp, s=steps,
-                           rules=rules, is_example=is_example)
+                           rules=rules, is_example=is_example, fq=fq)
 
 
 TIPS_EXAMPLE = {'filing': 'single', 'wages': 38000.0, 'tips': 16000.0}

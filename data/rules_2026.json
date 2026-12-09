@@ -166,6 +166,49 @@
     "rounding": "Excess MAGI divided by $1,000, rounded DOWN to a whole number, times $100 (2026 Schedule 1-A overtime part, lines 25-26; same as tips). 2025 Form 1040 instructions (read 2026-12-05) confirm the cap and thresholds: 'The deduction amount (after applying the $12,500 ($25,000 if married filing jointly) limit) is reduced if your MAGI is greater than ... Married filing jointly—$300,000. Single, Head of household, or Qualifying surviving spouse—$150,000.'",
     "rounding_source": {"url": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf", "name": "IRS 2026 Schedule 1-A (Form 1040), created 6/16/26", "read": "2026-12-06", "quote": "Divide line 24 by $1,000. If the resulting number isn't a whole number, decrease the result to the next lower whole number. ... Multiply line 25 by $100"},
     "instructions_source": "https://irs.gov/instructions/i1040gi",
+    "faq": {
+      "statute_url": "https://uscode.house.gov/us/usc/t26/s225/",
+      "statute_name": "26 U.S.C. 225 (P.L. 119-21, sec. 70202), uscode.house.gov",
+      "irs_url": "https://www.irs.gov/node/157211",
+      "irs_name": "IRS, What to know about the No Tax on Overtime deduction (Mar. 5, 2026; updated Sept. 10, 2026)",
+      "read": "2026-12-09",
+      "quotes": {
+        "start": "Section applicable to taxable years beginning after Dec. 31, 2024",
+        "end": "No deduction shall be allowed under this section for any taxable year beginning after December 31, 2028.",
+        "flsa": "overtime compensation paid to an individual required under section 7 of the Fair Labor Standards Act of 1938",
+        "excess": "that is in excess of the regular rate (as used in such section)",
+        "ssn": "No deduction shall be allowed under this section unless the taxpayer includes on the return of tax",
+        "joint": "this section shall apply only if the taxpayer and the taxpayer's spouse file a joint return for the taxable year.",
+        "cap": "shall not exceed $12,500 ($25,000 in the case of a joint return).",
+        "phaseout": "reduced (but not below zero) by $100 for each $1,000 by which the taxpayer's modified adjusted gross income exceeds",
+        "threshold": "$150,000 ($300,000 in the case of a joint return)",
+        "itemize": "Deduction is available regardless of whether you itemize or take the standard deduction.",
+        "irs_phaseout": "Deduction phases out if your modified adjusted gross income is over $150,000; $300,000, if you file jointly.",
+        "schedule": "use the new Schedule 1-A Instructions",
+        "w2_2025": "For 2025, employers aren't required to report qualified overtime compensation separately on Forms W-2"
+      },
+      "quote_sources": {
+        "start": "statute",
+        "end": "statute",
+        "flsa": "statute",
+        "excess": "statute",
+        "ssn": "statute",
+        "joint": "statute",
+        "cap": "statute",
+        "phaseout": "statute",
+        "threshold": "statute",
+        "itemize": "irs",
+        "irs_phaseout": "irs",
+        "schedule": "irs",
+        "w2_2025": "irs"
+      },
+      "example": {
+        "filing": "single",
+        "wages": 160000,
+        "premium": 8000,
+        "note": "Fictional worker; numbers computed by taxcalc on the page."
+      }
+    },
     "married_must_file_jointly": true
   },
   "senior_deduction": {

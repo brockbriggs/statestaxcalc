@@ -722,3 +722,17 @@ def test_tips_page_cites_final_regulations():
     assert 'T.D. 10044' in html and 'IR-2026-49' in html
     assert 'service charges unless the customer has an option to disregard or modify' in html
     assert 'Form 4137' in html
+
+
+def test_overtime_faq_section():
+    html = client.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
+    for anchor in ('when-does-it-start', 'who-qualifies', 'income-limit', 'how-to-claim', 'example'):
+        assert f'id="{anchor}"' in html
+    assert 'tax years 2025 through 2028' in html
+    assert 'taxable year beginning after December 31, 2028' in html
+    assert '$150,000' in html and '$300,000' in html
+    # $150,000 + $12,500 * 1000 / $100 = $275,000 single; joint $300,000 + $250,000
+    assert 'is gone at $275,000 ($550,000 joint)' in html
+    # Example: $160,000 MAGI, $8,000 premium -> 10 steps x $100 = $1,000 cut -> $7,000; x 24% = $1,680
+    assert '10 full $1,000 steps' in html
+    assert '<strong>$7,000</strong>' in html and '<strong>$1,680</strong>' in html

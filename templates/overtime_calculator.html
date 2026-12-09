@@ -131,6 +131,36 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         <li>MAGI here is your adjusted gross income. The overtime deduction itself does not reduce it.</li>
     </ul>
 
+    {% set q = o.faq %}
+        <h2 class="fw-bold text-white mt-5" id="when-does-it-start">When does no tax on overtime start and end?</h2>
+    <p><strong>It covers tax years {{ o.years[0] }} through {{ o.years[1] }}.</strong> It started with overtime earned in {{ o.years[0] }} (claimed on the return you file in {{ o.years[0] + 1 }}) and ends after {{ o.years[1] }} unless Congress extends it. The law: &ldquo;{{ q.quotes.start }}&rdquo; and &ldquo;{{ q.quotes['end'] }}&rdquo; (<a href="{{ q.statute_url }}" rel="nofollow">26 U.S.C. 225</a>).</p>
+
+    <h2 class="fw-bold text-white mt-5" id="who-qualifies">Who qualifies for no tax on overtime?</h2>
+    <ul>
+        <li><strong>Overtime the federal law requires.</strong> The law covers &ldquo;{{ q.quotes.flsa }}&rdquo;, generally hours over 40 in a workweek. Overtime paid only because of a state law or a union contract does not count unless federal law also requires it.</li>
+        <li><strong>Only the extra half.</strong> Just the part &ldquo;{{ q.quotes.excess }}&rdquo;. At $20 regular pay and $30 overtime pay, $10 an hour counts.</li>
+        <li><strong>A valid Social Security number</strong> on your return (26 U.S.C. 225(d)).</li>
+        <li><strong>Married? File jointly.</strong> &ldquo;{{ q.quotes.joint }}&rdquo;</li>
+        <li><strong>No need to itemize.</strong> IRS: &ldquo;{{ q.quotes.itemize }}&rdquo;</li>
+    </ul>
+
+    <h2 class="fw-bold text-white mt-5" id="income-limit">What is the income limit?</h2>
+    <p><strong>The deduction starts shrinking at {{ usd(o.phaseout_start.single) }} of modified AGI ({{ usd(o.phaseout_start.married) }} married filing jointly)</strong> and is gone at {{ usd(o.phaseout_start.single + o.cap.single * 1000 / o.phaseout_per_1000) }} ({{ usd(o.phaseout_start.married + o.cap.married * 1000 / o.phaseout_per_1000) }} joint) for someone at the full cap. The cap itself &ldquo;{{ q.quotes.cap }}&rdquo; It is &ldquo;{{ q.quotes.phaseout }}&rdquo; {{ q.quotes.threshold }}.</p>
+
+    <h2 class="fw-bold text-white mt-5" id="how-to-claim">How do I claim it?</h2>
+    <p>You claim it on <strong>Schedule 1-A</strong>, attached to your Form 1040. IRS: if your overtime isn't shown separately on a form, &ldquo;{{ q.quotes.schedule }}&rdquo; to figure it. &ldquo;{{ q.quotes.w2_2025 }}&rdquo;; for 2025 the Schedule 1-A instructions explain other ways to figure the amount.</p>
+
+    <h2 class="fw-bold text-white mt-5" id="example">No tax on overtime example</h2>
+    <p>A single worker earns {{ usd(fq.wages) }} in 2026, including {{ usd(fq.premium) }} of overtime premium (the extra half). Their modified AGI is {{ usd(fq.wages) }}.</p>
+    <ol>
+        <li>Overtime premium: {{ usd(fq.premium) }} (under the {{ usd(o.cap.single) }} cap).</li>
+        <li>Income over the {{ usd(fq.start) }} start: {{ usd(fq.excess) }} = {{ fq.steps }} full $1,000 steps.</li>
+        <li>Reduction: {{ fq.steps }} &times; ${{ o.phaseout_per_1000 }} = {{ usd(fq.reduction) }}.</li>
+        <li>Deduction: {{ usd(fq.premium) }} &minus; {{ usd(fq.reduction) }} = <strong>{{ usd(fq.deduction) }}</strong>.</li>
+        <li>Taxable income without it: {{ usd(fq.wages) }} &minus; {{ usd(fq.std) }} standard deduction = {{ usd(fq.taxable_without) }}, all in the 24% bracket, so the deduction saves {{ usd(fq.deduction) }} &times; 24% = <strong>{{ usd(fq.savings) }}</strong> in federal income tax.</li>
+    </ol>
+    <p class="ot-src">Sources: <a href="{{ q.statute_url }}" rel="nofollow">{{ q.statute_name }}</a>; <a href="{{ q.irs_url }}" rel="nofollow">{{ q.irs_name }}</a>. Read {{ q.read }}. Brackets: <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>.</p>
+
     <h2 class="fw-bold text-white mt-5">Overtime tax refund: how much bigger will it be?</h2>
     <p>Your savings equal the deduction times your top tax rate. In the 12% bracket, each $1,000 of qualified overtime saves $120 in federal income tax. In the 22% bracket, it saves $220. Whether this shows up as a bigger refund or smaller paychecks withheld depends on your W-4. The calculator above uses the full 2026 brackets, so it handles a deduction that crosses from one bracket to the next.</p>
 
