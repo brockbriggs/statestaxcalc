@@ -55,3 +55,26 @@ def test_unverified_state_subtitle_says_not_included():
     assert 'Idaho state tax is not included yet.' in html
     assert 'Official 2026 Tax Year Brackets' not in html
     assert 'Take-home pay (Idaho tax not included)' in html
+
+
+def test_home_hero_state_picker_and_new_law_cards():
+    html = client.get('/').get_data(as_text=True)
+    # No zip box, no dead "Compare states" button, no claim we can't back up.
+    assert 'zip code' not in html.lower()
+    assert 'Trusted by thousands' not in html
+    assert 'always up-to-date' not in html
+    # State picker lists every state and posts to the redirect route.
+    assert 'action="/tax-calculator/"' in html
+    assert html.count('<option value="') >= 50
+    # New-law cards carry caps read from rules_2026.json.
+    for url, cap in [('/no-tax-on-overtime-calculator', '$12,500'),
+                     ('/no-tax-on-tips-calculator', '$25,000'),
+                     ('/senior-tax-deduction-calculator', '$6,000')]:
+        assert re.search(r'class="law-card" href="%s">\s*<span class="law-cap">\%s<' % (url, cap), html), url
+
+
+def test_state_picker_redirects():
+    r = client.get('/tax-calculator/?state=ohio')
+    assert r.status_code == 302 and r.headers['Location'].endswith('/tax-calculator/ohio')
+    r = client.get('/tax-calculator/?state=nowhere')
+    assert r.status_code == 302 and r.headers['Location'].endswith('/')

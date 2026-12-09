@@ -6,7 +6,6 @@
 {% block head_extra %}
 <style>
     .hero {
-        min-height: 60vh; /* Reduced from 85vh to bring content up */
         background: linear-gradient(135deg, rgba(10, 19, 33, 0.9) 0%, rgba(30, 41, 55, 0.9) 100%);
         position: relative;
         overflow: hidden;
@@ -14,62 +13,85 @@
     .map-bg {
         position: absolute;
         inset: 0;
-        /* Updated to your local image */
         background: url("{{ url_for('static', filename='us-map.png') }}") center/cover no-repeat;
-        opacity: 0.25;
+        opacity: 0.18;
         z-index: 0;
     }
-    .hero-content {
-        position: relative;
-        z-index: 1;
+    .hero-content { position: relative; z-index: 1; }
+    .home-h1 { font-size: clamp(1.9rem, 6vw, 3.25rem); letter-spacing: -1px; line-height: 1.1; }
+    .law-card {
+        display: flex; align-items: center; gap: .75rem;
+        min-height: 64px; padding: .85rem 1rem;
+        background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18);
+        border-radius: .75rem; color: #fff; text-decoration: none; text-align: left;
     }
-    .search-bar {
-        background: white;
-        border-radius: 9999px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    .law-card:hover, .law-card:focus { background: rgba(34,197,94,0.14); border-color: #22c55e; color: #fff; }
+    .law-card .law-cap { font-weight: 800; font-size: 1.35rem; color: #4ade80; white-space: nowrap; min-width: 5.2rem; }
+    .law-card .law-name { font-weight: 700; font-size: 1.05rem; line-height: 1.25; }
+    .law-card .law-sub { font-size: .9rem; color: #cbd5e1; }
+    .law-card .law-go { margin-left: auto; font-size: 1.4rem; color: #94a3b8; }
+    .state-pick { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); border-radius: .75rem; }
+    .state-pick select { min-height: 52px; font-size: 1.05rem; }
+    .state-pick .btn { min-height: 52px; white-space: nowrap; }
+    @media (min-width: 768px) {
+        .law-card { flex-direction: column; align-items: flex-start; gap: .25rem; }
+        .law-card .law-go { display: none; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<!-- Hero Section - Exact match to screenshot -->
-<section class="hero d-flex align-items-center">
+<section class="hero py-4 py-md-5">
     <div class="map-bg" data-html2canvas-ignore="true"></div>
     <div class="container hero-content">
-        <div class="row justify-content-center text-center">
-            <div class="col-lg-10">
-                <h1 class="display-3 fw-bold mb-4" style="letter-spacing: -2px; line-height: 1.1;">
-                    TAX SEASON,<br>SIMPLIFIED
-                </h1>
-                <p class="lead text-light mb-5 fs-4 col-lg-8 mx-auto">
-                    Smart calculators tailored to all 50 states.<br>
-                    Precise, private, and always up-to-date.
-                </p>
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <h1 class="home-h1 fw-bold mb-2 text-center">2026 Tax Calculators</h1>
+                <p class="text-light text-center mb-4 fs-5">For the new deductions, your paycheck and your state. Every page shows its math, with the IRS or state source next to each number.</p>
 
-                <!-- Search Bar + Button -->
-                <div class="d-flex flex-column flex-md-row gap-3 justify-content-center align-items-center">
-                    <div class="search-bar d-flex align-items-center px-4 py-3 w-100" style="max-width: 420px;">
-                        <svg class="text-muted me-3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-                        <input type="text" class="form-control border-0 shadow-none fs-5" 
-                               placeholder="Enter your zip code to start" style="background: transparent;">
-                    </div>
-                    <a href="/" class="btn btn-success btn-lg px-5 py-3 fs-5 fw-semibold">
-                        COMPARE STATES
+                <h2 class="h6 text-uppercase text-light mb-2" style="letter-spacing:.06em;">New for 2025&ndash;2028</h2>
+                <div class="d-grid gap-2 mb-4" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+                    {% for card in new_law_cards %}
+                    <a class="law-card" href="{{ card.url }}">
+                        <span class="law-cap">{{ card.cap }}</span>
+                        <span><span class="d-block law-name">{{ card.name }}</span><span class="d-block law-sub">{{ card.sub }}</span></span>
+                        <span class="law-go" aria-hidden="true">&rsaquo;</span>
                     </a>
+                    {% endfor %}
                 </div>
 
-                <div class="mt-5 text-muted small">
-                    Trusted by thousands of movers, retirees & high earners in 2026
-                </div>
+                <form class="state-pick p-3" action="/tax-calculator/" method="get" id="statePick">
+                    <label for="statePickSelect" class="form-label fw-bold fs-5 mb-2">Your state: take-home pay after federal and state tax</label>
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <select class="form-select" id="statePickSelect" name="state" required>
+                            <option value="">Choose your state</option>
+                            {% for s in states|sort(attribute='name') %}
+                            <option value="{{ s.slug }}">{{ s.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-success fw-semibold px-4">See my state</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 </section>
+<script>
+(function () {
+    var f = document.getElementById('statePick');
+    if (!f) return;
+    f.addEventListener('submit', function (e) {
+        var v = f.elements.state.value;
+        if (!v) return;
+        e.preventDefault();
+        window.location.href = '/tax-calculator/' + encodeURIComponent(v);
+    });
+})();
+</script>
 
 <!-- Featured States / Quick Links (below the fold, matching clean style) -->
-<!-- Replace only the Featured States section in index.html -->
 <div class="container pt-5">
-    <h2 class="text-center mb-2 text-white fw-bold">New-law and self-employed calculators</h2>
+    <h2 class="text-center mb-2 text-white fw-bold">All calculators</h2>
     <p class="text-center text-light mb-4">Each one shows its math step by step, with the IRS source for every number.</p>
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
         {% for c in calculators %}

@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify, abort
+from flask import Flask, render_template, request, jsonify, abort, redirect
 import json
 import math
 from config import SECRET_KEY
@@ -59,9 +59,33 @@ def inject_calculators():
     return {'calculators': CALCULATORS}
 
 
+def new_law_cards():
+    """Home page cards for the new 2025-2028 deductions; caps read from rules_2026.json."""
+    r = taxcalc.RULES
+    money = lambda n: f"${n:,.0f}"
+    return [
+        {'url': '/no-tax-on-overtime-calculator', 'name': 'No tax on overtime',
+         'cap': money(r['no_tax_on_overtime']['cap']['single']),
+         'sub': f"deduction cap ({money(r['no_tax_on_overtime']['cap']['married'])} married)"},
+        {'url': '/no-tax-on-tips-calculator', 'name': 'No tax on tips',
+         'cap': money(r['no_tax_on_tips']['cap']), 'sub': 'deduction cap'},
+        {'url': '/senior-tax-deduction-calculator', 'name': 'Senior deduction (65+)',
+         'cap': money(r['senior_deduction']['amount_per_person']), 'sub': 'per person 65 or older'},
+    ]
+
+
 @app.route('/')
 def home():
-    return render_template('index.html', states=STATES)
+    return render_template('index.html', states=STATES, new_law_cards=new_law_cards())
+
+
+@app.route('/tax-calculator/')
+def state_picker():
+    """Home page state picker without JavaScript: /tax-calculator/?state=ohio -> state page."""
+    slug = request.args.get('state', '')
+    if any(s['slug'] == slug for s in STATES):
+        return redirect(f'/tax-calculator/{slug}', code=302)
+    return redirect('/', code=302)
 
 STATE_EXAMPLE = {'income': 150000.0, 'filing': 'married'}
 
