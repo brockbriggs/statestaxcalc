@@ -116,6 +116,9 @@ def state_is_verified(state):
     return bool(state.get('source') and state.get('verified'))
 
 
+app.jinja_env.globals['state_is_verified'] = state_is_verified
+
+
 @app.route('/robots.txt')
 def robots():
     body = 'User-agent: *\nAllow: /\nDisallow: /calculate\n\nSitemap: https://statestaxcalc.com/sitemap.xml\n'

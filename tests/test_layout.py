@@ -100,3 +100,14 @@ def test_stat_row_on_overtime_and_tips():
     html = client.get('/no-tax-on-overtime-calculator?filing=married&wages=150000'
                       '&rate=40&hours=20&weeks=52&qualified=30000').get_data(as_text=True)
     assert 'of the $25,000 limit' in html and 'width: 100%' in html
+
+
+def test_home_state_cards_show_rate_only_for_verified_states():
+    html = client.get('/').get_data(as_text=True)
+    cards = html[html.index('Instant 2026 Tax Calculators'):]
+    ny = cards[cards.index('>New York<'):]
+    ny = ny[:ny.index('</a>')]
+    assert '10.9%' not in ny and 'data-unverified-badge' in ny
+    ca = cards[cards.index('>California<'):]
+    ca = ca[:ca.index('</a>')]
+    assert 'data-rate-badge' in ca and '13.3%' in ca
