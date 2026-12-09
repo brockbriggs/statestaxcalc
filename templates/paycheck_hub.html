@@ -23,12 +23,12 @@
     <p>Pick your state to see your take-home pay per check. Each page uses the IRS 2026 withholding tables (<a href="{{ w.source }}" rel="nofollow">Publication 15-T</a>), Social Security and Medicare, and the state's own rule, with every step shown.</p>
 
     <table class="table pc-table" id="paycheck-states">
-        <thead><tr><th>State</th><th>State tax on wages</th><th class="text-end">Example take-home</th></tr></thead>
+        <thead><tr><th>State</th><th>State income tax on wages</th><th class="text-end">Example take-home</th></tr></thead>
         <tbody>
         {% for s in pages %}{% set e = examples[s.slug] %}{% set i = ex_inp[s.slug] %}
             <tr>
                 <td><a href="/paycheck-calculator/{{ s.slug }}" class="fw-bold">{{ s.name }}</a></td>
-                <td><a href="{{ s.source }}" rel="nofollow" title="{{ s.source_name }}">None</a>{% if e.state_lines %}<span class="d-block small">employee premiums: {% for l in e.state_lines %}{{ l.name }}{% if not loop.last %}; {% endif %}{% endfor %}</span>{% endif %}</td>
+                <td>{% if e.state_withholding %}<a href="{{ rules.state_withholding[s.slug].source }}" rel="nofollow">{{ usd(e.state_income_tax) }} withheld</a>{% else %}<a href="{{ s.source }}" rel="nofollow" title="{{ s.source_name }}">None</a>{% endif %}{% if e.state_lines %}<span class="d-block small">employee premiums: {% for l in e.state_lines %}{{ l.name }}{% if not loop.last %}; {% endif %}{% endfor %}</span>{% endif %}</td>
                 <td class="text-end"><strong>{{ usd(e.net) }}</strong><span class="d-block small">from {{ usd(e.gross) }}, {{ freq[i.frequency] }}</span></td>
             </tr>
         {% endfor %}

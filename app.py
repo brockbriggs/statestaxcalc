@@ -71,6 +71,8 @@ CALCULATORS = [
      'blurb': 'Take-home pay per check: federal withholding, Social Security, Medicare.'},
     {'url': '/paycheck-calculator/florida', 'name': 'Florida Paycheck Calculator',
      'blurb': 'Take-home pay per check in a state with no income tax.'},
+    {'url': '/paycheck-calculator/california', 'name': 'California Paycheck Calculator',
+     'blurb': 'Take-home pay per check: federal and California withholding, SDI, FICA.'},
     {'url': '/401k-withdrawal-tax-calculator', 'name': '401(k) & IRA Withdrawal Tax Calculator',
      'blurb': 'Income tax and the 10% early withdrawal penalty on a withdrawal.'},
 ]
@@ -833,6 +835,17 @@ PAYCHECK_EXAMPLES = {
     'alaska': {'frequency': 'biweekly', 'filing': 'married', 'pay_type': 'hourly',
                'salary': 0.0, 'rate': 25.0, 'hours': 40.0, 'overtime': 0.0,
                'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0},
+    # Income-tax states (state withholding from rules_2026.json state_withholding).
+    # allowances = CA DE 4 regular allowances / IL-W-4 Line 1;
+    # extra_allowances = CA DE 4 estimated-deduction allowances / IL-W-4 Line 2.
+    'california': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                   'salary': 65000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                   'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                   'allowances': 1, 'extra_allowances': 0},
+    'illinois': {'frequency': 'weekly', 'filing': 'single', 'pay_type': 'hourly',
+                 'salary': 0.0, 'rate': 22.0, 'hours': 40.0, 'overtime': 0.0,
+                 'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                 'allowances': 1, 'extra_allowances': 0},
 }
 
 
@@ -842,14 +855,33 @@ def state_payroll_items(slug, wa_cares_exempt=False):
     return [i for i in items if not (wa_cares_exempt and i['key'] == 'wa_cares')]
 
 
+def paycheck_for(slug, inp):
+    """One paycheck for a state page or the hub, from page inputs."""
+    state_wh = None
+    if slug in taxcalc.RULES.get('state_withholding', {}):
+        state_wh = {'slug': slug, 'allowances': inp.get('allowances', 0),
+                    'extra_allowances': inp.get('extra_allowances', 0)}
+    return taxcalc.paycheck(inp['frequency'], inp['filing'],
+                            salary=inp['salary'] if inp['pay_type'] == 'salary' else None,
+                            hourly_rate=inp['rate'], hours=inp['hours'],
+                            overtime_hours=inp['overtime'], pretax_401k=inp['k401'],
+                            pretax_health=inp['health'], step2=inp['step2'],
+                            step3=inp['step3'], step4c=inp['step4c'],
+                            state_items=state_payroll_items(slug, inp.get('wacares_exempt', False)),
+                            state_wh=state_wh)
+
+
+def paycheck_page_ok(state):
+    """Paycheck page only for verified states with no wage tax, or with a
+    sourced 2026 state withholding method."""
+    return bool(state) and state['slug'] in PAYCHECK_EXAMPLES and state_is_verified(state) \
+        and (not state['has_income_tax'] or state['slug'] in taxcalc.RULES.get('state_withholding', {}))
+
+
 @app.route('/paycheck-calculator')
 def paycheck_hub():
-    pages = [s for s in STATES if s['slug'] in PAYCHECK_EXAMPLES]
-    examples = {s['slug']: taxcalc.paycheck(
-        e['frequency'], e['filing'],
-        salary=e['salary'] if e['pay_type'] == 'salary' else None,
-        hourly_rate=e['rate'], hours=e['hours'], overtime_hours=e['overtime'],
-        pretax_401k=e['k401'], state_items=state_payroll_items(s['slug'])) for s in pages for e in [PAYCHECK_EXAMPLES[s['slug']]]}
+    pages = [s for s in STATES if paycheck_page_ok(s)]
+    examples = {s['slug']: paycheck_for(s['slug'], PAYCHECK_EXAMPLES[s['slug']]) for s in pages}
     return render_template('paycheck_hub.html', pages=pages, examples=examples,
                            ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES)
 
@@ -857,8 +889,7 @@ def paycheck_hub():
 @app.route('/paycheck-calculator/<slug>')
 def paycheck_calculator(slug):
     state = next((s for s in STATES if s['slug'] == slug), None)
-    if slug not in PAYCHECK_EXAMPLES or not state or not state_is_verified(state) \
-            or state['has_income_tax']:
+    if not paycheck_page_ok(state):
         abort(404)
     a = request.args
     is_example = 'pay_type' not in a
@@ -878,17 +909,14 @@ def paycheck_calculator(slug):
                'step2': a.get('step2') == '1',
                'step3': _num(a, 'step3', 0.0),
                'step4c': _num(a, 'step4c', 0.0, hi=1_000_000.0),
-               'wacares_exempt': a.get('wacares_exempt') == '1'}
-    p = taxcalc.paycheck(inp['frequency'], inp['filing'],
-                         salary=inp['salary'] if inp['pay_type'] == 'salary' else None,
-                         hourly_rate=inp['rate'], hours=inp['hours'],
-                         overtime_hours=inp['overtime'], pretax_401k=inp['k401'],
-                         pretax_health=inp['health'], step2=inp['step2'],
-                         step3=inp['step3'], step4c=inp['step4c'],
-                         state_items=state_payroll_items(slug, inp.get('wacares_exempt', False)))
-    others = [s for s in STATES if s['slug'] in PAYCHECK_EXAMPLES and s['slug'] != slug]
+               'wacares_exempt': a.get('wacares_exempt') == '1',
+               'allowances': int(_num(a, 'allowances', 0.0, hi=99.0)),
+               'extra_allowances': int(_num(a, 'extra_allowances', 0.0, hi=99.0))}
+    p = paycheck_for(slug, inp)
+    others = [s for s in STATES if paycheck_page_ok(s) and s['slug'] != slug]
     return render_template('paycheck_calculator.html', state=state, p=p, inp=inp,
                            state_payroll=taxcalc.RULES['state_payroll'].get(slug, []),
+                           swr=taxcalc.RULES.get('state_withholding', {}).get(slug),
                            is_example=is_example, rules=taxcalc.RULES, others=others)
 
 
