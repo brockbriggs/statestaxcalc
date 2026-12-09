@@ -97,3 +97,37 @@ def test_user_inputs_change_state_withholding():
 
 def test_income_tax_state_without_rule_has_no_paycheck_page():
     assert client.get('/paycheck-calculator/new-jersey').status_code == 404
+
+
+NC = taxcalc.RULES['state_withholding']['north-carolina']
+
+
+def test_nc_percentage_method_by_hand():
+    # NC-30 2026: (wages - std deduction - allowances x amount) x 4.09%, nearest dollar.
+    # Biweekly single $2,000, 1 allowance: 2,000 - 490.38 - 96.15 = 1,413.47 x .0409 = 57.81 -> $58
+    r = taxcalc.state_withholding('north-carolina', 2000, 'biweekly', 'single', 1)
+    assert r['net'] == 1413.47 and r['exact'] == 57.81 and r['withholding'] == 58.0
+    # Married uses the same table as single; HOH its own. Weekly HOH $900, 0 allowances:
+    # 900 - 367.79 = 532.21 x .0409 = 21.77 -> $22
+    assert taxcalc.state_withholding('north-carolina', 2000, 'biweekly', 'married', 1)['withholding'] == 58.0
+    assert taxcalc.state_withholding('north-carolina', 900, 'weekly', 'hoh', 0)['withholding'] == 22.0
+    # Below the standard deduction: nothing withheld.
+    assert taxcalc.state_withholding('north-carolina', 200, 'weekly', 'single', 0)['withholding'] == 0.0
+
+
+def test_nc_period_amounts_match_annual_figures():
+    periods = taxcalc.RULES['withholding_pub15t']['pay_periods']
+    for freq, n in periods.items():
+        assert abs(NC['standard_deduction']['single_married'][freq] * n - 12750) < 1  # $12,750 (states.json)
+        assert abs(NC['standard_deduction']['hoh'][freq] * n - 19125) < 1          # $19,125
+        assert abs(NC['allowance'][freq] * n - 2500) < 1                            # $2,500 per allowance
+
+
+def test_north_carolina_paycheck_page():
+    html = client.get('/paycheck-calculator/north-carolina').get_data(as_text=True)
+    # 2,000 - 156.15 federal - 124.00 SS - 29.00 Medicare - 58.00 NC = 1,632.85
+    assert '$58.00' in html and '$1,632.85' in html and '$1,413.47' in html
+    assert 'ncdor.gov/income-tax-withholding-tables-and-instructions-employers' in html
+    assert 'Form NC-4' in html and 'extra_allowances' not in html
+    assert '/paycheck-calculator/north-carolina' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/north-carolina<' in client.get('/sitemap.xml').get_data(as_text=True)

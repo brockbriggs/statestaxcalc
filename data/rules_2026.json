@@ -1770,6 +1770,59 @@
         }
       ],
       "table_note": "The IL-700-T booklet also prints wage-bracket tables, which can differ from this formula by a few cents per check."
+    },
+    "north-carolina": {
+      "method": "nc_percentage",
+      "name": "North Carolina income tax withholding (NC-30, 2026, percentage method)",
+      "source": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open",
+      "source_name": "NC Department of Revenue, NC-30 2026 Income Tax Withholding Tables and Instructions for Employers",
+      "page": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers",
+      "verified": "2026-12-09",
+      "rate": 0.0409,
+      "round_to_dollar": true,
+      "standard_deduction": {
+        "single_married": {
+          "weekly": 245.19,
+          "biweekly": 490.38,
+          "semimonthly": 531.25,
+          "monthly": 1062.5
+        },
+        "hoh": {
+          "weekly": 367.79,
+          "biweekly": 735.58,
+          "semimonthly": 796.88,
+          "monthly": 1593.75
+        }
+      },
+      "allowance": {
+        "weekly": 48.08,
+        "biweekly": 96.15,
+        "semimonthly": 104.17,
+        "monthly": 208.33
+      },
+      "quotes": [
+        {
+          "url": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open",
+          "text": "the individual income tax rate for tax year 2026 will be 3.99%"
+        },
+        {
+          "url": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open",
+          "text": "The withholding calculations are based on the individual income tax rate of 3.99% plus 0.1%."
+        },
+        {
+          "url": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open",
+          "text": "This results in a withholding tax rate of 4.09%."
+        },
+        {
+          "url": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open",
+          "text": "Tax to be withheld. Multiply Line 5 by .0409 (Round to the nearest whole dollar)"
+        },
+        {
+          "url": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open",
+          "text": "Multiply the number of allowances by $48.08"
+        }
+      ],
+      "table_note": "NC-30's percentage-method worksheets list the per-period standard deduction for 'Single, Married, or Surviving Spouse' (weekly $245.19, biweekly $490.38, semimonthly $531.25, monthly $1,062.50) and for Head of Household (weekly $367.79, biweekly $735.58, semimonthly $796.88, monthly $1,593.75); each allowance is $48.08 weekly, $96.15 biweekly, $104.17 semimonthly, $208.33 monthly ($2,500 a year). Withholding uses 4.09% (3.99% + 0.1%), so it runs a little above the 3.99% tax on purpose. NC-30 says wages have 'the same meaning as in section 3401 of the Internal Revenue Code', so pre-tax 401(k) and section 125 health are left out, as for federal withholding."
     }
   },
   "gambling": {

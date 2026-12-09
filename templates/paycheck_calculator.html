@@ -10,8 +10,8 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% set fica = rules.fica %}
 {% set ws = p.worksheet %}
 {% set sw = p.state_withholding %}
-{% set st_form = {'california': 'Form DE 4', 'illinois': 'Form IL-W-4'}.get(state.slug, 'state form') %}
-{% set allow_label = {'california': 'regular withholding allowances', 'illinois': 'Line 1 allowances'}.get(state.slug, 'allowances') %}
+{% set st_form = {'california': 'Form DE 4', 'illinois': 'Form IL-W-4', 'north-carolina': 'Form NC-4'}.get(state.slug, 'state form') %}
+{% set allow_label = {'california': 'regular withholding allowances', 'illinois': 'Line 1 allowances', 'north-carolina': 'number of allowances'}.get(state.slug, 'allowances') %}
 {% set extra_label = {'california': 'additional allowances for estimated deductions', 'illinois': 'Line 2 allowances'}.get(state.slug, 'extra allowances') %}
 {% set freq_names = {'weekly': 'Weekly', 'biweekly': 'Every 2 weeks (biweekly)', 'semimonthly': 'Twice a month (semimonthly)', 'monthly': 'Monthly'} %}
 {% set freq_word = {'weekly': 'week', 'biweekly': 'two weeks', 'semimonthly': 'half month', 'monthly': 'month'} %}
@@ -149,13 +149,15 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             <div class="col-sm-6">
                 <label for="allowances" class="form-label">{{ st_form }}: {{ allow_label }}</label>
                 <input id="allowances" name="allowances" type="number" min="0" max="99" step="1" class="form-control form-control-lg" value="{{ inp.allowances }}">
-                {% if state.slug == 'california' %}<div class="form-text">From your DE 4. The filing status above picks the California table.</div>{% else %}<div class="form-text">From Line 1 of your IL-W-4.</div>{% endif %}
+                {% if state.slug == 'california' %}<div class="form-text">From your DE 4. The filing status above picks the California table.</div>{% elif state.slug == 'north-carolina' %}<div class="form-text">From Line 1 of your NC-4 (0 if you claimed none). Head of household uses its own NC table; single and married use the same one.</div>{% else %}<div class="form-text">From Line 1 of your IL-W-4.</div>{% endif %}
             </div>
+            {% if state.slug != 'north-carolina' %}
             <div class="col-sm-6">
                 <label for="extra_allowances" class="form-label">{{ st_form }}: {{ extra_label }}</label>
                 <input id="extra_allowances" name="extra_allowances" type="number" min="0" max="99" step="1" class="form-control form-control-lg" value="{{ inp.extra_allowances }}">
                 <div class="form-text">{% if state.slug == 'illinois' %}From Line 2 of your IL-W-4.{% else %}From your DE 4 (0 if you claimed none).{% endif %}</div>
             </div>
+            {% endif %}
             {% endif %}
             {% if state_payroll|selectattr('key', 'equalto', 'wa_cares')|list %}
             <div class="col-sm-6 d-flex align-items-center">
@@ -210,6 +212,18 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             {% endif %}
         </tbody>
     </table>
+    {% elif sw.method == 'nc_percentage' %}
+    <p>North Carolina employers use the percentage method in the 2026 NC-30 booklet. Your {{ freq_names[inp.frequency]|lower }} pay, {{ 'head of household' if sw.column == 'hoh' else 'single, married or surviving spouse' }} worksheet, {{ inp.allowances }} NC-4 allowance{{ '' if inp.allowances == 1 else 's' }}:</p>
+    <table class="table pc-table" id="state-worksheet">
+        <tbody>
+            <tr><td>1. Wages this check{% if p.pretax_401k or p.pretax_health %} (gross minus pre-tax 401(k) and health){% endif %}</td><td class="text-end">{{ usd(sw.wages) }}</td></tr>
+            <tr><td>2. {{ freq_names[inp.frequency] }} part of the N.C. standard deduction</td><td class="text-end">−{{ usd(sw.standard_deduction) }}</td></tr>
+            <tr><td>3. Allowances: {{ inp.allowances }} × {{ usd(sw.allowance_each) }}</td><td class="text-end">−{{ usd(sw.allowance_total) }}</td></tr>
+            <tr><td>5. Net wages</td><td class="text-end">{{ usd(sw.net) }}</td></tr>
+            <tr><td><strong>6. × {{ "%.2f" % (sw.rate * 100) }}% = {{ usd(sw.exact) }}, rounded to the nearest dollar = North Carolina income tax withheld per check</strong></td><td class="text-end"><strong>{{ usd(sw.withholding) }}</strong></td></tr>
+        </tbody>
+    </table>
+    <p>{{ swr.table_note }}</p>
     {% else %}
     <p>Illinois uses one flat rate. The 2026 booklet IL-700-T gives this formula:</p>
     <table class="table pc-table" id="state-worksheet">

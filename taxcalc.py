@@ -809,7 +809,8 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     """State income tax withheld from one paycheck (rules_2026.json
     state_withholding). wages = this check's wages after pre-tax 401(k) and
     section 125 health. Returns None for states without a withholding rule.
-    California: EDD 2026 Method B. Illinois: IL-700-T 2026 formula."""
+    California: EDD 2026 Method B. Illinois: IL-700-T 2026 formula.
+    North Carolina: NC-30 2026 percentage method."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -817,6 +818,18 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     allowances = max(0, int(allowances))
     extra_allowances = max(0, int(extra_allowances))
     periods = RULES['withholding_pub15t']['pay_periods'][frequency]
+    if rule['method'] == 'nc_percentage':
+        # NC-30 2026 percentage method: wages - per-period standard deduction
+        # - allowances x per-period allowance, x 4.09%, rounded to the dollar.
+        col = 'hoh' if filing == 'hoh' else 'single_married'
+        std = rule['standard_deduction'][col][frequency]
+        allow = allowances * rule['allowance'][frequency]
+        net = max(0.0, wages - std - allow)
+        return {'method': 'nc_percentage', 'wages': _r(wages), 'periods': periods,
+                'column': col, 'standard_deduction': std, 'allowance_each': rule['allowance'][frequency],
+                'allowance_total': _r(allow), 'net': _r(net), 'rate': rule['rate'],
+                'exact': _r(net * rule['rate']),
+                'withholding': float(math.floor(net * rule['rate'] + 0.5))}
     if rule['method'] == 'il_formula':
         allowance_total = allowances * rule['line1_allowance'] + extra_allowances * rule['line2_allowance']
         per_period = allowance_total / periods
