@@ -41,6 +41,10 @@ CALCULATORS = [
      'blurb': 'New deduction for interest on a new U.S.-built car, up to $10,000.'},
     {'url': '/overtime-calculator', 'name': 'Overtime Pay Calculator',
      'blurb': 'Time-and-a-half pay per week and year, and how much is tax-free.'},
+    {'url': '/paycheck-calculator/texas', 'name': 'Texas Paycheck Calculator',
+     'blurb': 'Take-home pay per check: federal withholding, Social Security, Medicare.'},
+    {'url': '/paycheck-calculator/florida', 'name': 'Florida Paycheck Calculator',
+     'blurb': 'Take-home pay per check in a state with no income tax.'},
     {'url': '/401k-withdrawal-tax-calculator', 'name': '401(k) & IRA Withdrawal Tax Calculator',
      'blurb': 'Income tax and the 10% early withdrawal penalty on a withdrawal.'},
 ]
@@ -634,6 +638,53 @@ def compare():
 def compare_specific(state1, state2):
     # Logic to fetch both states and redirect/render the compare page
     return render_template('compare.html', selected_states=[s for s in STATES if s['slug'] in [state1, state2]])
+
+# Paycheck pages: only states whose (no) wage tax is verified with a source and
+# whose employee payroll deductions are fully modeled. Fictional examples.
+PAYCHECK_EXAMPLES = {
+    'texas': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+              'salary': 60000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+              'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0},
+    'florida': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'hourly',
+                'salary': 0.0, 'rate': 22.0, 'hours': 40.0, 'overtime': 4.0,
+                'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0},
+}
+
+
+@app.route('/paycheck-calculator/<slug>')
+def paycheck_calculator(slug):
+    state = next((s for s in STATES if s['slug'] == slug), None)
+    if slug not in PAYCHECK_EXAMPLES or not state or not state_is_verified(state) \
+            or state['has_income_tax']:
+        abort(404)
+    a = request.args
+    is_example = 'pay_type' not in a
+    inp = dict(PAYCHECK_EXAMPLES[slug])
+    if not is_example:
+        f = a.get('filing', 'single')
+        fq = a.get('frequency', 'biweekly')
+        inp = {'frequency': fq if fq in taxcalc.PAY_FREQUENCIES else 'biweekly',
+               'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'pay_type': 'hourly' if a.get('pay_type') == 'hourly' else 'salary',
+               'salary': _num(a, 'salary', 0.0),
+               'rate': _num(a, 'rate', 0.0, hi=10_000.0),
+               'hours': _num(a, 'hours', 40.0, hi=40.0),
+               'overtime': _num(a, 'overtime', 0.0, hi=128.0),
+               'k401': _num(a, 'k401', 0.0, hi=1_000_000.0),
+               'health': _num(a, 'health', 0.0, hi=1_000_000.0),
+               'step2': a.get('step2') == '1',
+               'step3': _num(a, 'step3', 0.0),
+               'step4c': _num(a, 'step4c', 0.0, hi=1_000_000.0)}
+    p = taxcalc.paycheck(inp['frequency'], inp['filing'],
+                         salary=inp['salary'] if inp['pay_type'] == 'salary' else None,
+                         hourly_rate=inp['rate'], hours=inp['hours'],
+                         overtime_hours=inp['overtime'], pretax_401k=inp['k401'],
+                         pretax_health=inp['health'], step2=inp['step2'],
+                         step3=inp['step3'], step4c=inp['step4c'])
+    others = [s for s in STATES if s['slug'] in PAYCHECK_EXAMPLES and s['slug'] != slug]
+    return render_template('paycheck_calculator.html', state=state, p=p, inp=inp,
+                           is_example=is_example, rules=taxcalc.RULES, others=others)
+
 
 @app.route('/sitemap.xml')
 def sitemap():

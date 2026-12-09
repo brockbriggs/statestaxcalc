@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=True) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% macro num(x) -%}{{ ("%.2f" % x).rstrip('0').rstrip('.') }}{%- endmacro %}
+{% macro pct(part, whole) -%}{{ "%.1f" % (100 * part / whole) if whole else "0.0" }}%{%- endmacro %}
+{% set fs = rules.filing_status_keys %}
+{% set w = rules.withholding_pub15t %}
+{% set pd = rules.payroll_deductions %}
+{% set fica = rules.fica %}
+{% set ws = p.worksheet %}
+{% set freq_names = {'weekly': 'Weekly', 'biweekly': 'Every 2 weeks (biweekly)', 'semimonthly': 'Twice a month (semimonthly)', 'monthly': 'Monthly'} %}
+{% set freq_word = {'weekly': 'week', 'biweekly': 'two weeks', 'semimonthly': 'half month', 'monthly': 'month'} %}
+
+{% block title %}{{ state.name }} Paycheck Calculator (2026): Take-Home Pay | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 {{ state.name }} paycheck calculator. {{ state.name }} has no state income tax, so your take-home pay is gross pay minus federal withholding, Social Security and Medicare. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home. IRS tables and math shown.">
+<link rel="canonical" href="https://statestaxcalc.com/paycheck-calculator/{{ state.slug }}">
+<style>
+    .pc-wrap { max-width: 980px; }
+    .pc-card { background: #1e2937; border-radius: 16px; padding: 1.5rem; }
+    .pc-card label { color: #e2e8f0; font-weight: 600; }
+    .pc-card .form-text { color: #cbd5e1; }
+    .pc-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .pc-table td, .pc-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .pc-src { font-size: .9rem; color: #94a3b8; }
+    .pc-src a, .pc-body a { color: #22d3ee; }
+    .pc-body p, .pc-body li { color: #e2e8f0; font-size: 1.05rem; }
+    @media (max-width: 576px) { .pc-big { font-size: 2.4rem; } .pc-card { padding: 1.1rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container pc-wrap py-4 pc-body">
+    <h1 class="fw-bold text-white h2">{{ state.name }} Paycheck Calculator (2026)</h1>
+    <p class="mb-3">{{ state.name }} has no state income tax on wages, so your check loses only federal income tax withholding, Social Security and Medicare (plus any pre-tax benefits you choose).</p>
+
+    <div class="pc-card mb-4" id="result">
+        {% if is_example %}
+        <p class="mb-1"><strong>Worked example</strong> (a fictional {{ state.name }} worker): {% if inp.pay_type == 'salary' %}{{ usd(inp.salary, False) }} salary{% else %}{{ usd(inp.rate) }} an hour, {{ num(inp.hours) }} hours{% if inp.overtime %} + {{ num(inp.overtime) }} overtime hours{% endif %} a week{% endif %}, paid {{ freq_names[inp.frequency]|lower }}, {{ fs[inp.filing] }}, 2026 Form W-4 with no other entries.</p>
+        {% else %}
+        <p class="mb-1"><strong>Your estimate</strong>, paid {{ freq_names[inp.frequency]|lower }}, {{ fs[inp.filing] }}.</p>
+        {% endif %}
+        <div class="text-light">Take-home pay per check</div>
+        <div class="pc-big" id="net">{{ usd(p.net) }}</div>
+        <div class="text-light">from {{ usd(p.gross) }} gross · about {{ usd(p.annual.net, False) }} a year</div>
+
+        <table class="table pc-table mt-3 mb-1" id="breakdown">
+            <thead><tr><th>Per check</th><th class="text-end">Amount</th><th class="text-end">% of gross</th></tr></thead>
+            <tbody>
+                <tr><td>Gross pay</td><td class="text-end">{{ usd(p.gross) }}</td><td class="text-end">100%</td></tr>
+                <tr><td>Federal income tax withheld <span class="d-block small text-secondary">top withholding rate {{ "%.0f" % (ws.row_rate * 100) }}%</span></td><td class="text-end">−{{ usd(p.federal_withholding) }}</td><td class="text-end">{{ pct(p.federal_withholding, p.gross) }}</td></tr>
+                <tr><td>Social Security ({{ "%.1f" % (fica.social_security_rate * 100) }}%)</td><td class="text-end">−{{ usd(p.social_security) }}</td><td class="text-end">{{ pct(p.social_security, p.gross) }}</td></tr>
+                <tr><td>Medicare ({{ "%.2f" % (fica.medicare_rate * 100) }}%)</td><td class="text-end">−{{ usd(p.medicare) }}</td><td class="text-end">{{ pct(p.medicare, p.gross) }}</td></tr>
+                <tr><td>{{ state.name }} income tax</td><td class="text-end">$0.00</td><td class="text-end">0%</td></tr>
+                {% if p.pretax_401k %}<tr><td>401(k) (you keep it, in your account)</td><td class="text-end">−{{ usd(p.pretax_401k) }}</td><td class="text-end">{{ pct(p.pretax_401k, p.gross) }}</td></tr>{% endif %}
+                {% if p.pretax_health %}<tr><td>Pre-tax health insurance</td><td class="text-end">−{{ usd(p.pretax_health) }}</td><td class="text-end">{{ pct(p.pretax_health, p.gross) }}</td></tr>{% endif %}
+                <tr><td><strong>Take-home pay</strong></td><td class="text-end"><strong>{{ usd(p.net) }}</strong></td><td class="text-end"><strong>{{ pct(p.net, p.gross) }}</strong></td></tr>
+            </tbody>
+        </table>
+        {% if p.hits_wage_base %}<p class="small mb-1">Your yearly pay is over the {{ usd(fica.social_security_wage_base, False) }} Social Security wage base, so Social Security stops once your 2026 pay reaches it: {{ usd(p.annual.social_security) }} for the year, not {{ usd(p.social_security * p.periods) }}.</p>{% endif %}
+        {% if p.over_additional_medicare %}<p class="small mb-1">Once your 2026 pay passes {{ usd(pd.additional_medicare_withholding_threshold, False) }}, your employer also withholds 0.9% Additional Medicare Tax: about {{ usd(p.annual.additional_medicare) }} for the year, not shown in the per-check table.</p>{% endif %}
+    </div>
+
+    <form class="pc-card mb-4" method="get" action="/paycheck-calculator/{{ state.slug }}">
+        <h2 class="h5 fw-bold text-white mb-3">Your pay</h2>
+        <div class="row g-3">
+            <div class="col-sm-6">
+                <label for="pay_type" class="form-label">How you're paid</label>
+                <select id="pay_type" name="pay_type" class="form-select form-select-lg">
+                    <option value="salary" {% if inp.pay_type == 'salary' %}selected{% endif %}>Yearly salary</option>
+                    <option value="hourly" {% if inp.pay_type == 'hourly' %}selected{% endif %}>By the hour</option>
+                </select>
+            </div>
+            <div class="col-sm-6">
+                <label for="frequency" class="form-label">How often you're paid</label>
+                <select id="frequency" name="frequency" class="form-select form-select-lg">
+                    {% for k in ['weekly', 'biweekly', 'semimonthly', 'monthly'] %}
+                    <option value="{{ k }}" {% if inp.frequency == k %}selected{% endif %}>{{ freq_names[k] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-6">
+                <label for="salary" class="form-label">Yearly salary ($)</label>
+                <input id="salary" name="salary" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ num(inp.salary) }}">
+                <div class="form-text">Used when you pick "Yearly salary".</div>
+            </div>
+            <div class="col-sm-6">
+                <label for="rate" class="form-label">Hourly rate ($)</label>
+                <input id="rate" name="rate" type="number" min="0" step="0.01" class="form-control form-control-lg" value="{{ num(inp.rate) }}">
+                <div class="form-text">Used when you pick "By the hour".</div>
+            </div>
+            <div class="col-sm-6">
+                <label for="hours" class="form-label">Regular hours a week (up to 40)</label>
+                <input id="hours" name="hours" type="number" min="0" max="40" step="0.25" class="form-control form-control-lg" value="{{ num(inp.hours) }}">
+            </div>
+            <div class="col-sm-6">
+                <label for="overtime" class="form-label">Overtime hours a week</label>
+                <input id="overtime" name="overtime" type="number" min="0" step="0.25" class="form-control form-control-lg" value="{{ num(inp.overtime) }}">
+                <div class="form-text">Paid at 1.5 times your rate.</div>
+            </div>
+            <div class="col-sm-6">
+                <label for="filing" class="form-label">Filing status on your W-4</label>
+                <select id="filing" name="filing" class="form-select form-select-lg">
+                    {% for k, v in fs.items() %}
+                    <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-6">
+                <label for="k401" class="form-label">401(k) per check ($)</label>
+                <input id="k401" name="k401" type="number" min="0" step="0.01" class="form-control form-control-lg" value="{{ num(inp.k401) }}">
+                <div class="form-text">Traditional (pre-tax) only.</div>
+            </div>
+            <div class="col-sm-6">
+                <label for="health" class="form-label">Pre-tax health insurance per check ($)</label>
+                <input id="health" name="health" type="number" min="0" step="0.01" class="form-control form-control-lg" value="{{ num(inp.health) }}">
+            </div>
+            <div class="col-sm-6">
+                <label for="step3" class="form-label">W-4 Step 3: credits for dependents ($ a year)</label>
+                <input id="step3" name="step3" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ num(inp.step3) }}">
+            </div>
+            <div class="col-sm-6">
+                <label for="step4c" class="form-label">W-4 Step 4(c): extra withholding per check ($)</label>
+                <input id="step4c" name="step4c" type="number" min="0" step="0.01" class="form-control form-control-lg" value="{{ num(inp.step4c) }}">
+            </div>
+            <div class="col-sm-6 d-flex align-items-center">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="step2" name="step2" value="1" {% if inp.step2 %}checked{% endif %}>
+                    <label class="form-check-label" for="step2">W-4 Step 2 box checked (two jobs)</label>
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold mt-4">Update my paycheck</button>
+    </form>
+
+    <h2 class="fw-bold text-white h3 mt-5">How the federal withholding is figured</h2>
+    <p>Employers use the IRS percentage method in Publication 15-T (2026), Worksheet 1A, for a Form W-4 from 2020 or later. Your numbers:</p>
+    <table class="table pc-table" id="worksheet">
+        <tbody>
+            {% if inp.pay_type == 'hourly' %}<tr><td>Weekly pay: {{ num(inp.hours) }} h × {{ usd(inp.rate) }}{% if inp.overtime %} + {{ num(inp.overtime) }} h × {{ usd(p.weekly.ot_rate) }}{% endif %}; × 52 ÷ {{ p.periods }} pay periods</td><td class="text-end">{{ usd(p.gross) }} a check</td></tr>{% endif %}
+            <tr><td>1a. Wages this check for income tax{% if p.pretax_401k or p.pretax_health %} (gross minus pre-tax 401(k) and health){% endif %}</td><td class="text-end">{{ usd(p.income_tax_wages) }}</td></tr>
+            <tr><td>1c. × {{ p.periods }} pay periods a year</td><td class="text-end">{{ usd(ws.annual_wages) }}</td></tr>
+            <tr><td>1g. {% if inp.step2 %}Step 2 box checked: no adjustment{% else %}Adjustment for {{ fs[inp.filing] }}{% endif %}</td><td class="text-end">−{{ usd(ws.line_1g, False) }}</td></tr>
+            <tr><td>1i. Adjusted annual wage</td><td class="text-end">{{ usd(ws.adjusted_annual_wage) }}</td></tr>
+            <tr><td>2g. {% if inp.step2 %}Step 2 checkbox{% else %}Standard{% endif %} table row from {{ usd(ws.row_at_least, False) }}: {{ usd(ws.row_base) }} + {{ "%.0f" % (ws.row_rate * 100) }}% of the amount over {{ usd(ws.row_at_least, False) }}</td><td class="text-end">{{ usd(ws.annual_tentative) }} a year</td></tr>
+            <tr><td>2h. ÷ {{ p.periods }} pay periods</td><td class="text-end">{{ usd(ws.tentative) }}</td></tr>
+            {% if inp.step3 %}<tr><td>3b. Step 3 credits {{ usd(inp.step3, False) }} ÷ {{ p.periods }}</td><td class="text-end">−{{ usd(ws.credits_per_period) }}</td></tr>{% endif %}
+            {% if inp.step4c %}<tr><td>4a. Step 4(c) extra withholding</td><td class="text-end">+{{ usd(inp.step4c) }}</td></tr>{% endif %}
+            <tr><td><strong>Federal income tax withheld per check</strong></td><td class="text-end"><strong>{{ usd(p.federal_withholding) }}</strong></td></tr>
+            <tr><td>Social Security: {{ usd(p.fica_wages) }} × 6.2%{% if p.pretax_401k %} (401(k) money is still taxed for Social Security and Medicare){% endif %}</td><td class="text-end">{{ usd(p.social_security) }}</td></tr>
+            <tr><td>Medicare: {{ usd(p.fica_wages) }} × 1.45%</td><td class="text-end">{{ usd(p.medicare) }}</td></tr>
+        </tbody>
+    </table>
+    <p class="pc-src">Sources: <a href="{{ w.source }}" rel="nofollow">{{ w.source_name }}</a>; <a href="{{ pd.source }}" rel="nofollow">{{ pd.source_name }}</a> ("{{ pd.quotes[0].text }}" "{{ pd.quotes[4].text }}" "{{ pd.quotes[5].text }}"). Checked {{ w.verified }}.</p>
+
+    <h2 class="fw-bold text-white h3 mt-5">Why {{ state.name }} takes nothing</h2>
+    {% for s in state.sources %}
+    <p>{{ s.what }}: "{{ s.quote }}" (<a href="{{ s.url }}" rel="nofollow">{{ state.source_name }}</a>, checked {{ state.verified }}).</p>
+    {% endfor %}
+
+    <h2 class="fw-bold text-white h3 mt-5">Withholding is not your tax bill</h2>
+    <p>The amount withheld is a prepayment. Your real 2026 tax is figured on your return in early 2027, and the difference comes back as a refund or is owed. The withholding tables don't subtract the new deductions for overtime and tips by themselves; they lower withholding only when you list deductions on your W-4 (Step 4(b), Worksheet 1A line 1f). If you don't, the deduction shows up as lower tax on your return instead. See how much with the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a> and the <a href="/no-tax-on-tips-calculator">no tax on tips calculator</a>; for overtime pay itself, use the <a href="/overtime-calculator">overtime calculator</a>.</p>
+
+    <h2 class="fw-bold text-white h3 mt-5">What this calculator leaves out</h2>
+    <p>Other paycheck deductions (Roth 401(k), HSA, dependent care, union dues, garnishments), bonuses paid separately (often withheld at a flat 22%), Forms W-4 from 2019 or earlier, W-4 Steps 4(a) and 4(b), and any local fees. Pre-tax health insurance is treated as paid through a cafeteria (section 125) plan, as most employer plans are. Estimate only, not tax advice.</p>
+
+    {% if others %}<p>Other paycheck calculators: {% for o in others %}<a href="/paycheck-calculator/{{ o.slug }}">{{ o.name }} paycheck calculator</a>{% if not loop.last %}, {% endif %}{% endfor %}. Full {{ state.name }} income tax estimate: <a href="/tax-calculator/{{ state.slug }}">{{ state.name }} income tax calculator</a>.</p>{% endif %}
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}
