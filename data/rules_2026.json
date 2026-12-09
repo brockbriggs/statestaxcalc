@@ -506,5 +506,134 @@
       }
     ],
     "model_note": "One-owner S corp vs sole proprietor. Business has no qualified property (2.5% UBIA prong = 0), so the 199A wage limit is 50% of the owner's W-2 salary. Specified service businesses (199A(d)) above the threshold not modeled. State tax, state S corp fees, state unemployment tax, health insurance and retirement not modeled."
+  },
+  "withholding_pub15t": {
+    "source": "https://www.irs.gov/publications/p15t",
+    "source_name": "IRS Publication 15-T (2026), Federal Income Tax Withholding Methods, section 1 (Worksheet 1A, Annual Percentage Method tables)",
+    "verified": "2026-12-09",
+    "note": "Rows are [A: adjusted annual wage at least, C: tentative amount to withhold, D: plus this percentage of the amount over A]. Applies to Forms W-4 from 2020 or later.",
+    "pay_periods": {
+      "weekly": 52,
+      "biweekly": 26,
+      "semimonthly": 24,
+      "monthly": 12
+    },
+    "pay_periods_quote": "Table 3: Semiannually 2, Quarterly 4, Monthly 12, Semimonthly 24, Biweekly 26, Weekly 52, Daily 260",
+    "step1g_adjustment": {
+      "married": 12900,
+      "single": 8600,
+      "hoh": 8600
+    },
+    "step1g_quote": "Line 1g: If the box in Step 2 of Form W-4 is checked, enter -0-. Otherwise $12,900 if married filing jointly, $8,600 otherwise (Worksheet 1A, 2020 or later Form W-4).",
+    "worksheet_1a": "1c = wages this period x pay periods; 1e = 1c + Step 4(a); 1h = Step 4(b) + line 1g; 1i = 1e - 1h (not below 0) = Adjusted Annual Wage Amount. 2g = C + (1i - A) x D from the matching Annual table row; 2h = 2g / pay periods. 3b = Step 3 credits / pay periods; 3c = 2h - 3b (not below 0). 4b = 3c + Step 4(c) = withholding this period.",
+    "standard": {
+      "married": [
+        [0, 0, 0],
+        [19300, 0, 0.1],
+        [44100, 2480, 0.12],
+        [120100, 11600, 0.22],
+        [230700, 35932, 0.24],
+        [422850, 82048, 0.32],
+        [531750, 116896, 0.35],
+        [788000, 206583.5, 0.37]
+      ],
+      "single": [
+        [0, 0, 0],
+        [7500, 0, 0.1],
+        [19900, 1240, 0.12],
+        [57900, 5800, 0.22],
+        [113200, 17966, 0.24],
+        [209275, 41024, 0.32],
+        [263725, 58448, 0.35],
+        [648100, 192979.25, 0.37]
+      ],
+      "hoh": [
+        [0, 0, 0],
+        [15550, 0, 0.1],
+        [33250, 1770, 0.12],
+        [83000, 7740, 0.22],
+        [121250, 16155, 0.24],
+        [217300, 39207, 0.32],
+        [271750, 56631, 0.35],
+        [656150, 191171, 0.37]
+      ]
+    },
+    "step2_checkbox": {
+      "married": [
+        [0, 0, 0],
+        [16100, 0, 0.1],
+        [28500, 1240, 0.12],
+        [66500, 5800, 0.22],
+        [121800, 17966, 0.24],
+        [217875, 41024, 0.32],
+        [272325, 58448, 0.35],
+        [400450, 103291.75, 0.37]
+      ],
+      "single": [
+        [0, 0, 0],
+        [8050, 0, 0.1],
+        [14250, 620, 0.12],
+        [33250, 2900, 0.22],
+        [60900, 8983, 0.24],
+        [108938, 20512, 0.32],
+        [136163, 29224, 0.35],
+        [328350, 96489.63, 0.37]
+      ],
+      "hoh": [
+        [0, 0, 0],
+        [12075, 0, 0.1],
+        [20925, 885, 0.12],
+        [45800, 3870, 0.22],
+        [64925, 8077.5, 0.24],
+        [112950, 19603.5, 0.32],
+        [140175, 28315.5, 0.35],
+        [332375, 95585.5, 0.37]
+      ]
+    },
+    "tables_check": "tests/test_paycheck.py rebuilds every STANDARD row from the 2026 standard deduction minus line 1g plus the Rev. Proc. 2025-32 brackets, and every checkbox row from half of each; all match."
+  },
+  "payroll_deductions": {
+    "source": "https://www.irs.gov/publications/p15",
+    "source_name": "IRS Publication 15 (2026), Employer's Tax Guide",
+    "verified": "2026-12-09",
+    "additional_medicare_withholding_threshold": 200000,
+    "quotes": [
+      {
+        "url": "https://www.irs.gov/publications/p15",
+        "where": "What's New",
+        "text": "The social security wage base limit is $184,500."
+      },
+      {
+        "url": "https://www.irs.gov/publications/p15",
+        "where": "What's New",
+        "text": "The rate of social security tax on taxable wages is 6.2% each for the employer and employee."
+      },
+      {
+        "url": "https://www.irs.gov/publications/p15",
+        "where": "What's New",
+        "text": "The Medicare tax rate is 1.45% each for the employee and employer, unchanged from 2025."
+      },
+      {
+        "url": "https://www.irs.gov/publications/p15",
+        "where": "9. Additional Medicare Tax withholding",
+        "text": "In addition to withholding Medicare tax at 1.45%, you must withhold a 0.9% Additional Medicare Tax from wages you pay to an employee in excess of $200,000 in a calendar year."
+      },
+      {
+        "url": "https://www.irs.gov/publications/p15",
+        "where": "15. Special Rules table, Retirement and pension plans, 401(k) elective deferrals",
+        "text": "Federal income tax withholding: Generally exempt, but see section 402(g) for limitation. Social security and Medicare: Taxable."
+      },
+      {
+        "url": "https://www.irs.gov/publications/p15",
+        "where": "15. Special Rules table, Insurance for employees, accident and health insurance premiums",
+        "text": "Federal income tax withholding: Exempt (except 2% shareholder-employees of S corporations). Social security and Medicare: Exempt."
+      },
+      {
+        "url": "https://www.irs.gov/publications/p15",
+        "where": "15. Special Rules table, Cafeteria plan benefits under section 125",
+        "text": "If employee chooses a nontaxable benefit, the treatment is the same as if the benefit was provided outside the plan."
+      }
+    ],
+    "note": "Pre-tax health premiums are modeled as paid through a section 125 plan (no income tax withholding, no FICA). 401(k) deferrals lower income tax withholding only. Withholding is a prepayment; the tax on the return can differ."
   }
 }
