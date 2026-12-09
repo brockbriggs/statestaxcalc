@@ -711,3 +711,14 @@ def test_overtime_and_tips_title_h1_tuning():
         assert html.count('<h1') == 1
         h1 = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.S).group(1)
         assert h1.startswith('No Tax on') and extra in h1  # primary phrase stays first
+
+
+def test_tips_page_cites_final_regulations():
+    import json
+    fr = json.load(open('data/rules_2026.json'))['no_tax_on_tips']['final_regs']
+    assert fr['status'] == 'final' and fr['url'].startswith('https://www.govinfo.gov/')
+    html = client.get('/no-tax-on-tips-calculator').get_data(as_text=True)
+    assert 'id="who-qualifies"' in html
+    assert 'T.D. 10044' in html and 'IR-2026-49' in html
+    assert 'service charges unless the customer has an option to disregard or modify' in html
+    assert 'Form 4137' in html

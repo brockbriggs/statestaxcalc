@@ -122,6 +122,37 @@
     "phaseout_start": {"single": 150000, "married": 300000, "hoh": 150000},
     "phaseout_per_1000": 100,
     "rounding": "Excess MAGI divided by $1,000, rounded DOWN to a whole number (Schedule 1-A line 11).",
+    "final_regs": {
+      "name": "T.D. 10044, 26 CFR 1.224-1 (final regulations), 91 FR 19026 (April 13, 2026)",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-04-13/html/2026-07104.htm",
+      "news_release": "https://www.irs.gov/newsroom/treasury-irs-issue-final-regulations-listing-occupations-where-workers-customarily-and-regularly-receive-tips-under-the-one-big-beautiful-bill",
+      "news_release_name": "IRS IR-2026-49, April 10, 2026",
+      "status": "final",
+      "effective": "These final regulations are effective on June 12, 2026.",
+      "read": "2026-12-09",
+      "quotes": {
+        "list": "the tip must be received by a worker in an occupation on the List of Occupations that Receive Tips",
+        "occupations": "more than 70 separate occupations of tipped workers ... the final regulations group the occupations into eight categories",
+        "added": "expand the list to include visual artists and floral designers in the personal services category and add gas pump attendants in the transportation and delivery category",
+        "cash": "Qualified tips must be paid in cash or an equivalent medium, such as check, credit card, debit card, gift card",
+        "voluntary": "Qualified tips must be paid voluntarily by the customer and not be subject to negotiation.",
+        "service_charge": "Qualified tips do not include service charges unless the customer has an option to disregard or modify the service charge.",
+        "reported": "workers can take the deduction only for qualified tips that are included on Form W-2, Form 1099-NEC, Form 1099-MISC, Form 1099-K, or reported by the worker on Form 4137.",
+        "non_cash": "Cash tips do not include items paid in any medium other than cash.",
+        "reporting_2026": "Beginning in tax year 2026, information returns furnished to both independent contractors and employees will separately report certain tips."
+      },
+      "quote_sources": {
+        "list": "news_release",
+        "occupations": "news_release",
+        "added": "news_release",
+        "cash": "news_release",
+        "voluntary": "news_release",
+        "service_charge": "news_release",
+        "reported": "news_release",
+        "non_cash": "url",
+        "reporting_2026": "url"
+      }
+    },
     "married_must_file_jointly": true
   },
   "no_tax_on_overtime": {
