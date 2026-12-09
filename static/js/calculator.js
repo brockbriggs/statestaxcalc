@@ -1,43 +1,55 @@
-// static/js/calculator.js - Fixed & robust version for the new dark layout
+// static/js/calculator.js - state pages: live recalculation, no Calculate button
 
 document.addEventListener('DOMContentLoaded', function () {
     const incomeInput = document.getElementById('income');
     const filingSelect = document.getElementById('filing_status');
-    const calculateBtn = document.getElementById('calculateBtn');
+    const is1099Check = document.getElementById('is_1099');
 
-    if (!incomeInput || !filingSelect || !calculateBtn) {
-        console.error("Calculator elements not found - check IDs");
-        return;
+    // Draw the chart for the server-rendered example right away.
+    const canvas = document.getElementById('taxPieChart');
+    if (canvas && canvas.dataset.takeHome) {
+        renderTaxChart({
+            take_home: canvas.dataset.takeHome,
+            federal_tax: canvas.dataset.federal,
+            state_tax: canvas.dataset.state,
+            state_verified: true,
+            fica_tax: canvas.dataset.fica,
+            is_1099: false
+        });
     }
 
-    // Allow pressing Enter in the income field
-    incomeInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') calculateTaxes();
-    });
+    if (!incomeInput || !filingSelect) return;
 
-    calculateBtn.addEventListener('click', calculateTaxes);
+    // Recalculate as the visitor types (short pause so we don't call on every key).
+    let timer = null;
+    const schedule = function () {
+        clearTimeout(timer);
+        timer = setTimeout(calculateTaxes, 350);
+    };
+    incomeInput.addEventListener('input', schedule);
+    filingSelect.addEventListener('change', calculateTaxes);
+    if (is1099Check) is1099Check.addEventListener('change', calculateTaxes);
 });
+
+let latestRequest = 0;
 
 async function calculateTaxes() {
     const incomeInput = document.getElementById('income');
     const filingSelect = document.getElementById('filing_status');
     const is1099Check = document.getElementById('is_1099');
-    const calculateBtn = document.getElementById('calculateBtn');
+    const liveNote = document.getElementById('live_note');
 
     const income = parseFloat(incomeInput.value) || 0;
     const filingStatus = filingSelect.value;
     const is1099 = is1099Check ? is1099Check.checked : false;
-    const stateSlug = window.location.pathname.split('/').pop();
+    const stateSlug = window.location.pathname.replace(/\/$/, '').split('/').pop();
 
     if (income <= 0) {
-        alert("Please enter a valid income amount");
+        if (liveNote) liveNote.textContent = 'Enter an income above $0 to see your estimate.';
         return;
     }
 
-    const originalText = calculateBtn.innerHTML;
-    calculateBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Calculating...`;
-    calculateBtn.disabled = true;
-
+    const requestId = ++latestRequest;
     try {
         const response = await fetch('/calculate', {
             method: 'POST',
@@ -53,19 +65,13 @@ async function calculateTaxes() {
         if (!response.ok) throw new Error('Server error');
 
         const data = await response.json();
+        if (requestId !== latestRequest) return;  // a newer request is on its way
 
         updateResults(data, income);
-
-        // Show results, hide placeholder
-        document.getElementById('placeholder').classList.add('d-none');
-        document.getElementById('resultsContainer').classList.remove('d-none');
-
+        if (liveNote) liveNote.textContent = 'The result updates as you type.';
     } catch (err) {
         console.error(err);
-        alert("Sorry, something went wrong. Please try again.");
-    } finally {
-        calculateBtn.innerHTML = originalText;
-        calculateBtn.disabled = false;
+        if (liveNote) liveNote.textContent = 'Sorry, the estimate could not update. Please try again.';
     }
 }
 

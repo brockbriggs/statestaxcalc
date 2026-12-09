@@ -1,6 +1,6 @@
 <!-- templates/results_partial.html -->
 {% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
-<p class="text-light mb-3" id="example_note">Example: {{ usd(ex.income) }} in W-2 wages, {{ rules.filing_status_keys[ex.filing_status] }}. Enter your own income and click Calculate.</p>
+<p class="text-light mb-3" id="example_note">Example: {{ usd(ex.income) }} in W-2 wages, {{ rules.filing_status_keys[ex.filing_status] }}. Change the numbers on this page and the result updates.</p>
 <div class="text-center">
     <h5 class="text-light mb-2">Estimated Take-Home Pay</h5>
     <div id="takehome" class="mb-4">{{ usd(ex.take_home) }}</div>
@@ -14,7 +14,7 @@
     </div>
     <div class="col-4">
         <div class="small text-light">{{ state.name }} State Tax</div>
-        <div id="state_tax" class="fw-bold text-white">{% if state_verified %}{{ usd(ex.state_tax) }}{% else %}Click Calculate{% endif %}</div>
+        <div id="state_tax" class="fw-bold text-white">{% if state_verified %}{{ usd(ex.state_tax) }}{% else %}{{ state.name }} tax not included yet{% endif %}</div>
     </div>
     <div class="col-4">
         <div class="small text-light" id="fica_label">FICA (Social Security + Medicare)</div>
@@ -40,7 +40,7 @@
 <p class="small text-light text-center" id="calc_note">2026 federal rules: standard deduction, FICA/self-employment tax per IRS Rev. Proc. 2025-32 and SSA. {% if state_verified %}{% if state.has_income_tax %}{% if state.starting_point == 'federal_taxable_income' %}{{ state.name }} tax is figured on federal taxable income, as {{ state.name }} law requires{% else %}{{ state.name }} tax is figured on federal adjusted gross income minus the state's own standard deduction and personal exemptions (and the state's personal credit where it has one){% endif %}; other state credits and local taxes are not included.{% endif %}{% else %}{{ state.name }} tax is not included until its 2026 rates are checked against the state's own tax website.{% endif %}</p>
 
 <div class="mb-5">
-    <canvas id="taxPieChart" height="220"></canvas>
+    <canvas id="taxPieChart" height="220" data-take-home="{{ ex.take_home }}" data-federal="{{ ex.federal_income_tax }}" data-state="{{ ex.state_tax if state_verified else 0 }}" data-fica="{{ ex.payroll.total }}"></canvas>
 </div>
 
 <div class="d-flex gap-3">

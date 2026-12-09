@@ -136,7 +136,8 @@ def test_state_page_hides_unverified_state_tax():
     # states.json has no source/verified yet (T8): no state number in HTML
     html = client.get('/tax-calculator/idaho').get_data(as_text=True)
     assert 'Idaho tax not included' in html
-    assert 'Click Calculate' in html
+    assert 'Click Calculate' not in html  # design 2026-12-09: no Calculate button
+    assert 'calculateBtn' not in html and 'data-take-home=' in html
 
 
 def test_verified_state_shows_state_tax():
