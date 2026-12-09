@@ -43,8 +43,6 @@ CALCULATORS = [
      'blurb': 'New 2026 deduction for overtime pay, up to $12,500.'},
     {'url': '/no-tax-on-tips-calculator', 'name': 'No Tax on Tips Calculator',
      'blurb': 'New deduction for tips, up to $25,000.'},
-    {'url': '/schedule-1-a', 'name': 'Schedule 1-A Guide (2026)',
-     'blurb': 'Line-by-line walk-through of the new deductions form.'},
     {'url': '/senior-tax-deduction-calculator', 'name': 'Senior Tax Deduction Calculator (65+)',
      'blurb': 'The new $6,000 deduction for people 65 and older.'},
     {'url': '/doordash-tax-calculator', 'name': 'DoorDash Tax Calculator (1099)',
@@ -81,6 +79,10 @@ CALCULATORS = [
      'blurb': 'Tax on 2026 winnings under the new 90% loss rule.'},
     {'url': '/401k-withdrawal-tax-calculator', 'name': '401(k) & IRA Withdrawal Tax Calculator',
      'blurb': 'Income tax and the 10% early withdrawal penalty on a withdrawal.'},
+    {'url': '/trump-account-calculator', 'name': 'Trump Account Calculator',
+     'blurb': 'Growth of the $1,000 seed plus yearly deposits, to age 18.'},
+    {'url': '/schedule-1-a', 'name': 'Schedule 1-A Guide (2026)',
+     'blurb': 'Line-by-line walk-through of the new deductions form.'},
 ]
 
 
@@ -298,6 +300,34 @@ def schedule_1a_guide():
     return render_template('schedule_1a.html', L=L, ex=e, rules=rules,
                            f=rules['schedule_1a'],
                            parts={p['part']: p for p in rules['schedule_1a']['parts']})
+
+
+# Trump account calculator. Example: a child born in 2026, family puts in
+# $1,000 a year, no employer money, a 5% example return (the visitor picks the
+# rate; the page also shows the 0% total).
+TA_EXAMPLE = {'birth_year': 2026, 'family': 1000.0, 'employer': 0.0, 'rate': 5.0}
+
+
+@app.route('/trump-account-calculator')
+def trump_account_calculator():
+    a = request.args
+    is_example = 'birth_year' not in a
+    inp = dict(TA_EXAMPLE)
+    if not is_example:
+        try:
+            by = int(a.get('birth_year', 2026))
+        except (TypeError, ValueError):
+            by = 2026
+        inp = {'birth_year': min(max(by, 2009), 2028),
+               'family': _num(a, 'family', 0.0, hi=5000.0),
+               'employer': _num(a, 'employer', 0.0, hi=2500.0),
+               'rate': _num(a, 'rate', 0.0, lo=-20.0, hi=20.0)}
+    r = taxcalc.trump_account(inp['birth_year'], inp['family'], inp['employer'], inp['rate'])
+    zero = taxcalc.trump_account(inp['birth_year'], inp['family'], inp['employer'], 0.0)
+    t = taxcalc.RULES['trump_account']
+    return render_template('trump_account_calculator.html', r=r, zero=zero, inp=inp,
+                           t=t, q={x['key']: x for x in t['quotes']},
+                           is_example=is_example, rules=taxcalc.RULES)
 
 
 @app.route('/no-tax-on-overtime-calculator')

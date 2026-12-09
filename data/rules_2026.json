@@ -1949,5 +1949,107 @@
         }
       }
     ]
+  },
+  "trump_account": {
+    "source": "https://www.irs.gov/instructions/i4547",
+    "source_name": "IRS, Instructions for Form 4547 (12/2025), Trump Account Election(s)",
+    "notice": "https://www.irs.gov/pub/irs-drop/n-25-68.pdf",
+    "notice_name": "IRS Notice 2025-68",
+    "statute": "https://www.law.cornell.edu/uscode/text/26/530A",
+    "statute_name": "26 U.S.C. 530A, 6434, 128 (P.L. 119-21 sec. 70204)",
+    "verified": "2026-12-09",
+    "pilot_amount": 1000,
+    "pilot_born_after_year": 2024,
+    "pilot_born_before_year": 2029,
+    "annual_limit": 5000,
+    "annual_limit_note": "$5,000 for 2026 and 2027; cost-of-living adjusted after 2027 (later amounts not announced; we keep $5,000).",
+    "employer_limit": 2500,
+    "first_contribution_date": "2026-07-04",
+    "first_year": 2026,
+    "election_2026_born_after_year": 2008,
+    "growth_period_ends_age": 18,
+    "fund_fee_cap_pct": 0.1,
+    "quotes": [
+      {
+        "key": "pilot_birth",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "Is born after December 31, 2024, and before January 1, 2029;"
+      },
+      {
+        "key": "pilot_citizen",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "Is a U.S. citizen; and"
+      },
+      {
+        "key": "annual_limit",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "are subject to an annual limit of $5,000"
+      },
+      {
+        "key": "annual_limit_years",
+        "url": "https://www.irs.gov/pub/irs-drop/n-25-68.pdf",
+        "text": "$5,000 per year for 2026 and 2027, and thereafter is subject to cost-of-living adjustments."
+      },
+      {
+        "key": "no_limit",
+        "url": "https://www.irs.gov/pub/irs-drop/n-25-68.pdf",
+        "text": "Pilot program contributions, qualified general contributions, and qualified rollover contributions ... are not subject to an annual contribution limit."
+      },
+      {
+        "key": "employer_limit",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "section 128 employer contributions are subject to a $2,500 limit"
+      },
+      {
+        "key": "employer_excluded",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "not includible in the gross income of the employee under section 128"
+      },
+      {
+        "key": "employer_in_5000",
+        "url": "https://www.irs.gov/newsroom/understanding-trump-accounts-working-families-tax-cuts-youtube-video-text-script",
+        "text": "This would be part of the overall $5,000 contribution"
+      },
+      {
+        "key": "start",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "Contributions cannot be made to a Trump account before July 4, 2026."
+      },
+      {
+        "key": "growth_end",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "ends on December 31st of the year before the calendar year in which the child turns age 18."
+      },
+      {
+        "key": "election_2026",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "for an election in 2026, the child must have been born after December 31, 2008"
+      },
+      {
+        "key": "basis",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "Contributions from other sources during the growth period create basis in the Trump account."
+      },
+      {
+        "key": "no_basis",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "do not create basis in a Trump account."
+      },
+      {
+        "key": "ira",
+        "url": "https://www.irs.gov/pub/irs-drop/n-25-68.pdf",
+        "text": "distributions from a Trump account generally are subject to the rules that apply to distributions from a traditional IRA"
+      },
+      {
+        "key": "fees",
+        "url": "https://www.irs.gov/pub/irs-drop/n-25-68.pdf",
+        "text": "does not have annual fees and expenses of more than 0.1 percent of the balance of the investment in the fund"
+      },
+      {
+        "key": "index",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "a mutual fund or an exchange traded fund (ETF) that tracks an index of primarily U.S. companies"
+      }
+    ]
   }
 }

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
+
+{% block title %}Trump Account Calculator (2026): $1,000 Seed + Yearly Deposits to Age 18 | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="Trump account calculator: the $1,000 federal deposit for children born 2025–2028, up to $5,000 a year of family and employer money ($2,500 employer limit), grown at the return you choose until the year before age 18. Example: {{ usd(r.balance) }} from {{ usd(r.total_in) }} put in.">
+<link rel="canonical" href="https://statestaxcalc.com/trump-account-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">Trump Account Calculator</h1>
+    <p>A Trump account is a new savings account for children, set up by the 2025 tax law. Children born in 2025 through 2028 can get a one-time {{ usd(t.pilot_amount) }} deposit from the U.S. Treasury. Family, employers and others can add up to {{ usd(t.annual_limit) }} a year until the year before the child turns 18. Enter your numbers to see what the account could hold by then. You choose the yearly return; nobody knows what it will be.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" method="get" action="/trump-account-calculator">
+                <div class="mb-3">
+                    <label for="birth_year" class="form-label">Child's birth year</label>
+                    <select id="birth_year" name="birth_year" class="form-select form-select-lg">
+                        {% for y in range(2028, 2008, -1) %}<option value="{{ y }}" {% if inp.birth_year == y %}selected{% endif %}>{{ y }}{% if 2024 < y < 2029 %} ($1,000 deposit){% endif %}</option>{% endfor %}
+                    </select>
+                    <div class="form-text">Children born 2009 or later can have an account opened in 2026.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="family" class="form-label">Family deposits per year ($)</label>
+                    <input id="family" name="family" type="number" min="0" max="5000" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.family }}">
+                    <div class="form-text">Parents, grandparents, anyone. Family plus employer money is limited to {{ usd(t.annual_limit) }} a year.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="employer" class="form-label">Employer deposits per year ($)</label>
+                    <input id="employer" name="employer" type="number" min="0" max="2500" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.employer }}">
+                    <div class="form-text">Up to {{ usd(t.employer_limit) }}, only if a parent's employer offers it.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="rate" class="form-label">Yearly return you want to test (%)</label>
+                    <input id="rate" name="rate" type="number" min="-20" max="20" step="0.1" class="form-control form-control-lg" value="{{ ('%.2f' % inp.rate).rstrip('0').rstrip('.') }}">
+                    <div class="form-text">Your guess, not a promise. Stock index funds can lose money in some years.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Update</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Example</strong> (a fictional child born in {{ inp.birth_year }}): family puts in {{ usd(inp.family) }} a year, no employer money, tested at {{ inp.rate|round(1) }}% a year.</p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong>: born {{ inp.birth_year }}, {{ usd(r.family) }} family + {{ usd(r.employer) }} employer a year, {{ inp.rate|round(1) }}% a year.</p>
+                {% endif %}
+                <div class="text-light">Account value at the end of {{ r.last_year }}</div>
+                <div class="ot-big" id="ta_balance">{{ usd(r.balance) }}</div>
+                <div class="text-light mt-3">Money put in over {{ r.years }} year{{ '' if r.years == 1 else 's' }}</div>
+                <div class="fw-bold text-white fs-4">{{ usd(r.total_in) }}</div>
+                <p class="small text-light mt-3 mb-0">At a 0% return it would hold {{ usd(zero.balance) }}, just the money put in.{% if not r.pilot_eligible %} No {{ usd(t.pilot_amount) }} Treasury deposit: it is only for children born 2025–2028.{% endif %}{% if r.family + r.employer < inp.family + inp.employer %} We lowered your yearly deposits to the {{ usd(t.annual_limit) }} limit.{% endif %}</p>
+            </div>
+        </div>
+
+        <div class="calc-steps">
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>Years of deposits: {{ r.first_year }} (first year money can go in{% if r.first_year == 2026 %}, from July 4, 2026{% endif %}) through {{ r.last_year }} (the year before the child turns 18)</td><td class="text-end">{{ r.years }}</td></tr>
+                        <tr><td>Treasury deposit (children born 2025–2028), once</td><td class="text-end">{{ usd(r.total_pilot) }}</td></tr>
+                        <tr><td>Family: {{ usd(r.family) }} × {{ r.years }} years</td><td class="text-end">{{ usd(r.total_family) }}</td></tr>
+                        <tr><td>Employer: {{ usd(r.employer) }} × {{ r.years }} years</td><td class="text-end">{{ usd(r.total_employer) }}</td></tr>
+                        <tr><td><strong>Total put in</strong></td><td class="text-end"><strong>{{ usd(r.total_in) }}</strong></td></tr>
+                        <tr><td>Growth at {{ inp.rate|round(1) }}% a year (each year's money goes in at the end of the year)</td><td class="text-end">{{ usd(r.growth) }}</td></tr>
+                        <tr><td><strong>Value at the end of {{ r.last_year }}</strong></td><td class="text-end"><strong>{{ usd(r.balance) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Estimate only, not tax or investment advice. Fund fees (capped at 0.1% a year) are not taken out. After 2027 the {{ usd(t.annual_limit) }} and {{ usd(t.employer_limit) }} limits rise with inflation; those amounts are not out yet, so we keep {{ usd(t.annual_limit) }}.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Value at the end of ' ~ r.last_year %}{% set mb_value = usd(r.balance) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+
+    <h2 class="fw-bold text-white mt-5">Year by year</h2>
+    <div class="table-responsive">
+    <table class="table ot-table" id="ta_years">
+        <thead><tr><th>Year</th><th>Age</th><th class="text-end">Growth</th><th class="text-end">Put in</th><th class="text-end">Value at year end</th></tr></thead>
+        <tbody>
+            {% for y in r.rows %}<tr><td>{{ y.year }}</td><td>{{ y.age_end }}</td><td class="text-end">{{ usd(y.growth) }}</td><td class="text-end">{{ usd(y.pilot + y.family + y.employer) }}</td><td class="text-end">{{ usd(y.balance) }}</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    <h2 class="fw-bold text-white mt-5">The Trump account rules</h2>
+    <table class="table ot-table mt-3">
+        <tbody>
+            <tr><td>$1,000 Treasury deposit</td><td>Children born 2025 through 2028 who are U.S. citizens with a Social Security number. A parent asks for it on IRS Form 4547.</td></tr>
+            <tr><td>Yearly limit</td><td>{{ usd(t.annual_limit) }} for 2026 and 2027, then raised for inflation. The $1,000 deposit and money from governments or charities don't count toward it.</td></tr>
+            <tr><td>Employer money</td><td>Up to {{ usd(t.employer_limit) }} a year, not taxed to the parent, and part of the {{ usd(t.annual_limit) }}.</td></tr>
+            <tr><td>First deposits</td><td>July 4, 2026. Nothing can go in before then.</td></tr>
+            <tr><td>Last deposits</td><td>The year before the child turns 18.</td></tr>
+            <tr><td>Investments</td><td>Only low-cost U.S. stock index funds (fees no more than 0.1% a year).</td></tr>
+            <tr><td>Taxes</td><td>No tax on the growth while it stays in. After the account ends its growth period, withdrawals follow traditional IRA rules: growth is taxed when taken out, and early withdrawals can face a 10% extra tax. Family deposits were made with taxed money, so they come back out tax-free ("basis"); the $1,000, employer and charity money do not.</td></tr>
+        </tbody>
+    </table>
+    <ul class="ot-src">
+        {% for x in t.quotes %}<li>“{{ x.text }}” (<a href="{{ x.url }}" rel="nofollow">source</a>)</li>{% endfor %}
+    </ul>
+    <p class="ot-src">Sources: <a href="{{ t.source }}" rel="nofollow">{{ t.source_name }}</a>; <a href="{{ t.notice }}" rel="nofollow">{{ t.notice_name }}</a>; <a href="{{ t.statute }}" rel="nofollow">{{ t.statute_name }}</a>. Checked {{ t.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>Fund fees, money from states, cities or charities, deposits that change from year to year, rollovers, and the tax due when money comes out after age 18.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

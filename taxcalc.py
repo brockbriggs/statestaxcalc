@@ -987,3 +987,37 @@ def schedule_1a(filing, magi, tips=0.0, overtime=0.0, car_interest=0.0, seniors=
     # Part VI
     L['44'] = L['15'] + L['27'] + L['36'] + L['43']
     return L
+
+
+def trump_account(birth_year, family=0.0, employer=0.0, rate_pct=0.0):
+    """Trump account (26 U.S.C. 530A) projection. One deposit per year at the
+    END of each year, from 2026 (first contributions July 4, 2026) or the birth
+    year, through the year before the child turns 18 (end of the growth
+    period). The $1,000 pilot deposit goes in the first year for children born
+    2025-2028. Employer money is capped at $2,500 and counts toward the $5,000
+    yearly limit; family money fills the rest. rate_pct = the user's yearly
+    return; we assume none. Returns the yearly table and totals."""
+    t = RULES['trump_account']
+    birth_year = int(birth_year)
+    pilot_ok = t['pilot_born_after_year'] < birth_year < t['pilot_born_before_year']
+    employer = min(max(0.0, float(employer or 0)), t['employer_limit'])
+    family = min(max(0.0, float(family or 0)), t['annual_limit'] - employer)
+    r = max(-0.99, float(rate_pct or 0) / 100.0)
+    first = max(t['first_year'], birth_year)
+    last = birth_year + t['growth_period_ends_age'] - 1
+    rows, bal = [], 0.0
+    tot = {'pilot': 0.0, 'family': 0.0, 'employer': 0.0}
+    for y in range(first, last + 1):
+        growth = bal * r
+        pilot = t['pilot_amount'] if (pilot_ok and y == first) else 0.0
+        bal = bal + growth + pilot + family + employer
+        tot['pilot'] += pilot; tot['family'] += family; tot['employer'] += employer
+        rows.append({'year': y, 'age_end': y - birth_year, 'growth': _r(growth),
+                     'pilot': pilot, 'family': family, 'employer': employer, 'balance': _r(bal)})
+    put_in = tot['pilot'] + tot['family'] + tot['employer']
+    return {'birth_year': birth_year, 'pilot_eligible': pilot_ok, 'family': family,
+            'employer': employer, 'rate_pct': rate_pct, 'first_year': first, 'last_year': last,
+            'years': len(rows), 'rows': rows, 'balance': _r(bal),
+            'total_pilot': tot['pilot'], 'total_family': _r(tot['family']),
+            'total_employer': _r(tot['employer']), 'total_in': _r(put_in),
+            'growth': _r(bal - put_in), 'basis': _r(tot['family'])}
