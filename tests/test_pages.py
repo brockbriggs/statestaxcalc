@@ -736,3 +736,13 @@ def test_overtime_faq_section():
     # Example: $160,000 MAGI, $8,000 premium -> 10 steps x $100 = $1,000 cut -> $7,000; x 24% = $1,680
     assert '10 full $1,000 steps' in html
     assert '<strong>$7,000</strong>' in html and '<strong>$1,680</strong>' in html
+
+
+def test_overtime_hourly_mode_and_w2_section():
+    # Hourly mode: $30/h x 0.5 x 10 h x 1 week = $150 qualified overtime
+    html = client.get('/no-tax-on-overtime-calculator?filing=single&wages=50000'
+                      '&rate=30&hours=10&weeks=1').get_data(as_text=True)
+    assert '× 0.5 × 10.0 hrs × 1 wks = $150<' in html
+    html = client.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
+    assert 'id="w2"' in html and 'box 12, code TT' in html
+    assert 'only the "half" portion' in html.replace('&#34;', '"').replace('&quot;', '"')

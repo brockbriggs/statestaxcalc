@@ -209,6 +209,28 @@
         "note": "Fictional worker; numbers computed by taxcalc on the page."
       }
     },
+    "w2_2026": {
+      "url": "https://www.irs.gov/instructions/iw2w3",
+      "name": "IRS General Instructions for Forms W-2 and W-3 (2026)",
+      "faq_url": "https://www.irs.gov/pub/taxpros/fs-2026-13.pdf",
+      "faq_name": "IRS FS-2026-13, August 2026 (overtime deduction Q&A)",
+      "read": "2026-12-09",
+      "code": "TT",
+      "quotes": {
+        "code": "Code TT—Total amount of qualified overtime compensation.",
+        "half": "For example, only the \"half\" portion of \"time-and-a-half\" compensation would be reported using code TT.",
+        "required": "Starting in tax year 2026, payors and employers are required to separately report qualified overtime compensation on Form 1099-MISC (box 14), Form 1099-NEC (box 1d), or, more commonly, Form W-2 (box 12, code TT).",
+        "not_final": "may not be the amount ultimately deductible by the employee",
+        "limit": "employees may not consider any amount of qualified overtime compensation in excess of what is reported on Form(s) W-2, box 12, code TT"
+      },
+      "quote_sources": {
+        "code": "url",
+        "half": "url",
+        "required": "faq_url",
+        "not_final": "faq_url",
+        "limit": "faq_url"
+      }
+    },
     "married_must_file_jointly": true
   },
   "senior_deduction": {

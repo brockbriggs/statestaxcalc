@@ -161,6 +161,17 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     </ol>
     <p class="ot-src">Sources: <a href="{{ q.statute_url }}" rel="nofollow">{{ q.statute_name }}</a>; <a href="{{ q.irs_url }}" rel="nofollow">{{ q.irs_name }}</a>. Read {{ q.read }}. Brackets: <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>.</p>
 
+    {% set w = o.w2_2026 %}
+    <h2 class="fw-bold text-white mt-5" id="w2">What your 2026 W-2 shows: box 12, code {{ w.code }}</h2>
+    <p><strong>For 2026, your employer reports your qualified overtime in box 12 of your W-2 with code {{ w.code }}.</strong> IRS: &ldquo;{{ w.quotes.required }}&rdquo;</p>
+    <ul>
+        <li><strong>It is only the extra half.</strong> &ldquo;{{ w.quotes.half }}&rdquo; Enter that box 12 {{ w.code }} amount in the &ldquo;qualified overtime&rdquo; box above.</li>
+        <li><strong>It is the most you can count.</strong> IRS: &ldquo;{{ w.quotes.limit }}&rdquo;.</li>
+        <li><strong>It is not always your deduction.</strong> The {{ w.code }} amount &ldquo;{{ w.quotes.not_final }}&rdquo;: the cap and the income phase-out above still apply. The calculator applies both.</li>
+        <li>No W-2 yet? Use the hourly fields: regular rate &times; 0.5 &times; overtime hours. Example: $30 an hour &times; 0.5 &times; 10 hours = $150 of qualified overtime.</li>
+    </ul>
+    <p class="ot-src">Sources: <a href="{{ w.url }}" rel="nofollow">{{ w.name }}</a>; <a href="{{ w.faq_url }}" rel="nofollow">{{ w.faq_name }}</a>. Read {{ w.read }}.</p>
+
     <h2 class="fw-bold text-white mt-5">Overtime tax refund: how much bigger will it be?</h2>
     <p>Your savings equal the deduction times your top tax rate. In the 12% bracket, each $1,000 of qualified overtime saves $120 in federal income tax. In the 22% bracket, it saves $220. Whether this shows up as a bigger refund or smaller paychecks withheld depends on your W-4. The calculator above uses the full 2026 brackets, so it handles a deduction that crosses from one bracket to the next.</p>
 
