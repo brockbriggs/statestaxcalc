@@ -39,6 +39,8 @@ CALCULATORS = [
      'blurb': 'Tax on selling stock, crypto or property at 0%, 15% or 20%.'},
     {'url': '/car-loan-interest-deduction-calculator', 'name': 'Car Loan Interest Deduction Calculator',
      'blurb': 'New deduction for interest on a new U.S.-built car, up to $10,000.'},
+    {'url': '/child-tax-credit-calculator', 'name': 'Child Tax Credit Calculator',
+     'blurb': 'The 2026 $2,200-per-child credit, and how much comes back as a refund.'},
     {'url': '/overtime-calculator', 'name': 'Overtime Pay Calculator',
      'blurb': 'Time-and-a-half pay per week and year, and how much is tax-free.'},
     {'url': '/paycheck-calculator', 'name': 'Paycheck Calculator (by state)',
@@ -256,6 +258,30 @@ def car_loan_calculator():
     }
     return render_template('car_loan_calculator.html', r=r, inp=inp, s=steps,
                            rules=rules, c=c, is_example=is_example)
+
+
+# Fictional family: married filing jointly, $55,000 of W-2 pay, two children under 17.
+CTC_EXAMPLE = {'filing': 'married', 'wages': 55000.0, 'children': 2, 'others': 0}
+
+
+@app.route('/child-tax-credit-calculator')
+def child_tax_credit_calculator():
+    a = request.args
+    is_example = 'wages' not in a
+    inp = dict(CTC_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'wages': _num(a, 'wages', 0.0),
+               'children': int(_num(a, 'children', 0.0, hi=20.0)),
+               'others': int(_num(a, 'others', 0.0, hi=20.0))}
+    r = taxcalc.calculate(inp['wages'], inp['filing'])
+    ctc = taxcalc.child_tax_credit(inp['filing'], r['agi'], inp['children'], inp['others'],
+                                   earned_income=inp['wages'],
+                                   tax_before_credits=r['federal_income_tax'])
+    return render_template('child_tax_credit_calculator.html', r=r, ctc=ctc, inp=inp,
+                           rules=taxcalc.RULES, c=taxcalc.RULES['child_tax_credit'],
+                           is_example=is_example)
 
 
 # Fictional worker: $25/hour, 40 regular + 10 overtime hours, 52 weeks.

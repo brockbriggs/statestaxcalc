@@ -720,5 +720,70 @@
         ]
       }
     ]
+  },
+  "child_tax_credit": {
+    "source": "https://www.irs.gov/irb/2025-45_IRB",
+    "source_name": "Rev. Proc. 2025-32, sec. 4.05 (IRB 2025-45)",
+    "statute": "https://www.law.cornell.edu/uscode/text/26/24",
+    "verified": "2026-12-09",
+    "per_child": 2200,
+    "refundable_max_per_child": 1700,
+    "other_dependent": 500,
+    "phaseout_start": {
+      "single": 200000,
+      "married": 400000,
+      "hoh": 200000
+    },
+    "phaseout_per_1000": 50,
+    "earned_income_threshold": 2500,
+    "refundable_rate": 0.15,
+    "child_age_under": 17,
+    "quotes": [
+      {
+        "url": "https://www.irs.gov/irb/2025-45_IRB",
+        "where": "Rev. Proc. 2025-32 sec. 4.05(1)",
+        "text": "For taxable years beginning in 2026, the maximum amount of the credit allowed under § 24(a) is $2,200."
+      },
+      {
+        "url": "https://www.irs.gov/irb/2025-45_IRB",
+        "where": "Rev. Proc. 2025-32 sec. 4.05(2)",
+        "text": "For taxable years beginning in 2026, the amount used in § 24(d)(1)(A) to determine the amount of the credit under § 24 that may be refundable is $1,700."
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/24",
+        "where": "26 U.S.C. 24(h)(4)(A)",
+        "text": "shall be increased by $500 for each dependent of the taxpayer … other than a qualifying child described in subsection (c)."
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/24",
+        "where": "26 U.S.C. 24(h)(3)",
+        "text": "the threshold amount shall be $400,000 in the case of a joint return ($200,000 in any other case)."
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/24",
+        "where": "26 U.S.C. 24(b)(1)",
+        "text": "reduced (but not below zero) by $50 for each $1,000 (or fraction thereof)"
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/24",
+        "where": "26 U.S.C. 24(d)(1)(B)(i) and (h)(6)",
+        "text": "15 percent of so much of the taxpayer’s earned income … as exceeds $3,000 [(h)(6): substituting “$2,500” for “$3,000”]"
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/24",
+        "where": "26 U.S.C. 24(c)(1)",
+        "text": "who has not attained age 17."
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/24",
+        "where": "26 U.S.C. 24(d)(1)(B)(ii)",
+        "text": "in the case of a taxpayer with 3 or more qualifying children, the excess (if any) of— (I) the taxpayer’s social security taxes for the taxable year, over (II) the credit allowed under section 32 for the taxable year."
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/24",
+        "where": "26 U.S.C. 24(h)(7)(A)",
+        "text": "No credit shall be allowed under this section to a taxpayer with respect to any qualifying child unless the taxpayer includes on the return of tax for the taxable year—"
+      }
+    ]
   }
 }

@@ -663,3 +663,37 @@ def test_wa_ak_in_hub_and_sitemap_and_no_premiums_elsewhere():
     assert '/paycheck-calculator/washington<' in sm and '/paycheck-calculator/alaska<' in sm
     tx = client.get('/paycheck-calculator/texas').get_data(as_text=True)
     assert 'id="net">$1,938.07<' in tx and 'payroll premiums: what the state takes' not in tx
+
+
+def test_child_tax_credit_example_in_raw_html():
+    # MFJ $55,000, 2 kids: tax = (55,000 - 32,200) x 10% = $2,280; credit 2 x 2,200 = 4,400;
+    # 2,280 cuts tax, refundable = min(2,120 left, 2 x 1,700, 15% x 52,500 = 7,875) = 2,120.
+    html = client.get('/child-tax-credit-calculator').get_data(as_text=True)
+    assert html.count('<h1') == 1
+    assert 'id="ctc_total">$4,400<' in html and 'id="ctc_refundable">$2,120<' in html
+    assert '$2,280' in html and '$7,875' in html
+    assert 'rel="canonical" href="https://statestaxcalc.com/child-tax-credit-calculator"' in html
+    assert 'the maximum amount of the credit allowed under § 24(a) is $2,200' in html
+    assert 'may be refundable is $1,700' in html
+    assert '/child-tax-credit-calculator<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_child_tax_credit_phaseout_rounds_up():
+    # MFJ $430,500, 2 kids: 30,500 over $400,000 -> 31 x $50 = $1,550 off -> $2,850, all against tax.
+    html = client.get('/child-tax-credit-calculator?filing=married&wages=430500&children=2&others=0').get_data(as_text=True)
+    assert '−$1,550' in html and 'id="ctc_total">$2,850<' in html and 'id="ctc_refundable">$0<' in html
+
+
+def test_child_tax_credit_low_earner_refundable_cap():
+    # HOH $18,000, 1 child: no tax (std ded $24,150); refundable = min(2,200, 1,700, 15% x 15,500 = 2,325) = 1,700.
+    html = client.get('/child-tax-credit-calculator?filing=hoh&wages=18000&children=1&others=0').get_data(as_text=True)
+    assert 'id="ctc_total">$1,700<' in html and '$500 of the credit goes unused' in html
+    # very low earner: 15% x (6,000 - 2,500) = $525
+    html = client.get('/child-tax-credit-calculator?filing=single&wages=6000&children=1').get_data(as_text=True)
+    assert 'id="ctc_refundable">$525<' in html
+
+
+def test_child_tax_credit_engine_other_dependents_not_refundable():
+    import taxcalc
+    c = taxcalc.child_tax_credit('single', 10000, 0, 2, earned_income=10000, tax_before_credits=0)
+    assert c['allowed'] == 1000 and c['refundable'] == 0 and c['total'] == 0

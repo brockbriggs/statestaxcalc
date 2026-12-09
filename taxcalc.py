@@ -253,6 +253,45 @@ def car_loan_interest_deduction(interest, magi, filing):
     return max(0.0, amount - math.ceil(excess / 1000) * c['phaseout_per_1000'])
 
 
+def child_tax_credit(filing, magi, children, other_dependents=0, earned_income=0.0,
+                     tax_before_credits=0.0):
+    """2026 child tax credit + $500 credit for other dependents (26 U.S.C. 24,
+    Rev. Proc. 2025-32 sec. 4.05), in Schedule 8812 order: phase-out, then the
+    part that cuts tax, then the refundable part (additional child tax credit) =
+    the smallest of the unused credit, $1,700 per qualifying child, and 15% of
+    earned income over $2,500. The 3+ children Social Security alternative is
+    not modeled (it can only raise the refundable part)."""
+    c = RULES['child_tax_credit']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    children = max(0, int(children or 0))
+    other_dependents = max(0, int(other_dependents or 0))
+    full = children * c['per_child'] + other_dependents * c['other_dependent']
+    start = c['phaseout_start'][filing]
+    excess = max(0.0, float(magi or 0) - start)
+    units = math.ceil(excess / 1000) if excess > 0 else 0   # "or fraction thereof"
+    reduction = min(full, units * c['phaseout_per_1000'])
+    allowed = full - reduction
+    nonrefundable = min(allowed, max(0.0, float(tax_before_credits or 0)))
+    unused = allowed - nonrefundable
+    refundable_cap = children * c['refundable_max_per_child']
+    earned_formula = max(0.0, float(earned_income or 0) - c['earned_income_threshold']) \
+        * c['refundable_rate']
+    refundable = min(unused, refundable_cap, earned_formula)
+    return {
+        'children': children, 'other_dependents': other_dependents,
+        'full': _r(full), 'phaseout_start': start, 'excess': _r(excess),
+        'units': units, 'reduction': _r(reduction), 'allowed': _r(allowed),
+        'tax_before_credits': _r(tax_before_credits),
+        'nonrefundable': _r(nonrefundable), 'unused': _r(unused),
+        'refundable_cap': _r(refundable_cap), 'earned_formula': _r(earned_formula),
+        'refundable': _r(refundable), 'total': _r(nonrefundable + refundable),
+        'lost': _r(unused - refundable),
+        'tax_after_credits': _r(max(0.0, float(tax_before_credits or 0)) - nonrefundable),
+        'three_plus': children >= 3,
+    }
+
+
 def payroll_tax(income, filing, is_1099):
     """FICA for W-2 wages or SE tax for 1099 net profit."""
     fica = RULES['fica']
