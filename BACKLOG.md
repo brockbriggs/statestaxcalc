@@ -160,6 +160,8 @@ Why: state paycheck calculators are the biggest search pool left for this site: 
 
 - [ ] P3 (added 2026-12-07) — Roth conversion tax calculator at /roth-conversion-tax-calculator. "roth conversion tax calculator" 700/KD8 (Ahrefs US 2026-12-07). Conversion added to income through the engine (extra federal tax), with a warning line when it pushes MAGI past the senior-deduction phase-out ($75,000/$150,000) and shows the lost deduction. IRMAA and state tax listed as not included. Sources: 26 USC 408A(d)(3); IRS Pub. 590-A (WebSearch site:irs.gov publication 590-A conversion). Done when worked example server-rendered and a test hand-checks the senior-deduction interaction.
 
+- [ ] P3 (added 2026-12-09) — On/after 2027-02-15: FreeTaxUSA declined the affiliate application on 2026-12-09 (no reason given). Pull GSC clicks/impressions for Jan–mid-Feb 2027 and open a `brock` issue suggesting a FreeTaxUSA reapplication with those numbers (update #10 if still open). blocked: date (2027-02-15).
+
 - [ ] P3 — On/after 2027-02-15: noindex + drop from sitemap any state page still unverified (docs/state_pages_plan.md). blocked: date (2027-02-15).
 
 ## Brock
