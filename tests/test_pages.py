@@ -697,3 +697,17 @@ def test_child_tax_credit_engine_other_dependents_not_refundable():
     import taxcalc
     c = taxcalc.child_tax_credit('single', 10000, 0, 2, earned_income=10000, tax_before_credits=0)
     assert c['allowed'] == 1000 and c['refundable'] == 0 and c['total'] == 0
+
+
+def test_overtime_and_tips_title_h1_tuning():
+    import re
+    for url, title, extra in [
+        ('/no-tax-on-overtime-calculator',
+         'No Tax on Overtime Calculator (2026): Overtime Tax Calculator | StatesTaxCalc', 'Overtime Tax Calculator'),
+        ('/no-tax-on-tips-calculator',
+         'No Tax on Tips Calculator (2026): Tip Tax Calculator | StatesTaxCalc', 'Tip Tax Calculator')]:
+        html = client.get(url).get_data(as_text=True)
+        assert f'<title>{title}</title>' in re.sub(r'<title>\s*', '<title>', html).replace('\n</title>', '</title>')
+        assert html.count('<h1') == 1
+        h1 = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.S).group(1)
+        assert h1.startswith('No Tax on') and extra in h1  # primary phrase stays first

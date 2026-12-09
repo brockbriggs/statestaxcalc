@@ -5,7 +5,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% set o = rules.no_tax_on_overtime %}
 {% set fs = rules.filing_status_keys %}
 
-{% block title %}No Tax on Overtime Calculator (2026): Estimate Your Refund | StatesTaxCalc{% endblock %}
+{% block title %}No Tax on Overtime Calculator (2026): Overtime Tax Calculator | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
 <meta name="description" content="Free 2026 no tax on overtime calculator. Enter your pay and overtime hours to estimate your overtime deduction (up to $12,500, or $25,000 joint) and how much lower your federal income tax will be. Math and IRS sources shown.">
@@ -25,7 +25,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
-    <h1 class="fw-bold text-white">No Tax on Overtime Calculator (2026)</h1>
+    <h1 class="fw-bold text-white">No Tax on Overtime Calculator (2026) <span class="d-block h4 fw-semibold text-light mt-1">Overtime Tax Calculator</span></h1>
     <p>Estimate your new federal overtime deduction and how much it lowers your federal income tax for the {{ rules.tax_year }} tax year. It uses the IRS 2026 brackets and standard deduction, and shows every step of the math.</p>
 
     <div class="calc-layout mt-2">
