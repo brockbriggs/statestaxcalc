@@ -771,3 +771,24 @@ def test_state_conformity_section_on_overtime_and_tips():
     ot = c.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
     ny = ot[ot.index('data-conf-state="new-york"'):]
     assert 'S3914' in ny[:ny.index('</tr>')] and 'overtime pay is not taxed by the state' in ot
+
+
+def test_senior_phaseout_table_expiration_and_couple_example():
+    """Zero point single = 75,000 + 6,000 / 0.06 = 175,000; joint = 250,000.
+    Couple: 160,000 other + 85% x 40,000 SS = 194,000 MAGI; 44,000 x 6% = 2,640;
+    6,000 - 2,640 = 3,360 each -> 6,720; 22% bracket -> 1,478.40 saved."""
+    from app import app as _app
+    import taxcalc
+    assert taxcalc.senior_deduction_per_person(175000, 'single') == 0
+    assert taxcalc.senior_deduction_per_person(174999, 'single') > 0
+    assert taxcalc.senior_deduction_per_person(100000, 'single') == 4500
+    html = _app.test_client().get('/senior-tax-deduction-calculator').get_data(as_text=True)
+    zero = html[html.index('data-zero-row'):]
+    zero = zero[:zero.index('</tr>')]
+    assert '$175,000 or more' in zero and '$250,000 or more' in zero
+    assert '<strong>At what income does it hit $0?</strong> $175,000' in html
+    assert 'id="expiration"' in html and 'before January 1, 2029' in html
+    assert 'enhanced deduction for seniors' in html
+    ex = html[html.index('id="both-spouses-example"'):]
+    ex = ex[:ex.index('</ol>')]
+    assert '$194,000' in ex and '$3,360' in ex and '$6,720' in ex and '$1,478' in ex

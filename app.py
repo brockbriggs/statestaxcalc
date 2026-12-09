@@ -467,8 +467,30 @@ def senior_calculator():
         'taxable_without': taxable_without,
         'tax_without': round(r['federal_income_tax'] + r['new_law_savings'], 2),
     }
+    # Phase-out table: every amount computed by the engine from rules_2026.json.
+    zero = {k: sd['phaseout_start'][k] + sd['amount_per_person'] / sd['phaseout_rate']
+            for k in ('single', 'married')}
+    table = []
+    for over in (0, 10000, 25000, 50000, 75000, None):
+        row = {}
+        for k in ('single', 'married'):
+            magi = zero[k] if over is None else sd['phaseout_start'][k] + over
+            per = taxcalc.senior_deduction_per_person(magi, k)
+            row[k] = {'magi': magi, 'per': per}
+        row['married']['both'] = row['married']['per'] * 2
+        table.append(row)
+    fx = sd['faq']['example']
+    fr = taxcalc.calculate(fx['wages'], fx['filing'], seniors=fx['seniors'],
+                           other_income=fx['other'], ss_benefits=fx['ss'])
+    fq = {**fx, 'agi': fr['agi'], 'start': sd['phaseout_start'][fx['filing']],
+          'excess': max(0.0, fr['agi'] - sd['phaseout_start'][fx['filing']]),
+          'per': taxcalc.senior_deduction_per_person(fr['agi'], fx['filing']),
+          'total': fr['senior_deduction'], 'savings': fr['new_law_savings'],
+          'taxable_ss': fr['taxable_ss']}
+    fq['cut'] = round(fq['excess'] * sd['phaseout_rate'], 2)
     return render_template('senior_calculator.html', r=r, inp=inp, s=steps,
-                           rules=rules, is_example=is_example)
+                           rules=rules, is_example=is_example, table=table,
+                           zero=zero, fq=fq)
 
 
 def _gig_estimate(inp):
