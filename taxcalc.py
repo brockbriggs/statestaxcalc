@@ -660,7 +660,8 @@ def withholding_per_period(taxable_wages, frequency='biweekly', filing='single',
 
 def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0,
              hours=40.0, overtime_hours=0.0, pretax_401k=0.0, pretax_health=0.0,
-             step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0):
+             step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0,
+             state_items=None):
     """One paycheck. Either salary (yearly) or hourly_rate x weekly hours
     (+ overtime at 1.5x, FLSA). Deductions are per paycheck.
     401(k) deferrals: exempt from income tax withholding, subject to FICA.
@@ -684,8 +685,23 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
                                 step3, step4a, step4b, step4c)
     ss = _r(fica_wages * fica['social_security_rate'])
     med = _r(fica_wages * fica['medicare_rate'])
-    net = _r(gross - wh['withholding'] - ss - med - k401 - health)
     annual_fica_wages = fica_wages * periods
+    # Employee-paid state payroll premiums (rules_2026.json state_payroll):
+    # wages x rate x employee share; the yearly amount stops at the wage cap.
+    state_lines = []
+    for it in state_items or []:
+        eff = it['rate'] * it['employee_share']
+        cap = it.get('wage_cap')
+        yearly_wages = annual_fica_wages if cap is None else min(annual_fica_wages, cap)
+        state_lines.append({
+            'key': it['key'], 'name': it['name'], 'rate': it['rate'],
+            'employee_share': it['employee_share'], 'effective_rate': eff,
+            'wage_cap': cap, 'amount': _r(fica_wages * eff),
+            'annual': _r(yearly_wages * eff),
+            'hits_cap': cap is not None and annual_fica_wages > cap,
+        })
+    state_total = _r(sum(s['amount'] for s in state_lines))
+    net = _r(gross - wh['withholding'] - ss - med - k401 - health - state_total)
     thr = pd['additional_medicare_withholding_threshold']
     return {
         'frequency': frequency, 'periods': periods, 'gross': gross,
@@ -693,6 +709,7 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
         'income_tax_wages': _r(income_tax_wages), 'fica_wages': _r(fica_wages),
         'federal_withholding': wh['withholding'], 'worksheet': wh,
         'social_security': ss, 'medicare': med, 'net': net,
+        'state_lines': state_lines, 'state_total': state_total,
         'annual': {
             'gross': _r(gross * periods), 'net': _r(net * periods),
             'federal_withholding': _r(wh['withholding'] * periods),

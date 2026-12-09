@@ -627,4 +627,39 @@ def test_paycheck_hub_lists_every_state_page():
         assert f'href="/paycheck-calculator/{slug}"' in html
     assert '$1,938.07' in html and '$4,690.25' in html
     assert '/paycheck-calculator</loc>' in client.get('/sitemap.xml').get_data(as_text=True)
-    assert client.get('/paycheck-calculator/washington').status_code == 404
+    assert client.get('/paycheck-calculator/idaho').status_code == 404  # unverified income-tax state
+
+
+def test_washington_paycheck_premiums_hand_checked():
+    # $78,000 biweekly single: gross $3,000.00. PFML 3000 x 1.13% x 71.43% = 24.2148 -> $24.21;
+    # WA Cares 3000 x 0.58% = $17.40. Net = 3000 - 320.38 fed - 186.00 SS - 43.50 Medicare - 24.21 - 17.40.
+    html = client.get('/paycheck-calculator/washington').get_data(as_text=True)
+    assert '−$24.21' in html and '−$17.40' in html
+    assert 'id="net">$2,408.51<' in html
+    assert 'paidleave.wa.gov/estimate-your-paid-leave-payments' in html
+    assert 'wacaresfund.wa.gov/employers' in html
+    assert 'employees will pay 71.43%' in html
+    # exemption checkbox removes WA Cares
+    html = client.get('/paycheck-calculator/washington?pay_type=salary&salary=78000&frequency=biweekly'
+                      '&filing=single&wacares_exempt=1').get_data(as_text=True)
+    assert '−$17.40' not in html and 'id="net">$2,425.91<' in html
+
+
+def test_alaska_paycheck_ui_hand_checked_and_cap():
+    # $25/h x 40 h x 52 / 26 = $2,000 biweekly; 0.5% = $10.00
+    html = client.get('/paycheck-calculator/alaska').get_data(as_text=True)
+    assert '−$10.00' in html and 'id="net">$1,760.85<' in html
+    assert 'labor.alaska.gov/estax/2026-experience-rates.html' in html
+    # $80,000 a year: capped at $54,200 x 0.5% = $271.00 (Alaska DOL "Employee Total")
+    html = client.get('/paycheck-calculator/alaska?pay_type=salary&salary=80000&frequency=monthly'
+                      '&filing=single').get_data(as_text=True)
+    assert '$271.00 for the year' in html
+
+
+def test_wa_ak_in_hub_and_sitemap_and_no_premiums_elsewhere():
+    hub = client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/washington' in hub and '/paycheck-calculator/alaska' in hub
+    sm = client.get('/sitemap.xml').get_data(as_text=True)
+    assert '/paycheck-calculator/washington<' in sm and '/paycheck-calculator/alaska<' in sm
+    tx = client.get('/paycheck-calculator/texas').get_data(as_text=True)
+    assert 'id="net">$1,938.07<' in tx and 'payroll premiums: what the state takes' not in tx

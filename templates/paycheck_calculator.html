@@ -15,7 +15,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block title %}{{ state.name }} Paycheck Calculator (2026): Take-Home Pay | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="2026 {{ state.name }} paycheck calculator. {{ state.name }} has no state income tax, so your take-home pay is gross pay minus federal withholding, Social Security and Medicare. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home. IRS tables and math shown.">
+<meta name="description" content="2026 {{ state.name }} paycheck calculator. {{ state.name }} has no state income tax, so your take-home pay is gross pay minus federal withholding, Social Security and Medicare{% if p.state_lines %}, plus {{ state.name }}'s employee payroll premiums{% endif %}. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home. IRS tables and math shown.">
 <link rel="canonical" href="https://statestaxcalc.com/paycheck-calculator/{{ state.slug }}">
 <style>
     .pc-wrap { max-width: 980px; }
@@ -34,7 +34,11 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block content %}
 <div class="container pc-wrap py-4 pc-body">
     <h1 class="fw-bold text-white h2">{{ state.name }} Paycheck Calculator (2026)</h1>
+    {% if state_payroll %}
+    <p class="mb-3">{{ state.name }} has no state income tax on wages, but {% if state_payroll|length > 1 %}two state premiums come{% else %}one state premium comes{% endif %} out of your check: {% for it in state_payroll %}{{ it.short }}{% if not loop.last %} and {% endif %}{% endfor %}.</p>
+    {% else %}
     <p class="mb-3">{{ state.name }} has no state income tax on wages, so your check loses only federal income tax withholding, Social Security and Medicare (plus any pre-tax benefits you choose).</p>
+    {% endif %}
 
     <div class="pc-card mb-4" id="result">
         {% if is_example %}
@@ -54,12 +58,14 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <tr><td>Social Security ({{ "%.1f" % (fica.social_security_rate * 100) }}%)</td><td class="text-end">−{{ usd(p.social_security) }}</td><td class="text-end">{{ pct(p.social_security, p.gross) }}</td></tr>
                 <tr><td>Medicare ({{ "%.2f" % (fica.medicare_rate * 100) }}%)</td><td class="text-end">−{{ usd(p.medicare) }}</td><td class="text-end">{{ pct(p.medicare, p.gross) }}</td></tr>
                 <tr><td>{{ state.name }} income tax</td><td class="text-end">$0.00</td><td class="text-end">0%</td></tr>
+                {% for l in p.state_lines %}<tr><td>{{ l.name }} ({{ "%.4g" % (l.effective_rate * 100) }}%)</td><td class="text-end">−{{ usd(l.amount) }}</td><td class="text-end">{{ pct(l.amount, p.gross) }}</td></tr>{% endfor %}
                 {% if p.pretax_401k %}<tr><td>401(k) (you keep it, in your account)</td><td class="text-end">−{{ usd(p.pretax_401k) }}</td><td class="text-end">{{ pct(p.pretax_401k, p.gross) }}</td></tr>{% endif %}
                 {% if p.pretax_health %}<tr><td>Pre-tax health insurance</td><td class="text-end">−{{ usd(p.pretax_health) }}</td><td class="text-end">{{ pct(p.pretax_health, p.gross) }}</td></tr>{% endif %}
                 <tr><td><strong>Take-home pay</strong></td><td class="text-end"><strong>{{ usd(p.net) }}</strong></td><td class="text-end"><strong>{{ pct(p.net, p.gross) }}</strong></td></tr>
             </tbody>
         </table>
         {% if p.hits_wage_base %}<p class="small mb-1">Your yearly pay is over the {{ usd(fica.social_security_wage_base, False) }} Social Security wage base, so Social Security stops once your 2026 pay reaches it: {{ usd(p.annual.social_security) }} for the year, not {{ usd(p.social_security * p.periods) }}.</p>{% endif %}
+        {% for l in p.state_lines if l.hits_cap %}<p class="small mb-1">Your yearly pay is over the {{ usd(l.wage_cap, False) }} wage cap for the {{ l.name }}, so it stops once your 2026 pay reaches it: {{ usd(l.annual) }} for the year, not {{ usd(l.amount * p.periods) }}.</p>{% endfor %}
         {% if p.over_additional_medicare %}<p class="small mb-1">Once your 2026 pay passes {{ usd(pd.additional_medicare_withholding_threshold, False) }}, your employer also withholds 0.9% Additional Medicare Tax: about {{ usd(p.annual.additional_medicare) }} for the year, not shown in the per-check table.</p>{% endif %}
     </div>
 
@@ -131,6 +137,14 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                     <label class="form-check-label" for="step2">W-4 Step 2 box checked (two jobs)</label>
                 </div>
             </div>
+            {% if state_payroll|selectattr('key', 'equalto', 'wa_cares')|list %}
+            <div class="col-sm-6 d-flex align-items-center">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="wacares_exempt" name="wacares_exempt" value="1" {% if inp.wacares_exempt %}checked{% endif %}>
+                    <label class="form-check-label" for="wacares_exempt">I have an approved WA Cares exemption</label>
+                </div>
+            </div>
+            {% endif %}
         </div>
         <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold mt-4">Update my paycheck</button>
     </form>
@@ -151,11 +165,23 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             <tr><td><strong>Federal income tax withheld per check</strong></td><td class="text-end"><strong>{{ usd(p.federal_withholding) }}</strong></td></tr>
             <tr><td>Social Security: {{ usd(p.fica_wages) }} × 6.2%{% if p.pretax_401k %} (401(k) money is still taxed for Social Security and Medicare){% endif %}</td><td class="text-end">{{ usd(p.social_security) }}</td></tr>
             <tr><td>Medicare: {{ usd(p.fica_wages) }} × 1.45%</td><td class="text-end">{{ usd(p.medicare) }}</td></tr>
+            {% for l in p.state_lines %}<tr><td>{{ l.name }}: {{ usd(p.fica_wages) }} × {{ "%.4g" % (l.rate * 100) }}%{% if l.employee_share < 1 %} × {{ "%.2f" % (l.employee_share * 100) }}% employee share{% endif %}{% if l.wage_cap %} (on pay up to {{ usd(l.wage_cap, False) }} a year){% endif %}</td><td class="text-end">{{ usd(l.amount) }}</td></tr>{% endfor %}
         </tbody>
     </table>
     <p class="pc-src">Sources: <a href="{{ w.source }}" rel="nofollow">{{ w.source_name }}</a>; <a href="{{ pd.source }}" rel="nofollow">{{ pd.source_name }}</a> ("{{ pd.quotes[0].text }}" "{{ pd.quotes[4].text }}" "{{ pd.quotes[5].text }}"). Checked {{ w.verified }}.</p>
 
-    <h2 class="fw-bold text-white h3 mt-5">Why {{ state.name }} takes nothing</h2>
+    {% if state_payroll %}
+    <h2 class="fw-bold text-white h3 mt-5">{{ state.name }} payroll premiums: what the state takes</h2>
+    {% for it in state_payroll %}
+    <h3 class="h5 fw-bold text-white mt-3">{{ it.name }}</h3>
+    <ul>{% for q in it.quotes %}<li>"{{ q.text }}" (<a href="{{ q.url }}" rel="nofollow">source</a>)</li>{% endfor %}</ul>
+    {% if it.key == 'wa_pfml' %}<p>Employers may pay some or all of the employee share for you; if your pay stub shows less, your employer covers the rest. Your premium per check here = wages × 1.13% × 71.43% ≈ 0.807% of pay.</p>{% endif %}
+    {% if it.key == 'wa_cares' %}<p>If you have an approved exemption, tick "I have an approved WA Cares exemption" above. Who can apply: {{ it.exempt_note }}</p>{% endif %}
+    {% endfor %}
+    <p class="pc-src">Checked {{ rules.state_payroll.verified }}. Wages here are your pay minus pre-tax health premiums, the same amount Social Security uses; that is our assumption, so check your pay stub.</p>
+    {% endif %}
+
+    <h2 class="fw-bold text-white h3 mt-5">Why {{ state.name }} takes no income tax</h2>
     {% for s in state.sources %}
     <p>{{ s.what }}: "{{ s.quote }}" (<a href="{{ s.url }}" rel="nofollow">{{ state.source_name }}</a>, checked {{ state.verified }}).</p>
     {% endfor %}
@@ -164,7 +190,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     <p>The amount withheld is a prepayment. Your real 2026 tax is figured on your return in early 2027, and the difference comes back as a refund or is owed. The withholding tables don't subtract the new deductions for overtime and tips by themselves; they lower withholding only when you list deductions on your W-4 (Step 4(b), Worksheet 1A line 1f). If you don't, the deduction shows up as lower tax on your return instead. See how much with the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a> and the <a href="/no-tax-on-tips-calculator">no tax on tips calculator</a>; for overtime pay itself, use the <a href="/overtime-calculator">overtime calculator</a>.</p>
 
     <h2 class="fw-bold text-white h3 mt-5">What this calculator leaves out</h2>
-    <p>Other paycheck deductions (Roth 401(k), HSA, dependent care, union dues, garnishments), bonuses paid separately (often withheld at a flat 22%), Forms W-4 from 2019 or earlier, W-4 Steps 4(a) and 4(b), any state payroll program paid by employees, and any local fees. Pre-tax health insurance is treated as paid through a cafeteria (section 125) plan, as most employer plans are. Estimate only, not tax advice.</p>
+    <p>Other paycheck deductions (Roth 401(k), HSA, dependent care, union dues, garnishments), bonuses paid separately (often withheld at a flat 22%), Forms W-4 from 2019 or earlier, W-4 Steps 4(a) and 4(b), {% if state_payroll %}any other state payroll program paid by employees{% else %}any state payroll program paid by employees{% endif %}, and any local fees. Pre-tax health insurance is treated as paid through a cafeteria (section 125) plan, as most employer plans are. Estimate only, not tax advice.</p>
 
     {% if others %}<p>Paycheck calculators for <a href="/paycheck-calculator">other states</a>: {% for o in others %}<a href="/paycheck-calculator/{{ o.slug }}">{{ o.name }} paycheck calculator</a>{% if not loop.last %}, {% endif %}{% endfor %}. Full {{ state.name }} income tax estimate: <a href="/tax-calculator/{{ state.slug }}">{{ state.name }} income tax calculator</a>.</p>{% endif %}
     {% include "_related_calculators.html" %}
