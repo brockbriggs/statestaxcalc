@@ -3,7 +3,7 @@
 <p class="text-light mb-3" id="example_note">Example: {{ usd(ex.income) }} in W-2 wages, {{ rules.filing_status_keys[ex.filing_status] }}. Change the numbers on this page and the result updates.</p>
 <div class="text-center">
     <h5 class="text-light mb-2">Estimated Take-Home Pay</h5>
-    <div id="takehome" class="mb-4">{{ usd(ex.take_home) }}</div>
+    <div id="takehome" class="mb-4" data-minibar-hero>{{ usd(ex.take_home) }}</div>
     <h6 class="fw-bold text-light" id="takehome_label">{% if state_verified %}after federal income tax, state tax and FICA{% else %}after federal income tax and FICA ({{ state.name }} tax not included){% endif %}</h6>
 </div>
 

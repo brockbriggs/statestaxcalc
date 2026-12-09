@@ -168,3 +168,49 @@ small, .small {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
 }
+/* --- Calculator layout (design 2026-12-09): result first on phone --- */
+/* Phone: result card, then inputs, then the math. Desktop: inputs left, result + math right. */
+.calc-layout {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "result" "form" "steps";
+}
+.calc-result { grid-area: result; min-width: 0; }
+.calc-form { grid-area: form; min-width: 0; }
+.calc-steps { grid-area: steps; min-width: 0; }
+@media (min-width: 992px) {
+    .calc-layout {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        grid-template-areas: "form result" "form steps";
+        align-items: start;
+    }
+    .calc-form { align-self: start; }
+}
+@media (max-width: 575.98px) {
+    .calc-layout .ot-card { padding: 1.25rem !important; }
+    .calc-layout .ot-big { font-size: 2.6rem !important; }
+}
+
+/* Sticky mini-result bar: phone only, shown while the inputs are on screen and the result card is not. */
+.calc-minibar {
+    display: none;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 1030;
+    background: #0f172a;
+    border-top: 2px solid #10b981;
+    padding: .6rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    box-shadow: 0 -8px 24px rgba(0,0,0,.45);
+}
+.calc-minibar.is-visible { display: flex; }
+.calc-minibar-text { display: flex; flex-direction: column; line-height: 1.2; }
+.calc-minibar-label { color: #cbd5e1; font-size: .95rem; }
+.calc-minibar-value { color: #10b981; font-size: 1.6rem; font-weight: 800; }
+.calc-minibar-hint { color: #fbbf24; font-size: .9rem; }
+.calc-minibar-btn { min-height: 48px; min-width: 110px; }
+@media (min-width: 992px) { .calc-minibar, .calc-minibar.is-visible { display: none; } }
+.calc-minibar.is-stale .calc-minibar-value { opacity: .6; }

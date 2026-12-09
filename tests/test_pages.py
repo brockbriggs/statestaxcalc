@@ -130,7 +130,7 @@ def test_state_page_server_renders_federal_example():
     # FICA 150000*7.65% = 11475; take-home before state tax 123185
     assert '$15,340' in html and '$11,475' in html and '$123,185' in html
     assert '$117,800' in html
-    assert 'id="resultsContainer" class="right-panel p-5"' in html  # not hidden
+    assert 'id="resultsContainer" class="right-panel p-4 p-lg-5"' in html  # not hidden
 
 
 def test_state_page_hides_unverified_state_tax():

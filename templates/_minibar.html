@@ -1,0 +1,11 @@
+{# Phone-only bar that keeps the main result in view while the reader edits inputs.
+   Needs: mb_label, mb_value. Optional: mb_form (form id, adds an Update button), mb_source (element id whose text it mirrors live). #}
+<div class="calc-minibar" data-minibar{% if mb_source %} data-minibar-source="{{ mb_source }}"{% endif %} aria-hidden="true">
+    <div class="calc-minibar-text">
+        <span class="calc-minibar-label">{{ mb_label }}</span>
+        <strong class="calc-minibar-value">{{ mb_value }}</strong>
+        {% if mb_form %}<span class="calc-minibar-hint" hidden>Tap Update for your new number</span>{% endif %}
+    </div>
+    {% if mb_form %}<button type="submit" form="{{ mb_form }}" class="btn btn-success fw-bold calc-minibar-btn" tabindex="-1">Update</button>{% endif %}
+</div>
+<script src="{{ url_for('static', filename='js/minibar.js') }}" defer></script>
