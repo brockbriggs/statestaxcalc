@@ -205,6 +205,14 @@ def _phaseout_per_1000(amount, magi, start, per_1000):
     return max(0.0, amount - math.floor(excess / 1000) * per_1000)
 
 
+def senior_deduction_per_person(magi, filing='single'):
+    """26 USC 151(d)(5)(C): $6,000 per qualified individual, reduced (not below
+    zero) by 6% of MAGI over $75,000 ($150,000 joint)."""
+    s = RULES['senior_deduction']
+    return max(0.0, s['amount_per_person']
+               - max(0.0, magi - s['phaseout_start'][filing]) * s['phaseout_rate'])
+
+
 def qualified_overtime_premium(rate, overtime_hours):
     """26 U.S.C. 225(c): only the premium above the regular rate counts --
     the 'half' of FLSA time-and-a-half (0.5 x regular rate x hours over 40)."""
@@ -399,10 +407,7 @@ def calculate(income, filing='single', is_1099=False, state=None,
     ot_ded = _phaseout_per_1000(min(overtime_premium, o['cap'][filing]), magi,
                                 o['phaseout_start'][filing], o['phaseout_per_1000'])
 
-    s = RULES['senior_deduction']
-    per_person = max(0.0, s['amount_per_person']
-                     - max(0.0, magi - s['phaseout_start'][filing]) * s['phaseout_rate'])
-    senior_ded = per_person * seniors
+    senior_ded = senior_deduction_per_person(magi, filing) * seniors
 
     car_ded = car_loan_interest_deduction(car_loan_interest, magi, filing)
 

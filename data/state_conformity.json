@@ -1,0 +1,61 @@
+{
+  "_note": "Does a state give its own income tax break for the federal tips (26 USC 224) and overtime (26 USC 225) deductions? Only states with a primary source are listed. No-income-tax states come from data/states.json (has_income_tax false + its source). Checked 2026-12-09.",
+  "verified": "2026-12-09",
+  "states": [
+    {
+      "slug": "california",
+      "name": "California",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. California does not follow the federal tips deduction.",
+        "quote": "As a result, California does not conform to the deduction for tips received."
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. California does not follow the federal overtime deduction.",
+        "quote": "As a result, California does not conform to the deduction for the overtime paid."
+      },
+      "source": "https://www.ftb.ca.gov/about-ftb/data-reports-plans/Summary-of-Federal-Income-Tax-Changes/index.html",
+      "source_name": "California Franchise Tax Board, Summary of Federal Income Tax Changes (P.L. 119-21 sections 70201, 70202)"
+    },
+    {
+      "slug": "michigan",
+      "name": "Michigan",
+      "tips": {
+        "answer": "yes",
+        "short": "Deductible for 2026, 2027 and 2028, generally the same amount as your federal deduction. Not for 2025.",
+        "quote": "These deductions are only available for the 2026, 2027, and 2028 tax years."
+      },
+      "overtime": {
+        "answer": "yes",
+        "short": "Deductible for 2026, 2027 and 2028, generally the same amount as your federal deduction. Not for 2025.",
+        "quote": "should generally mirror the deduction taken on the taxpayer's federal return for that same tax year"
+      },
+      "source": "https://www.michigan.gov/treasury/reference/taxpayer-notices/2026/01/06/new-deductions-for-qualified-overtime-compensation-and-qualified-tips",
+      "source_name": "Michigan Department of Treasury notice, Jan. 6, 2026 (2025 PA 24, MCL 206.30)"
+    },
+    {
+      "slug": "new-york",
+      "name": "New York",
+      "tips": {
+        "answer": "yes",
+        "short": "Deductible up to $25,000 starting with tax year 2026 (2026–27 state budget).",
+        "quote": "eliminates state income taxes on up to $25,000 of tipped income in tax year 2026"
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. The 2026–27 budget added a tips break only; the overtime bill (S3914) is still in committee.",
+        "quote": "In Senate Committee",
+        "source": "https://www.nysenate.gov/legislation/bills/2025/S3914",
+        "source_name": "New York State Senate, bill S3914 status"
+      },
+      "source": "https://www.governor.ny.gov/news/governor-hochul-signs-budget-makes-new-york-more-affordable-keeps-new-yorkers-safe-and-expands",
+      "source_name": "Governor of New York, budget signing release, May 28, 2026"
+    }
+  ],
+  "flow_through": {
+    "quote": "The design of the federal deduction does not allow the benefit to flow through to the state level.",
+    "source": "https://www.tax.ny.gov/data/stats/ter/fiscal-year27/executive-budget-tax-expenditure-proposals.htm",
+    "source_name": "NY Department of Taxation and Finance, FY2027 Executive Budget tax expenditure proposals (item 2)"
+  }
+}

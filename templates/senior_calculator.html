@@ -141,6 +141,38 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         <li><strong>The extra standard deduction for age 65+</strong> ({{ usd(ad.per_person.single) }} if single or head of household, {{ usd(ad.per_person.married) }} per spouse if married). This older rule did not go away. It has no income limit.</li>
     </ul>
 
+    {% set q = sd.faq.quotes %}
+    <h2 class="fw-bold text-white mt-5" id="phase-out">$6,000 senior deduction phase-out: what you get at each income</h2>
+    <p>The deduction shrinks by {{ (sd.phaseout_rate * 100)|round|int }} cents for every dollar of modified AGI over {{ usd(sd.phaseout_start.single) }} ({{ usd(sd.phaseout_start.married) }} for a joint return). The law: &ldquo;{{ q.reduction }} {{ q.reduction_2 }}&rdquo; (<a href="{{ sd.faq.statute_url }}" rel="nofollow">26 U.S.C. 151(d)(5)(C)</a>). Modified AGI is your adjusted gross income, including the taxable part of your Social Security, plus a few rare foreign-income exclusions.</p>
+    <div class="table-responsive">
+    <table class="table ot-table mt-3" id="phaseout-table">
+        <thead><tr><th>Single / head of household: MAGI</th><th>Deduction</th><th>Married filing jointly: MAGI</th><th>Per spouse 65+</th><th>Both spouses 65+</th></tr></thead>
+        <tbody>
+            {% for row in table %}
+            <tr{% if loop.last %} data-zero-row{% endif %}><td>{{ usd(row.single.magi) }}{% if loop.first %} or less{% elif loop.last %} or more{% endif %}</td><td>{{ usd(row.single.per) }}</td>
+                <td>{{ usd(row.married.magi) }}{% if loop.first %} or less{% elif loop.last %} or more{% endif %}</td><td>{{ usd(row.married.per) }}</td><td>{{ usd(row.married.both) }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <p><strong>At what income does it hit $0?</strong> {{ usd(zero.single) }} of modified AGI if single ({{ usd(sd.phaseout_start.single) }} + {{ usd(sd.amount_per_person) }} &divide; {{ (sd.phaseout_rate * 100)|round|int }}%), and {{ usd(zero.married) }} for a married couple filing jointly. Each spouse's {{ usd(sd.amount_per_person) }} shrinks the same way, so a couple where both are 65+ loses twice as much per dollar but reaches $0 at the same income. Amounts in the table are computed from the rules above, not typed in.</p>
+
+    <h2 class="fw-bold text-white mt-5" id="expiration">When does the senior deduction expire?</h2>
+    <p><strong>It covers tax years {{ sd.years[0] }}, {{ sd.years[0] + 1 }}, {{ sd.years[0] + 2 }} and {{ sd.years[1] }}.</strong> The last return it can be claimed on is the {{ sd.years[1] }} return, filed in {{ sd.years[1] + 1 }}. After that it ends unless Congress extends it. The law says &ldquo;{{ q.years }}&rdquo; and the change &ldquo;{{ q.effective }}&rdquo; (<a href="{{ sd.faq.statute_url }}" rel="nofollow">26 U.S.C. 151(d)(5)(C) and note</a>). The older extra standard deduction for age 65+ is a separate rule and is not part of this end date.</p>
+
+    <h2 class="fw-bold text-white mt-5" id="enhanced">Enhanced senior deduction, senior bonus deduction: same thing</h2>
+    <p>The IRS calls it the &ldquo;enhanced deduction for seniors&rdquo;: &ldquo;{{ q.irs_name }}&rdquo; (<a href="{{ sd.faq.pub554_url }}" rel="nofollow">IRS Publication 554</a>). The law's own heading is &ldquo;Deduction for seniors.&rdquo; News stories often call it the senior bonus deduction or the $6,000 senior deduction. All of these mean the same {{ usd(sd.amount_per_person) }} deduction this calculator estimates.</p>
+
+    <h2 class="fw-bold text-white mt-5" id="both-spouses">Example: both spouses 65 or older</h2>
+    <p>IRS: &ldquo;{{ q.irs_both }}&rdquo; Married couples must file jointly: the law requires that &ldquo;{{ q.joint }}&rdquo; Here is a fictional couple, both over 65, with {{ usd(fq.other) }} of pension and IRA income and {{ usd(fq.ss) }} of Social Security:</p>
+    <ol id="both-spouses-example">
+        <li>Taxable Social Security: {{ usd(fq.taxable_ss) }} (85% of {{ usd(fq.ss) }}, the most that can be taxed).</li>
+        <li>Modified AGI: {{ usd(fq.other) }} + {{ usd(fq.taxable_ss) }} = {{ usd(fq.agi) }}.</li>
+        <li>Over the {{ usd(fq.start) }} joint start by {{ usd(fq.excess) }}; {{ (sd.phaseout_rate * 100)|round|int }}% of that is {{ usd(fq.cut) }}.</li>
+        <li>Each spouse: {{ usd(sd.amount_per_person) }} &minus; {{ usd(fq.cut) }} = {{ usd(fq.per) }}.</li>
+        <li><strong>Senior deduction for the couple: {{ usd(fq.total) }}</strong>, which lowers their federal income tax by {{ usd(fq.savings) }}.</li>
+    </ol>
+
     <h2 class="fw-bold text-white mt-5">Is Social Security still taxed?</h2>
     <p>Yes, for some people. The new law did not change how Social Security is taxed. The rules in <a href="{{ ssr.source }}" rel="nofollow">26 U.S.C. 86</a> work like this:</p>
     <ul>

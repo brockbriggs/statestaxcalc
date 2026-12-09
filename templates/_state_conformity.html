@@ -1,0 +1,21 @@
+{# "Does my state tax overtime/tips?" Expects conf = app.state_conformity(kind). Sourced states only. #}
+{% set word = 'overtime' if conf.kind == 'overtime' else 'tips' %}
+{% set word_is = 'overtime pay is' if conf.kind == 'overtime' else 'tips are' %}
+<h2 class="fw-bold text-white mt-5" id="state">Does my state tax {{ word }}?</h2>
+<p>The federal deduction only lowers <strong>federal</strong> income tax. Each state decides on its own. We list only states where we found the answer in an official state source.</p>
+<div class="table-responsive">
+<table class="table ot-table mt-3">
+    <thead><tr><th>State</th><th>State tax on {{ word }} for 2026</th><th>Source</th></tr></thead>
+    <tbody>
+        {% for r in conf.rows %}
+        <tr data-conf-state="{{ r.slug }}"><td><a href="/tax-calculator/{{ r.slug }}">{{ r.name }}</a></td>
+            <td>{{ r.short }}<br><span class="ot-src">&ldquo;{{ r.quote }}&rdquo;</span></td>
+            <td><a href="{{ r.source }}" rel="nofollow">{{ r.source_name }}</a></td></tr>
+        {% endfor %}
+        <tr data-conf-state="no-income-tax"><td>{% for s in conf.no_tax %}<a href="/tax-calculator/{{ s.slug }}">{{ s.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td>
+            <td>No state income tax on wages, so {{ word_is }} not taxed by the state either.</td>
+            <td>{% for s in conf.no_tax %}<a href="{{ s.source }}" rel="nofollow">{{ s.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+    </tbody>
+</table>
+</div>
+<p class="ot-src">Other states: not checked yet, so we don't list them. A state that starts from federal adjusted gross income does not pick up the federal {{ word }} deduction on its own, because that deduction is taken after adjusted gross income. As New York's tax department put it: &ldquo;{{ conf.flow_quote }}&rdquo; (<a href="{{ conf.flow_source }}" rel="nofollow">NY Tax Department</a>). State rules checked {{ conf.verified }}.</p>

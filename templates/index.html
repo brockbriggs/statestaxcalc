@@ -115,7 +115,11 @@
             <a href="/tax-calculator/{{ state.slug }}" class="text-decoration-none">
                 <div class="card h-100 text-center p-4 hover-lift bg-dark text-white border-secondary">
                     <h5 class="fw-bold">{{ state.name }}</h5>
-                    <span class="badge bg-success fs-6 mt-2">{{ state.top_rate }} State Tax</span>
+                    {% if state_is_verified(state) %}
+                    <span class="badge bg-success fs-6 mt-2" data-rate-badge>{{ state.top_rate }} top state rate</span>
+                    {% else %}
+                    <span class="badge bg-secondary fs-6 mt-2" data-unverified-badge>State rate not checked yet</span>
+                    {% endif %}
                 </div>
             </a>
         </div>

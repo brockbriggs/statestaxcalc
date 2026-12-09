@@ -13,6 +13,28 @@ app.config['SECRET_KEY'] = SECRET_KEY
 with open('data/states.json') as f:
     STATES = json.load(f)['states']
 
+with open('data/state_conformity.json') as f:
+    CONFORMITY = json.load(f)
+
+
+def state_conformity(kind):
+    """Rows for "Does my state tax overtime/tips?" (kind = 'overtime' or 'tips').
+    Only sourced states: the ones in data/state_conformity.json, plus the
+    no-income-tax states from data/states.json with their own source."""
+    rows = []
+    for st in CONFORMITY['states']:
+        k = st[kind]
+        rows.append({'name': st['name'], 'slug': st['slug'], 'answer': k['answer'],
+                     'short': k['short'], 'quote': k['quote'],
+                     'source': k.get('source', st['source']),
+                     'source_name': k.get('source_name', st['source_name'])})
+    no_tax = [{'name': s['name'], 'slug': s['slug'], 'source': s['source'],
+               'quote': s['sources'][0]['quote']}
+              for s in STATES if s.get('has_income_tax') is False and s.get('sources')]
+    return {'rows': rows, 'no_tax': no_tax, 'verified': CONFORMITY['verified'], 'kind': kind,
+            'flow_quote': CONFORMITY['flow_through']['quote'],
+            'flow_source': CONFORMITY['flow_through']['source']}
+
 # Every standalone calculator page, in the order shown on the home page,
 # /all-calculators and each page's "Related calculators" block. Add new
 # calculators here so they are linked site-wide and listed in the sitemap.
@@ -92,6 +114,9 @@ STATE_EXAMPLE = {'income': 150000.0, 'filing': 'married'}
 
 def state_is_verified(state):
     return bool(state.get('source') and state.get('verified'))
+
+
+app.jinja_env.globals['state_is_verified'] = state_is_verified
 
 
 @app.route('/robots.txt')
@@ -179,6 +204,19 @@ OT_EXAMPLE = {'filing': 'single', 'wages': 70840.0, 'rate': 28.0,
               'hours': 6.0, 'weeks': 50.0, 'qualified': 0.0}
 
 
+def stat_row(r, name, used, cap):
+    """Display-only stats under the hero numbers: bracket, federal income tax
+    as a share of pay, and how much of the deduction limit is used. Every value
+    comes from the engine result; no new tax numbers."""
+    gross = r['gross_income']
+    return {
+        'bracket_pct': round(taxcalc.marginal_rate(r['taxable_income'], r['filing_status']) * 100),
+        'fed_pct': f"{(r['federal_income_tax'] / gross * 100) if gross else 0.0:.1f}",
+        'name': name, 'used': used, 'cap': cap,
+        'used_pct': round(min(100.0, used / cap * 100)) if cap else 0,
+    }
+
+
 @app.route('/no-tax-on-overtime-calculator')
 def overtime_calculator():
     a = request.args
@@ -229,8 +267,10 @@ def overtime_calculator():
         'std': fr['standard_deduction'],
     }
     fq['reduction'] = fq['steps'] * o['phaseout_per_1000']
+    st = stat_row(r, 'Overtime deduction', r['overtime_deduction'], o['cap'][f])
     return render_template('overtime_calculator.html', r=r, inp=inp, s=steps,
-                           rules=rules, is_example=is_example, fq=fq)
+                           rules=rules, is_example=is_example, fq=fq, st=st,
+                           conf=state_conformity('overtime'))
 
 
 TIPS_EXAMPLE = {'filing': 'single', 'wages': 38000.0, 'tips': 16000.0}
@@ -260,8 +300,10 @@ def tips_calculator():
         'taxable_without': max(0.0, r['agi'] - r['standard_deduction']),
         'tax_without': round(r['federal_income_tax'] + r['new_law_savings'], 2),
     }
+    st = stat_row(r, 'Tips deduction', r['tips_deduction'], t['cap'])
     return render_template('tips_calculator.html', r=r, inp=inp, s=steps,
-                           rules=rules, is_example=is_example)
+                           rules=rules, is_example=is_example, st=st,
+                           conf=state_conformity('tips'))
 
 
 # Fictional buyer: single, $108,500 of W-2 pay, $4,000 of interest in 2026 on
@@ -428,8 +470,30 @@ def senior_calculator():
         'taxable_without': taxable_without,
         'tax_without': round(r['federal_income_tax'] + r['new_law_savings'], 2),
     }
+    # Phase-out table: every amount computed by the engine from rules_2026.json.
+    zero = {k: sd['phaseout_start'][k] + sd['amount_per_person'] / sd['phaseout_rate']
+            for k in ('single', 'married')}
+    table = []
+    for over in (0, 10000, 25000, 50000, 75000, None):
+        row = {}
+        for k in ('single', 'married'):
+            magi = zero[k] if over is None else sd['phaseout_start'][k] + over
+            per = taxcalc.senior_deduction_per_person(magi, k)
+            row[k] = {'magi': magi, 'per': per}
+        row['married']['both'] = row['married']['per'] * 2
+        table.append(row)
+    fx = sd['faq']['example']
+    fr = taxcalc.calculate(fx['wages'], fx['filing'], seniors=fx['seniors'],
+                           other_income=fx['other'], ss_benefits=fx['ss'])
+    fq = {**fx, 'agi': fr['agi'], 'start': sd['phaseout_start'][fx['filing']],
+          'excess': max(0.0, fr['agi'] - sd['phaseout_start'][fx['filing']]),
+          'per': taxcalc.senior_deduction_per_person(fr['agi'], fx['filing']),
+          'total': fr['senior_deduction'], 'savings': fr['new_law_savings'],
+          'taxable_ss': fr['taxable_ss']}
+    fq['cut'] = round(fq['excess'] * sd['phaseout_rate'], 2)
     return render_template('senior_calculator.html', r=r, inp=inp, s=steps,
-                           rules=rules, is_example=is_example)
+                           rules=rules, is_example=is_example, table=table,
+                           zero=zero, fq=fq)
 
 
 def _gig_estimate(inp):

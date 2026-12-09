@@ -214,3 +214,15 @@ small, .small {
 .calc-minibar-btn { min-height: 48px; min-width: 110px; }
 @media (min-width: 992px) { .calc-minibar, .calc-minibar.is-visible { display: none; } }
 .calc-minibar.is-stale .calc-minibar-value { opacity: .6; }
+
+/* Stat row under the hero numbers (design 2026-12-09 d): bracket, federal tax share, deduction-limit bar. */
+.stat-row { border-top: 1px solid #334155; padding-top: 1rem; }
+.stat-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.stat-tile { background: #0f172a; border-radius: 12px; padding: .75rem .9rem; }
+.stat-label { color: #cbd5e1; font-size: 1rem; }
+.stat-label strong { color: #fff; }
+.stat-value { color: #fff; font-size: 1.75rem; font-weight: 800; line-height: 1.15; }
+.stat-sub { color: #94a3b8; font-size: .9rem; line-height: 1.3; }
+.stat-meter { margin-top: .9rem; }
+.stat-bar { height: 14px; background: #334155; border-radius: 7px; overflow: hidden; margin-top: .4rem; }
+.stat-bar span { display: block; height: 100%; background: #10b981; border-radius: 7px; }

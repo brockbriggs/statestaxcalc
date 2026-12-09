@@ -746,3 +746,49 @@ def test_overtime_hourly_mode_and_w2_section():
     html = client.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
     assert 'id="w2"' in html and 'box 12, code TT' in html
     assert 'only the "half" portion' in html.replace('&#34;', '"').replace('&quot;', '"')
+
+
+def test_state_conformity_section_on_overtime_and_tips():
+    """Only sourced states listed; CA row says taxed, with the FTB quote and URL."""
+    from app import app as _app
+    c = _app.test_client()
+    for url, word in [('/no-tax-on-overtime-calculator', 'overtime'),
+                      ('/no-tax-on-tips-calculator', 'tips')]:
+        html = c.get(url).get_data(as_text=True)
+        assert f'Does my state tax {word}?' in html
+        row = html[html.index('data-conf-state="california"'):]
+        row = row[:row.index('</tr>')]
+        assert 'Taxed. California does not follow' in row
+        assert 'California does not conform to the deduction' in row
+        assert 'ftb.ca.gov/about-ftb/data-reports-plans/Summary-of-Federal-Income-Tax-Changes' in row
+        assert 'data-conf-state="michigan"' in html and 'data-conf-state="new-york"' in html
+        assert '>Texas</a>' in html
+        # unsourced states are not listed
+        assert 'data-conf-state="ohio"' not in html
+    tips = c.get('/no-tax-on-tips-calculator').get_data(as_text=True)
+    ny = tips[tips.index('data-conf-state="new-york"'):]
+    assert 'up to $25,000' in ny[:ny.index('</tr>')]
+    ot = c.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
+    ny = ot[ot.index('data-conf-state="new-york"'):]
+    assert 'S3914' in ny[:ny.index('</tr>')] and 'overtime pay is not taxed by the state' in ot
+
+
+def test_senior_phaseout_table_expiration_and_couple_example():
+    """Zero point single = 75,000 + 6,000 / 0.06 = 175,000; joint = 250,000.
+    Couple: 160,000 other + 85% x 40,000 SS = 194,000 MAGI; 44,000 x 6% = 2,640;
+    6,000 - 2,640 = 3,360 each -> 6,720; 22% bracket -> 1,478.40 saved."""
+    from app import app as _app
+    import taxcalc
+    assert taxcalc.senior_deduction_per_person(175000, 'single') == 0
+    assert taxcalc.senior_deduction_per_person(174999, 'single') > 0
+    assert taxcalc.senior_deduction_per_person(100000, 'single') == 4500
+    html = _app.test_client().get('/senior-tax-deduction-calculator').get_data(as_text=True)
+    zero = html[html.index('data-zero-row'):]
+    zero = zero[:zero.index('</tr>')]
+    assert '$175,000 or more' in zero and '$250,000 or more' in zero
+    assert '<strong>At what income does it hit $0?</strong> $175,000' in html
+    assert 'id="expiration"' in html and 'before January 1, 2029' in html
+    assert 'enhanced deduction for seniors' in html
+    ex = html[html.index('id="both-spouses-example"'):]
+    ex = ex[:ex.index('</ol>')]
+    assert '$194,000' in ex and '$3,360' in ex and '$6,720' in ex and '$1,478' in ex

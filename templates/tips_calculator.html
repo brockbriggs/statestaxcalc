@@ -64,7 +64,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="ot-big">{{ usd(r.tips_deduction) }}</div>
                 <div class="text-light mt-3">Lower federal income tax (bigger refund or smaller bill)</div>
                 <div class="ot-big">{{ usd(r.new_law_savings) }}</div>
-
+                {% include "_stat_row.html" %}
             </div>
         </div>
 
@@ -114,6 +114,8 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         <li><strong>It shows on a tax form.</strong> IRS: &ldquo;{{ fr.quotes.reported }}&rdquo; Starting with 2026, W-2s and 1099s will list certain tips separately.</li>
     </ul>
     <p class="ot-src">Sources: <a href="{{ fr.news_release }}" rel="nofollow">{{ fr.news_release_name }}</a>; <a href="{{ fr.url }}" rel="nofollow">{{ fr.name }}</a>. Read {{ fr.read }}.</p>
+
+    {% include "_state_conformity.html" %}
 
     <h2 class="fw-bold text-white mt-5">Good to know</h2>
     <ul>

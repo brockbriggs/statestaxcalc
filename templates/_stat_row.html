@@ -1,0 +1,19 @@
+{# Stat row under the hero numbers (design 2026-12-09 d). Expects st = app.stat_row(...). Display only: every value comes from the engine result. #}
+<div class="stat-row mt-3" data-stat-row>
+    <div class="stat-tiles">
+        <div class="stat-tile">
+            <div class="stat-label">Your tax bracket</div>
+            <div class="stat-value">{{ st.bracket_pct }}%</div>
+            <div class="stat-sub">federal rate on your next dollar</div>
+        </div>
+        <div class="stat-tile">
+            <div class="stat-label">Federal income tax</div>
+            <div class="stat-value">{{ st.fed_pct }}%</div>
+            <div class="stat-sub">of your total pay</div>
+        </div>
+    </div>
+    <div class="stat-meter">
+        <div class="stat-label">{{ st.name }} used: <strong>${{ "{:,.0f}".format(st.used) }}</strong> of the ${{ "{:,.0f}".format(st.cap) }} limit</div>
+        <div class="stat-bar" role="img" aria-label="{{ st.name }} used: {{ st.used_pct }}% of the limit"><span style="width: {{ st.used_pct }}%"></span></div>
+    </div>
+</div>

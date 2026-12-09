@@ -241,7 +241,23 @@
     "min_age": 65,
     "phaseout_start": {"single": 75000, "married": 150000, "hoh": 75000},
     "phaseout_rate": 0.06,
-    "married_must_file_jointly": true
+    "married_must_file_jointly": true,
+    "faq": {
+      "statute_url": "https://www.law.cornell.edu/uscode/text/26/151",
+      "pub554_url": "https://www.irs.gov/publications/p554",
+      "quotes_checked": "2026-12-09",
+      "quotes": {
+        "years": "In the case of a taxable year beginning before January 1, 2029,",
+        "amount": "there shall be allowed a deduction in an amount equal to $6,000 for each",
+        "effective": "shall apply to taxable years beginning after December 31, 2024.",
+        "reduction": "the $6,000 amount in clause (i) shall be reduced (but not below zero) by 6 percent of so much of the taxpayer's",
+        "reduction_2": "modified adjusted gross income as exceeds $75,000 ($150,000 in the case of a joint return).",
+        "joint": "the taxpayer and the taxpayer's spouse file a joint return for the taxable year.",
+        "irs_name": "Beginning in 2025, taxpayers who are age 65 or older may be eligible for the enhanced deduction for seniors.",
+        "irs_both": "The maximum amount of the deduction is $6,000 per person ($12,000 if married filing jointly and both spouses are eligible)."
+      },
+      "example": {"filing": "married", "seniors": 2, "ss": 40000, "other": 160000, "wages": 0}
+    }
   },
   "additional_standard_deduction_65": {
     "source": "https://www.irs.gov/irb/2025-45_IRB",
