@@ -115,6 +115,8 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     </ul>
     <p class="ot-src">Sources: <a href="{{ fr.news_release }}" rel="nofollow">{{ fr.news_release_name }}</a>; <a href="{{ fr.url }}" rel="nofollow">{{ fr.name }}</a>. Read {{ fr.read }}.</p>
 
+    {% include "_state_conformity.html" %}
+
     <h2 class="fw-bold text-white mt-5">Good to know</h2>
     <ul>
         <li>The deduction lowers your <strong>federal income tax</strong>. It does not lower Social Security or Medicare tax on your tips.</li>

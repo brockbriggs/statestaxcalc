@@ -746,3 +746,28 @@ def test_overtime_hourly_mode_and_w2_section():
     html = client.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
     assert 'id="w2"' in html and 'box 12, code TT' in html
     assert 'only the "half" portion' in html.replace('&#34;', '"').replace('&quot;', '"')
+
+
+def test_state_conformity_section_on_overtime_and_tips():
+    """Only sourced states listed; CA row says taxed, with the FTB quote and URL."""
+    from app import app as _app
+    c = _app.test_client()
+    for url, word in [('/no-tax-on-overtime-calculator', 'overtime'),
+                      ('/no-tax-on-tips-calculator', 'tips')]:
+        html = c.get(url).get_data(as_text=True)
+        assert f'Does my state tax {word}?' in html
+        row = html[html.index('data-conf-state="california"'):]
+        row = row[:row.index('</tr>')]
+        assert 'Taxed. California does not follow' in row
+        assert 'California does not conform to the deduction' in row
+        assert 'ftb.ca.gov/about-ftb/data-reports-plans/Summary-of-Federal-Income-Tax-Changes' in row
+        assert 'data-conf-state="michigan"' in html and 'data-conf-state="new-york"' in html
+        assert '>Texas</a>' in html
+        # unsourced states are not listed
+        assert 'data-conf-state="ohio"' not in html
+    tips = c.get('/no-tax-on-tips-calculator').get_data(as_text=True)
+    ny = tips[tips.index('data-conf-state="new-york"'):]
+    assert 'up to $25,000' in ny[:ny.index('</tr>')]
+    ot = c.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
+    ny = ot[ot.index('data-conf-state="new-york"'):]
+    assert 'S3914' in ny[:ny.index('</tr>')] and 'overtime pay is not taxed by the state' in ot

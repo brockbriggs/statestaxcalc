@@ -147,6 +147,8 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     <h2 class="fw-bold text-white mt-5" id="income-limit">What is the income limit?</h2>
     <p><strong>The deduction starts shrinking at {{ usd(o.phaseout_start.single) }} of modified AGI ({{ usd(o.phaseout_start.married) }} married filing jointly)</strong> and is gone at {{ usd(o.phaseout_start.single + o.cap.single * 1000 / o.phaseout_per_1000) }} ({{ usd(o.phaseout_start.married + o.cap.married * 1000 / o.phaseout_per_1000) }} joint) for someone at the full cap. The cap itself &ldquo;{{ q.quotes.cap }}&rdquo; It is &ldquo;{{ q.quotes.phaseout }}&rdquo; {{ q.quotes.threshold }}.</p>
 
+    {% include "_state_conformity.html" %}
+
     <h2 class="fw-bold text-white mt-5" id="how-to-claim">How do I claim it?</h2>
     <p>You claim it on <strong>Schedule 1-A</strong>, attached to your Form 1040. IRS: if your overtime isn't shown separately on a form, &ldquo;{{ q.quotes.schedule }}&rdquo; to figure it. &ldquo;{{ q.quotes.w2_2025 }}&rdquo;; for 2025 the Schedule 1-A instructions explain other ways to figure the amount.</p>
 

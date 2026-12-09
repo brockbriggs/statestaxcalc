@@ -13,6 +13,28 @@ app.config['SECRET_KEY'] = SECRET_KEY
 with open('data/states.json') as f:
     STATES = json.load(f)['states']
 
+with open('data/state_conformity.json') as f:
+    CONFORMITY = json.load(f)
+
+
+def state_conformity(kind):
+    """Rows for "Does my state tax overtime/tips?" (kind = 'overtime' or 'tips').
+    Only sourced states: the ones in data/state_conformity.json, plus the
+    no-income-tax states from data/states.json with their own source."""
+    rows = []
+    for st in CONFORMITY['states']:
+        k = st[kind]
+        rows.append({'name': st['name'], 'slug': st['slug'], 'answer': k['answer'],
+                     'short': k['short'], 'quote': k['quote'],
+                     'source': k.get('source', st['source']),
+                     'source_name': k.get('source_name', st['source_name'])})
+    no_tax = [{'name': s['name'], 'slug': s['slug'], 'source': s['source'],
+               'quote': s['sources'][0]['quote']}
+              for s in STATES if s.get('has_income_tax') is False and s.get('sources')]
+    return {'rows': rows, 'no_tax': no_tax, 'verified': CONFORMITY['verified'], 'kind': kind,
+            'flow_quote': CONFORMITY['flow_through']['quote'],
+            'flow_source': CONFORMITY['flow_through']['source']}
+
 # Every standalone calculator page, in the order shown on the home page,
 # /all-calculators and each page's "Related calculators" block. Add new
 # calculators here so they are linked site-wide and listed in the sitemap.
@@ -244,7 +266,8 @@ def overtime_calculator():
     fq['reduction'] = fq['steps'] * o['phaseout_per_1000']
     st = stat_row(r, 'Overtime deduction', r['overtime_deduction'], o['cap'][f])
     return render_template('overtime_calculator.html', r=r, inp=inp, s=steps,
-                           rules=rules, is_example=is_example, fq=fq, st=st)
+                           rules=rules, is_example=is_example, fq=fq, st=st,
+                           conf=state_conformity('overtime'))
 
 
 TIPS_EXAMPLE = {'filing': 'single', 'wages': 38000.0, 'tips': 16000.0}
@@ -276,7 +299,8 @@ def tips_calculator():
     }
     st = stat_row(r, 'Tips deduction', r['tips_deduction'], t['cap'])
     return render_template('tips_calculator.html', r=r, inp=inp, s=steps,
-                           rules=rules, is_example=is_example, st=st)
+                           rules=rules, is_example=is_example, st=st,
+                           conf=state_conformity('tips'))
 
 
 # Fictional buyer: single, $108,500 of W-2 pay, $4,000 of interest in 2026 on
