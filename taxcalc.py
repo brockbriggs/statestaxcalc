@@ -503,6 +503,54 @@ def gambling_tax(wages, winnings, losses, filing='single', other_itemized=0.0,
     }
 
 
+def employer_fica(wages):
+    """Employer half of FICA on W-2 wages (26 U.S.C. 3111): 6.2% Social
+    Security up to the wage base + 1.45% Medicare. No Additional Medicare."""
+    fica = RULES['fica']
+    wages = max(0.0, wages)
+    return (min(wages, fica['social_security_wage_base']) * fica['social_security_rate']
+            + wages * fica['medicare_rate'])
+
+
+def contractor_take_home(contract_pay, filing='single', expenses=0.0):
+    """1099 pay minus business expenses minus SE tax and federal income tax
+    (with the QBI deduction), via calculate()."""
+    profit = max(0.0, contract_pay - max(0.0, expenses))
+    r = calculate(profit, filing, is_1099=True)
+    return r['take_home'], r
+
+
+def w2_vs_1099(w2_pay, contract_pay, filing='single', expenses=0.0):
+    """Same work as an employee (W-2) vs. a contractor (1099): federal income
+    tax + FICA vs. self-employment tax (QBI deduction applied), take-home, the
+    employer FICA a contractor pays for themselves, and the break-even
+    contract pay. Benefits and state tax are not included."""
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    w2_pay, contract_pay = max(0.0, w2_pay), max(0.0, contract_pay)
+    expenses = max(0.0, expenses)
+    w2 = calculate(w2_pay, filing)
+    c_take, c = contractor_take_home(contract_pay, filing, expenses)
+    target = w2['take_home']
+    lo, hi = 0.0, max(1000.0, 3 * w2_pay + expenses)
+    for _ in range(80):  # bisection: contract pay whose take-home = W-2 take-home
+        mid = (lo + hi) / 2
+        if contractor_take_home(mid, filing, expenses)[0] < target:
+            lo = mid
+        else:
+            hi = mid
+    break_even = hi
+    return {
+        'filing': filing, 'w2_pay': _r(w2_pay), 'contract_pay': _r(contract_pay),
+        'expenses': _r(expenses), 'w2': w2, 'c': c,
+        'w2_take_home': w2['take_home'], 'c_take_home': _r(c_take),
+        'difference': _r(c_take - w2['take_home']),
+        'employer_fica': _r(employer_fica(w2_pay)),
+        'break_even': _r(break_even),
+        'break_even_pct': _r((break_even / w2_pay - 1) * 100) if w2_pay else 0.0,
+    }
+
+
 def schedule_se(profit, w2_wages=0.0, filing='single'):
     """2026 Schedule SE Part I, line by line, plus the self-employment part
     of the 0.9% Additional Medicare Tax (Form 8959 Part II).

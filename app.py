@@ -73,6 +73,8 @@ CALCULATORS = [
      'blurb': 'Take-home pay per check in a state with no income tax.'},
     {'url': '/paycheck-calculator/california', 'name': 'California Paycheck Calculator',
      'blurb': 'Take-home pay per check: federal and California withholding, SDI, FICA.'},
+    {'url': '/w2-vs-1099-calculator', 'name': 'W-2 vs 1099 Calculator',
+     'blurb': 'Employee or contractor: take-home pay and the break-even contract rate.'},
     {'url': '/gambling-winnings-tax-calculator', 'name': 'Gambling Winnings Tax Calculator',
      'blurb': 'Tax on 2026 winnings under the new 90% loss rule.'},
     {'url': '/401k-withdrawal-tax-calculator', 'name': '401(k) & IRA Withdrawal Tax Calculator',
@@ -776,6 +778,27 @@ def gambling_calculator():
     return render_template('gambling_calculator.html', g=g, g_std=g_std, inp=inp,
                            is_example=is_example, rules=taxcalc.RULES,
                            gr=taxcalc.RULES['gambling'])
+
+
+# Fictional worker: offered $70,000 as an employee or $70,000 as a contractor.
+W2_1099_EXAMPLE = {'filing': 'single', 'w2_pay': 70000.0, 'contract_pay': 70000.0,
+                   'expenses': 0.0}
+
+
+@app.route('/w2-vs-1099-calculator')
+def w2_vs_1099_calculator():
+    a = request.args
+    is_example = 'w2_pay' not in a
+    inp = dict(W2_1099_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'w2_pay': _num(a, 'w2_pay', 0.0),
+               'contract_pay': _num(a, 'contract_pay', 0.0),
+               'expenses': _num(a, 'expenses', 0.0)}
+    x = taxcalc.w2_vs_1099(inp['w2_pay'], inp['contract_pay'], inp['filing'], inp['expenses'])
+    return render_template('w2_vs_1099_calculator.html', x=x, inp=inp,
+                           is_example=is_example, rules=taxcalc.RULES)
 
 
 @app.route('/blog')

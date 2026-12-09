@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% set fs = rules.filing_status_keys %}
+{% set fica = rules.fica %}
+{% set se = rules.self_employment %}
+{% set w = x.w2 %}{% set c = x.c %}
+
+{% block title %}W-2 vs 1099 Calculator (2026): Employee vs Contractor Take-Home | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 W-2 vs 1099 calculator. Compare take-home pay as an employee or a contractor, see the extra self-employment tax, the QBI deduction and the contract pay you need to break even. Example: $70,000 W-2 = {{ usd(x.break_even) }} on a 1099.">
+<link rel="canonical" href="https://statestaxcalc.com/w2-vs-1099-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">W-2 vs 1099 Calculator (2026)</h1>
+    <p>As an employee (W-2), your employer pays half of Social Security and Medicare. As a contractor (1099), you pay both halves as self-employment tax, but you may get the 20% qualified business income deduction. Enter both offers to see which leaves you more money, and the contract pay you'd need to match the job. Every step and source is shown.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" method="get" action="/w2-vs-1099-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="w2_pay" class="form-label">W-2 job: yearly pay ($)</label>
+                    <input id="w2_pay" name="w2_pay" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.w2_pay }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="contract_pay" class="form-label">1099 contract: yearly pay ($)</label>
+                    <input id="contract_pay" name="contract_pay" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.contract_pay }}">
+                </div>
+                <div class="mb-4">
+                    <label for="expenses" class="form-label">Business expenses you'd pay as a contractor ($ a year)</label>
+                    <input id="expenses" name="expenses" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.expenses }}">
+                    <div class="form-text">Equipment, software, mileage. They lower your taxable profit.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Compare</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Worked example</strong> (a fictional worker with two offers): single, {{ usd(inp.w2_pay) }} as an employee or {{ usd(inp.contract_pay) }} as a contractor, no business expenses.</p>
+                {% else %}
+                <p class="mb-2"><strong>Your comparison</strong> ({{ fs[inp.filing] }})</p>
+                {% endif %}
+                <div class="text-light">Contract pay to match the W-2 take-home</div>
+                <div class="ot-big" id="break_even">{{ usd(x.break_even) }}</div>
+                <div class="text-light">{{ "%.1f" % x.break_even_pct }}% more than the W-2 pay, before any benefits</div>
+                <table class="table ot-table mt-3 mb-0" id="compare">
+                    <thead><tr><th></th><th class="text-end">W-2</th><th class="text-end">1099</th></tr></thead>
+                    <tbody>
+                        <tr><td>Pay</td><td class="text-end">{{ usd(x.w2_pay) }}</td><td class="text-end">{{ usd(x.contract_pay) }}</td></tr>
+                        {% if x.expenses %}<tr><td>Business expenses</td><td class="text-end">—</td><td class="text-end">−{{ usd(x.expenses) }}</td></tr>{% endif %}
+                        <tr><td>Social Security + Medicare</td><td class="text-end">−{{ usd(w.payroll.total) }}</td><td class="text-end">−{{ usd(c.payroll.total) }}</td></tr>
+                        <tr><td>Federal income tax</td><td class="text-end">−{{ usd(w.federal_income_tax) }}</td><td class="text-end">−{{ usd(c.federal_income_tax) }}</td></tr>
+                        <tr><td><strong>Take-home</strong></td><td class="text-end"><strong>{{ usd(x.w2_take_home) }}</strong></td><td class="text-end"><strong>{{ usd(x.c_take_home) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="mt-3 mb-0">{% if x.difference < 0 %}The contract leaves you <strong>{{ usd(-x.difference) }} less</strong> a year.{% elif x.difference > 0 %}The contract leaves you <strong>{{ usd(x.difference) }} more</strong> a year, before benefits.{% else %}Both leave you the same.{% endif %}</p>
+            </div>
+        </div>
+
+        <div class="calc-steps">
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
+                <table class="table ot-table" id="math">
+                    <tbody>
+                        <tr><th colspan="2">Employee (W-2)</th></tr>
+                        <tr><td>1. Social Security {{ "%.1f" % (fica.social_security_rate * 100) }}% + Medicare {{ "%.2f" % (fica.medicare_rate * 100) }}% of {{ usd(x.w2_pay) }}</td><td class="text-end">{{ usd(w.payroll.total, True) }}</td></tr>
+                        <tr><td>2. {{ usd(x.w2_pay) }} − {{ usd(w.standard_deduction) }} standard deduction = {{ usd(w.taxable_income) }} taxable</td><td class="text-end">tax {{ usd(w.federal_income_tax, True) }}</td></tr>
+                        <tr><td>Your employer also pays {{ "%.2f" % ((fica.social_security_rate + fica.medicare_rate) * 100) }}% for you</td><td class="text-end">{{ usd(x.employer_fica, True) }}</td></tr>
+                        <tr><th colspan="2">Contractor (1099)</th></tr>
+                        <tr><td>3. Profit: {{ usd(x.contract_pay) }}{% if x.expenses %} − {{ usd(x.expenses) }} expenses{% endif %} × {{ se.net_earnings_factor * 100 }}% = {{ usd(c.payroll.base) }} net earnings</td><td class="text-end"></td></tr>
+                        <tr><td>4. Self-employment tax: {{ usd(c.payroll.base) }} × {{ "%.1f" % (se.social_security_rate * 100) }}% + {{ "%.1f" % (se.medicare_rate * 100) }}%</td><td class="text-end">{{ usd(c.payroll.total, True) }}</td></tr>
+                        <tr><td>5. Half of it is deducted: income {{ usd(c.income) }} − {{ usd(c.payroll.se_deduction, True) }} = {{ usd(c.agi, True) }}</td><td class="text-end"></td></tr>
+                        <tr><td>6. − {{ usd(c.standard_deduction) }} standard deduction − {{ usd(c.qbi_deduction, True) }} QBI deduction = {{ usd(c.taxable_income, True) }} taxable</td><td class="text-end">tax {{ usd(c.federal_income_tax, True) }}</td></tr>
+                        <tr><th colspan="2">Break-even</th></tr>
+                        <tr><td>7. Contract pay where 1099 take-home equals {{ usd(x.w2_take_home) }}</td><td class="text-end">{{ usd(x.break_even) }}</td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Estimate only, not tax advice. Federal tax only.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Break-even contract pay' %}{% set mb_value = usd(x.break_even) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+
+    <h2 class="fw-bold text-white mt-5">Why a 1099 job needs higher pay</h2>
+    <ul>
+        <li><strong>You pay both halves of Social Security and Medicare.</strong> An employee pays {{ "%.2f" % ((fica.social_security_rate + fica.medicare_rate) * 100) }}% and the employer pays another {{ "%.2f" % ((fica.social_security_rate + fica.medicare_rate) * 100) }}%. A contractor pays {{ "%.1f" % ((se.social_security_rate + se.medicare_rate) * 100) }}% on {{ se.net_earnings_factor * 100 }}% of profit, and deducts half of it. (<a href="{{ se.source }}" rel="nofollow">{{ se.source_name }}</a>; <a href="{{ fica.source }}" rel="nofollow">{{ fica.source_name }}</a>)</li>
+        <li><strong>The QBI deduction helps.</strong> Many contractors can deduct up to {{ "%.0f" % (rules.qbi_deduction.rate * 100) }}% of their business income, limited to {{ "%.0f" % (rules.qbi_deduction.taxable_income_limit_rate * 100) }}% of taxable income. (<a href="{{ rules.qbi_deduction.source }}" rel="nofollow">{{ rules.qbi_deduction.source_name }}</a>)</li>
+        <li><strong>No withholding.</strong> Nobody takes tax out of a 1099 check; you pay it yourself with quarterly estimated payments. See the <a href="/quarterly-estimated-tax-calculator">quarterly estimated tax calculator</a>.</li>
+        <li><strong>Benefits are not in this math.</strong> Health insurance, a 401(k) match, paid time off and unemployment insurance often come with a W-2 job. Their value is not in the break-even number.</li>
+    </ul>
+    <p class="ot-src">Federal brackets: <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>. Standard deduction: <a href="{{ rules.standard_deduction.source }}" rel="nofollow">{{ rules.standard_deduction.source_name }}</a>. Employer share: 26 U.S.C. 3111.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>State income tax, benefits, the self-employed health insurance deduction, retirement plan contributions, the QBI wage and property limits at high incomes, tax credits, the tips, overtime and senior deductions, and married filing separately. For contractor tax in detail, see the <a href="/1099-tax-calculator">1099 tax calculator</a> and the <a href="/self-employment-tax-calculator">self-employment tax calculator</a>.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}
