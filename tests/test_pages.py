@@ -1,4 +1,5 @@
 """Route tests: calculator pages must server-render numbers in raw HTML."""
+import pytest
 import json
 import os
 import sys
@@ -590,3 +591,40 @@ def test_paycheck_pages_in_sitemap_and_calculators():
     assert '/paycheck-calculator/texas' in xml and '/paycheck-calculator/florida' in xml
     html = client.get('/all-calculators').get_data(as_text=True)
     assert '/paycheck-calculator/texas' in html
+
+
+@pytest.mark.parametrize('slug,amounts,quote', [
+    # $18 x 40 = 720 + 6 x 27 = 162 -> 882/wk; 45,864 - 8,600 = 37,264;
+    # 1,240 + 17,364 x 12% = 3,323.68 / 52 = 63.92; SS 54.68; Med 12.79 -> 750.61
+    ('nevada', ('$882.00', '$63.92', '$54.68', '$12.79', '$750.61'),
+     'The State of Nevada does not impose a state income tax on individuals'),
+    # $48,000 / 24 = 2,000; 48,000 - 12,900 = 35,100; (35,100 - 19,300) x 10% = 1,580 / 24
+    # = 65.83; SS 124.00; Med 29.00 -> 1,781.17
+    ('tennessee', ('$2,000.00', '$65.83', '$124.00', '$29.00', '$1,781.17'),
+     'Tennessee has no state income tax on earned income'),
+    # $75,000 / 26 = 2,884.62; - 150 401(k) = 2,734.62 x 26 = 71,100.12 - 8,600 = 62,500.12;
+    # 5,800 + 4,600.12 x 22% = 6,812.03 / 26 = 262.00; SS 178.85; Med 41.83 -> 2,251.94
+    ('new-hampshire', ('$2,884.62', '$262.00', '$178.85', '$41.83', '$2,251.94'),
+     "does not have an income tax on an individual's reported W-2 wages"),
+    # $66,000 / 12 = 5,500; 66,000 - 8,600 = 57,400; HOH 1,770 + 24,150 x 12% = 4,668 / 12
+    # = 389.00; SS 341.00; Med 79.75 -> 4,690.25
+    ('wyoming', ('$5,500.00', '$389.00', '$341.00', '$79.75', '$4,690.25'),
+     'Individual Income Tax 0%'),
+])
+def test_no_tax_state_paycheck_pages(slug, amounts, quote):
+    html = client.get(f'/paycheck-calculator/{slug}').get_data(as_text=True)
+    for a in amounts:
+        assert a in html, (slug, a)
+    assert quote.replace("'", '&#39;') in html or quote in html
+    assert 'state payroll program paid by employees' in html
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert f'/paycheck-calculator/{slug}<' in xml
+
+
+def test_paycheck_hub_lists_every_state_page():
+    html = client.get('/paycheck-calculator').get_data(as_text=True)
+    for slug in ('texas', 'florida', 'nevada', 'tennessee', 'new-hampshire', 'wyoming'):
+        assert f'href="/paycheck-calculator/{slug}"' in html
+    assert '$1,938.07' in html and '$4,690.25' in html
+    assert '/paycheck-calculator</loc>' in client.get('/sitemap.xml').get_data(as_text=True)
+    assert client.get('/paycheck-calculator/washington').status_code == 404

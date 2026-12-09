@@ -41,6 +41,8 @@ CALCULATORS = [
      'blurb': 'New deduction for interest on a new U.S.-built car, up to $10,000.'},
     {'url': '/overtime-calculator', 'name': 'Overtime Pay Calculator',
      'blurb': 'Time-and-a-half pay per week and year, and how much is tax-free.'},
+    {'url': '/paycheck-calculator', 'name': 'Paycheck Calculator (by state)',
+     'blurb': 'Take-home pay per check, state by state.'},
     {'url': '/paycheck-calculator/texas', 'name': 'Texas Paycheck Calculator',
      'blurb': 'Take-home pay per check: federal withholding, Social Security, Medicare.'},
     {'url': '/paycheck-calculator/florida', 'name': 'Florida Paycheck Calculator',
@@ -648,7 +650,31 @@ PAYCHECK_EXAMPLES = {
     'florida': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'hourly',
                 'salary': 0.0, 'rate': 22.0, 'hours': 40.0, 'overtime': 4.0,
                 'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0},
+    'nevada': {'frequency': 'weekly', 'filing': 'single', 'pay_type': 'hourly',
+               'salary': 0.0, 'rate': 18.0, 'hours': 40.0, 'overtime': 6.0,
+               'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0},
+    'tennessee': {'frequency': 'semimonthly', 'filing': 'married', 'pay_type': 'salary',
+                  'salary': 48000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                  'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0},
+    'new-hampshire': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                      'salary': 75000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                      'k401': 150.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0},
+    'wyoming': {'frequency': 'monthly', 'filing': 'hoh', 'pay_type': 'salary',
+                'salary': 66000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0},
 }
+
+
+@app.route('/paycheck-calculator')
+def paycheck_hub():
+    pages = [s for s in STATES if s['slug'] in PAYCHECK_EXAMPLES]
+    examples = {s['slug']: taxcalc.paycheck(
+        e['frequency'], e['filing'],
+        salary=e['salary'] if e['pay_type'] == 'salary' else None,
+        hourly_rate=e['rate'], hours=e['hours'], overtime_hours=e['overtime'],
+        pretax_401k=e['k401']) for s in pages for e in [PAYCHECK_EXAMPLES[s['slug']]]}
+    return render_template('paycheck_hub.html', pages=pages, examples=examples,
+                           ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES)
 
 
 @app.route('/paycheck-calculator/<slug>')
@@ -708,6 +734,11 @@ def sitemap():
     # Standalone calculators (one list: CALCULATORS)
     for c in CALCULATORS:
         xml += f'  <url><loc>{domain}{c["url"]}</loc><priority>0.9</priority></url>\n'
+
+    # Paycheck pages beyond TX/FL (TX/FL are in CALCULATORS)
+    for slug in PAYCHECK_EXAMPLES:
+        if f'/paycheck-calculator/{slug}' not in {c['url'] for c in CALCULATORS}:
+            xml += f'  <url><loc>{domain}/paycheck-calculator/{slug}</loc><priority>0.8</priority></url>\n'
 
     # 4. Add State Calculator Pages
     for s in STATES:
