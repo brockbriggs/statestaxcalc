@@ -157,6 +157,7 @@ def state_page(slug):
         ex_inp=STATE_EXAMPLE,
         state_verified=verified,
         rules=taxcalc.RULES,
+        bd=breakdown(example, state['name'], verified),
     )
 
 @app.route('/calculate', methods=['POST'])
@@ -215,6 +216,27 @@ def stat_row(r, name, used, cap):
         'name': name, 'used': used, 'cap': cap,
         'used_pct': round(min(100.0, used / cap * 100)) if cap else 0,
     }
+
+
+def breakdown(r, state_name=None, state_verified=False):
+    """Display-only split of gross pay for the breakdown bar (design 2026-12-09 e):
+    take-home, federal income tax, state tax (verified states only) and FICA or
+    self-employment tax, each as a share of gross. No new tax numbers."""
+    gross = r['gross_income']
+    parts = [('takehome', 'Take-home pay', r['take_home']),
+             ('federal', 'Federal income tax', r['federal_income_tax'])]
+    if state_verified:
+        parts.append(('state', f"{state_name} state tax" if state_name else 'State tax', r['state_tax']))
+    parts.append(('fica', 'Self-employment tax' if r['is_1099'] else 'FICA', r['payroll']['total']))
+    out = []
+    for key, label, amt in parts:
+        share = max(0.0, amt) / gross * 100 if gross else 0.0
+        out.append({'key': key, 'label': label, 'amount': amt,
+                    'pct': f'{share + 1e-9:.1f}', 'width': f'{share:.2f}'})
+    note = None
+    if state_name and not state_verified:
+        note = f'{state_name} tax: not included yet'
+    return {'parts': out, 'state_note': note}
 
 
 @app.route('/no-tax-on-overtime-calculator')
@@ -754,19 +776,35 @@ def blog_post(slug):
                            nice_date=nice_date,
                            blogs=blogs)
 
+COMPARE_EXAMPLE = {'income': 150000.0, 'filing': 'single'}
+
+
+def compare_rows(selected):
+    """Server-rendered default comparison (same inputs the page's form starts
+    with). State tax only for verified states, as /calculate does."""
+    rows = []
+    for s in selected:
+        verified = state_is_verified(s)
+        r = taxcalc.calculate(COMPARE_EXAMPLE['income'], COMPARE_EXAMPLE['filing'],
+                              state=s if verified else None)
+        rows.append({'state': s, 'r': r, 'verified': verified,
+                     'bd': breakdown(r, s['name'], verified)})
+    return rows
+
+
 @app.route('/compare')
 def compare():
-    # Get slugs from the URL query params: /compare?states=texas,california,new-york
+    # /compare?states=texas,california,new-york
     slugs = request.args.get('states', '').split(',')
-    # Find matching states in your data
     selected_states = [s for s in STATES if s['slug'] in slugs]
-    
-    return render_template('compare.html', selected_states=selected_states)
+    return render_template('compare.html', selected_states=selected_states,
+                           rows=compare_rows(selected_states), ex_inp=COMPARE_EXAMPLE)
 
 @app.route('/compare/<state1>-vs-<state2>')
 def compare_specific(state1, state2):
-    # Logic to fetch both states and redirect/render the compare page
-    return render_template('compare.html', selected_states=[s for s in STATES if s['slug'] in [state1, state2]])
+    selected_states = [s for s in STATES if s['slug'] in [state1, state2]]
+    return render_template('compare.html', selected_states=selected_states,
+                           rows=compare_rows(selected_states), ex_inp=COMPARE_EXAMPLE)
 
 # Paycheck pages: only states whose (no) wage tax is verified with a source and
 # whose employee payroll deductions are fully modeled. Fictional examples.

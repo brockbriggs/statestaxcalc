@@ -10,138 +10,99 @@
 {% endblock %}
 
 {% block content %}
+{% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
 <div class="container py-5">
-    <h1 class="text-white fw-bold text-center mb-4">Compare Tax Burdens</h1>
-    
-    <div class="row justify-content-center mb-5">
+    <h1 class="text-white fw-bold text-center mb-2">Compare Tax Burdens</h1>
+    <p class="text-light text-center mb-4" id="compare_note_top">Example: {{ usd(ex_inp.income) }} in W-2 wages, single. Change the salary and every state updates.</p>
+
+    <div class="row justify-content-center mb-4">
         <div class="col-md-6 bg-dark p-4 rounded-3 border border-secondary">
-            <div class="mb-3">
-                <label class="text-light fw-bold">Enter Annual Salary</label>
-                <input type="number" id="compareIncome" class="form-control bg-dark text-white border-secondary" value="150000">
-            </div>
-            <div class="form-check form-switch mb-3">
-                <input class="form-check-input" type="checkbox" id="compare1099">
-                <label class="form-check-label text-light">Self-Employed (1099 Mode)</label>
-            </div>
-            <button onclick="runComparison()" class="btn btn-success w-100 fw-bold py-3">Calculate & Compare</button>
+            <form id="compareForm" onsubmit="return false;">
+                <div class="mb-3">
+                    <label class="text-light fw-bold" for="compareIncome">Annual salary</label>
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text bg-dark text-success border-secondary">$</span>
+                        <input type="number" id="compareIncome" class="form-control bg-dark text-white border-secondary" value="{{ '%.0f' % ex_inp.income }}" min="0">
+                    </div>
+                </div>
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" id="compare1099">
+                    <label class="form-check-label text-light" for="compare1099">Self-Employed (1099 Mode)</label>
+                </div>
+                <p class="text-light small mb-0" id="compare_live" aria-live="polite">The results update as you type.</p>
+            </form>
         </div>
     </div>
 
-    <div class="row mb-5 justify-content-center">
-        <div class="col-md-10">
-            <canvas id="compareChart" height="100"></canvas>
+    {% if rows %}
+    <div class="row g-4 justify-content-center">
+        {% for row in rows %}
+        <div class="col-md-6 col-xl-4">
+            <div class="right-panel p-4 h-100" data-compare-state="{{ row.state.slug }}">
+                <h2 class="h4 fw-bold mb-1"><a class="text-white" href="/tax-calculator/{{ row.state.slug }}">{{ row.state.name }}</a></h2>
+                <div class="small text-light">Take-home pay</div>
+                <div class="cmp-takehome" data-field="take_home">{{ usd(row.r.take_home) }}</div>
+                <div class="small text-light">Total tax <strong class="text-white" data-field="total_tax">{{ usd(row.r.total_tax) }}</strong>{% if not row.verified %} ({{ row.state.name }} tax not included){% endif %}</div>
+                {% set bd = row.bd %}{% set bd_id = "bd_" ~ row.state.slug %}{% include "_breakdown_bar.html" %}
+            </div>
         </div>
+        {% endfor %}
     </div>
+    <p class="small text-muted mt-3 text-center" id="state_note">State tax shows only for states whose 2026 rates we have checked against the state's own tax website. "Not included yet" means that state's tax is left out of the total and take-home pay for now. Federal tax uses the 2026 brackets and standard deduction; FICA is 7.65% of wages (self-employment tax in 1099 mode). Each state's page shows the math and sources.</p>
+    {% else %}
+    <p class="text-light text-center">No states picked yet. Open a state's calculator and tap "Add to Compare", or start from the <a href="/" class="text-success">state picker</a>.</p>
+    {% endif %}
 
-    <div class="table-responsive bg-dark p-4 rounded-3">
-        <table class="table table-dark table-hover align-middle">
-            <thead>
-                <tr id="headerRow">
-                    <th class="text-muted">Feature</th>
-                    {% for state in selected_states %}
-                    <th class="text-success text-center" data-slug="{{ state.slug }}">{{ state.name }}</th>
-                    {% endfor %}
-                </tr>
-            </thead>
-            <tbody id="comparisonBody">
-                <tr id="row-federal"><td>Federal Tax</td></tr>
-                <tr id="row-state"><td>State Tax</td></tr>
-                <tr id="row-total"><td>Total Tax</td></tr>
-                <tr id="row-takehome"><td><strong>Take-Home Pay</strong></td></tr>
-            </tbody>
-        </table>
-        <p class="small text-muted mt-2" id="state_note">State tax shows only for states whose 2026 rates we have checked against the state's own tax website. "Not included yet" means that state's tax is left out of the total and take-home pay for now.</p>
-    </div>
-    
     <div class="text-center mt-4">
         <a href="/" class="btn btn-outline-light me-2">Back to Calculators</a>
         <button onclick="clearComparison()" class="btn btn-danger">Clear Comparison</button>
     </div>
 </div>
+{% endblock %}
 
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/breakdown.js') }}"></script>
 <script>
-let myChart;
+(function () {
+    const incomeEl = document.getElementById('compareIncome');
+    const is1099El = document.getElementById('compare1099');
+    const live = document.getElementById('compare_live');
+    const fmt = function (x) { return '$' + Math.round(x).toLocaleString('en-US'); };
+    let timer = null, latest = 0;
 
-async function runComparison() {
-    const income = document.getElementById('compareIncome').value;
-    const is1099 = document.getElementById('compare1099').checked;
-    const headers = document.querySelectorAll('#headerRow th[data-slug]');
-    
-    // Clear previous rows (except headers)
-    document.querySelectorAll('[id^="row-"] td:not(:first-child)').forEach(el => el.remove());
-
-    let labels = [];
-    let fedData = [];
-    let stateData = [];
-    let takeHomeData = [];
-
-    for (let header of headers) {
-        const slug = header.getAttribute('data-slug');
-        
+    async function runComparison() {
+        const income = parseFloat(incomeEl.value) || 0;
+        if (income <= 0) { live.textContent = 'Enter a salary above $0 to compare.'; return; }
+        const id = ++latest;
+        const cards = document.querySelectorAll('[data-compare-state]');
         try {
-            const res = await fetch('/calculate', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ income, filing_status: 'single', state_slug: slug, is_1099: is1099 })
+            const results = await Promise.all(Array.from(cards).map(function (card) {
+                return fetch('/calculate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ income: income, filing_status: 'single', state_slug: card.dataset.compareState, is_1099: is1099El.checked })
+                }).then(function (r) { if (!r.ok) throw new Error('Server error'); return r.json(); });
+            }));
+            if (id !== latest) return;
+            results.forEach(function (data, i) {
+                const card = cards[i];
+                card.querySelector('[data-field="take_home"]').textContent = fmt(data.take_home);
+                card.querySelector('[data-field="total_tax"]').textContent = fmt(data.total_tax);
+                window.updateBreakdown(card.querySelector('[data-breakdown]'), data);
             });
-            const data = await res.json();
-
-            // Update table rows
-            document.getElementById('row-federal').insertAdjacentHTML('beforeend', `<td class="text-center">$${data.federal_tax.toLocaleString()}</td>`);
-            document.getElementById('row-state').insertAdjacentHTML('beforeend', `<td class="text-center">${data.state_verified ? '$' + data.state_tax.toLocaleString() : 'Not included yet'}</td>`);
-            document.getElementById('row-total').insertAdjacentHTML('beforeend', `<td class="text-center">$${data.total_tax.toLocaleString()}</td>`);
-            document.getElementById('row-takehome').insertAdjacentHTML('beforeend', `<td class="text-center text-success fw-bold">$${data.take_home.toLocaleString()}</td>`);
-            
-            // Push to arrays for the chart
-            labels.push(header.innerText);
-            fedData.push(data.federal_tax);
-            stateData.push(data.state_verified ? data.state_tax : 0);
-            takeHomeData.push(data.take_home);
+            document.getElementById('compare_note_top').textContent = 'Your estimate: ' + fmt(income) + (is1099El.checked ? ' self-employment income, single.' : ' in W-2 wages, single.');
+            live.textContent = 'The results update as you type.';
         } catch (e) {
-            console.error("Comparison Error:", e);
+            console.error(e);
+            live.textContent = 'Sorry, the comparison could not update. Please try again.';
         }
     }
-
-    // Chart logic - Stacked Bar
-    // Order: Take-Home (Green/Bottom), State (Red/Middle), Fed (Yellow/Top)
-    const ctx = document.getElementById('compareChart').getContext('2d');
-    if (myChart) myChart.destroy();
-    
-    myChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: labels,
-            datasets: [
-                { label: 'Take-Home Pay', data: takeHomeData, backgroundColor: '#10b981' }, // Green
-                { label: 'State Tax', data: stateData, backgroundColor: '#ef4444' },       // Reddish
-                { label: 'Federal Tax', data: fedData, backgroundColor: '#eab308' }        // Yellowish
-            ]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                x: { stacked: true, ticks: { color: '#e2e8f0' } },
-                y: { stacked: true, ticks: { color: '#e2e8f0' } }
-            },
-            plugins: { 
-                legend: { labels: { color: '#e2e8f0' } },
-                tooltip: { 
-                    mode: 'index', 
-                    intersect: false,
-                    callbacks: {
-                        footer: (items) => {
-                            let total = items.reduce((sum, i) => sum + i.parsed.y, 0);
-                            return 'Total Gross Income: $' + total.toLocaleString();
-                        }
-                    }
-                } 
-            }
-        }
-    });
-}
+    incomeEl.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(runComparison, 350); });
+    is1099El.addEventListener('change', runComparison);
+})();
 
 function clearComparison() {
-    localStorage.removeItem('compareStates');
+    try { localStorage.removeItem('compareStates'); } catch (e) {}
     window.location.href = '/all-calculators';
 }
 </script>

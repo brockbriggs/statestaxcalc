@@ -1,0 +1,12 @@
+{# Breakdown bar (design 2026-12-09 e): where each dollar of pay goes. Expects bd = app.breakdown(...). Display only: every amount comes from the engine result. static/js/breakdown.js redraws it. #}
+<div class="bd" data-breakdown{% if bd_id %} id="{{ bd_id }}"{% endif %}>
+    <div class="bd-bar" role="img" aria-label="{% for p in bd.parts %}{{ p.label }} {{ p.pct }}%{% if not loop.last %}, {% endif %}{% endfor %}">
+        {% for p in bd.parts %}<span class="bd-seg bd-{{ p.key }}" data-part="{{ p.key }}" style="width: {{ p.width }}%"></span>{% endfor %}
+    </div>
+    <ul class="bd-legend">
+        {% for p in bd.parts %}
+        <li data-part="{{ p.key }}"><span class="bd-dot bd-{{ p.key }}"></span><span class="bd-name">{{ p.label }}</span><span class="bd-amt">${{ "{:,.0f}".format(p.amount) }}</span><span class="bd-pct">{{ p.pct }}%</span></li>
+        {% endfor %}
+        {% if bd.state_note %}<li class="bd-missing" data-part="state-missing"><span class="bd-dot"></span><span class="bd-name">{{ bd.state_note }}</span></li>{% endif %}
+    </ul>
+</div>
