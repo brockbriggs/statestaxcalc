@@ -11,6 +11,22 @@ CSS/JS are self-hosted in static/vendor/ since 2026-12-08, so no --route flags a
 
 ## Audit log
 
+### 2026-12-09 — 11/16 (re-audit, nightly g, local build of agent/2026-12-09-f)
+Pages: the 7 audit pages + /tax-calculator/illinois (top GSC page) + the 3 newest templates (/paycheck-calculator/north-carolina, /schedule-1-a, /trump-account-calculator).
+| 1 Answer first | 2 Next step | 3 Fewest steps | 4 Show | 5 Scannable | 6 Trust | 7 One look | 8 Fast |
+|---|---|---|---|---|---|---|---|
+| 2 | 1 | 1 | 2 | 1 | 1 | 2 | 1 |
+
+Up from 10: line 1 (result card first on every calculator) and line 4 (stat row, breakdown bar, tax table). Line 5 drops 2 → 1: the pages added since 12-08 open with long paragraphs.
+Top problems:
+1. No step tied to money on any page: nothing after the result but related-calculator links (line 2). The affiliate is waiting on TaxAct (issue #10); until then the best next step is a labeled "what to do with this number" link (W-4, Schedule 1-A guide). Shots: home-audit-phone-top.jpg, tax-calculator-illinois-audit-desktop-top.jpg.
+2. Pages weigh ~350 KB: full bootstrap.min.css 228 KB + bootstrap.bundle.min.js 80 KB + ~21 KB HTML + 24 KB own CSS/JS (line 8). Self-hosting fixed the outside hosts but not the size; the site uses a small part of Bootstrap.
+3. Overtime, tips, senior, car-loan and Trump-account pages are GET forms: any change needs an "Update" tap, and overtime asks 5 fields (line 3). State pages already update as you type. Shot: no-tax-on-overtime-calculator-audit-phone-top.jpg.
+4. Long text before the number: Trump account intro is 10 phone lines; overtime has a second heading ("Overtime Tax Calculator") under the H1 plus a 6-line intro; the NC paycheck example sentence is 5 lines and reads "1 number of allowance"; /schedule-1-a has 19 lines of intro + draft notice before the example (line 5). Shots: trump-account-calculator-, paycheck-calculator-north-carolina-, schedule-1-a-audit-phone-top.jpg.
+5. Trust gaps: no page says who runs the site or how numbers are checked; /all-calculators promises "precise 2026 take-home pay" while 16 states are not included; the desktop nav shows "Compare States (0)", which pops an alert when empty (lines 6, 7). Shots: all-calculators-audit-phone-top.jpg, tax-calculator-illinois-audit-desktop-top.jpg.
+Did not improve after its task shipped: line 8 — CDN links are gone (task done 12-08) but page weight is still over 300 KB.
+Shots: docs/design/shots/2026-12-09g/ (phone-top + desktop-top, 11 routes). Research (stage 2) not rerun: the 12-08 benchmarks are 1 day old.
+
 ### 2026-12-08 — 10/16 (first audit, interactive, live site + local build)
 | 1 Answer first | 2 Next step | 3 Fewest steps | 4 Show | 5 Scannable | 6 Trust | 7 One look | 8 Fast |
 |---|---|---|---|---|---|---|---|
