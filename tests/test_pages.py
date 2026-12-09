@@ -138,7 +138,9 @@ def test_state_page_hides_unverified_state_tax():
     html = client.get('/tax-calculator/idaho').get_data(as_text=True)
     assert 'Idaho tax not included' in html
     assert 'Click Calculate' not in html  # design 2026-12-09: no Calculate button
-    assert 'calculateBtn' not in html and 'data-take-home=' in html
+    assert 'calculateBtn' not in html and 'data-breakdown' in html
+    # design 2026-12-09 e: no Idaho segment in the breakdown bar, only a note
+    assert 'data-part="state"' not in html and 'Idaho tax: not included yet' in html
 
 
 def test_verified_state_shows_state_tax():
@@ -194,8 +196,9 @@ def test_calculate_includes_verified_state_tax(monkeypatch):
 def test_calculator_js_respects_state_verified():
     js = open('static/js/calculator.js').read()
     assert 'data.state_verified' in js and 'tax not included yet' in js
+    assert 'data.state_verified' in open('static/js/breakdown.js').read()
     html = client.get('/compare?states=idaho,texas').get_data(as_text=True)
-    assert 'data.state_verified' in html and 'Not included yet' in html
+    assert 'Idaho tax: not included yet' in html and 'Not included yet' in html
 
 
 def test_doordash_worked_example_in_raw_html():

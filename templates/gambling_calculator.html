@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% set fs = rules.filing_status_keys %}
+{% set q = gr.quotes %}
+
+{% block title %}Gambling Winnings Tax Calculator (2026): New 90% Loss Rule | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 gambling winnings tax calculator. From 2026 only 90% of gambling losses are deductible, only up to your winnings, and only if you itemize. Example: win $10,000, lose $10,000 → $1,000 still taxed. Math and IRS sources shown.">
+<link rel="canonical" href="https://statestaxcalc.com/gambling-winnings-tax-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">Gambling Winnings Tax Calculator (2026)</h1>
+    <p>Starting with 2026, you can deduct only {{ "%.0f" % (gr.loss_pct * 100) }}% of your gambling losses, never more than your winnings, and only if you itemize. So even if you broke even, part of your winnings can be taxed. Enter your numbers to see the federal income tax your gambling adds. Every step and source is shown.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" method="get" action="/gambling-winnings-tax-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="wages" class="form-label">Yearly pay, not counting gambling ($)</label>
+                    <input id="wages" name="wages" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.wages }}">
+                    <div class="form-text">W-2 wages for everyone on the return (box 1).</div>
+                </div>
+                <div class="mb-3">
+                    <label for="winnings" class="form-label">Gambling winnings in {{ rules.tax_year }} ($)</label>
+                    <input id="winnings" name="winnings" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.winnings }}" required>
+                    <div class="form-text">All of it, with or without a Form W-2G.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="losses" class="form-label">Gambling losses in {{ rules.tax_year }} ($)</label>
+                    <input id="losses" name="losses" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.losses }}">
+                </div>
+                <div class="mb-3">
+                    <label for="other_itemized" class="form-label">Other itemized deductions ($)</label>
+                    <input id="other_itemized" name="other_itemized" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.other_itemized }}">
+                    <div class="form-text">Mortgage interest, state and local taxes, gifts to charity. Enter 0 if you take the standard deduction.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="withheld" class="form-label">Federal tax already withheld on your W-2Gs ($)</label>
+                    <input id="withheld" name="withheld" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.withheld }}">
+                    <div class="form-text">Box 4 of each Form W-2G.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Worked example</strong> (a fictional sports bettor): single, {{ usd(inp.wages) }} pay, won {{ usd(inp.winnings) }} and lost {{ usd(inp.losses) }} in {{ rules.tax_year }}, {{ usd(inp.other_itemized) }} of other itemized deductions.</p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, won {{ usd(inp.winnings) }}, lost {{ usd(inp.losses) }})</p>
+                {% endif %}
+                <div class="text-light">Gambling winnings still taxed</div>
+                <div class="ot-big" id="taxable_gambling">{{ usd(g.taxable_gambling) }}</div>
+                <div class="text-light mt-3">Extra federal income tax from your gambling</div>
+                <div class="ot-big" id="extra_tax">{{ usd(g.extra_tax, True) }}</div>
+                {% if g.withheld %}<p class="mt-3 mb-0">{% if g.still_owed >= 0 %}After the {{ usd(g.withheld, True) }} withheld, about <strong>{{ usd(g.still_owed, True) }}</strong> more is due with your return.{% else %}The {{ usd(g.withheld, True) }} withheld is more than this tax, so about <strong>{{ usd(-g.still_owed, True) }}</strong> comes back to you.{% endif %}</p>{% endif %}
+                {% if g.cost_of_90_rule > 0 %}<p class="mt-3 mb-0">Under the old 100% rule (2025 and earlier) this would have been {{ usd(g.old_rule_extra_tax, True) }}. The new 90% limit costs you <strong>{{ usd(g.cost_of_90_rule, True) }}</strong>.</p>{% endif %}
+                {% if g.itemizes and g_std.extra_tax != g.extra_tax %}<p class="mt-3 mb-0" id="std_case">With the standard deduction instead, none of the losses would count: {{ usd(g_std.taxable_gambling) }} taxed and {{ usd(g_std.extra_tax, True) }} extra tax.</p>{% endif %}
+                {% if not g.itemizes and inp.losses %}<p class="mt-3 mb-0">You take the standard deduction, so <strong>none of your losses count</strong>.</p>{% endif %}
+            </div>
+        </div>
+
+        <div class="calc-steps">
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
+                <table class="table ot-table" id="math">
+                    <tbody>
+                        <tr><td>1. Losses × {{ "%.0f" % (gr.loss_pct * 100) }}%: {{ usd(g.losses) }} × {{ gr.loss_pct }}</td><td class="text-end">{{ usd(g.ninety_pct_losses) }}</td></tr>
+                        <tr><td>2. Capped at your winnings ({{ usd(g.winnings) }})</td><td class="text-end">{{ usd(g.allowed_losses) }}</td></tr>
+                        <tr><td>3. Itemized total: {{ usd(g.other_itemized) }} other + {{ usd(g.allowed_losses) }} losses = {{ usd(g.itemized_total) }} vs. {{ usd(g.standard_deduction) }} standard deduction</td><td class="text-end">{% if g.itemizes %}itemize{% else %}standard{% endif %}</td></tr>
+                        <tr><td>4. Losses you actually deduct</td><td class="text-end">{{ usd(g.losses_used) }}</td></tr>
+                        <tr><td><strong>Winnings still taxed: {{ usd(g.winnings) }} − {{ usd(g.losses_used) }}</strong></td><td class="text-end"><strong>{{ usd(g.taxable_gambling) }}</strong></td></tr>
+                        <tr><td>5. Without gambling: {{ usd(g.wages) }} − {{ usd(g.deduction_without) }} deduction = {{ usd(g.taxable_without) }} taxable</td><td class="text-end">tax {{ usd(g.tax_without, True) }}</td></tr>
+                        <tr><td>6. With gambling: {{ usd(g.wages + g.winnings) }} − {{ usd(g.deduction) }} deduction = {{ usd(g.taxable_with) }} taxable</td><td class="text-end">tax {{ usd(g.tax_with, True) }}</td></tr>
+                        <tr><td><strong>Extra federal income tax (6 − 5)</strong></td><td class="text-end"><strong>{{ usd(g.extra_tax, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Taxed at the 2026 federal brackets (<a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>). Estimate only, not tax advice. Federal income tax only; state tax is not included.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Extra federal tax' %}{% set mb_value = usd(g.extra_tax, True) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+
+    <h2 class="fw-bold text-white mt-5">What changed for 2026</h2>
+    <table class="table ot-table mt-3" id="rules-table">
+        <thead><tr><th>Rule</th><th>2025 and earlier</th><th>2026 on</th></tr></thead>
+        <tbody>
+            <tr><td>Losses you can deduct</td><td>100% of losses, up to winnings</td><td>{{ "%.0f" % (gr.loss_pct * 100) }}% of losses, up to winnings</td></tr>
+            <tr><td>Win $10,000, lose $10,000, itemize</td><td>$0 taxed</td><td>{{ usd(10000 - 10000 * gr.loss_pct) }} taxed</td></tr>
+            <tr><td>Take the standard deduction</td><td colspan="2">No gambling losses deducted at all; every dollar won is taxed</td></tr>
+            <tr><td>Married filing jointly</td><td colspan="2">Both spouses' wins and losses are added together</td></tr>
+        </tbody>
+    </table>
+    <ul>
+        <li>"{{ q[0].text }}" (<a href="{{ q[0].url }}" rel="nofollow">{{ gr.source_name }}</a>; the law is {{ gr.statute }})</li>
+        <li>"{{ q[1].text }}"</li>
+        <li>"{{ q[2].text }}"</li>
+        <li>"{{ q[3].text }}"</li>
+    </ul>
+    <p class="ot-src">Rules checked {{ gr.verified }}. The Treasury rules are proposed, not final; the 90% limit itself is in the statute.</p>
+
+    <h2 class="fw-bold text-white mt-5">Will Congress change it back?</h2>
+    <p>Maybe. {{ gr.pending_bill }} (<a href="{{ gr.pending_bill_url }}" rel="nofollow">source</a>) If a fix becomes law for 2026, losses would again count in full, up to winnings. We'll update this page if that happens.</p>
+
+    <h2 class="fw-bold text-white mt-5">Withholding and Form W-2G</h2>
+    <ul>
+        <li>A payer sends a Form W-2G for certain wins of {{ usd(gr.w2g_threshold_2026) }} or more in 2026: "{{ q[5].text }}" (<a href="{{ gr.w2g_source }}" rel="nofollow">{{ gr.w2g_source_name }}</a>)</li>
+        <li>On big wins the payer takes federal tax out first: "{{ q[4].text }}" That {{ "%.0f" % (gr.w2g_withholding_rate * 100) }}% is a prepayment. Your real tax is the number above; enter what was withheld to see if you'll owe or get some back.</li>
+        <li>No W-2G? The winnings are still taxable and still go on your return.</li>
+    </ul>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>Professional gamblers; state income tax on winnings; married filing separately; other income besides pay; tax credits; the tips, overtime and senior deductions; and how higher income can change other tax items (like how much of your Social Security is taxed).</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

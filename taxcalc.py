@@ -461,6 +461,96 @@ def calculate(income, filing='single', is_1099=False, state=None,
     }
 
 
+def gambling_tax(wages, winnings, losses, filing='single', other_itemized=0.0,
+                 withheld=0.0):
+    """2026 federal income tax on gambling winnings (rules_2026.json gambling).
+    Losses: 90% of losses, only up to winnings, and only if itemizing
+    (26 USC 165(d) as amended by P.L. 119-21 sec. 70114). Compares the tax
+    with and without the gambling; also shows the pre-2026 (100%) rule."""
+    g = RULES['gambling']
+    brackets = RULES['federal_brackets'][filing]
+    std = RULES['standard_deduction'][filing]
+    wages, winnings, losses = max(0.0, wages), max(0.0, winnings), max(0.0, losses)
+    other_itemized = max(0.0, other_itemized)
+    allowed = min(losses * g['loss_pct'], winnings)
+    old_allowed = min(losses, winnings)
+
+    def tax_for(gross, itemized):
+        ded = max(std, itemized)
+        taxable = max(0.0, gross - ded)
+        return ded, taxable, bracket_tax(taxable, brackets)
+
+    ded_without, taxable_without, tax_without = tax_for(wages, other_itemized)
+    ded, taxable_with, tax_with = tax_for(wages + winnings, other_itemized + allowed)
+    itemizes = other_itemized + allowed > std
+    _, _, tax_old = tax_for(wages + winnings, other_itemized + old_allowed)
+    extra = tax_with - tax_without
+    return {
+        'filing': filing, 'wages': _r(wages), 'winnings': _r(winnings), 'losses': _r(losses),
+        'other_itemized': _r(other_itemized), 'standard_deduction': std,
+        'loss_pct': g['loss_pct'], 'ninety_pct_losses': _r(losses * g['loss_pct']),
+        'allowed_losses': _r(allowed), 'old_allowed_losses': _r(old_allowed),
+        'itemizes': itemizes, 'losses_used': _r(allowed if itemizes else 0.0),
+        'itemized_total': _r(other_itemized + allowed),
+        'deduction': _r(ded), 'deduction_without': _r(ded_without),
+        'taxable_without': _r(taxable_without),
+        'tax_without': _r(tax_without), 'taxable_with': _r(taxable_with),
+        'tax_with': _r(tax_with),
+        'taxable_gambling': _r(winnings - (allowed if itemizes else 0.0)),
+        'extra_tax': _r(extra), 'old_rule_extra_tax': _r(tax_old - tax_without),
+        'cost_of_90_rule': _r(tax_with - tax_old),
+        'withheld': _r(max(0.0, withheld)), 'still_owed': _r(extra - max(0.0, withheld)),
+    }
+
+
+def employer_fica(wages):
+    """Employer half of FICA on W-2 wages (26 U.S.C. 3111): 6.2% Social
+    Security up to the wage base + 1.45% Medicare. No Additional Medicare."""
+    fica = RULES['fica']
+    wages = max(0.0, wages)
+    return (min(wages, fica['social_security_wage_base']) * fica['social_security_rate']
+            + wages * fica['medicare_rate'])
+
+
+def contractor_take_home(contract_pay, filing='single', expenses=0.0):
+    """1099 pay minus business expenses minus SE tax and federal income tax
+    (with the QBI deduction), via calculate()."""
+    profit = max(0.0, contract_pay - max(0.0, expenses))
+    r = calculate(profit, filing, is_1099=True)
+    return r['take_home'], r
+
+
+def w2_vs_1099(w2_pay, contract_pay, filing='single', expenses=0.0):
+    """Same work as an employee (W-2) vs. a contractor (1099): federal income
+    tax + FICA vs. self-employment tax (QBI deduction applied), take-home, the
+    employer FICA a contractor pays for themselves, and the break-even
+    contract pay. Benefits and state tax are not included."""
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    w2_pay, contract_pay = max(0.0, w2_pay), max(0.0, contract_pay)
+    expenses = max(0.0, expenses)
+    w2 = calculate(w2_pay, filing)
+    c_take, c = contractor_take_home(contract_pay, filing, expenses)
+    target = w2['take_home']
+    lo, hi = 0.0, max(1000.0, 3 * w2_pay + expenses)
+    for _ in range(80):  # bisection: contract pay whose take-home = W-2 take-home
+        mid = (lo + hi) / 2
+        if contractor_take_home(mid, filing, expenses)[0] < target:
+            lo = mid
+        else:
+            hi = mid
+    break_even = hi
+    return {
+        'filing': filing, 'w2_pay': _r(w2_pay), 'contract_pay': _r(contract_pay),
+        'expenses': _r(expenses), 'w2': w2, 'c': c,
+        'w2_take_home': w2['take_home'], 'c_take_home': _r(c_take),
+        'difference': _r(c_take - w2['take_home']),
+        'employer_fica': _r(employer_fica(w2_pay)),
+        'break_even': _r(break_even),
+        'break_even_pct': _r((break_even / w2_pay - 1) * 100) if w2_pay else 0.0,
+    }
+
+
 def schedule_se(profit, w2_wages=0.0, filing='single'):
     """2026 Schedule SE Part I, line by line, plus the self-employment part
     of the 0.9% Additional Medicare Tax (Form 8959 Part II).
@@ -702,11 +792,69 @@ def withholding_per_period(taxable_wages, frequency='biweekly', filing='single',
             'withholding': _r(line_4b)}
 
 
+def _ca_column(filing, allowances):
+    """EDD Method B Tables 1 and 3 column for a federal-style filing key."""
+    if filing == 'married':
+        return 'married_2' if allowances >= 2 else 'married_01'
+    return 'hoh' if filing == 'hoh' else 'single'
+
+
+def _per_allowance_row(rows, n):
+    """EDD Tables 2 and 4: rows for 0/1..10; above 10, one-allowance amount x n."""
+    return rows[n] if n < len(rows) else rows[1] * n
+
+
+def state_withholding(slug, wages, frequency='biweekly', filing='single',
+                      allowances=0, extra_allowances=0):
+    """State income tax withheld from one paycheck (rules_2026.json
+    state_withholding). wages = this check's wages after pre-tax 401(k) and
+    section 125 health. Returns None for states without a withholding rule.
+    California: EDD 2026 Method B. Illinois: IL-700-T 2026 formula."""
+    rule = RULES.get('state_withholding', {}).get(slug)
+    if not rule:
+        return None
+    wages = max(0.0, wages)
+    allowances = max(0, int(allowances))
+    extra_allowances = max(0, int(extra_allowances))
+    periods = RULES['withholding_pub15t']['pay_periods'][frequency]
+    if rule['method'] == 'il_formula':
+        allowance_total = allowances * rule['line1_allowance'] + extra_allowances * rule['line2_allowance']
+        per_period = allowance_total / periods
+        base = max(0.0, wages - per_period)
+        return {'method': 'il_formula', 'wages': _r(wages), 'periods': periods,
+                'allowance_total': _r(allowance_total), 'allowance_per_period': _r(per_period),
+                'base': _r(base), 'rate': rule['rate'],
+                'withholding': _r(base * rule['rate'])}
+    # California Method B
+    col = _ca_column(filing, allowances)
+    table = 'married' if filing == 'married' else ('hoh' if filing == 'hoh' else 'single')
+    low = rule['low_income'][frequency][col]
+    out = {'method': 'ca_method_b', 'wages': _r(wages), 'periods': periods,
+           'column': col, 'table': table, 'low_income': low}
+    if wages <= low:
+        out.update({'exempt': True, 'withholding': 0.0})
+        return out
+    est = (_per_allowance_row([0] + rule['estimated_deduction'][frequency], extra_allowances)
+           if extra_allowances else 0)
+    std = rule['standard_deduction'][frequency][col]
+    taxable = max(0.0, wages - est - std)
+    rows = rule['rate_tables'][frequency][table]
+    row = [r for r in rows if taxable > r[0] or r[0] == 0][-1]
+    computed = row[2] + (taxable - row[0]) * row[1]
+    credit = _per_allowance_row(rule['exemption_allowance'][frequency], allowances)
+    out.update({'exempt': False, 'estimated_deduction': est, 'standard_deduction': std,
+                'taxable': _r(taxable), 'row_over': row[0], 'row_rate': row[1],
+                'row_plus': row[2], 'computed': _r(computed), 'credit': _r(credit),
+                'withholding': _r(max(0.0, computed - credit))})
+    return out
+
+
 def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0,
              hours=40.0, overtime_hours=0.0, pretax_401k=0.0, pretax_health=0.0,
              step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0,
-             state_items=None):
-    """One paycheck. Either salary (yearly) or hourly_rate x weekly hours
+             state_items=None, state_wh=None):
+    """One paycheck. state_wh = {'slug', 'allowances', 'extra_allowances'}
+    adds state income tax withholding (state_withholding). Either salary (yearly) or hourly_rate x weekly hours
     (+ overtime at 1.5x, FLSA). Deductions are per paycheck.
     401(k) deferrals: exempt from income tax withholding, subject to FICA.
     Health premiums (section 125): exempt from both (Pub. 15 section 15)."""
@@ -745,7 +893,12 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
             'hits_cap': cap is not None and annual_fica_wages > cap,
         })
     state_total = _r(sum(s['amount'] for s in state_lines))
-    net = _r(gross - wh['withholding'] - ss - med - k401 - health - state_total)
+    swh = None
+    if state_wh:
+        swh = state_withholding(state_wh['slug'], income_tax_wages, frequency, filing,
+                                state_wh.get('allowances', 0), state_wh.get('extra_allowances', 0))
+    state_income_tax = swh['withholding'] if swh else 0.0
+    net = _r(gross - wh['withholding'] - ss - med - k401 - health - state_total - state_income_tax)
     thr = pd['additional_medicare_withholding_threshold']
     return {
         'frequency': frequency, 'periods': periods, 'gross': gross,
@@ -754,9 +907,11 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
         'federal_withholding': wh['withholding'], 'worksheet': wh,
         'social_security': ss, 'medicare': med, 'net': net,
         'state_lines': state_lines, 'state_total': state_total,
+        'state_withholding': swh, 'state_income_tax': _r(state_income_tax),
         'annual': {
             'gross': _r(gross * periods), 'net': _r(net * periods),
             'federal_withholding': _r(wh['withholding'] * periods),
+            'state_income_tax': _r(state_income_tax * periods),
             # Social security stops once the year's wages reach the wage base.
             'social_security': _r(min(annual_fica_wages, fica['social_security_wage_base'])
                                   * fica['social_security_rate']),

@@ -1,0 +1,99 @@
+"""State income tax withholding on paycheck pages: California (EDD 2026
+Method B) and Illinois (IL-700-T 2026 formula). Hand-checked."""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+
+import taxcalc  # noqa: E402
+from app import app  # noqa: E402
+
+client = app.test_client()
+CA = taxcalc.RULES['state_withholding']['california']
+IL = taxcalc.RULES['state_withholding']['illinois']
+
+
+def test_ca_rate_tables_are_internally_consistent():
+    # Each printed "plus" = previous plus + previous rate x bracket width
+    # (catches a mistyped number; EDD rounds each row to the cent).
+    for freq, tables in CA['rate_tables'].items():
+        for status, rows in tables.items():
+            assert rows[0] == [0, 0.011, 0], (freq, status)
+            for prev, row in zip(rows, rows[1:]):
+                expect = prev[2] + prev[1] * (row[0] - prev[0])
+                assert abs(expect - row[2]) <= 0.02, (freq, status, row)
+
+
+def test_ca_exemption_and_estimated_tables_scale_with_allowances():
+    annual_credit = 168.30  # Table 4, annual, 1 allowance
+    periods = taxcalc.RULES['withholding_pub15t']['pay_periods']
+    for freq, rows in CA['exemption_allowance'].items():
+        for n, v in enumerate(rows):
+            assert abs(v - annual_credit * n / periods[freq]) <= 0.011, (freq, n)
+    for freq, rows in CA['estimated_deduction'].items():
+        for n, v in enumerate(rows, start=1):
+            assert abs(v - 1000 * n / periods[freq]) <= 0.6, (freq, n)
+
+
+def test_ca_method_b_single_biweekly_example():
+    # $2,500 biweekly, single, 1 allowance: > $727 low-income; 2,500 - 219 =
+    # 2,281; row over 2,214: 84.16 + 8.8% x 67 = 90.056; - 6.47 = 83.586
+    w = taxcalc.state_withholding('california', 2500, 'biweekly', 'single', 1)
+    assert w['taxable'] == 2281 and w['row_over'] == 2214
+    assert w['withholding'] == 83.59
+
+
+def test_ca_low_income_exemption_and_married_columns():
+    # Single weekly at the $363 limit: nothing withheld.
+    assert taxcalc.state_withholding('california', 363, 'weekly', 'single', 1)['withholding'] == 0
+    # Married monthly, 2 allowances: column "2 or more" -> low income 3,149,
+    # std 951. $6,000: taxable 5,049 -> 75.95 + 4.4% x 673 = 105.562; - 28.05
+    w = taxcalc.state_withholding('california', 6000, 'monthly', 'married', 2)
+    assert w['column'] == 'married_2' and w['standard_deduction'] == 951
+    assert w['withholding'] == 77.51
+    # Same pay, 1 allowance -> column "0 or 1": std 476; 5,524 -> 75.95 +
+    # 4.4% x 1,148 = 126.462; - 14.03 = 112.432
+    assert taxcalc.state_withholding('california', 6000, 'monthly', 'married', 1)['withholding'] == 112.43
+
+
+def test_ca_more_than_ten_allowances_uses_one_allowance_amount():
+    # Table 4 footnote: 15 allowances weekly = 15 x $3.24 = $48.60
+    w = taxcalc.state_withholding('california', 5000, 'weekly', 'married', 15)
+    assert abs(w['credit'] - 48.60) < 0.001
+
+
+def test_il_formula():
+    # 0.0495 x (880 - 2,925/52) = 0.0495 x 823.75 = 40.775625
+    assert taxcalc.state_withholding('illinois', 880, 'weekly', 'single', 1)['withholding'] == 40.78
+    # IL-700-T's $300 weekly, 2 Line 1 + 1 Line 2: 0.0495 x (300 - 6,850/52) = 8.33
+    assert taxcalc.state_withholding('illinois', 300, 'weekly', 'single', 2, 1)['withholding'] == 8.33
+    assert IL['rate'] == 0.0495 and IL['line1_allowance'] == 2925
+
+
+def test_california_paycheck_page_worked_example_in_html():
+    html = client.get('/paycheck-calculator/california').get_data(as_text=True)
+    # 2,500 - 216.15 federal - 155.00 SS - 36.25 Medicare - 83.59 CA - 32.50 SDI
+    assert '$83.59' in html and '$32.50' in html and '$1,976.51' in html
+    assert 'id="state-worksheet"' in html and '26methb.pdf' in html
+    assert 'Why California takes no income tax' not in html
+
+
+def test_illinois_paycheck_page_and_hub():
+    html = client.get('/paycheck-calculator/illinois').get_data(as_text=True)
+    # 880 - 63.68 federal - 54.56 SS - 12.76 Medicare - 40.78 IL = 708.22
+    assert '$40.78' in html and '$708.22' in html and 'il-700-t' in html.lower()
+    hub = client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/california' in hub and '$83.59 withheld' in hub
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert '/paycheck-calculator/illinois<' in xml and '/paycheck-calculator/california<' in xml
+
+
+def test_user_inputs_change_state_withholding():
+    html = client.get('/paycheck-calculator/illinois?pay_type=hourly&rate=22&hours=40'
+                      '&frequency=weekly&filing=single&allowances=2&extra_allowances=0').get_data(as_text=True)
+    # 0.0495 x (880 - 5,850/52) = 0.0495 x 767.50 = 37.99125
+    assert '$37.99' in html
+
+
+def test_income_tax_state_without_rule_has_no_paycheck_page():
+    assert client.get('/paycheck-calculator/new-jersey').status_code == 404

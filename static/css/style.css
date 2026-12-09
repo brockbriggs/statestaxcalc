@@ -113,11 +113,6 @@ small, .small {
     color: #94a3b8 !important;
 }
 
-/* Chart.js adjustments */
-#taxPieChart {
-    filter: brightness(1.1);
-}
-
 /* --- NEW: Blog Table Styling --- */
 .blog-content table {
     width: 100%;
@@ -226,3 +221,22 @@ small, .small {
 .stat-meter { margin-top: .9rem; }
 .stat-bar { height: 14px; background: #334155; border-radius: 7px; overflow: hidden; margin-top: .4rem; }
 .stat-bar span { display: block; height: 100%; background: #10b981; border-radius: 7px; }
+
+/* --- Breakdown bar (design 2026-12-09 e): take-home / federal / state / FICA --- */
+.bd { margin: 1.25rem 0; }
+.bd-bar { display: flex; height: 28px; border-radius: 8px; overflow: hidden; background: #334155; }
+.bd-seg { display: block; height: 100%; transition: width .3s ease; }
+.bd-takehome { background: #10b981; }
+.bd-federal { background: #ef4444; }
+.bd-state { background: #f59e0b; }
+.bd-fica { background: #818cf8; }
+.bd-legend { list-style: none; padding: 0; margin: .75rem 0 0; font-size: 1rem; }
+.bd-legend li { display: flex; align-items: center; gap: .5rem; padding: .3rem 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.bd-legend li:last-child { border-bottom: 0; }
+.bd-dot { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+.bd-missing .bd-dot { border: 2px dashed #94a3b8; }
+.bd-missing .bd-name { color: #94a3b8; }
+.bd-name { flex: 1; color: #e2e8f0; }
+.bd-amt { font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+.bd-pct { width: 3.6rem; text-align: right; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+.cmp-takehome { font-size: 2.5rem; font-weight: 800; color: #10b981; line-height: 1.1; }

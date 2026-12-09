@@ -7,7 +7,9 @@
     <h6 class="fw-bold text-light" id="takehome_label">{% if state_verified %}after federal income tax, state tax and FICA{% else %}after federal income tax and FICA ({{ state.name }} tax not included){% endif %}</h6>
 </div>
 
-<div class="row text-center g-4 my-5">
+{% set bd_id = "state_breakdown" %}{% include "_breakdown_bar.html" %}
+
+<div class="row text-center g-3 mb-4">
     <div class="col-4">
         <div class="small text-light">Federal Income Tax</div>
         <div id="federal_tax" class="fw-bold text-white">{{ usd(ex.federal_income_tax) }}</div>
@@ -38,10 +40,6 @@
 {% endif %}
 
 <p class="small text-light text-center" id="calc_note">2026 federal rules: standard deduction, FICA/self-employment tax per IRS Rev. Proc. 2025-32 and SSA. {% if state_verified %}{% if state.has_income_tax %}{% if state.starting_point == 'federal_taxable_income' %}{{ state.name }} tax is figured on federal taxable income, as {{ state.name }} law requires{% else %}{{ state.name }} tax is figured on federal adjusted gross income minus the state's own standard deduction and personal exemptions (and the state's personal credit where it has one){% endif %}; other state credits and local taxes are not included.{% endif %}{% else %}{{ state.name }} tax is not included until its 2026 rates are checked against the state's own tax website.{% endif %}</p>
-
-<div class="mb-5">
-    <canvas id="taxPieChart" height="220" data-take-home="{{ ex.take_home }}" data-federal="{{ ex.federal_income_tax }}" data-state="{{ ex.state_tax if state_verified else 0 }}" data-fica="{{ ex.payroll.total }}"></canvas>
-</div>
 
 <div class="d-flex gap-3">
 

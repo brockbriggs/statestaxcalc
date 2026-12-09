@@ -5,19 +5,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const filingSelect = document.getElementById('filing_status');
     const is1099Check = document.getElementById('is_1099');
 
-    // Draw the chart for the server-rendered example right away.
-    const canvas = document.getElementById('taxPieChart');
-    if (canvas && canvas.dataset.takeHome) {
-        renderTaxChart({
-            take_home: canvas.dataset.takeHome,
-            federal_tax: canvas.dataset.federal,
-            state_tax: canvas.dataset.state,
-            state_verified: true,
-            fica_tax: canvas.dataset.fica,
-            is_1099: false
-        });
-    }
-
     if (!incomeInput || !filingSelect) return;
 
     // Recalculate as the visitor types (short pause so we don't call on every key).
@@ -111,42 +98,7 @@ function updateResults(data, income) {
     const ficaLabel = document.getElementById('fica_label');
     if (ficaLabel) ficaLabel.textContent = data.is_1099 ? 'Self-Employment Tax' : 'FICA (Social Security + Medicare)';
 
-    renderTaxChart(data, income);
-}
-
-function renderTaxChart(data, income) {
-    const ctx = document.getElementById('taxPieChart');
-    if (!ctx) return;
-
-    if (window.taxChart) window.taxChart.destroy();
-
-    const federal = parseFloat(data.federal_tax);
-    const stateTax = data.state_verified ? parseFloat(data.state_tax) : 0;
-    const ficaTax = parseFloat(data.fica_tax);
-    const takeHome = parseFloat(data.take_home);
-
-    window.taxChart = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: ['Take-Home Pay', 'Federal Income Tax', 'State Tax', data.is_1099 ? 'Self-Employment Tax' : 'FICA'],
-            datasets: [{
-                data: [takeHome, federal, stateTax, ficaTax],
-                backgroundColor: ['#10b981', '#ef4444', '#f59e0b', '#6366f1'],
-                borderColor: '#1e2937',
-                borderWidth: 6,
-            }]
-        },
-        options: {
-            responsive: true,
-            cutout: '65%',
-            plugins: {
-                legend: { 
-                    position: 'bottom', 
-                    labels: { color: '#e2e8f0', font: { size: 14 } } 
-                }
-            }
-        }
-    });
+    if (window.updateBreakdown) window.updateBreakdown(document.getElementById('state_breakdown'), data);
 }
 
 // Share function used in results_partial.html

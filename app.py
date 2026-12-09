@@ -71,6 +71,12 @@ CALCULATORS = [
      'blurb': 'Take-home pay per check: federal withholding, Social Security, Medicare.'},
     {'url': '/paycheck-calculator/florida', 'name': 'Florida Paycheck Calculator',
      'blurb': 'Take-home pay per check in a state with no income tax.'},
+    {'url': '/paycheck-calculator/california', 'name': 'California Paycheck Calculator',
+     'blurb': 'Take-home pay per check: federal and California withholding, SDI, FICA.'},
+    {'url': '/w2-vs-1099-calculator', 'name': 'W-2 vs 1099 Calculator',
+     'blurb': 'Employee or contractor: take-home pay and the break-even contract rate.'},
+    {'url': '/gambling-winnings-tax-calculator', 'name': 'Gambling Winnings Tax Calculator',
+     'blurb': 'Tax on 2026 winnings under the new 90% loss rule.'},
     {'url': '/401k-withdrawal-tax-calculator', 'name': '401(k) & IRA Withdrawal Tax Calculator',
      'blurb': 'Income tax and the 10% early withdrawal penalty on a withdrawal.'},
 ]
@@ -157,6 +163,7 @@ def state_page(slug):
         ex_inp=STATE_EXAMPLE,
         state_verified=verified,
         rules=taxcalc.RULES,
+        bd=breakdown(example, state['name'], verified),
     )
 
 @app.route('/calculate', methods=['POST'])
@@ -215,6 +222,27 @@ def stat_row(r, name, used, cap):
         'name': name, 'used': used, 'cap': cap,
         'used_pct': round(min(100.0, used / cap * 100)) if cap else 0,
     }
+
+
+def breakdown(r, state_name=None, state_verified=False):
+    """Display-only split of gross pay for the breakdown bar (design 2026-12-09 e):
+    take-home, federal income tax, state tax (verified states only) and FICA or
+    self-employment tax, each as a share of gross. No new tax numbers."""
+    gross = r['gross_income']
+    parts = [('takehome', 'Take-home pay', r['take_home']),
+             ('federal', 'Federal income tax', r['federal_income_tax'])]
+    if state_verified:
+        parts.append(('state', f"{state_name} state tax" if state_name else 'State tax', r['state_tax']))
+    parts.append(('fica', 'Self-employment tax' if r['is_1099'] else 'FICA', r['payroll']['total']))
+    out = []
+    for key, label, amt in parts:
+        share = max(0.0, amt) / gross * 100 if gross else 0.0
+        out.append({'key': key, 'label': label, 'amount': amt,
+                    'pct': f'{share + 1e-9:.1f}', 'width': f'{share:.2f}'})
+    note = None
+    if state_name and not state_verified:
+        note = f'{state_name} tax: not included yet'
+    return {'parts': out, 'state_note': note}
 
 
 @app.route('/no-tax-on-overtime-calculator')
@@ -724,6 +752,55 @@ def capital_gains_calculator():
                            rules=taxcalc.RULES, is_example=is_example)
 
 
+# Fictional bettor: single, $60,000 pay, $10,000 won and $10,000 lost on
+# sports bets in 2026, $20,000 of other itemized deductions.
+GAMBLING_EXAMPLE = {'filing': 'single', 'wages': 60000.0, 'winnings': 10000.0,
+                    'losses': 10000.0, 'other_itemized': 20000.0, 'withheld': 0.0}
+
+
+@app.route('/gambling-winnings-tax-calculator')
+def gambling_calculator():
+    a = request.args
+    is_example = 'winnings' not in a
+    inp = dict(GAMBLING_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'wages': _num(a, 'wages', 0.0), 'winnings': _num(a, 'winnings', 0.0),
+               'losses': _num(a, 'losses', 0.0),
+               'other_itemized': _num(a, 'other_itemized', 0.0),
+               'withheld': _num(a, 'withheld', 0.0)}
+    g = taxcalc.gambling_tax(inp['wages'], inp['winnings'], inp['losses'], inp['filing'],
+                             inp['other_itemized'], inp['withheld'])
+    # Same bettor, standard deduction: shows the itemizing trap.
+    g_std = taxcalc.gambling_tax(inp['wages'], inp['winnings'], inp['losses'], inp['filing'],
+                                 0.0, inp['withheld'])
+    return render_template('gambling_calculator.html', g=g, g_std=g_std, inp=inp,
+                           is_example=is_example, rules=taxcalc.RULES,
+                           gr=taxcalc.RULES['gambling'])
+
+
+# Fictional worker: offered $70,000 as an employee or $70,000 as a contractor.
+W2_1099_EXAMPLE = {'filing': 'single', 'w2_pay': 70000.0, 'contract_pay': 70000.0,
+                   'expenses': 0.0}
+
+
+@app.route('/w2-vs-1099-calculator')
+def w2_vs_1099_calculator():
+    a = request.args
+    is_example = 'w2_pay' not in a
+    inp = dict(W2_1099_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'w2_pay': _num(a, 'w2_pay', 0.0),
+               'contract_pay': _num(a, 'contract_pay', 0.0),
+               'expenses': _num(a, 'expenses', 0.0)}
+    x = taxcalc.w2_vs_1099(inp['w2_pay'], inp['contract_pay'], inp['filing'], inp['expenses'])
+    return render_template('w2_vs_1099_calculator.html', x=x, inp=inp,
+                           is_example=is_example, rules=taxcalc.RULES)
+
+
 @app.route('/blog')
 def blog_index():
     return render_template('blog_index.html', blogs=blogs)
@@ -754,19 +831,35 @@ def blog_post(slug):
                            nice_date=nice_date,
                            blogs=blogs)
 
+COMPARE_EXAMPLE = {'income': 150000.0, 'filing': 'single'}
+
+
+def compare_rows(selected):
+    """Server-rendered default comparison (same inputs the page's form starts
+    with). State tax only for verified states, as /calculate does."""
+    rows = []
+    for s in selected:
+        verified = state_is_verified(s)
+        r = taxcalc.calculate(COMPARE_EXAMPLE['income'], COMPARE_EXAMPLE['filing'],
+                              state=s if verified else None)
+        rows.append({'state': s, 'r': r, 'verified': verified,
+                     'bd': breakdown(r, s['name'], verified)})
+    return rows
+
+
 @app.route('/compare')
 def compare():
-    # Get slugs from the URL query params: /compare?states=texas,california,new-york
+    # /compare?states=texas,california,new-york
     slugs = request.args.get('states', '').split(',')
-    # Find matching states in your data
     selected_states = [s for s in STATES if s['slug'] in slugs]
-    
-    return render_template('compare.html', selected_states=selected_states)
+    return render_template('compare.html', selected_states=selected_states,
+                           rows=compare_rows(selected_states), ex_inp=COMPARE_EXAMPLE)
 
 @app.route('/compare/<state1>-vs-<state2>')
 def compare_specific(state1, state2):
-    # Logic to fetch both states and redirect/render the compare page
-    return render_template('compare.html', selected_states=[s for s in STATES if s['slug'] in [state1, state2]])
+    selected_states = [s for s in STATES if s['slug'] in [state1, state2]]
+    return render_template('compare.html', selected_states=selected_states,
+                           rows=compare_rows(selected_states), ex_inp=COMPARE_EXAMPLE)
 
 # Paycheck pages: only states whose (no) wage tax is verified with a source and
 # whose employee payroll deductions are fully modeled. Fictional examples.
@@ -795,6 +888,17 @@ PAYCHECK_EXAMPLES = {
     'alaska': {'frequency': 'biweekly', 'filing': 'married', 'pay_type': 'hourly',
                'salary': 0.0, 'rate': 25.0, 'hours': 40.0, 'overtime': 0.0,
                'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0},
+    # Income-tax states (state withholding from rules_2026.json state_withholding).
+    # allowances = CA DE 4 regular allowances / IL-W-4 Line 1;
+    # extra_allowances = CA DE 4 estimated-deduction allowances / IL-W-4 Line 2.
+    'california': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                   'salary': 65000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                   'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                   'allowances': 1, 'extra_allowances': 0},
+    'illinois': {'frequency': 'weekly', 'filing': 'single', 'pay_type': 'hourly',
+                 'salary': 0.0, 'rate': 22.0, 'hours': 40.0, 'overtime': 0.0,
+                 'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                 'allowances': 1, 'extra_allowances': 0},
 }
 
 
@@ -804,14 +908,33 @@ def state_payroll_items(slug, wa_cares_exempt=False):
     return [i for i in items if not (wa_cares_exempt and i['key'] == 'wa_cares')]
 
 
+def paycheck_for(slug, inp):
+    """One paycheck for a state page or the hub, from page inputs."""
+    state_wh = None
+    if slug in taxcalc.RULES.get('state_withholding', {}):
+        state_wh = {'slug': slug, 'allowances': inp.get('allowances', 0),
+                    'extra_allowances': inp.get('extra_allowances', 0)}
+    return taxcalc.paycheck(inp['frequency'], inp['filing'],
+                            salary=inp['salary'] if inp['pay_type'] == 'salary' else None,
+                            hourly_rate=inp['rate'], hours=inp['hours'],
+                            overtime_hours=inp['overtime'], pretax_401k=inp['k401'],
+                            pretax_health=inp['health'], step2=inp['step2'],
+                            step3=inp['step3'], step4c=inp['step4c'],
+                            state_items=state_payroll_items(slug, inp.get('wacares_exempt', False)),
+                            state_wh=state_wh)
+
+
+def paycheck_page_ok(state):
+    """Paycheck page only for verified states with no wage tax, or with a
+    sourced 2026 state withholding method."""
+    return bool(state) and state['slug'] in PAYCHECK_EXAMPLES and state_is_verified(state) \
+        and (not state['has_income_tax'] or state['slug'] in taxcalc.RULES.get('state_withholding', {}))
+
+
 @app.route('/paycheck-calculator')
 def paycheck_hub():
-    pages = [s for s in STATES if s['slug'] in PAYCHECK_EXAMPLES]
-    examples = {s['slug']: taxcalc.paycheck(
-        e['frequency'], e['filing'],
-        salary=e['salary'] if e['pay_type'] == 'salary' else None,
-        hourly_rate=e['rate'], hours=e['hours'], overtime_hours=e['overtime'],
-        pretax_401k=e['k401'], state_items=state_payroll_items(s['slug'])) for s in pages for e in [PAYCHECK_EXAMPLES[s['slug']]]}
+    pages = [s for s in STATES if paycheck_page_ok(s)]
+    examples = {s['slug']: paycheck_for(s['slug'], PAYCHECK_EXAMPLES[s['slug']]) for s in pages}
     return render_template('paycheck_hub.html', pages=pages, examples=examples,
                            ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES)
 
@@ -819,8 +942,7 @@ def paycheck_hub():
 @app.route('/paycheck-calculator/<slug>')
 def paycheck_calculator(slug):
     state = next((s for s in STATES if s['slug'] == slug), None)
-    if slug not in PAYCHECK_EXAMPLES or not state or not state_is_verified(state) \
-            or state['has_income_tax']:
+    if not paycheck_page_ok(state):
         abort(404)
     a = request.args
     is_example = 'pay_type' not in a
@@ -840,17 +962,14 @@ def paycheck_calculator(slug):
                'step2': a.get('step2') == '1',
                'step3': _num(a, 'step3', 0.0),
                'step4c': _num(a, 'step4c', 0.0, hi=1_000_000.0),
-               'wacares_exempt': a.get('wacares_exempt') == '1'}
-    p = taxcalc.paycheck(inp['frequency'], inp['filing'],
-                         salary=inp['salary'] if inp['pay_type'] == 'salary' else None,
-                         hourly_rate=inp['rate'], hours=inp['hours'],
-                         overtime_hours=inp['overtime'], pretax_401k=inp['k401'],
-                         pretax_health=inp['health'], step2=inp['step2'],
-                         step3=inp['step3'], step4c=inp['step4c'],
-                         state_items=state_payroll_items(slug, inp.get('wacares_exempt', False)))
-    others = [s for s in STATES if s['slug'] in PAYCHECK_EXAMPLES and s['slug'] != slug]
+               'wacares_exempt': a.get('wacares_exempt') == '1',
+               'allowances': int(_num(a, 'allowances', 0.0, hi=99.0)),
+               'extra_allowances': int(_num(a, 'extra_allowances', 0.0, hi=99.0))}
+    p = paycheck_for(slug, inp)
+    others = [s for s in STATES if paycheck_page_ok(s) and s['slug'] != slug]
     return render_template('paycheck_calculator.html', state=state, p=p, inp=inp,
                            state_payroll=taxcalc.RULES['state_payroll'].get(slug, []),
+                           swr=taxcalc.RULES.get('state_withholding', {}).get(slug),
                            is_example=is_example, rules=taxcalc.RULES, others=others)
 
 

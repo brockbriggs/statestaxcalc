@@ -111,3 +111,38 @@ def test_home_state_cards_show_rate_only_for_verified_states():
     ca = cards[cards.index('>California<'):]
     ca = ca[:ca.index('</a>')]
     assert 'data-rate-badge' in ca and '13.3%' in ca
+
+
+def _bd_amounts(html, bd_id):
+    """Amounts in one breakdown bar's legend, keyed by part."""
+    start = html.index(f'id="{bd_id}"')
+    block = html[start:html.index('</ul>', start)]
+    return {k: float(v.replace(',', '')) for k, v in
+            re.findall(r'<li data-part="(\w+)">.*?<span class="bd-amt">\$([\d,]+)</span>', block)}
+
+
+def test_breakdown_bar_on_state_page():
+    # Design 2026-12-09 e. Illinois example: $150,000 MFJ -> federal 15,340,
+    # FICA 11,475 (7.65%), Illinois 7,135 (4.95% x 144,150); parts add to gross.
+    html = client.get('/tax-calculator/illinois').get_data(as_text=True)
+    assert 'taxPieChart' not in html and 'chart.umd.js' not in html
+    parts = _bd_amounts(html, 'state_breakdown')
+    assert parts == {'takehome': 116050, 'federal': 15340, 'state': 7135, 'fica': 11475}
+    assert sum(parts.values()) == 150000
+    assert 'style="width: 77.37%"' in html  # take-home 116,050 / 150,000
+    assert 'js/breakdown.js' in html
+
+
+def test_compare_page_server_renders_each_state():
+    # Default comparison: $150,000 single. Texas: 150,000 - 16,100 std =
+    # 133,900 taxable -> 1,240 + 4,560 + 12,166 + 6,768 = 24,734 federal;
+    # FICA 11,475; no state tax; take-home 113,791.
+    html = client.get('/compare?states=illinois,texas').get_data(as_text=True)
+    assert html.count('data-compare-state=') == 2
+    tx = _bd_amounts(html, 'bd_texas')
+    assert tx['fica'] == 11475 and tx['state'] == 0 and tx['federal'] == 24734
+    assert tx['takehome'] == 150000 - tx['federal'] - 11475
+    il = _bd_amounts(html, 'bd_illinois')
+    assert il['federal'] == tx['federal'] and il['state'] > 0
+    assert sum(il.values()) == 150000
+    assert 'compareChart' not in html
