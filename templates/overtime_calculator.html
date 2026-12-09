@@ -78,7 +78,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="ot-big">{{ usd(r.overtime_deduction) }}</div>
                 <div class="text-light mt-3">Lower federal income tax (bigger refund or smaller bill)</div>
                 <div class="ot-big">{{ usd(r.new_law_savings) }}</div>
-
+                {% include "_stat_row.html" %}
             </div>
         </div>
 

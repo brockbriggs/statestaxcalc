@@ -78,3 +78,25 @@ def test_state_picker_redirects():
     assert r.status_code == 302 and r.headers['Location'].endswith('/tax-calculator/ohio')
     r = client.get('/tax-calculator/?state=nowhere')
     assert r.status_code == 302 and r.headers['Location'].endswith('/')
+
+
+def test_stat_row_on_overtime_and_tips():
+    # Design 2026-12-09 d. Overtime example: $70,840 single, $4,200 deduction ->
+    # taxable 70,840 - 16,100 - 4,200 = 50,540 (over 50,400 -> 22% bracket);
+    # tax 1,240 + 4,560 + 30.80 = 5,830.80 = 8.2% of pay.
+    html = client.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
+    row = html[html.index('data-stat-row'):]
+    assert '<div class="stat-value">22%</div>' in row
+    assert '<div class="stat-value">8.2%</div>' in row
+    assert '<strong>$4,200</strong> of the $12,500 limit' in row
+    assert 'width: 34%' in row
+    # Tips example: $38,000 single, $16,000 tips -> taxable 5,900 (10%); tax 590 = 1.6%.
+    html = client.get('/no-tax-on-tips-calculator').get_data(as_text=True)
+    row = html[html.index('data-stat-row'):]
+    assert '<div class="stat-value">10%</div>' in row
+    assert '<div class="stat-value">1.6%</div>' in row
+    assert '<strong>$16,000</strong> of the $25,000 limit' in row
+    # Married overtime cap is $25,000; a capped-out case fills the bar.
+    html = client.get('/no-tax-on-overtime-calculator?filing=married&wages=150000'
+                      '&rate=40&hours=20&weeks=52&qualified=30000').get_data(as_text=True)
+    assert 'of the $25,000 limit' in html and 'width: 100%' in html

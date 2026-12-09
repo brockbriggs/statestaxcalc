@@ -179,6 +179,19 @@ OT_EXAMPLE = {'filing': 'single', 'wages': 70840.0, 'rate': 28.0,
               'hours': 6.0, 'weeks': 50.0, 'qualified': 0.0}
 
 
+def stat_row(r, name, used, cap):
+    """Display-only stats under the hero numbers: bracket, federal income tax
+    as a share of pay, and how much of the deduction limit is used. Every value
+    comes from the engine result; no new tax numbers."""
+    gross = r['gross_income']
+    return {
+        'bracket_pct': round(taxcalc.marginal_rate(r['taxable_income'], r['filing_status']) * 100),
+        'fed_pct': f"{(r['federal_income_tax'] / gross * 100) if gross else 0.0:.1f}",
+        'name': name, 'used': used, 'cap': cap,
+        'used_pct': round(min(100.0, used / cap * 100)) if cap else 0,
+    }
+
+
 @app.route('/no-tax-on-overtime-calculator')
 def overtime_calculator():
     a = request.args
@@ -229,8 +242,9 @@ def overtime_calculator():
         'std': fr['standard_deduction'],
     }
     fq['reduction'] = fq['steps'] * o['phaseout_per_1000']
+    st = stat_row(r, 'Overtime deduction', r['overtime_deduction'], o['cap'][f])
     return render_template('overtime_calculator.html', r=r, inp=inp, s=steps,
-                           rules=rules, is_example=is_example, fq=fq)
+                           rules=rules, is_example=is_example, fq=fq, st=st)
 
 
 TIPS_EXAMPLE = {'filing': 'single', 'wages': 38000.0, 'tips': 16000.0}
@@ -260,8 +274,9 @@ def tips_calculator():
         'taxable_without': max(0.0, r['agi'] - r['standard_deduction']),
         'tax_without': round(r['federal_income_tax'] + r['new_law_savings'], 2),
     }
+    st = stat_row(r, 'Tips deduction', r['tips_deduction'], t['cap'])
     return render_template('tips_calculator.html', r=r, inp=inp, s=steps,
-                           rules=rules, is_example=is_example)
+                           rules=rules, is_example=is_example, st=st)
 
 
 # Fictional buyer: single, $108,500 of W-2 pay, $4,000 of interest in 2026 on
