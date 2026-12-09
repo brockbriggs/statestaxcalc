@@ -461,6 +461,48 @@ def calculate(income, filing='single', is_1099=False, state=None,
     }
 
 
+def gambling_tax(wages, winnings, losses, filing='single', other_itemized=0.0,
+                 withheld=0.0):
+    """2026 federal income tax on gambling winnings (rules_2026.json gambling).
+    Losses: 90% of losses, only up to winnings, and only if itemizing
+    (26 USC 165(d) as amended by P.L. 119-21 sec. 70114). Compares the tax
+    with and without the gambling; also shows the pre-2026 (100%) rule."""
+    g = RULES['gambling']
+    brackets = RULES['federal_brackets'][filing]
+    std = RULES['standard_deduction'][filing]
+    wages, winnings, losses = max(0.0, wages), max(0.0, winnings), max(0.0, losses)
+    other_itemized = max(0.0, other_itemized)
+    allowed = min(losses * g['loss_pct'], winnings)
+    old_allowed = min(losses, winnings)
+
+    def tax_for(gross, itemized):
+        ded = max(std, itemized)
+        taxable = max(0.0, gross - ded)
+        return ded, taxable, bracket_tax(taxable, brackets)
+
+    ded_without, taxable_without, tax_without = tax_for(wages, other_itemized)
+    ded, taxable_with, tax_with = tax_for(wages + winnings, other_itemized + allowed)
+    itemizes = other_itemized + allowed > std
+    _, _, tax_old = tax_for(wages + winnings, other_itemized + old_allowed)
+    extra = tax_with - tax_without
+    return {
+        'filing': filing, 'wages': _r(wages), 'winnings': _r(winnings), 'losses': _r(losses),
+        'other_itemized': _r(other_itemized), 'standard_deduction': std,
+        'loss_pct': g['loss_pct'], 'ninety_pct_losses': _r(losses * g['loss_pct']),
+        'allowed_losses': _r(allowed), 'old_allowed_losses': _r(old_allowed),
+        'itemizes': itemizes, 'losses_used': _r(allowed if itemizes else 0.0),
+        'itemized_total': _r(other_itemized + allowed),
+        'deduction': _r(ded), 'deduction_without': _r(ded_without),
+        'taxable_without': _r(taxable_without),
+        'tax_without': _r(tax_without), 'taxable_with': _r(taxable_with),
+        'tax_with': _r(tax_with),
+        'taxable_gambling': _r(winnings - (allowed if itemizes else 0.0)),
+        'extra_tax': _r(extra), 'old_rule_extra_tax': _r(tax_old - tax_without),
+        'cost_of_90_rule': _r(tax_with - tax_old),
+        'withheld': _r(max(0.0, withheld)), 'still_owed': _r(extra - max(0.0, withheld)),
+    }
+
+
 def schedule_se(profit, w2_wages=0.0, filing='single'):
     """2026 Schedule SE Part I, line by line, plus the self-employment part
     of the 0.9% Additional Medicare Tax (Form 8959 Part II).

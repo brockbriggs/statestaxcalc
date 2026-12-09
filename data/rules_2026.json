@@ -1771,5 +1771,44 @@
       ],
       "table_note": "The IL-700-T booklet also prints wage-bracket tables, which can differ from this formula by a few cents per check."
     }
+  },
+  "gambling": {
+    "loss_pct": 0.9,
+    "source": "https://www.federalregister.gov/documents/2026/04/17/2026-07519/increase-in-threshold-for-requiring-information-reporting-with-respect-to-certain-payees-extension",
+    "source_name": "Treasury/IRS proposed regulations REG-113229-25 (Federal Register, April 17, 2026)",
+    "statute": "P.L. 119-21 sec. 70114(a), amending 26 U.S.C. 165(d)",
+    "verified": "2026-12-09",
+    "w2g_withholding_rate": 0.24,
+    "w2g_threshold_2026": 2000,
+    "w2g_source": "https://www.irs.gov/instructions/iw2g",
+    "w2g_source_name": "IRS, Instructions for Forms W-2G and 5754 (01/2026)",
+    "quotes": [
+      {
+        "url": "https://www.federalregister.gov/documents/2026/04/17/2026-07519/increase-in-threshold-for-requiring-information-reporting-with-respect-to-certain-payees-extension",
+        "text": "OBBBA section 70114(a) amended section 165(d) to limit this deduction to 90 percent of the amount of wagering losses during a taxable year and only to the extent of gains from wagering transactions during a taxable year."
+      },
+      {
+        "url": "https://www.federalregister.gov/documents/2026/04/17/2026-07519/increase-in-threshold-for-requiring-information-reporting-with-respect-to-certain-payees-extension",
+        "text": "Section 1.165-10 is proposed to apply to taxable years beginning after December 31, 2025."
+      },
+      {
+        "url": "https://www.federalregister.gov/documents/2026/04/17/2026-07519/increase-in-threshold-for-requiring-information-reporting-with-respect-to-certain-payees-extension",
+        "text": "For taxpayers who do not itemize deductions no deduction may be claimed for wagering losses."
+      },
+      {
+        "url": "https://www.federalregister.gov/documents/2026/04/17/2026-07519/increase-in-threshold-for-requiring-information-reporting-with-respect-to-certain-payees-extension",
+        "text": "90 percent of the combined losses of the spouses from wagering transactions during the taxable year are allowed as a deduction under section 165(d) only to the extent of the combined gains of the spouses."
+      },
+      {
+        "url": "https://www.irs.gov/instructions/iw2g",
+        "text": "Withhold 24% of the proceeds (the winnings minus the wager)."
+      },
+      {
+        "url": "https://www.irs.gov/instructions/iw2g",
+        "text": "The minimum threshold amount for payments made in calendar year 2026 is $2,000."
+      }
+    ],
+    "pending_bill": "On 2026-09-16 the House Ways and Means Committee approved H.R. 10357 with a provision to restore the full (100%) deduction for 2026; it still needed both the House and the Senate, and we found no report of it becoming law as of 2026-12-09.",
+    "pending_bill_url": "https://www.legalsportsreport.com/277757/gambling-loss-deduction-fix-clears-key-hurdle/"
   }
 }

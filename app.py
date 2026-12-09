@@ -73,6 +73,8 @@ CALCULATORS = [
      'blurb': 'Take-home pay per check in a state with no income tax.'},
     {'url': '/paycheck-calculator/california', 'name': 'California Paycheck Calculator',
      'blurb': 'Take-home pay per check: federal and California withholding, SDI, FICA.'},
+    {'url': '/gambling-winnings-tax-calculator', 'name': 'Gambling Winnings Tax Calculator',
+     'blurb': 'Tax on 2026 winnings under the new 90% loss rule.'},
     {'url': '/401k-withdrawal-tax-calculator', 'name': '401(k) & IRA Withdrawal Tax Calculator',
      'blurb': 'Income tax and the 10% early withdrawal penalty on a withdrawal.'},
 ]
@@ -746,6 +748,34 @@ def capital_gains_calculator():
                                   inp['filing'])
     return render_template('capital_gains_calculator.html', c=c, inp=inp,
                            rules=taxcalc.RULES, is_example=is_example)
+
+
+# Fictional bettor: single, $60,000 pay, $10,000 won and $10,000 lost on
+# sports bets in 2026, $20,000 of other itemized deductions.
+GAMBLING_EXAMPLE = {'filing': 'single', 'wages': 60000.0, 'winnings': 10000.0,
+                    'losses': 10000.0, 'other_itemized': 20000.0, 'withheld': 0.0}
+
+
+@app.route('/gambling-winnings-tax-calculator')
+def gambling_calculator():
+    a = request.args
+    is_example = 'winnings' not in a
+    inp = dict(GAMBLING_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'wages': _num(a, 'wages', 0.0), 'winnings': _num(a, 'winnings', 0.0),
+               'losses': _num(a, 'losses', 0.0),
+               'other_itemized': _num(a, 'other_itemized', 0.0),
+               'withheld': _num(a, 'withheld', 0.0)}
+    g = taxcalc.gambling_tax(inp['wages'], inp['winnings'], inp['losses'], inp['filing'],
+                             inp['other_itemized'], inp['withheld'])
+    # Same bettor, standard deduction: shows the itemizing trap.
+    g_std = taxcalc.gambling_tax(inp['wages'], inp['winnings'], inp['losses'], inp['filing'],
+                                 0.0, inp['withheld'])
+    return render_template('gambling_calculator.html', g=g, g_std=g_std, inp=inp,
+                           is_example=is_example, rules=taxcalc.RULES,
+                           gr=taxcalc.RULES['gambling'])
 
 
 @app.route('/blog')
