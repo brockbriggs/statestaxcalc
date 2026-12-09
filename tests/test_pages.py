@@ -711,3 +711,38 @@ def test_overtime_and_tips_title_h1_tuning():
         assert html.count('<h1') == 1
         h1 = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.S).group(1)
         assert h1.startswith('No Tax on') and extra in h1  # primary phrase stays first
+
+
+def test_tips_page_cites_final_regulations():
+    import json
+    fr = json.load(open('data/rules_2026.json'))['no_tax_on_tips']['final_regs']
+    assert fr['status'] == 'final' and fr['url'].startswith('https://www.govinfo.gov/')
+    html = client.get('/no-tax-on-tips-calculator').get_data(as_text=True)
+    assert 'id="who-qualifies"' in html
+    assert 'T.D. 10044' in html and 'IR-2026-49' in html
+    assert 'service charges unless the customer has an option to disregard or modify' in html
+    assert 'Form 4137' in html
+
+
+def test_overtime_faq_section():
+    html = client.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
+    for anchor in ('when-does-it-start', 'who-qualifies', 'income-limit', 'how-to-claim', 'example'):
+        assert f'id="{anchor}"' in html
+    assert 'tax years 2025 through 2028' in html
+    assert 'taxable year beginning after December 31, 2028' in html
+    assert '$150,000' in html and '$300,000' in html
+    # $150,000 + $12,500 * 1000 / $100 = $275,000 single; joint $300,000 + $250,000
+    assert 'is gone at $275,000 ($550,000 joint)' in html
+    # Example: $160,000 MAGI, $8,000 premium -> 10 steps x $100 = $1,000 cut -> $7,000; x 24% = $1,680
+    assert '10 full $1,000 steps' in html
+    assert '<strong>$7,000</strong>' in html and '<strong>$1,680</strong>' in html
+
+
+def test_overtime_hourly_mode_and_w2_section():
+    # Hourly mode: $30/h x 0.5 x 10 h x 1 week = $150 qualified overtime
+    html = client.get('/no-tax-on-overtime-calculator?filing=single&wages=50000'
+                      '&rate=30&hours=10&weeks=1').get_data(as_text=True)
+    assert '× 0.5 × 10.0 hrs × 1 wks = $150<' in html
+    html = client.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
+    assert 'id="w2"' in html and 'box 12, code TT' in html
+    assert 'only the "half" portion' in html.replace('&#34;', '"').replace('&quot;', '"')

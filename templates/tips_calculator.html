@@ -104,12 +104,23 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     </table>
     <p class="ot-src">Source: <a href="{{ t.source }}" rel="nofollow">{{ t.source_name }}</a>. Brackets: <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>. Standard deduction: <a href="{{ rules.standard_deduction.source }}" rel="nofollow">{{ rules.standard_deduction.source_name }}</a>. Social Security and Medicare: <a href="{{ rules.fica.source }}" rel="nofollow">{{ rules.fica.source_name }}</a>. Rules checked {{ rules.verified }}.</p>
 
+    {% set fr = t.final_regs %}
+    <h2 class="fw-bold text-white mt-5" id="who-qualifies">Who qualifies: what counts as a &ldquo;qualified tip&rdquo;</h2>
+    <p>The IRS and Treasury issued <strong>final rules</strong> on April 10, 2026 (<a href="{{ fr.url }}" rel="nofollow">{{ fr.name }}</a>). A tip counts for the deduction only if all of these are true:</p>
+    <ul>
+        <li><strong>Your job is on the IRS list.</strong> The list has more than 70 tipped jobs in eight groups, from food and drink service to transportation and delivery. The final rules added visual artists, floral designers and gas pump attendants. IRS: &ldquo;{{ fr.quotes.list }}.&rdquo;</li>
+        <li><strong>Paid in cash or a cash equivalent.</strong> IRS: &ldquo;{{ fr.quotes.cash }}.&rdquo; Tips paid in goods or other non-cash items do not count.</li>
+        <li><strong>The customer chose to pay it.</strong> IRS: &ldquo;{{ fr.quotes.voluntary }}&rdquo; A required service charge is not a tip: &ldquo;{{ fr.quotes.service_charge }}&rdquo;</li>
+        <li><strong>It shows on a tax form.</strong> IRS: &ldquo;{{ fr.quotes.reported }}&rdquo; Starting with 2026, W-2s and 1099s will list certain tips separately.</li>
+    </ul>
+    <p class="ot-src">Sources: <a href="{{ fr.news_release }}" rel="nofollow">{{ fr.news_release_name }}</a>; <a href="{{ fr.url }}" rel="nofollow">{{ fr.name }}</a>. Read {{ fr.read }}.</p>
+
     <h2 class="fw-bold text-white mt-5">Good to know</h2>
     <ul>
         <li>The deduction lowers your <strong>federal income tax</strong>. It does not lower Social Security or Medicare tax on your tips.</li>
         <li>The {{ usd(t.cap) }} cap is per return, so a married couple filing jointly shares one {{ usd(t.cap) }} cap.</li>
         <li>Married couples must file a joint return to claim it.</li>
-        <li>It only applies to tips in jobs where people customarily got tips. The rules are in <a href="{{ t.source }}" rel="nofollow">26 U.S.C. 224</a>.</li>
+        <li>It only applies to tips in jobs on the IRS list (see <a href="#who-qualifies">who qualifies</a>). The law is <a href="{{ t.source }}" rel="nofollow">26 U.S.C. 224</a>.</li>
         <li>MAGI here is your adjusted gross income. The tips deduction itself does not reduce it.</li>
     </ul>
 
