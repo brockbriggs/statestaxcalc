@@ -78,7 +78,7 @@
                     <h2 class="fw-bold mb-1">{{ state.name }} Income Tax Calculator (2026)</h2>
                     <p class="text-muted small">Official 2026 Tax Year Brackets & Laws</p>
 
-                    <form id="taxForm" class="mt-4">
+                    <form id="taxForm" class="mt-4" onsubmit="return false;">
                         <div class="mb-4">
                             <label class="form-label fw-semibold text-light">Filing Status</label>
                             <select id="filing_status" class="form-select form-select-lg bg-dark text-white border-secondary">
@@ -104,9 +104,7 @@
                             <div class="text-muted small">Includes 15.3% Federal Self-Employment Tax</div>
                         </div>
 
-                        <button type="button" id="calculateBtn" class="btn btn-success btn-lg w-100 py-4 fw-bold">
-                            Calculate 2026 Taxes
-                        </button>
+                        <p class="text-light small mb-0" id="live_note" aria-live="polite">The result updates as you type.</p>
                     </form>
                 </div>
             </div>

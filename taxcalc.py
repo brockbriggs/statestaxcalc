@@ -623,3 +623,86 @@ def s_corp_compare(profit, salary, filing='single', extra_costs=0.0):
         'savings': _r(sp_total - sc_total - extra_costs),
         'above_qbi_threshold': max(sp['taxable_income'] + sp['qbi_deduction'], before_qbi) > q['threshold'][filing],
     }
+
+
+# ---------------------------------------------------------------------------
+# Paycheck (withholding) engine. Not the year's tax: what the employer takes
+# out of each check. IRS Pub. 15-T (2026) Worksheet 1A, Annual Percentage
+# Method tables, Form W-4 2020 or later; FICA per Pub. 15 (2026).
+
+PAY_FREQUENCIES = ('weekly', 'biweekly', 'semimonthly', 'monthly')
+
+
+def withholding_per_period(taxable_wages, frequency='biweekly', filing='single',
+                           step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0):
+    """Pub. 15-T Worksheet 1A for one pay period. taxable_wages = wages this
+    period after pre-tax deductions that are exempt from income tax withholding."""
+    w = RULES['withholding_pub15t']
+    periods = w['pay_periods'][frequency]
+    line_1c = max(0.0, taxable_wages) * periods
+    line_1e = line_1c + max(0.0, step4a)
+    line_1g = 0.0 if step2 else w['step1g_adjustment'][filing]
+    line_1h = max(0.0, step4b) + line_1g
+    line_1i = max(0.0, line_1e - line_1h)
+    table = w['step2_checkbox' if step2 else 'standard'][filing]
+    row = [r for r in table if line_1i >= r[0]][-1]
+    line_2g = row[1] + (line_1i - row[0]) * row[2]
+    line_2h = line_2g / periods
+    line_3b = max(0.0, step3) / periods
+    line_3c = max(0.0, line_2h - line_3b)
+    line_4b = line_3c + max(0.0, step4c)
+    return {'periods': periods, 'annual_wages': _r(line_1c), 'line_1g': line_1g,
+            'adjusted_annual_wage': _r(line_1i), 'row_at_least': row[0],
+            'row_base': row[1], 'row_rate': row[2], 'annual_tentative': _r(line_2g),
+            'tentative': _r(line_2h), 'credits_per_period': _r(line_3b),
+            'withholding': _r(line_4b)}
+
+
+def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0,
+             hours=40.0, overtime_hours=0.0, pretax_401k=0.0, pretax_health=0.0,
+             step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0):
+    """One paycheck. Either salary (yearly) or hourly_rate x weekly hours
+    (+ overtime at 1.5x, FLSA). Deductions are per paycheck.
+    401(k) deferrals: exempt from income tax withholding, subject to FICA.
+    Health premiums (section 125): exempt from both (Pub. 15 section 15)."""
+    w = RULES['withholding_pub15t']
+    fica = RULES['fica']
+    pd = RULES['payroll_deductions']
+    periods = w['pay_periods'][frequency]
+    if salary is not None:
+        gross = max(0.0, salary) / periods
+        weekly = None
+    else:
+        weekly = overtime_pay(hourly_rate, hours, overtime_hours)
+        gross = weekly['total'] * 52 / periods
+    gross = _r(gross)
+    k401 = min(max(0.0, pretax_401k), gross)
+    health = min(max(0.0, pretax_health), gross - k401)
+    income_tax_wages = gross - k401 - health
+    fica_wages = gross - health
+    wh = withholding_per_period(income_tax_wages, frequency, filing, step2,
+                                step3, step4a, step4b, step4c)
+    ss = _r(fica_wages * fica['social_security_rate'])
+    med = _r(fica_wages * fica['medicare_rate'])
+    net = _r(gross - wh['withholding'] - ss - med - k401 - health)
+    annual_fica_wages = fica_wages * periods
+    thr = pd['additional_medicare_withholding_threshold']
+    return {
+        'frequency': frequency, 'periods': periods, 'gross': gross,
+        'weekly': weekly, 'pretax_401k': _r(k401), 'pretax_health': _r(health),
+        'income_tax_wages': _r(income_tax_wages), 'fica_wages': _r(fica_wages),
+        'federal_withholding': wh['withholding'], 'worksheet': wh,
+        'social_security': ss, 'medicare': med, 'net': net,
+        'annual': {
+            'gross': _r(gross * periods), 'net': _r(net * periods),
+            'federal_withholding': _r(wh['withholding'] * periods),
+            # Social security stops once the year's wages reach the wage base.
+            'social_security': _r(min(annual_fica_wages, fica['social_security_wage_base'])
+                                  * fica['social_security_rate']),
+            'medicare': _r(annual_fica_wages * fica['medicare_rate']),
+            'additional_medicare': _r(max(0.0, annual_fica_wages - thr)
+                                      * fica['additional_medicare_rate']),
+        },
+        'hits_wage_base': annual_fica_wages > fica['social_security_wage_base'],
+        'over_additional_medicare': annual_fica_wages > thr,
+    }

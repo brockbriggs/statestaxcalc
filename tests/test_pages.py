@@ -1,4 +1,5 @@
 """Route tests: calculator pages must server-render numbers in raw HTML."""
+import pytest
 import json
 import os
 import sys
@@ -136,7 +137,8 @@ def test_state_page_hides_unverified_state_tax():
     # states.json has no source/verified yet (T8): no state number in HTML
     html = client.get('/tax-calculator/idaho').get_data(as_text=True)
     assert 'Idaho tax not included' in html
-    assert 'Click Calculate' in html
+    assert 'Click Calculate' not in html  # design 2026-12-09: no Calculate button
+    assert 'calculateBtn' not in html and 'data-take-home=' in html
 
 
 def test_verified_state_shows_state_tax():
@@ -547,3 +549,82 @@ def test_withdrawal_senior_deduction_interaction():
                       '&age=67&account=ira').get_data(as_text=True)
     assert 'senior deduction by $1,500.00' in html
     assert 'https://statestaxcalc.com/401k-withdrawal-tax-calculator' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_texas_paycheck_worked_example_in_raw_html():
+    html = client.get('/paycheck-calculator/texas').get_data(as_text=True)
+    # $60,000 / 26 = 2,307.69; withholding 193.08 (test_paycheck.py);
+    # SS 143.08, Medicare 33.46 -> take-home 1,938.07
+    for s in ('$2,307.69', '$193.08', '$143.08', '$33.46', '$1,938.07', '$51,399.94'):
+        assert s in html
+    assert 'The legislature may not impose a tax on the net incomes of individuals' in html
+    assert html.count('<h1') == 1
+    for link in ('/overtime-calculator', '/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator'):
+        assert f'href="{link}"' in html
+
+
+def test_florida_paycheck_hourly_overtime_example():
+    html = client.get('/paycheck-calculator/florida').get_data(as_text=True)
+    # $22 x 40 = 880 + 4 h x 33 = 132 -> 1,012 a week; x 52 / 26 = 2,024.00
+    # 52,624 - 8,600 = 44,024; 1,240 + 24,124 x 12% = 4,134.88 / 26 = 159.03
+    # SS 2,024 x 6.2% = 125.49; Medicare x 1.45% = 29.35 -> 1,710.13
+    for s in ('$2,024.00', '$159.03', '$125.49', '$29.35', '$1,710.13'):
+        assert s in html
+    assert 'Florida does not impose a personal income tax' in html
+
+
+def test_paycheck_custom_input_and_404s():
+    # MFJ semimonthly $260k, 401(k) 500, health 100, Step 3 2,000, Step 4(c) 10:
+    # 10,233.33 x 24 = 245,599.92 - 12,900 = 232,699.92 -> 35,932 + 1,999.92 x 24%
+    # = 36,411.98 / 24 = 1,517.17 - 83.33 + 10 = 1,443.83; SS 665.47; Med 155.63
+    # net 10,833.33 - 1,443.83 - 665.47 - 155.63 - 500 - 100 = 7,968.40
+    html = client.get('/paycheck-calculator/texas?pay_type=salary&salary=260000&frequency=semimonthly'
+                      '&filing=married&k401=500&health=100&step3=2000&step4c=10').get_data(as_text=True)
+    assert '$1,443.83' in html and '$7,968.40' in html
+    assert 'Social Security wage base' in html  # 260k is over $184,500
+    assert client.get('/paycheck-calculator/ohio').status_code == 404
+    assert client.get('/paycheck-calculator/idaho').status_code == 404
+
+
+def test_paycheck_pages_in_sitemap_and_calculators():
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert '/paycheck-calculator/texas' in xml and '/paycheck-calculator/florida' in xml
+    html = client.get('/all-calculators').get_data(as_text=True)
+    assert '/paycheck-calculator/texas' in html
+
+
+@pytest.mark.parametrize('slug,amounts,quote', [
+    # $18 x 40 = 720 + 6 x 27 = 162 -> 882/wk; 45,864 - 8,600 = 37,264;
+    # 1,240 + 17,364 x 12% = 3,323.68 / 52 = 63.92; SS 54.68; Med 12.79 -> 750.61
+    ('nevada', ('$882.00', '$63.92', '$54.68', '$12.79', '$750.61'),
+     'The State of Nevada does not impose a state income tax on individuals'),
+    # $48,000 / 24 = 2,000; 48,000 - 12,900 = 35,100; (35,100 - 19,300) x 10% = 1,580 / 24
+    # = 65.83; SS 124.00; Med 29.00 -> 1,781.17
+    ('tennessee', ('$2,000.00', '$65.83', '$124.00', '$29.00', '$1,781.17'),
+     'Tennessee has no state income tax on earned income'),
+    # $75,000 / 26 = 2,884.62; - 150 401(k) = 2,734.62 x 26 = 71,100.12 - 8,600 = 62,500.12;
+    # 5,800 + 4,600.12 x 22% = 6,812.03 / 26 = 262.00; SS 178.85; Med 41.83 -> 2,251.94
+    ('new-hampshire', ('$2,884.62', '$262.00', '$178.85', '$41.83', '$2,251.94'),
+     "does not have an income tax on an individual's reported W-2 wages"),
+    # $66,000 / 12 = 5,500; 66,000 - 8,600 = 57,400; HOH 1,770 + 24,150 x 12% = 4,668 / 12
+    # = 389.00; SS 341.00; Med 79.75 -> 4,690.25
+    ('wyoming', ('$5,500.00', '$389.00', '$341.00', '$79.75', '$4,690.25'),
+     'Individual Income Tax 0%'),
+])
+def test_no_tax_state_paycheck_pages(slug, amounts, quote):
+    html = client.get(f'/paycheck-calculator/{slug}').get_data(as_text=True)
+    for a in amounts:
+        assert a in html, (slug, a)
+    assert quote.replace("'", '&#39;') in html or quote in html
+    assert 'state payroll program paid by employees' in html
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert f'/paycheck-calculator/{slug}<' in xml
+
+
+def test_paycheck_hub_lists_every_state_page():
+    html = client.get('/paycheck-calculator').get_data(as_text=True)
+    for slug in ('texas', 'florida', 'nevada', 'tennessee', 'new-hampshire', 'wyoming'):
+        assert f'href="/paycheck-calculator/{slug}"' in html
+    assert '$1,938.07' in html and '$4,690.25' in html
+    assert '/paycheck-calculator</loc>' in client.get('/sitemap.xml').get_data(as_text=True)
+    assert client.get('/paycheck-calculator/washington').status_code == 404
