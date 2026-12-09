@@ -922,3 +922,55 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
         'hits_wage_base': annual_fica_wages > fica['social_security_wage_base'],
         'over_additional_medicare': annual_fica_wages > thr,
     }
+
+
+def schedule_1a(filing, magi, tips=0.0, overtime=0.0, car_interest=0.0, seniors=0):
+    """Schedule 1-A (Form 1040), 2026, line by line (IRS draft created 6/16/26;
+    line numbers in RULES['schedule_1a']). magi = line 3. tips = line 8,
+    overtime = line 20, car_interest = line 29, seniors = filers who qualify
+    for line 42a/42b (0-2). Returns {line: amount}. Same rules as the
+    tips/overtime/car-loan/senior functions above; the test checks they agree."""
+    f = filing if filing in FILING_STATUSES else 'single'
+    t, o = RULES['no_tax_on_tips'], RULES['no_tax_on_overtime']
+    c, s = RULES['car_loan_interest'], RULES['senior_deduction']
+    L = {'3': magi}
+    # Part II, tips
+    L['8'] = max(0.0, tips)
+    L['9'] = min(L['8'], t['cap'])
+    L['10'] = magi
+    L['11'] = t['phaseout_start'][f]
+    L['12'] = max(0.0, L['10'] - L['11'])
+    L['13'] = math.floor(L['12'] / 1000)
+    L['14'] = L['13'] * t['phaseout_per_1000']
+    L['15'] = L['9'] if L['12'] <= 0 else max(0.0, L['9'] - L['14'])
+    # Part III, overtime
+    L['20'] = max(0.0, overtime)
+    L['21'] = min(L['20'], o['cap'][f])
+    L['22'] = magi
+    L['23'] = o['phaseout_start'][f]
+    L['24'] = max(0.0, L['22'] - L['23'])
+    L['25'] = math.floor(L['24'] / 1000)
+    L['26'] = L['25'] * o['phaseout_per_1000']
+    L['27'] = L['21'] if L['24'] <= 0 else max(0.0, L['21'] - L['26'])
+    # Part IV, car loan interest (rounds UP)
+    L['29'] = max(0.0, car_interest)
+    L['30'] = min(L['29'], c['cap'])
+    L['31'] = magi
+    L['32'] = c['phaseout_start'][f]
+    L['33'] = max(0.0, L['31'] - L['32'])
+    L['34'] = math.ceil(L['33'] / 1000)
+    L['35'] = L['34'] * c['phaseout_per_1000']
+    L['36'] = L['30'] if L['33'] <= 0 else max(0.0, L['30'] - L['35'])
+    # Part V, seniors
+    n = max(0, min(int(seniors or 0), 2 if f == 'married' else 1))
+    L['37'] = magi
+    L['38'] = s['phaseout_start'][f]
+    L['39'] = max(0.0, L['37'] - L['38'])
+    L['40'] = round(L['39'] * s['phaseout_rate'], 2)
+    L['41'] = max(0.0, s['amount_per_person'] - L['40'])
+    L['42a'] = L['41'] if n >= 1 else 0.0
+    L['42b'] = L['41'] if n >= 2 else 0.0
+    L['43'] = L['42a'] + L['42b']
+    # Part VI
+    L['44'] = L['15'] + L['27'] + L['36'] + L['43']
+    return L

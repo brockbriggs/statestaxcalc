@@ -43,6 +43,8 @@ CALCULATORS = [
      'blurb': 'New 2026 deduction for overtime pay, up to $12,500.'},
     {'url': '/no-tax-on-tips-calculator', 'name': 'No Tax on Tips Calculator',
      'blurb': 'New deduction for tips, up to $25,000.'},
+    {'url': '/schedule-1-a', 'name': 'Schedule 1-A Guide (2026)',
+     'blurb': 'Line-by-line walk-through of the new deductions form.'},
     {'url': '/senior-tax-deduction-calculator', 'name': 'Senior Tax Deduction Calculator (65+)',
      'blurb': 'The new $6,000 deduction for people 65 and older.'},
     {'url': '/doordash-tax-calculator', 'name': 'DoorDash Tax Calculator (1099)',
@@ -278,6 +280,24 @@ def breakdown(r, state_name=None, state_verified=False):
     if state_name and not state_verified:
         note = f'{state_name} tax: not included yet'
     return {'parts': out, 'state_note': note}
+
+
+# Schedule 1-A guide. Fictional filer: single, born 1960, MAGI $108,400,
+# $3,200 tips (W-2 code TP), $6,000 overtime premium (W-2 code TT),
+# $2,400 interest on a new U.S.-assembled car loan.
+S1A_EXAMPLE = {'filing': 'single', 'magi': 108400.0, 'tips': 3200.0,
+               'overtime': 6000.0, 'car_interest': 2400.0, 'seniors': 1}
+
+
+@app.route('/schedule-1-a')
+def schedule_1a_guide():
+    e = S1A_EXAMPLE
+    L = taxcalc.schedule_1a(e['filing'], e['magi'], e['tips'], e['overtime'],
+                            e['car_interest'], e['seniors'])
+    rules = taxcalc.RULES
+    return render_template('schedule_1a.html', L=L, ex=e, rules=rules,
+                           f=rules['schedule_1a'],
+                           parts={p['part']: p for p in rules['schedule_1a']['parts']})
 
 
 @app.route('/no-tax-on-overtime-calculator')
