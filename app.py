@@ -164,6 +164,7 @@ def state_page(slug):
         state_verified=verified,
         rules=taxcalc.RULES,
         bd=breakdown(example, state['name'], verified),
+        tt=tax_table(example, state, verified),
     )
 
 @app.route('/calculate', methods=['POST'])
@@ -192,6 +193,7 @@ def calculate():
     r['se_tax_only'] = r['payroll']['total'] if r['is_1099'] else 0.0
     r['state_verified'] = verified
     r['state_name'] = state['name'] if state else None
+    r['table'] = tax_table(r, state, verified)
     if not verified:
         r['state_tax'] = None
     return jsonify(r)
@@ -222,6 +224,39 @@ def stat_row(r, name, used, cap):
         'name': name, 'used': used, 'cap': cap,
         'used_pct': round(min(100.0, used / cap * 100)) if cap else 0,
     }
+
+
+TABLE_STEP = 100.0  # marginal rate = extra tax on the next $100 of pay
+
+
+def tax_table(r, state=None, state_verified=False):
+    """Display-only breakdown table for state pages (design 2026-12-09 f,
+    SmartAsset-style): each tax with its amount, marginal rate (extra tax on the
+    next $100 of pay, figured by running the same engine again) and effective
+    rate (amount / gross pay). No new tax numbers or rules."""
+    gross = r['gross_income']
+    st = state if state_verified else None
+    nxt = taxcalc.calculate(r['income'] + TABLE_STEP, r['filing_status'],
+                            is_1099=r['is_1099'], state=st)
+
+    def row(key, label, amt, amt_next):
+        marg = max(0.0, (amt_next - amt) / TABLE_STEP * 100)
+        eff = (amt / gross * 100) if gross else 0.0
+        return {'key': key, 'label': label, 'amount': amt,
+                'marginal': f'{marg + 1e-9:.2f}'.rstrip('0').rstrip('.'), 'effective': f'{eff + 1e-9:.1f}'}
+
+    rows = [row('federal', 'Federal income tax', r['federal_income_tax'], nxt['federal_income_tax']),
+            row('fica', 'Self-employment tax' if r['is_1099'] else 'FICA (Social Security + Medicare)',
+                r['payroll']['total'], nxt['payroll']['total'])]
+    state_name = state['name'] if state else 'State'
+    if state_verified:
+        rows.append(row('state', f'{state_name} state tax', r['state_tax'], nxt['state_tax']))
+    total_now = r['federal_income_tax'] + r['payroll']['total'] + (r['state_tax'] if state_verified else 0.0)
+    total_next = nxt['federal_income_tax'] + nxt['payroll']['total'] + (nxt['state_tax'] if state_verified else 0.0)
+    total = row('total', 'Total tax', total_now, total_next)
+    return {'rows': rows, 'total': total, 'take_home': r['take_home'],
+            'take_home_pct': f"{(r['take_home'] / gross * 100) if gross else 0.0:.1f}",
+            'state_missing': None if state_verified else f'{state_name} state tax: not included yet'}
 
 
 def breakdown(r, state_name=None, state_verified=False):

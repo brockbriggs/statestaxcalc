@@ -146,3 +146,32 @@ def test_compare_page_server_renders_each_state():
     assert il['federal'] == tx['federal'] and il['state'] > 0
     assert sum(il.values()) == 150000
     assert 'compareChart' not in html
+
+
+def test_state_page_tax_table_and_more_options():
+    """Design 2026-12-09 f: breakdown table with amount, marginal and effective
+    rate on load (no dashes for verified states); 1099 switch under More options."""
+    import app as appmod, taxcalc
+    html = client.get('/tax-calculator/illinois').get_data(as_text=True)
+    assert 'id="tax_table"' in html and '<details class="mb-4 more-options">' in html
+    il = next(s for s in appmod.STATES if s['slug'] == 'illinois')
+    r = taxcalc.calculate(150000, 'married', state=il)
+    # Illinois example $150,000 MFJ: state tax $7,135 (4.95% flat) -> marginal 4.95%.
+    assert '$7,135' in html and '$116,050' in html
+    tt = appmod.tax_table(r, il, True)
+    assert [x['key'] for x in tt['rows']] == ['federal', 'fica', 'state']
+    by = {x['key']: x for x in tt['rows']}
+    assert by['federal']['marginal'] == '22'   # $117,800 taxable MFJ -> 22% bracket
+    assert by['fica']['marginal'] == '7.65'
+    assert by['state']['marginal'] == '4.95'
+    assert by['federal']['effective'] == f"{r['federal_income_tax'] / 150000 * 100:.1f}"
+    assert abs(tt['total']['amount'] + tt['take_home'] - 150000) < 0.02
+    # Unverified state: no state row, a plain "not included" line instead.
+    html = client.get('/tax-calculator/idaho').get_data(as_text=True)
+    assert 'Idaho state tax: not included yet' in html and 'data-row="state"' not in html
+
+
+def test_calculate_returns_tax_table():
+    d = client.post('/calculate', json={'income': 80000, 'filing_status': 'single',
+                                        'state_slug': 'idaho'}).get_json()
+    assert [x['key'] for x in d['table']['rows']] == ['federal', 'fica']

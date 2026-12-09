@@ -195,7 +195,10 @@ def test_calculate_includes_verified_state_tax(monkeypatch):
 
 def test_calculator_js_respects_state_verified():
     js = open('static/js/calculator.js').read()
-    assert 'data.state_verified' in js and 'tax not included yet' in js
+    assert 'data.state_verified' in js and 'tax not included' in js
+    # The breakdown table is refilled only from the server's table, which has no
+    # state row for an unverified state (app.tax_table).
+    assert 'fillTaxTable(data.table)' in js
     assert 'data.state_verified' in open('static/js/breakdown.js').read()
     html = client.get('/compare?states=idaho,texas').get_data(as_text=True)
     assert 'Idaho tax: not included yet' in html and 'Not included yet' in html
