@@ -635,5 +635,155 @@
       }
     ],
     "note": "Pre-tax health premiums are modeled as paid through a section 125 plan (no income tax withholding, no FICA). 401(k) deferrals lower income tax withholding only. Withholding is a prepayment; the tax on the return can differ."
+  },
+  "state_payroll": {
+    "note": "Employee-paid state payroll premiums on paycheck pages. Per check = wages x rate x employee share (wages = gross minus section 125 health premiums, same base as Social Security; our assumption). Yearly amount stops at the wage cap, if any.",
+    "verified": "2026-12-09",
+    "washington": [
+      {
+        "key": "wa_pfml",
+        "short": "paid family and medical leave",
+        "name": "Washington Paid Family & Medical Leave premium",
+        "rate": 0.0113,
+        "employee_share": 0.7143,
+        "wage_cap": 184500,
+        "source": "https://paidleave.wa.gov/estimate-your-paid-leave-payments/",
+        "source_name": "Washington Paid Leave (Employment Security Department)",
+        "quotes": [
+          {
+            "url": "https://paidleave.wa.gov/estimate-your-paid-leave-payments/",
+            "text": "As of Jan. 1, 2026, the premium rate is 1.13% of each employee's gross wages, not including tips, up to the 2026 Social Security cap ($184,500)."
+          },
+          {
+            "url": "https://esd.wa.gov/about-us/news-release/2025/paid-family-medical-leave-premium-rate-increases-113-2026",
+            "text": "Employers will pay 28.57% of the total premium and employees will pay 71.43%."
+          },
+          {
+            "url": "https://paidleave.wa.gov/employer-roles-responsibilities/",
+            "text": "In 2026, up to 71.43% can be paid by the employee"
+          }
+        ]
+      },
+      {
+        "key": "wa_cares",
+        "short": "WA Cares long-term care",
+        "name": "WA Cares Fund (long-term care) premium",
+        "rate": 0.0058,
+        "employee_share": 1.0,
+        "wage_cap": null,
+        "source": "https://wacaresfund.wa.gov/employers",
+        "source_name": "WA Cares Fund, Employer Information",
+        "exempt_note": "Veterans with a 70% service-connected disability rating or higher; spouses and registered domestic partners of active-duty service members; people who live outside Washington; workers with a non-immigrant work visa.",
+        "quotes": [
+          {
+            "url": "https://wacaresfund.wa.gov/employers",
+            "text": "The premium is 0.58% of an employee's gross wages"
+          },
+          {
+            "url": "https://wacaresfund.wa.gov/employers",
+            "text": "Note that unlike Paid Leave, premium contributions are not capped at the taxable maximum for social security."
+          },
+          {
+            "url": "https://paidleave.wa.gov/estimate-your-paid-leave-payments/",
+            "text": "The WA Cares premium is paid by the employee."
+          },
+          {
+            "url": "https://wacaresfund.wa.gov/news/employers-role-wa-cares",
+            "text": "Those who can currently apply for an exemption include: Veterans with a 70% service-connected disability rating or higher; Spouses and registered domestic partners of active-duty service members in the US armed forces; People who live outside of Washington; Workers with a non-immigrant work visa."
+          }
+        ]
+      }
+    ],
+    "alaska": [
+      {
+        "key": "ak_ui",
+        "short": "unemployment insurance",
+        "name": "Alaska unemployment insurance (employee share)",
+        "rate": 0.005,
+        "employee_share": 1.0,
+        "wage_cap": 54200,
+        "source": "https://labor.alaska.gov/estax/2026-experience-rates.html",
+        "source_name": "Alaska Department of Labor, 2026 Unemployment Insurance Tax Rates",
+        "quotes": [
+          {
+            "url": "https://labor.alaska.gov/estax/2026-experience-rates.html",
+            "text": "The 2026 Employee Rate is 0.50%"
+          },
+          {
+            "url": "https://labor.alaska.gov/estax/2026-experience-rates.html",
+            "text": "The 2026 Taxable Wage Base is $54,200.00"
+          },
+          {
+            "url": "https://www.labor.alaska.gov/estax/faq/w1.htm",
+            "text": "2026 | $54,200 | 1.50% | 0.50% | $271.00 (table columns: year, taxable wage base, employer rate, employee rate, employee total)"
+          }
+        ]
+      }
+    ]
+  },
+  "child_tax_credit": {
+    "source": "https://www.irs.gov/irb/2025-45_IRB",
+    "source_name": "Rev. Proc. 2025-32, sec. 4.05 (IRB 2025-45)",
+    "statute": "https://www.law.cornell.edu/uscode/text/26/24",
+    "verified": "2026-12-09",
+    "per_child": 2200,
+    "refundable_max_per_child": 1700,
+    "other_dependent": 500,
+    "phaseout_start": {
+      "single": 200000,
+      "married": 400000,
+      "hoh": 200000
+    },
+    "phaseout_per_1000": 50,
+    "earned_income_threshold": 2500,
+    "refundable_rate": 0.15,
+    "child_age_under": 17,
+    "quotes": [
+      {
+        "url": "https://www.irs.gov/irb/2025-45_IRB",
+        "where": "Rev. Proc. 2025-32 sec. 4.05(1)",
+        "text": "For taxable years beginning in 2026, the maximum amount of the credit allowed under § 24(a) is $2,200."
+      },
+      {
+        "url": "https://www.irs.gov/irb/2025-45_IRB",
+        "where": "Rev. Proc. 2025-32 sec. 4.05(2)",
+        "text": "For taxable years beginning in 2026, the amount used in § 24(d)(1)(A) to determine the amount of the credit under § 24 that may be refundable is $1,700."
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/24",
+        "where": "26 U.S.C. 24(h)(4)(A)",
+        "text": "shall be increased by $500 for each dependent of the taxpayer … other than a qualifying child described in subsection (c)."
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/24",
+        "where": "26 U.S.C. 24(h)(3)",
+        "text": "the threshold amount shall be $400,000 in the case of a joint return ($200,000 in any other case)."
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/24",
+        "where": "26 U.S.C. 24(b)(1)",
+        "text": "reduced (but not below zero) by $50 for each $1,000 (or fraction thereof)"
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/24",
+        "where": "26 U.S.C. 24(d)(1)(B)(i) and (h)(6)",
+        "text": "15 percent of so much of the taxpayer’s earned income … as exceeds $3,000 [(h)(6): substituting “$2,500” for “$3,000”]"
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/24",
+        "where": "26 U.S.C. 24(c)(1)",
+        "text": "who has not attained age 17."
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/24",
+        "where": "26 U.S.C. 24(d)(1)(B)(ii)",
+        "text": "in the case of a taxpayer with 3 or more qualifying children, the excess (if any) of— (I) the taxpayer’s social security taxes for the taxable year, over (II) the credit allowed under section 32 for the taxable year."
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/24",
+        "where": "26 U.S.C. 24(h)(7)(A)",
+        "text": "No credit shall be allowed under this section to a taxpayer with respect to any qualifying child unless the taxpayer includes on the return of tax for the taxable year—"
+      }
+    ]
   }
 }

@@ -39,6 +39,8 @@ CALCULATORS = [
      'blurb': 'Tax on selling stock, crypto or property at 0%, 15% or 20%.'},
     {'url': '/car-loan-interest-deduction-calculator', 'name': 'Car Loan Interest Deduction Calculator',
      'blurb': 'New deduction for interest on a new U.S.-built car, up to $10,000.'},
+    {'url': '/child-tax-credit-calculator', 'name': 'Child Tax Credit Calculator',
+     'blurb': 'The 2026 $2,200-per-child credit, and how much comes back as a refund.'},
     {'url': '/overtime-calculator', 'name': 'Overtime Pay Calculator',
      'blurb': 'Time-and-a-half pay per week and year, and how much is tax-free.'},
     {'url': '/paycheck-calculator', 'name': 'Paycheck Calculator (by state)',
@@ -256,6 +258,30 @@ def car_loan_calculator():
     }
     return render_template('car_loan_calculator.html', r=r, inp=inp, s=steps,
                            rules=rules, c=c, is_example=is_example)
+
+
+# Fictional family: married filing jointly, $55,000 of W-2 pay, two children under 17.
+CTC_EXAMPLE = {'filing': 'married', 'wages': 55000.0, 'children': 2, 'others': 0}
+
+
+@app.route('/child-tax-credit-calculator')
+def child_tax_credit_calculator():
+    a = request.args
+    is_example = 'wages' not in a
+    inp = dict(CTC_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'wages': _num(a, 'wages', 0.0),
+               'children': int(_num(a, 'children', 0.0, hi=20.0)),
+               'others': int(_num(a, 'others', 0.0, hi=20.0))}
+    r = taxcalc.calculate(inp['wages'], inp['filing'])
+    ctc = taxcalc.child_tax_credit(inp['filing'], r['agi'], inp['children'], inp['others'],
+                                   earned_income=inp['wages'],
+                                   tax_before_credits=r['federal_income_tax'])
+    return render_template('child_tax_credit_calculator.html', r=r, ctc=ctc, inp=inp,
+                           rules=taxcalc.RULES, c=taxcalc.RULES['child_tax_credit'],
+                           is_example=is_example)
 
 
 # Fictional worker: $25/hour, 40 regular + 10 overtime hours, 52 weeks.
@@ -662,7 +688,19 @@ PAYCHECK_EXAMPLES = {
     'wyoming': {'frequency': 'monthly', 'filing': 'hoh', 'pay_type': 'salary',
                 'salary': 66000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
                 'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0},
+    'washington': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                   'salary': 78000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                   'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0},
+    'alaska': {'frequency': 'biweekly', 'filing': 'married', 'pay_type': 'hourly',
+               'salary': 0.0, 'rate': 25.0, 'hours': 40.0, 'overtime': 0.0,
+               'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0},
 }
+
+
+def state_payroll_items(slug, wa_cares_exempt=False):
+    """Employee-paid state payroll premiums for a paycheck page (rules_2026.json)."""
+    items = taxcalc.RULES.get('state_payroll', {}).get(slug, [])
+    return [i for i in items if not (wa_cares_exempt and i['key'] == 'wa_cares')]
 
 
 @app.route('/paycheck-calculator')
@@ -672,7 +710,7 @@ def paycheck_hub():
         e['frequency'], e['filing'],
         salary=e['salary'] if e['pay_type'] == 'salary' else None,
         hourly_rate=e['rate'], hours=e['hours'], overtime_hours=e['overtime'],
-        pretax_401k=e['k401']) for s in pages for e in [PAYCHECK_EXAMPLES[s['slug']]]}
+        pretax_401k=e['k401'], state_items=state_payroll_items(s['slug'])) for s in pages for e in [PAYCHECK_EXAMPLES[s['slug']]]}
     return render_template('paycheck_hub.html', pages=pages, examples=examples,
                            ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES)
 
@@ -700,15 +738,18 @@ def paycheck_calculator(slug):
                'health': _num(a, 'health', 0.0, hi=1_000_000.0),
                'step2': a.get('step2') == '1',
                'step3': _num(a, 'step3', 0.0),
-               'step4c': _num(a, 'step4c', 0.0, hi=1_000_000.0)}
+               'step4c': _num(a, 'step4c', 0.0, hi=1_000_000.0),
+               'wacares_exempt': a.get('wacares_exempt') == '1'}
     p = taxcalc.paycheck(inp['frequency'], inp['filing'],
                          salary=inp['salary'] if inp['pay_type'] == 'salary' else None,
                          hourly_rate=inp['rate'], hours=inp['hours'],
                          overtime_hours=inp['overtime'], pretax_401k=inp['k401'],
                          pretax_health=inp['health'], step2=inp['step2'],
-                         step3=inp['step3'], step4c=inp['step4c'])
+                         step3=inp['step3'], step4c=inp['step4c'],
+                         state_items=state_payroll_items(slug, inp.get('wacares_exempt', False)))
     others = [s for s in STATES if s['slug'] in PAYCHECK_EXAMPLES and s['slug'] != slug]
     return render_template('paycheck_calculator.html', state=state, p=p, inp=inp,
+                           state_payroll=taxcalc.RULES['state_payroll'].get(slug, []),
                            is_example=is_example, rules=taxcalc.RULES, others=others)
 
 

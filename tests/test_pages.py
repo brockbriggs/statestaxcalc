@@ -130,7 +130,7 @@ def test_state_page_server_renders_federal_example():
     # FICA 150000*7.65% = 11475; take-home before state tax 123185
     assert '$15,340' in html and '$11,475' in html and '$123,185' in html
     assert '$117,800' in html
-    assert 'id="resultsContainer" class="right-panel p-5"' in html  # not hidden
+    assert 'id="resultsContainer" class="right-panel p-4 p-lg-5"' in html  # not hidden
 
 
 def test_state_page_hides_unverified_state_tax():
@@ -627,4 +627,87 @@ def test_paycheck_hub_lists_every_state_page():
         assert f'href="/paycheck-calculator/{slug}"' in html
     assert '$1,938.07' in html and '$4,690.25' in html
     assert '/paycheck-calculator</loc>' in client.get('/sitemap.xml').get_data(as_text=True)
-    assert client.get('/paycheck-calculator/washington').status_code == 404
+    assert client.get('/paycheck-calculator/idaho').status_code == 404  # unverified income-tax state
+
+
+def test_washington_paycheck_premiums_hand_checked():
+    # $78,000 biweekly single: gross $3,000.00. PFML 3000 x 1.13% x 71.43% = 24.2148 -> $24.21;
+    # WA Cares 3000 x 0.58% = $17.40. Net = 3000 - 320.38 fed - 186.00 SS - 43.50 Medicare - 24.21 - 17.40.
+    html = client.get('/paycheck-calculator/washington').get_data(as_text=True)
+    assert '−$24.21' in html and '−$17.40' in html
+    assert 'id="net">$2,408.51<' in html
+    assert 'paidleave.wa.gov/estimate-your-paid-leave-payments' in html
+    assert 'wacaresfund.wa.gov/employers' in html
+    assert 'employees will pay 71.43%' in html
+    # exemption checkbox removes WA Cares
+    html = client.get('/paycheck-calculator/washington?pay_type=salary&salary=78000&frequency=biweekly'
+                      '&filing=single&wacares_exempt=1').get_data(as_text=True)
+    assert '−$17.40' not in html and 'id="net">$2,425.91<' in html
+
+
+def test_alaska_paycheck_ui_hand_checked_and_cap():
+    # $25/h x 40 h x 52 / 26 = $2,000 biweekly; 0.5% = $10.00
+    html = client.get('/paycheck-calculator/alaska').get_data(as_text=True)
+    assert '−$10.00' in html and 'id="net">$1,760.85<' in html
+    assert 'labor.alaska.gov/estax/2026-experience-rates.html' in html
+    # $80,000 a year: capped at $54,200 x 0.5% = $271.00 (Alaska DOL "Employee Total")
+    html = client.get('/paycheck-calculator/alaska?pay_type=salary&salary=80000&frequency=monthly'
+                      '&filing=single').get_data(as_text=True)
+    assert '$271.00 for the year' in html
+
+
+def test_wa_ak_in_hub_and_sitemap_and_no_premiums_elsewhere():
+    hub = client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/washington' in hub and '/paycheck-calculator/alaska' in hub
+    sm = client.get('/sitemap.xml').get_data(as_text=True)
+    assert '/paycheck-calculator/washington<' in sm and '/paycheck-calculator/alaska<' in sm
+    tx = client.get('/paycheck-calculator/texas').get_data(as_text=True)
+    assert 'id="net">$1,938.07<' in tx and 'payroll premiums: what the state takes' not in tx
+
+
+def test_child_tax_credit_example_in_raw_html():
+    # MFJ $55,000, 2 kids: tax = (55,000 - 32,200) x 10% = $2,280; credit 2 x 2,200 = 4,400;
+    # 2,280 cuts tax, refundable = min(2,120 left, 2 x 1,700, 15% x 52,500 = 7,875) = 2,120.
+    html = client.get('/child-tax-credit-calculator').get_data(as_text=True)
+    assert html.count('<h1') == 1
+    assert 'id="ctc_total">$4,400<' in html and 'id="ctc_refundable">$2,120<' in html
+    assert '$2,280' in html and '$7,875' in html
+    assert 'rel="canonical" href="https://statestaxcalc.com/child-tax-credit-calculator"' in html
+    assert 'the maximum amount of the credit allowed under § 24(a) is $2,200' in html
+    assert 'may be refundable is $1,700' in html
+    assert '/child-tax-credit-calculator<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_child_tax_credit_phaseout_rounds_up():
+    # MFJ $430,500, 2 kids: 30,500 over $400,000 -> 31 x $50 = $1,550 off -> $2,850, all against tax.
+    html = client.get('/child-tax-credit-calculator?filing=married&wages=430500&children=2&others=0').get_data(as_text=True)
+    assert '−$1,550' in html and 'id="ctc_total">$2,850<' in html and 'id="ctc_refundable">$0<' in html
+
+
+def test_child_tax_credit_low_earner_refundable_cap():
+    # HOH $18,000, 1 child: no tax (std ded $24,150); refundable = min(2,200, 1,700, 15% x 15,500 = 2,325) = 1,700.
+    html = client.get('/child-tax-credit-calculator?filing=hoh&wages=18000&children=1&others=0').get_data(as_text=True)
+    assert 'id="ctc_total">$1,700<' in html and '$500 of the credit goes unused' in html
+    # very low earner: 15% x (6,000 - 2,500) = $525
+    html = client.get('/child-tax-credit-calculator?filing=single&wages=6000&children=1').get_data(as_text=True)
+    assert 'id="ctc_refundable">$525<' in html
+
+
+def test_child_tax_credit_engine_other_dependents_not_refundable():
+    import taxcalc
+    c = taxcalc.child_tax_credit('single', 10000, 0, 2, earned_income=10000, tax_before_credits=0)
+    assert c['allowed'] == 1000 and c['refundable'] == 0 and c['total'] == 0
+
+
+def test_overtime_and_tips_title_h1_tuning():
+    import re
+    for url, title, extra in [
+        ('/no-tax-on-overtime-calculator',
+         'No Tax on Overtime Calculator (2026): Overtime Tax Calculator | StatesTaxCalc', 'Overtime Tax Calculator'),
+        ('/no-tax-on-tips-calculator',
+         'No Tax on Tips Calculator (2026): Tip Tax Calculator | StatesTaxCalc', 'Tip Tax Calculator')]:
+        html = client.get(url).get_data(as_text=True)
+        assert f'<title>{title}</title>' in re.sub(r'<title>\s*', '<title>', html).replace('\n</title>', '</title>')
+        assert html.count('<h1') == 1
+        h1 = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.S).group(1)
+        assert h1.startswith('No Tax on') and extra in h1  # primary phrase stays first

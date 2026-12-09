@@ -28,7 +28,7 @@
         {% for s in pages %}{% set e = examples[s.slug] %}{% set i = ex_inp[s.slug] %}
             <tr>
                 <td><a href="/paycheck-calculator/{{ s.slug }}" class="fw-bold">{{ s.name }}</a></td>
-                <td><a href="{{ s.source }}" rel="nofollow" title="{{ s.source_name }}">None</a></td>
+                <td><a href="{{ s.source }}" rel="nofollow" title="{{ s.source_name }}">None</a>{% if e.state_lines %}<span class="d-block small">employee premiums: {% for l in e.state_lines %}{{ l.name }}{% if not loop.last %}; {% endif %}{% endfor %}</span>{% endif %}</td>
                 <td class="text-end"><strong>{{ usd(e.net) }}</strong><span class="d-block small">from {{ usd(e.gross) }}, {{ freq[i.frequency] }}</span></td>
             </tr>
         {% endfor %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% set fs = rules.filing_status_keys %}
+{% set q = c.quotes %}
+
+{% block title %}Child Tax Credit Calculator (2026): $2,200 per Child | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 child tax credit calculator. Enter your pay and number of children to see your credit ($2,200 per child under 17), the income phase-out, and how much comes back as a refund (up to $1,700 per child). Math and IRS sources shown.">
+<link rel="canonical" href="https://statestaxcalc.com/child-tax-credit-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">Child Tax Credit Calculator (2026)</h1>
+    <p>For {{ rules.tax_year }}, the child tax credit is {{ usd(c.per_child) }} for each child under {{ c.child_age_under }}, and up to {{ usd(c.refundable_max_per_child) }} of it per child can come back as a refund even if you owe no tax. See your credit, step by step.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" method="get" action="/child-tax-credit-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="wages" class="form-label">Total yearly pay ($)</label>
+                    <input id="wages" name="wages" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.wages }}" required>
+                    <div class="form-text">W-2 wages for the year (all jobs, both spouses if joint).</div>
+                </div>
+                <div class="row g-2 mb-4">
+                    <div class="col-6">
+                        <label for="children" class="form-label">Children under {{ c.child_age_under }}</label>
+                        <input id="children" name="children" type="number" min="0" max="20" step="1" class="form-control form-control-lg" value="{{ inp.children }}">
+                    </div>
+                    <div class="col-6">
+                        <label for="others" class="form-label">Other dependents</label>
+                        <input id="others" name="others" type="number" min="0" max="20" step="1" class="form-control form-control-lg" value="{{ inp.others }}">
+                    </div>
+                    <div class="form-text">Other dependents: anyone else you claim as a dependent who is not a child under {{ c.child_age_under }} (for example a {{ c.child_age_under }}-year-old). They get {{ usd(c.other_dependent) }} each.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Worked example</strong> (a fictional family): married filing jointly, {{ usd(inp.wages) }} of pay, {{ inp.children }} children under {{ c.child_age_under }}.</p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, {{ usd(inp.wages) }} pay, {{ inp.children }} child{% if inp.children != 1 %}ren{% endif %}{% if inp.others %}, {{ inp.others }} other dependent{% if inp.others != 1 %}s{% endif %}{% endif %})</p>
+                {% endif %}
+                <div class="text-light">Child tax credit you get</div>
+                <div class="ot-big" id="ctc_total">{{ usd(ctc.total) }}</div>
+                <div class="text-light mt-3">Part paid as a refund, even with no tax owed</div>
+                <div class="ot-big" id="ctc_refundable">{{ usd(ctc.refundable) }}</div>
+                {% if ctc.lost > 0 %}<p class="small text-warning mt-2 mb-0">{{ usd(ctc.lost) }} of the credit goes unused: it is more than your tax, and the refundable part is limited (see steps 6–8).</p>{% endif %}
+            </div>
+        </div>
+
+        <div class="calc-steps">
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
+                <table class="table ot-table" id="ctc_steps">
+                    <tbody>
+                        <tr><td>1. {{ ctc.children }} × {{ usd(c.per_child) }}{% if ctc.other_dependents %} + {{ ctc.other_dependents }} × {{ usd(c.other_dependent) }} other dependents{% endif %}</td>
+                            <td class="text-end">{{ usd(ctc.full) }}</td></tr>
+                        <tr><td>2. Phase-out: income {{ usd(r.agi) }} vs. {{ usd(ctc.phaseout_start) }} start{% if ctc.excess > 0 %}. {{ usd(ctc.excess) }} over ÷ $1,000, rounded up = {{ ctc.units }}, × ${{ c.phaseout_per_1000 }}{% endif %}</td>
+                            <td class="text-end">{% if ctc.excess > 0 %}−{{ usd(ctc.reduction) }}{% else %}no reduction{% endif %}</td></tr>
+                        <tr><td><strong>Credit after phase-out</strong></td><td class="text-end"><strong>{{ usd(ctc.allowed) }}</strong></td></tr>
+                        <tr><td>3. Federal income tax before credits: {{ usd(r.agi) }} − {{ usd(r.standard_deduction) }} standard deduction = {{ usd(r.taxable_income) }} taxable</td>
+                            <td class="text-end">{{ usd(ctc.tax_before_credits) }}</td></tr>
+                        <tr><td>4. Credit used against that tax (can't go below $0)</td><td class="text-end">{{ usd(ctc.nonrefundable) }}</td></tr>
+                        <tr><td>5. Credit left over</td><td class="text-end">{{ usd(ctc.unused) }}</td></tr>
+                        <tr><td>6. Refund limit: {{ ctc.children }} × {{ usd(c.refundable_max_per_child) }} per child under {{ c.child_age_under }}</td><td class="text-end">{{ usd(ctc.refundable_cap) }}</td></tr>
+                        <tr><td>7. Earned-income limit: 15% × ({{ usd(inp.wages) }} − {{ usd(c.earned_income_threshold) }})</td><td class="text-end">{{ usd(ctc.earned_formula) }}</td></tr>
+                        <tr><td>8. Refundable part = smallest of lines 5, 6 and 7</td><td class="text-end">{{ usd(ctc.refundable) }}</td></tr>
+                        <tr><td><strong>Total credit (line 4 + line 8)</strong></td><td class="text-end"><strong>{{ usd(ctc.total) }}</strong></td></tr>
+                        <tr><td>Federal income tax after the credit</td><td class="text-end">{{ usd(ctc.tax_after_credits) }}{% if ctc.refundable %}, plus {{ usd(ctc.refundable) }} refunded{% endif %}</td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">{% if ctc.three_plus %}With 3 or more children, the law offers a second way to figure the refundable part (your Social Security and Medicare tax minus any earned income credit); it can only raise line 7 and is not included here. {% endif %}Estimate only, not tax advice. Federal only; income here is W-2 pay with the standard deduction.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Child tax credit' %}{% set mb_value = usd(ctc.total) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+
+    <h2 class="fw-bold text-white mt-5">The 2026 child tax credit rules</h2>
+    <table class="table ot-table mt-3">
+        <thead><tr><th>Rule</th><th>Single / Head of household</th><th>Married filing jointly</th></tr></thead>
+        <tbody>
+            <tr><td>Credit per child under {{ c.child_age_under }}</td><td colspan="2">{{ usd(c.per_child) }}</td></tr>
+            <tr><td>Most that can be refunded, per child</td><td colspan="2">{{ usd(c.refundable_max_per_child) }} (and no more than 15% of earned income over {{ usd(c.earned_income_threshold) }})</td></tr>
+            <tr><td>Credit for other dependents</td><td colspan="2">{{ usd(c.other_dependent) }} each, not refundable</td></tr>
+            <tr><td>Phase-out starts at income over</td><td>{{ usd(c.phaseout_start.single) }}</td><td>{{ usd(c.phaseout_start.married) }}</td></tr>
+            <tr><td>Phase-out speed</td><td colspan="2">${{ c.phaseout_per_1000 }} less for each $1,000 <strong>or part of $1,000</strong> over the start</td></tr>
+            <tr><td>Two children's credit fully gone at income over</td><td>{{ usd(c.phaseout_start.single + 2 * c.per_child * 1000 / c.phaseout_per_1000 - 1000) }}</td><td>{{ usd(c.phaseout_start.married + 2 * c.per_child * 1000 / c.phaseout_per_1000 - 1000) }}</td></tr>
+        </tbody>
+    </table>
+    <p class="ot-src">2026 amounts: “{{ q[0].text }}” “{{ q[1].text }}” (<a href="{{ c.source }}" rel="nofollow">{{ c.source_name }}</a>). Law (<a href="{{ c.statute }}" rel="nofollow">26 U.S.C. 24</a>): other dependents, {{ q[2].where }}: “{{ q[2].text }}” Phase-out, {{ q[3].where }}: “{{ q[3].text }}” and {{ q[4].where }}: “{{ q[4].text }}” Refundable part, {{ q[5].where }}: “{{ q[5].text }}” Brackets: <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>. Standard deduction: <a href="{{ rules.standard_deduction.source }}" rel="nofollow">{{ rules.standard_deduction.source_name }}</a>. Checked {{ c.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">Who counts as a qualifying child</h2>
+    <ul>
+        <li><strong>Under {{ c.child_age_under }} at the end of {{ rules.tax_year }}</strong> (26 U.S.C. 24(c)(1): “{{ q[6].text }}”). A 17-year-old counts only as an "other dependent" ({{ usd(c.other_dependent) }}).</li>
+        <li>Your son, daughter, stepson or stepdaughter, brother, sister, stepbrother or stepsister, or a descendant of one of them (such as a grandchild, niece or nephew), who lived with you for more than half the year and is your dependent (<a href="https://www.law.cornell.edu/uscode/text/26/152" rel="nofollow">26 U.S.C. 152(c)</a>: “a child of the taxpayer or a descendant of such a child” or “a brother, sister, stepbrother, or stepsister of the taxpayer or a descendant of any such relative,” “who has the same principal place of abode as the taxpayer for more than one-half of such taxable year”).</li>
+        <li><strong>Social Security numbers are required</strong> for the child and for you (on a joint return, at least one spouse), issued before the return's due date. 26 U.S.C. 24(h)(7): “the taxpayer’s social security number (or, in the case of a joint return, the social security number of at least 1 spouse), and the social security number of such qualifying child.”</li>
+    </ul>
+
+    <h2 class="fw-bold text-white mt-5">Why part of the credit can be a refund</h2>
+    <p>The credit first lowers your federal income tax. If the credit is bigger than your tax, the leftover can come back as a refund (the IRS calls it the additional child tax credit), but only up to {{ usd(c.refundable_max_per_child) }} per child and only 15 cents for each dollar you earned over {{ usd(c.earned_income_threshold) }}. That is why a family with low income may get less than the full {{ usd(c.per_child) }} per child. You figure it on Schedule 8812 with your Form 1040.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>The second refund method for 3 or more children, the earned income credit, other credits that are used before this one, married filing separately, the overtime, tips, senior and car loan deductions (they lower your tax, which can shift the credit toward the refundable part), and itemized deductions. State child credits are not included. Lower your tax another way? Try the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a> or the <a href="/no-tax-on-tips-calculator">no tax on tips calculator</a>.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

@@ -253,6 +253,45 @@ def car_loan_interest_deduction(interest, magi, filing):
     return max(0.0, amount - math.ceil(excess / 1000) * c['phaseout_per_1000'])
 
 
+def child_tax_credit(filing, magi, children, other_dependents=0, earned_income=0.0,
+                     tax_before_credits=0.0):
+    """2026 child tax credit + $500 credit for other dependents (26 U.S.C. 24,
+    Rev. Proc. 2025-32 sec. 4.05), in Schedule 8812 order: phase-out, then the
+    part that cuts tax, then the refundable part (additional child tax credit) =
+    the smallest of the unused credit, $1,700 per qualifying child, and 15% of
+    earned income over $2,500. The 3+ children Social Security alternative is
+    not modeled (it can only raise the refundable part)."""
+    c = RULES['child_tax_credit']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    children = max(0, int(children or 0))
+    other_dependents = max(0, int(other_dependents or 0))
+    full = children * c['per_child'] + other_dependents * c['other_dependent']
+    start = c['phaseout_start'][filing]
+    excess = max(0.0, float(magi or 0) - start)
+    units = math.ceil(excess / 1000) if excess > 0 else 0   # "or fraction thereof"
+    reduction = min(full, units * c['phaseout_per_1000'])
+    allowed = full - reduction
+    nonrefundable = min(allowed, max(0.0, float(tax_before_credits or 0)))
+    unused = allowed - nonrefundable
+    refundable_cap = children * c['refundable_max_per_child']
+    earned_formula = max(0.0, float(earned_income or 0) - c['earned_income_threshold']) \
+        * c['refundable_rate']
+    refundable = min(unused, refundable_cap, earned_formula)
+    return {
+        'children': children, 'other_dependents': other_dependents,
+        'full': _r(full), 'phaseout_start': start, 'excess': _r(excess),
+        'units': units, 'reduction': _r(reduction), 'allowed': _r(allowed),
+        'tax_before_credits': _r(tax_before_credits),
+        'nonrefundable': _r(nonrefundable), 'unused': _r(unused),
+        'refundable_cap': _r(refundable_cap), 'earned_formula': _r(earned_formula),
+        'refundable': _r(refundable), 'total': _r(nonrefundable + refundable),
+        'lost': _r(unused - refundable),
+        'tax_after_credits': _r(max(0.0, float(tax_before_credits or 0)) - nonrefundable),
+        'three_plus': children >= 3,
+    }
+
+
 def payroll_tax(income, filing, is_1099):
     """FICA for W-2 wages or SE tax for 1099 net profit."""
     fica = RULES['fica']
@@ -660,7 +699,8 @@ def withholding_per_period(taxable_wages, frequency='biweekly', filing='single',
 
 def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0,
              hours=40.0, overtime_hours=0.0, pretax_401k=0.0, pretax_health=0.0,
-             step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0):
+             step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0,
+             state_items=None):
     """One paycheck. Either salary (yearly) or hourly_rate x weekly hours
     (+ overtime at 1.5x, FLSA). Deductions are per paycheck.
     401(k) deferrals: exempt from income tax withholding, subject to FICA.
@@ -684,8 +724,23 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
                                 step3, step4a, step4b, step4c)
     ss = _r(fica_wages * fica['social_security_rate'])
     med = _r(fica_wages * fica['medicare_rate'])
-    net = _r(gross - wh['withholding'] - ss - med - k401 - health)
     annual_fica_wages = fica_wages * periods
+    # Employee-paid state payroll premiums (rules_2026.json state_payroll):
+    # wages x rate x employee share; the yearly amount stops at the wage cap.
+    state_lines = []
+    for it in state_items or []:
+        eff = it['rate'] * it['employee_share']
+        cap = it.get('wage_cap')
+        yearly_wages = annual_fica_wages if cap is None else min(annual_fica_wages, cap)
+        state_lines.append({
+            'key': it['key'], 'name': it['name'], 'rate': it['rate'],
+            'employee_share': it['employee_share'], 'effective_rate': eff,
+            'wage_cap': cap, 'amount': _r(fica_wages * eff),
+            'annual': _r(yearly_wages * eff),
+            'hits_cap': cap is not None and annual_fica_wages > cap,
+        })
+    state_total = _r(sum(s['amount'] for s in state_lines))
+    net = _r(gross - wh['withholding'] - ss - med - k401 - health - state_total)
     thr = pd['additional_medicare_withholding_threshold']
     return {
         'frequency': frequency, 'periods': periods, 'gross': gross,
@@ -693,6 +748,7 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
         'income_tax_wages': _r(income_tax_wages), 'fica_wages': _r(fica_wages),
         'federal_withholding': wh['withholding'], 'worksheet': wh,
         'social_security': ss, 'medicare': med, 'net': net,
+        'state_lines': state_lines, 'state_total': state_total,
         'annual': {
             'gross': _r(gross * periods), 'net': _r(net * periods),
             'federal_withholding': _r(wh['withholding'] * periods),
