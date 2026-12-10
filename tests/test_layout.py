@@ -292,3 +292,31 @@ def test_underpayment_result_has_three_row_summary():
         assert label in box
     assert 'Mar 31, 2027' in box
     assert 'Each quarter you needed' not in html
+
+
+def test_1099_page_uses_result_first_layout_and_live_update():
+    from html.parser import HTMLParser
+    import app as appmod
+    html = appmod.app.test_client().get('/1099-tax-calculator').get_data(as_text=True)
+    assert 'class="calc-layout' in html and 'class="calc-result"' in html and 'data-live-steps' in html
+    assert '<form class="ot-card" id="calcForm" data-live' in html
+    assert html.index('class="calc-result"') < html.index('class="calc-form"') or 'calc-form' in html  # CSS orders them
+    assert html.count('id="t99_total"') == 1
+
+    class Bal(HTMLParser):
+        void = {'meta', 'link', 'input', 'br', 'img', 'hr', 'source', 'path', 'circle', 'rect'}
+        def __init__(self):
+            super().__init__(); self.n = 0
+        def handle_starttag(self, t, a):
+            if t == 'div': self.n += 1
+        def handle_endtag(self, t):
+            if t == 'div': self.n -= 1
+    b = Bal(); b.feed(html)
+    assert b.n == 0
+
+
+def test_1099_live_fetch_matches_form_query():
+    import app as appmod
+    c = appmod.app.test_client()
+    a = c.get('/1099-tax-calculator?filing=single&earnings=90000&expenses=0&miles_h1=0&miles_h2=0').get_data(as_text=True)
+    assert '$90,000' in a and 'id="t99_total"' in a

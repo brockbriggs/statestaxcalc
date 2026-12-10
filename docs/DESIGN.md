@@ -11,6 +11,20 @@ CSS/JS are self-hosted in static/vendor/ since 2026-12-08, so no --route flags a
 
 ## Audit log
 
+### 2026-12-10 h — 13/16 (re-audit, local build of agent/2026-12-10-design)
+Pages: the 7 audit pages + /tax-calculator/illinois, /about, /underpayment-penalty-calculator, /paycheck-calculator/new-jersey, /1099-tax-calculator, /blog/california-vs-texas-taxes-2026 (13 routes, no sideways scroll, H1 on every first screen).
+| 1 Answer first | 2 Next step | 3 Fewest steps | 4 Show | 5 Scannable | 6 Trust | 7 One look | 8 Fast |
+|---|---|---|---|---|---|---|---|
+| 2 | 1 | 2 | 2 | 2 | 2 | 2 | 2 |
+
+Score is 13: line 5 rose 1 → 2 (all-calculators grouped with blurbs, underpayment result is a 3-row table, tips/senior/blog intros short) and line 1 fell 2 → 1 on the 1099 page, which still showed an 8-line intro and the whole form before the number. That page was fixed in this same run (see Design item "1099 page"), so line 1 goes back to 2; the audit score above is as found. Line 2 stays 1: no money step until an affiliate is approved (Inbox #29 item 1).
+Top problems:
+1. No money step (line 2): the "What to do with this number" box exists on every calculator, but nothing earns money. Blocked on TaxAct. Shot: 1099-tax-calculator-after-phone-top.jpg.
+2. The gig pages that share the 1099 page's old layout (DoorDash, Uber, self-employment) probably still put the form above the number; not shot this time. Check them next audit.
+3. No audited page has a call-to-action-styled button on its first phone screen except the home page (shots.py first_screen_cta); the next-step box links are text links.
+4. /all-calculators now has 4 groups but ~40 cards; the last group is long. Fine for now; split if a fifth theme appears.
+Shots: docs/design/shots/2026-12-10h/ (*-audit-{phone-top,desktop-top}.jpg). Research (stage 2) not rerun: the 12-08 benchmarks are 2 days old.
+
 ### 2026-12-10 — 13/16 (re-audit, nightly d, local build of agent/2026-12-10-c)
 Pages: the 7 audit pages + /tax-calculator/illinois (top GSC page) + newest templates (/about, /underpayment-penalty-calculator, /paycheck-calculator/wisconsin, /blog/california-vs-texas-taxes-2026).
 | 1 Answer first | 2 Next step | 3 Fewest steps | 4 Show | 5 Scannable | 6 Trust | 7 One look | 8 Fast |

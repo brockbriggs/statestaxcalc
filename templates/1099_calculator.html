@@ -28,11 +28,11 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
     <h1 class="fw-bold text-white">1099 Tax Calculator (2026)</h1>
-    <p>When you are paid on a 1099 (freelance, contract or side work), no tax is taken out. You owe self-employment tax (Social Security and Medicare) plus federal income tax on your profit, which is your 1099 income minus business expenses. This calculator estimates both for the {{ rules.tax_year }} tax year, tells you how much of each payment to set aside, and shows every step with IRS sources.</p>
+    <p>Your 2026 self-employment tax and federal income tax on 1099 income, and how much to set aside (IRS 2026 rules, math shown).</p>
 
-    <div class="row g-4 mt-2">
-        <div class="col-lg-5">
-            <form class="ot-card" method="get" action="/1099-tax-calculator">
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/1099-tax-calculator">
                 <div class="mb-3">
                     <label for="filing" class="form-label">Filing status</label>
                     <select id="filing" name="filing" class="form-select form-select-lg">
@@ -56,7 +56,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             </form>
         </div>
 
-        <div class="col-lg-7">
+        <div class="calc-result">
             <div class="ot-card" id="results">
                 {% if is_example %}
                 <p class="mb-2"><strong>Worked example</strong> (a fictional freelancer): single, {{ usd(inp.earnings) }} of 1099 income, {{ usd(inp.expenses) }} of business expenses, no business driving, no other job.</p>
@@ -70,7 +70,10 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
             </div>
             {% set ns = next_steps("gig") %}{% include "_next_steps.html" %}
-            <div class="ot-card mt-3">
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
                 <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
                 <table class="table ot-table">
                     <tbody>
@@ -91,6 +94,11 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             </div>
         </div>
     </div>
+
+    {% set mb_label = 'Total federal tax' %}{% set mb_value = usd(s.total) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <p class="mt-4">When you are paid on a 1099 (freelance, contract or side work), no tax is taken out. You owe self-employment tax (Social Security and Medicare) plus federal income tax on your profit, which is your 1099 income minus business expenses. This calculator estimates both for the {{ rules.tax_year }} tax year, tells you how much of each payment to set aside, and shows every step with IRS sources.</p>
 
     <h2 class="fw-bold text-white mt-5">The 2026 rules this uses</h2>
     <table class="table ot-table mt-3">
