@@ -909,6 +909,23 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'exemption_each': rule['exemption'], 'exemption_total': _r(ex), 'net': _r(net),
                 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'annual_tax': _r(annual_tax), 'withholding': _r(annual_tax / periods)}
+    if rule['method'] == 'ut_formula':
+        # UT Pub. 14 schedule (lines 1-7): wages x 4.45% minus (base allowance
+        # - 1.3% of wages over the phase-out start, not below 0), not below 0;
+        # rounded to the dollar (matches the guide's example and its tables).
+        col = 'married' if filing == 'married' else 'single'
+        line2 = wages * rule['rate']
+        base = rule['base_allowance'][frequency][col]
+        start = rule['phaseout_start'][frequency][col]
+        line4 = max(0.0, wages - start)
+        line5 = line4 * rule['phaseout_rate']
+        line6 = max(0.0, base - line5)
+        exact = max(0.0, line2 - line6)
+        return {'method': 'ut_formula', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'rate': rule['rate'], 'line2': _r(line2), 'base_allowance': base,
+                'phaseout_start': start, 'phaseout_rate': rule['phaseout_rate'],
+                'line4': _r(line4), 'line5': _r(line5), 'line6': _r(line6), 'exact': _r(exact),
+                'withholding': float(math.floor(exact + 0.5))}
     if rule['method'] == 'il_formula':
         allowance_total = allowances * rule['line1_allowance'] + extra_allowances * rule['line2_allowance']
         per_period = allowance_total / periods

@@ -301,3 +301,43 @@ def test_wisconsin_paycheck_page():
     assert 'Form WT-4 married' in m and '3 × $400' in m
     assert '/paycheck-calculator/wisconsin' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/wisconsin<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+UT = taxcalc.RULES['state_withholding']['utah']
+
+
+def test_ut_formula_matches_pub14_example_and_tables():
+    f = lambda *a: taxcalc.state_withholding('utah', *a)['withholding']
+    # Pub. 14 Example 2: biweekly single $2,600 -> line 2 115.70, line 6 0 -> $116.
+    assert f(2600, 'biweekly', 'single') == 116.0
+    # Pub. 14 2026 wage-bracket cells (row midpoints).
+    assert f(1075, 'biweekly', 'single') == 38.0 and f(1075, 'biweekly', 'married') == 15.0
+    assert f(4171, 'monthly', 'single') == 186.0 and f(4171, 'monthly', 'married') == 139.0
+    # Head of household uses the single schedule; low pay withholds nothing.
+    assert f(1500, 'biweekly', 'hoh') == f(1500, 'biweekly', 'single')
+    assert f(300, 'biweekly', 'married') == 0.0
+    # Per-period schedule amounts = the annual schedule ($485/$9,348 single,
+    # $970/$18,696 married) split by pay periods, rounded to the dollar.
+    periods = taxcalc.RULES['withholding_pub15t']['pay_periods']
+    for fq in UT['base_allowance']:
+        for col in ('single', 'married'):
+            a = UT['annual_check'][col]
+            assert UT['base_allowance'][fq][col] == round(a['base_allowance'] / periods[fq]), (fq, col)
+            assert UT['phaseout_start'][fq][col] == round(a['phaseout_start'] / periods[fq]), (fq, col)
+
+
+def test_ut_rate_matches_state_page():
+    import json
+    ut = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'utah')
+    assert ut['brackets']['single'][0][2] == UT['rate'] == 0.0445
+    assert ut['taxpayer_credit']['phaseout_rate'] == UT['phaseout_rate']
+
+
+def test_utah_paycheck_page():
+    html = client.get('/paycheck-calculator/utah').get_data(as_text=True)
+    # $26 x 40 x 52 / 26 = 2,080; x 4.45% = 92.56; 37 - 1.3% x (2,080 - 719) = 19.31; 92.56 - 19.31 = 73.25 -> $73
+    assert '$92.56' in html and '$1,361.00' in html and '$73.25' in html and '$73.00' in html
+    assert 'files.tax.utah.gov/tax/forms/pubs/pub-14.pdf' in html
+    assert 'name="allowances"' not in html and 'name="extra_allowances"' not in html
+    assert '/paycheck-calculator/utah' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/utah<' in client.get('/sitemap.xml').get_data(as_text=True)

@@ -2102,6 +2102,97 @@
         }
       ],
       "table_note": "How the formula works: yearly wages (pay this check × pay periods), minus a deduction that shrinks as pay rises (single: $6,702, minus 12% of yearly pay over $17,780, gone at $73,630; married: $9,461, minus 20% of yearly pay over $25,727, gone at $73,032), minus $400 for each exemption on Form WT-4, then the withholding rate schedule (3.54% up to $12,760, 4.65% to $25,520, 5.30% to $280,950, 7.65% above), divided by the pay periods. The guide's three worked examples ($7.59, $14.34, $22.08) come out to the cent with this math. Form WT-4 has only single and married (plus \"married, but withhold at the higher single rate\"); head of household and that last choice use the single deduction here. These withholding rates are not the 2026 tax rates on our Wisconsin income tax page; your actual 2026 Wisconsin tax is figured on your return."
+    },
+    "utah": {
+      "method": "ut_formula",
+      "name": "Utah income tax withholding (Publication 14 percentage method)",
+      "source": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+      "source_name": "Utah State Tax Commission, Publication 14, Withholding Tax Guide (Rev. 4/26), withholding schedules 1–7",
+      "page": "https://tax.utah.gov/form-pubs/pub-14",
+      "verified": "2026-12-10",
+      "rate": 0.0445,
+      "phaseout_rate": 0.013,
+      "base_allowance": {
+        "weekly": {
+          "single": 9,
+          "married": 19
+        },
+        "biweekly": {
+          "single": 19,
+          "married": 37
+        },
+        "semimonthly": {
+          "single": 20,
+          "married": 40
+        },
+        "monthly": {
+          "single": 40,
+          "married": 81
+        }
+      },
+      "phaseout_start": {
+        "weekly": {
+          "single": 180,
+          "married": 360
+        },
+        "biweekly": {
+          "single": 360,
+          "married": 719
+        },
+        "semimonthly": {
+          "single": 390,
+          "married": 779
+        },
+        "monthly": {
+          "single": 779,
+          "married": 1558
+        }
+      },
+      "annual_check": {
+        "single": {
+          "base_allowance": 485,
+          "phaseout_start": 9348
+        },
+        "married": {
+          "base_allowance": 970,
+          "phaseout_start": 18696
+        }
+      },
+      "quotes": [
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "The income tax withholding tables in this revision are effective for pay periods beginning on or after June 1, 2026."
+        },
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "Multiply line 1 by .0445 (4.45%)"
+        },
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "Base allowance 19"
+        },
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "Line 1 minus $360 (not less than 0)"
+        },
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "Multiply line 4 by .013 (1.3%)"
+        },
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "Withholding tax line 2 minus line 6 (not less than 0)"
+        },
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "Use the Single column for taxpayers who file as head-of-household on their federal return."
+        },
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "Utah calculates withholding tax based on wages subject to federal withholding tax (as defined by the IRS)."
+        }
+      ],
+      "table_note": "How the schedule works: wages this check × 4.45%, minus a base allowance (single $19, married $37 every two weeks), and that allowance shrinks by 1.3% of wages over a set amount (single $360, married $719 every two weeks). The other pay periods use the same yearly amounts ($485 / $9,348 single, $970 / $18,696 married) split by the number of checks. We round the result to the whole dollar: that gives the guide's own example ($2,600 every two weeks, single: $116) and the four cells of its 2026 tables we checked. Utah uses the federal Form W-4 filing status; married filing jointly uses the married schedule, everything else the single one (Publication 14 says to use single for head of household). These schedules apply to pay periods starting June 1, 2026 or later, and use the 4.45% rate Utah law sets for 2026."
     }
   },
   "gambling": {
