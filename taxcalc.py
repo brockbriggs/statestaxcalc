@@ -1160,3 +1160,76 @@ def form_1099_check(kind, amount, transactions=0):
                 'expected': over_amount and over_count}
     return {'kind': kind, 'form': '1099-K', 'amount': _r(amount), 'threshold': 0,
             'expected': amount > 0}
+
+
+def care_credit_rate(agi, filing='single'):
+    """26 U.S.C. 21(a)(2) as amended by P.L. 119-21 (2026+): 50%, minus 1 point
+    per $2,000 (or fraction) of AGI over $15,000, not below 35%; then minus 1
+    point per $2,000 ($4,000 joint) (or fraction) over $75,000 ($150,000
+    joint), not below 20%. Returns whole percentage points."""
+    d = RULES['dependent_care']
+    agi = max(0.0, float(agi or 0))
+    top = round(d['max_rate'] * 100)
+    mid = round(d['mid_floor'] * 100)
+    low = round(d['min_rate'] * 100)
+    rate = max(mid, top - _ceil_steps(agi - d['first_threshold'], d['first_step']))
+    thr = d['second_threshold'][filing]
+    rate = max(low, rate - _ceil_steps(agi - thr, d['second_step'][filing]))
+    return rate
+
+
+def _ceil_steps(excess, step):
+    return math.ceil(excess / step) if excess > 0 else 0
+
+
+def dependent_care(filing, wages, children, expenses, fsa=0.0):
+    """Dependent care FSA vs. child and dependent care credit, 2026.
+    wages = household W-2 wages (= AGI here) before any FSA money.
+    Compares (A) credit only, no FSA, with (B) FSA money (excluded from income
+    and Social Security/Medicare tax, 26 U.S.C. 129; SSA handbook 1339) plus the
+    credit on whatever dollar limit is left (21(c) last sentence). The credit
+    cannot exceed income tax (26 U.S.C. 26(a)). Assumes both spouses work and
+    each earns more than the care costs, and the FSA paycheck is under the
+    Social Security wage base."""
+    d = RULES['dependent_care']
+    fica = RULES['fica']
+    if filing not in ('single', 'hoh', 'married'):
+        filing = 'single'
+    wages = max(0.0, float(wages or 0))
+    expenses = max(0.0, float(expenses or 0))
+    children = 2 if int(children or 0) >= 2 else 1
+    limit = d['expense_limit']['two_or_more' if children >= 2 else 'one']
+    fsa_used = min(max(0.0, float(fsa or 0)), d['fsa_limit'], expenses, wages)
+    fica_rate = fica['social_security_rate'] + fica['medicare_rate']
+
+    def scenario(fsa_amt):
+        base = calculate(wages - fsa_amt, filing)
+        agi = base['agi']
+        rate = care_credit_rate(agi, filing)
+        left_limit = max(0.0, limit - fsa_amt)
+        creditable = min(max(0.0, expenses - fsa_amt), left_limit)
+        tentative = creditable * rate / 100
+        tax = base['federal_income_tax']
+        credit = min(tentative, tax)
+        return {'fsa': _r(fsa_amt), 'agi': _r(agi), 'rate': rate,
+                'left_limit': _r(left_limit), 'creditable': _r(creditable),
+                'tentative': _r(tentative), 'tax_before_credit': _r(tax),
+                'credit': _r(credit), 'capped': tentative > tax + 0.005,
+                'tax_after_credit': _r(tax - credit),
+                'fica': _r((wages - fsa_amt) * fica_rate)}
+
+    none = calculate(wages, filing)
+    base_tax = none['federal_income_tax'] + wages * fica_rate
+    a = scenario(0.0)
+    b = scenario(fsa_used)
+    for s in (a, b):
+        s['total'] = _r(s['tax_after_credit'] + s['fica'])
+        s['saved'] = _r(base_tax - s['tax_after_credit'] - s['fica'])
+    b['income_tax_saved'] = _r(none['federal_income_tax'] - b['tax_before_credit'])
+    b['fica_saved'] = _r(fsa_used * fica_rate)
+    best = 'fsa' if b['saved'] > a['saved'] + 0.005 else ('tie' if abs(b['saved'] - a['saved']) <= 0.005 else 'credit')
+    return {'filing': filing, 'wages': _r(wages), 'children': children,
+            'expenses': _r(expenses), 'limit': limit, 'fsa_asked': _r(max(0.0, float(fsa or 0))),
+            'fsa_used': _r(fsa_used), 'fica_rate': fica_rate,
+            'tax_no_help': _r(none['federal_income_tax']), 'credit_only': a, 'with_fsa': b,
+            'best': best, 'difference': _r(abs(b['saved'] - a['saved']))}

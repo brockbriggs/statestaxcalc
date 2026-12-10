@@ -85,6 +85,8 @@ CALCULATORS = [
      'blurb': 'Income tax and the 10% early withdrawal penalty on a withdrawal.'},
     {'url': '/trump-account-calculator', 'name': 'Trump Account Calculator',
      'blurb': 'Growth of the $1,000 seed plus yearly deposits, to age 18.'},
+    {'url': '/dependent-care-fsa-calculator', 'name': 'Dependent Care FSA vs. Credit Calculator',
+     'blurb': 'New 2026 $7,500 FSA limit vs. the bigger child care credit: which saves more.'},
     {'url': '/schedule-1-a', 'name': 'Schedule 1-A Guide (2026)',
      'blurb': 'Line-by-line walk-through of the new deductions form.'},
 ]
@@ -331,6 +333,32 @@ def trump_account_calculator():
     t = taxcalc.RULES['trump_account']
     return render_template('trump_account_calculator.html', r=r, zero=zero, inp=inp,
                            t=t, q={x['key']: x for x in t['quotes']},
+                           is_example=is_example, rules=taxcalc.RULES)
+
+
+# Dependent care FSA vs. credit. Fictional married couple, both working,
+# $90,000 of W-2 wages, 2 children, $10,000 of daycare, $7,500 FSA offered.
+DC_EXAMPLE = {'filing': 'married', 'wages': 90000.0, 'children': 2,
+              'expenses': 10000.0, 'fsa': 7500.0}
+
+
+@app.route('/dependent-care-fsa-calculator')
+def dependent_care_calculator():
+    a = request.args
+    is_example = 'wages' not in a
+    inp = dict(DC_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'married')
+        inp = {'filing': f if f in ('single', 'hoh', 'married') else 'married',
+               'wages': _num(a, 'wages', 0.0),
+               'children': 2 if a.get('children') == '2' else 1,
+               'expenses': _num(a, 'expenses', 0.0, hi=1_000_000.0),
+               'fsa': _num(a, 'fsa', 0.0, hi=7500.0)}
+    r = taxcalc.dependent_care(inp['filing'], inp['wages'], inp['children'],
+                               inp['expenses'], inp['fsa'])
+    d = taxcalc.RULES['dependent_care']
+    return render_template('dependent_care_calculator.html', r=r, inp=inp, d=d,
+                           q={x['key']: x for x in d['quotes']},
                            is_example=is_example, rules=taxcalc.RULES)
 
 

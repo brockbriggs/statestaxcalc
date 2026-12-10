@@ -2557,5 +2557,105 @@
         "note": "IRS Gig Economy Tax Center: you must report gig income even if it is..."
       }
     ]
+  },
+  "dependent_care": {
+    "source": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+    "source_name": "26 U.S.C. 21 (as amended by P.L. 119-21, sec. 70405)",
+    "fsa_source": "https://uscode.house.gov/us/usc/119-136/t26/s129",
+    "fsa_source_name": "26 U.S.C. 129 (as amended by P.L. 119-21, sec. 70404)",
+    "verified": "2026-12-10",
+    "max_rate": 0.5,
+    "mid_floor": 0.35,
+    "min_rate": 0.2,
+    "first_threshold": 15000,
+    "first_step": 2000,
+    "second_threshold": {
+      "single": 75000,
+      "hoh": 75000,
+      "married": 150000
+    },
+    "second_step": {
+      "single": 2000,
+      "hoh": 2000,
+      "married": 4000
+    },
+    "expense_limit": {
+      "one": 3000,
+      "two_or_more": 6000
+    },
+    "fsa_limit": 7500,
+    "fsa_limit_mfs": 3750,
+    "quotes": [
+      {
+        "key": "rate",
+        "url": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+        "text": "the term “applicable percentage” means 50 percent—"
+      },
+      {
+        "key": "rate_a",
+        "url": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+        "text": "reduced (but not below 35 percent) by 1 percentage point for each $2,000 or fraction thereof … by which the taxpayer’s adjusted gross income for the taxable year exceeds $15,000, and"
+      },
+      {
+        "key": "rate_b",
+        "url": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+        "text": "further reduced (but not below 20 percent) by 1 percentage point for each $2,000 ($4,000 in the case of a joint return) … or fraction thereof by which the taxpayer’s adjusted gross income for the taxable year exceeds $75,000 ($150,000 in the case of a joint return)."
+      },
+      {
+        "key": "limit",
+        "url": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+        "text": "shall not exceed— (1) $3,000 if there is 1 qualifying individual with respect to the taxpayer for such taxable year, or (2) $6,000 if there are 2 or more qualifying individuals"
+      },
+      {
+        "key": "reduce",
+        "url": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+        "text": "The amount determined under paragraph (1) or (2) (whichever is applicable) shall be reduced by the aggregate amount … excludable from gross income under section 129 for the taxable year."
+      },
+      {
+        "key": "joint",
+        "url": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+        "text": "If the taxpayer is married at the close of the taxable year, the credit shall be allowed under subsection (a) … only if the taxpayer and his spouse file a joint return for the taxable year."
+      },
+      {
+        "key": "effective",
+        "url": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+        "text": "shall apply to taxable years beginning after December 31, 2025."
+      },
+      {
+        "key": "fsa",
+        "url": "https://uscode.house.gov/us/usc/119-136/t26/s129",
+        "text": "shall not exceed $7,500 ($3,750 in the case of a separate return by a married individual)."
+      },
+      {
+        "key": "irs_fsa",
+        "url": "https://www.irs.gov/node/164651",
+        "text": "P.L. 119-21, section 70404, increased the maximum amount of the exclusion to $7,500 beginning in 2026."
+      },
+      {
+        "key": "irs_rate",
+        "url": "https://www.irs.gov/vi/newsroom/one-big-beautiful-bill-provisions",
+        "text": "Beginning with tax year 2026, the maximum credit rate increases from 35% to 50% of qualifying expenses,"
+      },
+      {
+        "key": "cap",
+        "url": "https://www.law.cornell.edu/uscode/text/26/26",
+        "text": "The aggregate amount of credits allowed by this subpart for the taxable year shall not exceed the sum of—"
+      },
+      {
+        "key": "fica",
+        "url": "https://ssa.gov/OP_Home/handbook/handbook.13/handbook-1339.html",
+        "text": "Payments provided by your employer for dependent care assistance under a written program are not wages (provided the program qualifies under section 129 of the IRC)."
+      },
+      {
+        "key": "earned",
+        "url": "https://www.irs.gov/instructions/i2441",
+        "text": "You (and your spouse if filing jointly) must have earned income to take the credit or exclude dependent care benefits from your income."
+      },
+      {
+        "key": "tc602",
+        "url": "https://www.irs.gov/taxtopics/tc602",
+        "text": "If you received dependent care benefits that you exclude or deduct from your income, you must subtract the amount of those benefits from the dollar limit that applies to you."
+      }
+    ]
   }
 }
