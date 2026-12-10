@@ -77,7 +77,14 @@
                 {% if r.small %}
                 <p class="mb-0">No penalty: your 2026 tax minus withholding is under {{ usd(e.minimum_owed) }}.</p>
                 {% else %}
-                <p class="mb-0 text-light">Each quarter you needed {{ usd(r.installment) }} in ({{ "%g" % (e.installment_share * 100) }}% of {{ usd(p.required_annual) }}).{% if r.still_open %} {{ usd(r.still_open) }} is still unpaid; paying it sooner stops the count. Each April 2027 day before you pay adds more, at a rate the IRS has not set yet.{% endif %}</p>
+                <table class="table ot-table mt-2 mb-2" id="up_summary">
+                    <tbody>
+                        <tr><td>Needed in each quarter ({{ "%g" % (e.installment_share * 100) }}% of {{ usd(p.required_annual) }})</td><td class="text-end">{{ usd(r.installment) }}</td></tr>
+                        <tr><td>Still unpaid</td><td class="text-end">{{ usd(r.still_open) }}</td></tr>
+                        <tr><td>Days counted to</td><td class="text-end">Mar 31, 2027</td></tr>
+                    </tbody>
+                </table>
+                {% if r.still_open %}<p class="small text-light mb-0">Paying the unpaid amount sooner stops the count. Each April 2027 day before you pay adds more, at a rate the IRS has not set yet.</p>{% endif %}
                 {% endif %}
             </div>
         </div>

@@ -279,3 +279,16 @@ def test_all_calculators_grouped_each_listed_once():
         assert c['blurb'] in html
     groups = appmod.grouped_calculators()
     assert sum(len(g['items']) for g in groups) == len(appmod.CALCULATORS)
+
+
+def test_underpayment_result_has_three_row_summary():
+    import re
+    import app as appmod
+    html = appmod.app.test_client().get('/underpayment-penalty-calculator').get_data(as_text=True)
+    box = html[html.index('id="up_summary"'):]
+    box = box[:box.index('</table>')]
+    assert box.count('<tr>') == 3
+    for label in ('Needed in each quarter', 'Still unpaid', 'Days counted to'):
+        assert label in box
+    assert 'Mar 31, 2027' in box
+    assert 'Each quarter you needed' not in html
