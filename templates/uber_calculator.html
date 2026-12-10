@@ -30,11 +30,11 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
     <h1 class="fw-bold text-white">Uber Tax Calculator (2026)</h1>
-    <p>Uber and Lyft don't take taxes out of your pay. As a rideshare driver you are self-employed, so you owe self-employment tax (Social Security and Medicare) plus federal income tax on your profit. The catch: your 1099-K shows what riders paid, not what reached your bank. This calculator starts from that gross number, takes off the app's fees, your miles and other costs, and estimates both taxes for the {{ rules.tax_year }} tax year, with every step and source shown. It works the same for Lyft.</p>
+    <p>Your 2026 self-employment tax and federal income tax on Uber and Lyft pay, and how much to set aside (IRS 2026 rules, math shown).</p>
 
-    <div class="row g-4 mt-2">
-        <div class="col-lg-5">
-            <form class="ot-card" method="get" action="/uber-tax-calculator">
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/uber-tax-calculator">
                 <div class="mb-3">
                     <label for="filing" class="form-label">Filing status</label>
                     <select id="filing" name="filing" class="form-select form-select-lg">
@@ -63,7 +63,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             </form>
         </div>
 
-        <div class="col-lg-7">
+        <div class="calc-result">
             <div class="ot-card" id="results">
                 {% if is_example %}
                 <p class="mb-2"><strong>Worked example</strong> (a fictional driver): single, {{ usd(inp.earnings) }} gross fares and tips, {{ usd(inp.fees) }} app fees, {{ "{:,.0f}".format(inp.miles) }} business miles, {{ usd(inp.expenses) }} other costs, no other job.</p>
@@ -77,7 +77,10 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
             </div>
             {% set ns = next_steps("gig") %}{% include "_next_steps.html" %}
-            <div class="ot-card mt-3">
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
                 <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
                 <table class="table ot-table">
                     <tbody>
@@ -99,6 +102,11 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             </div>
         </div>
     </div>
+
+    {% set mb_label = 'Total federal tax' %}{% set mb_value = usd(s.total) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <p class="mt-4">Uber and Lyft don't take taxes out of your pay. As a rideshare driver you are self-employed, so you owe self-employment tax (Social Security and Medicare) plus federal income tax on your profit. The catch: your 1099-K shows what riders paid, not what reached your bank. This calculator starts from that gross number, takes off the app's fees, your miles and other costs, and estimates both taxes for the {{ rules.tax_year }} tax year, with every step and source shown. It works the same for Lyft.</p>
 
     <h2 class="fw-bold text-white mt-5">The 2026 rules this uses</h2>
     <table class="table ot-table mt-3">

@@ -320,3 +320,25 @@ def test_1099_live_fetch_matches_form_query():
     c = appmod.app.test_client()
     a = c.get('/1099-tax-calculator?filing=single&earnings=90000&expenses=0&miles_h1=0&miles_h2=0').get_data(as_text=True)
     assert '$90,000' in a and 'id="t99_total"' in a
+
+
+def test_gig_pages_result_first_layout_and_balanced_html():
+    from html.parser import HTMLParser
+    import app as appmod
+    c = appmod.app.test_client()
+
+    class Bal(HTMLParser):
+        def __init__(self):
+            super().__init__(); self.n = 0
+        def handle_starttag(self, t, a):
+            if t == 'div': self.n += 1
+        def handle_endtag(self, t):
+            if t == 'div': self.n -= 1
+    for path in ('/doordash-tax-calculator', '/uber-tax-calculator', '/self-employment-tax-calculator'):
+        html = c.get(path).get_data(as_text=True)
+        assert 'class="calc-layout' in html and 'class="calc-result"' in html, path
+        assert 'id="calcForm" data-live' in html and 'data-live-steps' in html, path
+        assert 'js/live.js' in html and 'calc-minibar' in html, path
+        assert 'What to do with this number' in html, path
+        b = Bal(); b.feed(html)
+        assert b.n == 0, path
