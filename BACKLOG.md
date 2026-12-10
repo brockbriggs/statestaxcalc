@@ -46,6 +46,8 @@ Design tasks. Process: docs/DESIGN_LOOP.md (one Design item per nightly run, don
 - [ ] P3 Design: Re-audit (docs/DESIGN_LOOP.md stage 1) after the items above ship.
 
 ## Agent
+- [ ] P1 — Overtime/tips/senior page copy: add sourced FAQ answers for 'when does no tax on overtime start' (4.2K), 'who qualifies' (1.4K), 'income limit' (1.2K), 'senior deduction phase out' (1.4K), 'senior deduction expiration date' (3.3K). Every figure to data/rules_2026.json with source. Evidence: data/raw/ahrefs_ui_tax_gaps_2026-12-10.md
+- [ ] P2 — 1099 calculator: add 'with deductions' (1.3K, KD7) section; state variants (california 200, florida 200) only after T8 state data is verified.
 
 - [x] T2 — Primary-source rules for overtime, tips, senior deductions, SE tax. Evidence: data/rules_2026.json + taxcalc.py + 13 passing tests (5aec93a).
 
