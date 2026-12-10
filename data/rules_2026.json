@@ -500,7 +500,56 @@
         "other business-related expenses such as: ... Service and booking fees ... City and airport fees"
       ]
     },
-    "irs_gig": {
+    "doordash": {
+    "source": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
+    "source_name": "DoorDash: Dasher Guide to Taxes",
+    "stripe": "https://support.stripe.com/express/questions/guide-to-1099-tax-forms-for-doordash-dashers",
+    "tas": "https://www.taxpayeradvocate.irs.gov/news/tax-tips/employee-or-independent-contractor-what-are-the-tax-implications/2025/09",
+    "verified": "2026-12-10",
+    "quotes": [
+      {
+        "key": "withhold",
+        "url": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
+        "text": "DoorDash does not automatically withhold taxes from independent contractors."
+      },
+      {
+        "key": "threshold",
+        "url": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
+        "text": "If you earned $2,000 or more between January 1 and December 31, 2026"
+      },
+      {
+        "key": "old",
+        "url": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
+        "text": "(For the 2025 tax year and earlier, the reporting threshold was $600.)"
+      },
+      {
+        "key": "form",
+        "url": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
+        "text": "The only tax form DoorDash provides to eligible Dashers is Form 1099-NEC"
+      },
+      {
+        "key": "app",
+        "url": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
+        "text": "Your Form 1099-NEC will be available to download in the Dasher app."
+      },
+      {
+        "key": "stripe",
+        "url": "https://support.stripe.com/express/questions/guide-to-1099-tax-forms-for-doordash-dashers",
+        "text": "DoorDash uses Stripe to file 1099 tax forms that report your earnings or sales activity."
+      },
+      {
+        "key": "tas",
+        "url": "https://www.taxpayeradvocate.irs.gov/news/tax-tips/employee-or-independent-contractor-what-are-the-tax-implications/2025/09",
+        "text": "A business does not generally have to withhold or pay any federal taxes on payments made to independent contractors."
+      },
+      {
+        "key": "tas2",
+        "url": "https://www.taxpayeradvocate.irs.gov/news/tax-tips/employee-or-independent-contractor-what-are-the-tax-implications/2025/09",
+        "text": "the worker is responsible for paying income tax and the entire contribution for Social Security and Medicare taxes."
+      }
+    ]
+  },
+  "irs_gig": {
       "source": "https://www.irs.gov/businesses/small-businesses-self-employed/manage-taxes-for-your-gig-work",
       "source_name": "IRS: Manage taxes for your gig work",
       "quotes": [

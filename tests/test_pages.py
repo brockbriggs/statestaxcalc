@@ -798,3 +798,11 @@ def test_senior_phaseout_table_expiration_and_couple_example():
     ex = html[html.index('id="both-spouses-example"'):]
     ex = ex[:ex.index('</ol>')]
     assert '$194,000' in ex and '$3,360' in ex and '$6,720' in ex and '$1,478' in ex
+
+
+def test_doordash_take_out_taxes_section():
+    html = client.get('/doordash-tax-calculator').get_data(as_text=True)
+    assert 'id="does-doordash-take-out-taxes"' in html
+    assert 'DoorDash does not automatically withhold taxes from independent contractors.' in html
+    assert 'paid you $2,000 or more in 2026' in html and 'it was $600 through 2025' in html
+    assert 'href="/1099-threshold-2026"' in html and 'href="/underpayment-penalty-calculator"' in html
