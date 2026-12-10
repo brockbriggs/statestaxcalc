@@ -81,6 +81,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 {% if is_example %}<div class="small text-secondary">Example worker: {{ inp.weeks|int }} weeks, {{ usd(inp.wages) }} total pay.</div>{% endif %}
                 {% include "_stat_row.html" %}
             </div>
+            {% set ns = next_steps("deduction") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

@@ -253,3 +253,15 @@ small, .small {
 @media (max-width: 575.98px) { .tt { font-size: .9rem; } .tt th, .tt td { padding: .5rem .2rem; } .tt thead th { font-size: .8rem; } }
 .more-options summary { cursor: pointer; min-height: 44px; }
 #results.is-updating { opacity: .75; transition: opacity .15s; }
+
+/* "What to do with this number" block right after the result (design 2026-12-10 c). */
+.next-steps { background: #1e2937; border: 1px solid #334155; border-left: 4px solid #10b981; border-radius: 16px; padding: 1rem 1.25rem; }
+.next-steps-h { color: #fff; font-size: 1.15rem; font-weight: 700; margin: 0 0 .5rem; }
+.next-steps-list { list-style: none; margin: 0; padding: 0; }
+.next-steps-list li { padding: .6rem 0; border-top: 1px solid #334155; }
+.next-steps-list li:first-child { border-top: 0; padding-top: .2rem; }
+.next-steps-title { color: #fff; font-weight: 700; }
+.next-steps-text { color: #cbd5e1; font-size: .95rem; line-height: 1.4; }
+.next-steps-link { display: inline-block; min-height: 44px; line-height: 44px; color: #34d399; font-weight: 600; text-decoration: underline; }
+.next-steps-link:hover { color: #6ee7b7; }
+.next-steps-link-2 { margin-left: 1.25rem; }

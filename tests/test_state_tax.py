@@ -500,3 +500,80 @@ def test_wisconsin_sliding_deduction_and_brackets():
 def test_wisconsin_page_shows_state_math():
     html = client.get('/tax-calculator/wisconsin').get_data(as_text=True)
     assert 'Wisconsin standard deduction' in html and '2026-Form1-ES-Inst.pdf' in html
+
+
+def test_new_york_2026_schedule_and_recapture():
+    # Sources: IT-2105-I (2026) rate schedule, standard deduction and the tax
+    # computation worksheets for NYAGI over $107,650 (Tax Law 601(d-5)).
+    ny = STATES['new-york']
+    assert state_is_verified(ny)
+    assert ny['std_deduction'] == {'single': 8000, 'married': 16050, 'hoh': 11200}
+    # Under $107,650: schedule only. Single $60,000: taxable 52,000 ->
+    # 586 + 5.40% x (52,000 - 13,900) = 2,643.40.
+    assert round(state_income_tax(60000, 'single', ny)['tax'], 2) == 2643.40
+    # Single $150,000: taxable 142,000; schedule 4,191 + 5.9% x 61,350 = 7,810.65;
+    # 5.90% worksheet: 142,000 x 5.9% = 8,378; (8,378 - 7,810.65) x 0.847 = 480.55.
+    assert round(state_income_tax(150000, 'single', ny)['tax'], 2) == 8291.20
+    # MFJ $400,000: taxable 383,950; schedule 17,928 + 6.85% x 60,750 = 22,089.375;
+    # band 323,200: + 1,140 + 3,071 x 1 (NYAGI is $50,000+ over) = 26,300.375.
+    assert round(state_income_tax(400000, 'married', ny)['tax'], 2) == 26300.38
+    # Single $250,000: taxable 242,000; 12,141 + 6.85% x 26,600 = 13,963.10;
+    # + 567 + 2,047 x 0.692 (34,600 / 50,000) = 15,946.62.
+    assert round(state_income_tax(250000, 'single', ny)['tax'], 2) == 15946.62
+    # Over $25,000,000 NYAGI: 10.9% of all taxable income.
+    assert round(state_income_tax(30_000_000, 'single', ny)['tax'], 2) == round((30_000_000 - 8000) * 0.109, 2)
+
+
+def test_new_york_recapture_pairs_rederive_from_schedule():
+    # Each [start, recapture base, incremental benefit] pair read from the
+    # 2026 IT-2105-I worksheets must follow from the printed schedule:
+    # base = sum of earlier incremental benefits (first band: start x first
+    # worksheet rate - schedule tax at start); incremental = start x band rate
+    # - schedule tax at start - base. Off by at most $1 (form rounds).
+    from taxcalc import state_table_tax
+    ny = STATES['new-york']
+    rule = ny['ny_recapture']
+    for filing, bands in rule['bands'].items():
+        rows = ny['tax_table'][filing]
+        rate_at = lambda x: next(r for lo, hi, r, _ in rows if x >= lo and (hi is None or x < hi))
+        prev_total = None
+        for start, base, inc in bands:
+            sched = state_table_tax(start, rows)
+            if prev_total is None:
+                expect_base = start * rule['first_rate'][filing] - sched
+            else:
+                expect_base = prev_total
+            assert abs(base - expect_base) <= 1, (filing, start, base, expect_base)
+            expect_inc = start * rate_at(start) - sched - base
+            assert abs(inc - expect_inc) <= 1, (filing, start, inc, expect_inc)
+            prev_total = base + inc
+
+
+def test_new_york_page_shows_state_tax_and_recapture():
+    html = client.get('/tax-calculator/new-york').get_data(as_text=True)
+    assert 'data-row="state"' in html
+    assert 'New York recapture' in html
+
+
+def test_indiana_state_plus_county_tax():
+    # IN DOR: 2.95% for 2026; $1,000 per exemption; county rate (DN #1) on the
+    # same amount (Schedule CT-40 line 1 = IT-40 line 7), county of Jan. 1 residence.
+    ind = STATES['indiana']
+    assert state_is_verified(ind) and len(ind['county_tax']['rates']) == 92
+    # MFJ $150,000, Marion (default) 2.02%: taxable 148,000; 4,366 + 2,989.60.
+    assert round(state_income_tax(150000, 'married', ind)['tax'], 2) == 7355.60
+    # Porter 0.5%: 4,366 + 740 = 5,106.
+    assert round(state_income_tax(150000, 'married', dict(ind, county='porter'))['tax'], 2) == 5106.00
+    # Single $50,000, Randolph 3% (highest): 49,000 x (2.95% + 3%) = 2,915.50.
+    assert round(state_income_tax(50000, 'single', dict(ind, county='randolph'))['tax'], 2) == 2915.50
+    # Unknown county falls back to the default, never to zero.
+    assert round(state_income_tax(150000, 'married', dict(ind, county='nowhere'))['tax'], 2) == 7355.60
+    # Rate spot checks against DN #1 (R47 / 10-26) as printed.
+    r = ind['county_tax']['rates']
+    assert (r['brown']['rate'], r['whitley']['rate'], r['jasper']['rate'], r['boone']['rate']) == (0.025234, 0.016829, 0.02864, 0.017)
+    # Page: county picker, math line, and the live endpoint honors the county.
+    html = client.get('/tax-calculator/indiana').get_data(as_text=True)
+    assert 'id="county"' in html and 'Marion County, 2.02%' in html
+    data = client.post('/calculate', json={'income': 150000, 'filing_status': 'married',
+                                           'state_slug': 'indiana', 'county': 'porter'}).get_json()
+    assert data['state_tax'] == 5106.0 and data['state_detail']['county']['name'] == 'Porter'

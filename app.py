@@ -116,6 +116,42 @@ def new_law_cards():
     ]
 
 
+def next_steps(page, state=None):
+    """'What to do with this number' links shown right after a result
+    (design 2026-12-10 c). Links only; caps read from rules_2026.json, no new
+    tax numbers. page: 'deduction' (overtime/tips/senior/car loan) or 'state'."""
+    r = taxcalc.RULES
+    money = lambda n: f"${n:,.0f}"
+    if page == 'deduction':
+        return [
+            {'title': 'Claim it on your 2026 return',
+             'text': 'This deduction goes on Schedule 1-A, filed with your Form 1040.',
+             'url': '/schedule-1-a', 'link': 'Schedule 1-A, line by line'},
+            {'title': 'Or get it in your paychecks',
+             'text': 'Withholding leaves it out unless you list deductions on your W-4 (Step 4(b)).',
+             'url': '/paycheck-calculator', 'link': 'See your take-home per check'},
+        ]
+    pay_url = f"/paycheck-calculator/{state['slug']}" if paycheck_page_ok(state) else '/paycheck-calculator'
+    pay_link = f"{state['name']} paycheck calculator" if paycheck_page_ok(state) else 'Paycheck calculator'
+    return [
+        {'title': 'See it per paycheck',
+         'text': 'Your yearly tax, split into what comes out of each check.',
+         'url': pay_url, 'link': pay_link},
+        {'title': 'Paid overtime or tips?',
+         'text': f"New deductions: up to {money(r['no_tax_on_overtime']['cap']['single'])} of overtime "
+                 f"({money(r['no_tax_on_overtime']['cap']['married'])} joint) and {money(r['no_tax_on_tips']['cap'])} "
+                 f"of tips. Not in this estimate.",
+         'url': '/no-tax-on-overtime-calculator', 'link': 'Overtime',
+         'url2': '/no-tax-on-tips-calculator', 'link2': 'Tips'},
+        {'title': 'Self-employed (1099)?',
+         'text': 'Usually no tax is taken out of 1099 pay, so it is paid in quarterly estimated payments.',
+         'url': '/quarterly-estimated-tax-calculator', 'link': 'Quarterly payment calculator'},
+    ]
+
+
+app.jinja_env.globals['next_steps'] = next_steps
+
+
 @app.route('/')
 def home():
     return render_template('index.html', states=STATES, new_law_cards=new_law_cards())
@@ -137,6 +173,14 @@ def state_is_verified(state):
 
 
 app.jinja_env.globals['state_is_verified'] = state_is_verified
+
+
+def pct_str(rate):
+    """0.0202 -> '2.02%', 0.025234 -> '2.5234%' (no rounding of the state's rate)."""
+    return f"{rate * 100:.4f}".rstrip('0').rstrip('.') + '%'
+
+
+app.jinja_env.globals['pct_str'] = pct_str
 
 # USPS postal abbreviations, for short-form searches ("pa tax calculator").
 STATE_ABBR = {
@@ -248,6 +292,8 @@ def calculate():
     # Only apply state tax for states whose data has a source + verified date
     # (data/states.json is being re-sourced, backlog T8). Others: federal + FICA.
     verified = bool(state) and state_is_verified(state)
+    if verified and state.get('county_tax'):  # Indiana: county picked on the page
+        state = dict(state, county=data.get('county'))
     r = taxcalc.calculate(
         income,
         filing=data.get('filing_status', 'single'),
@@ -320,7 +366,8 @@ def tax_table(r, state=None, state_verified=False):
                 r['payroll']['total'], nxt['payroll']['total'])]
     state_name = state['name'] if state else 'State'
     if state_verified:
-        rows.append(row('state', f'{state_name} state tax', r['state_tax'], nxt['state_tax']))
+        rows.append(row('state', f'{state_name} state + county tax' if state.get('county_tax') else f'{state_name} state tax',
+                        r['state_tax'], nxt['state_tax']))
     total_now = r['federal_income_tax'] + r['payroll']['total'] + (r['state_tax'] if state_verified else 0.0)
     total_next = nxt['federal_income_tax'] + nxt['payroll']['total'] + (nxt['state_tax'] if state_verified else 0.0)
     total = row('total', 'Total tax', total_now, total_next)
@@ -1132,13 +1179,75 @@ def all_calculators():
     sorted_states = sorted(STATES, key=lambda x: x['name'])
     return render_template('all_calculators.html', states=sorted_states)
 
+BLOG_FS = {'single': 'single', 'married': 'married filing jointly', 'hoh': 'head of household'}
+
+
+def blog_helpers():
+    """Numbers for blog posts marked live=True (blog audit 2026-12-10 c). Every
+    number comes from the engine or rules_2026.json at request time, so posts
+    can't drift from the calculators. Unverified states raise: no unsourced
+    state numbers in posts."""
+    by_slug = {s['slug']: s for s in STATES}
+    money = lambda n: f"${n:,.0f}"
+
+    def st(slug):
+        s = by_slug[slug]
+        if not state_is_verified(s):
+            raise ValueError(f'{slug} is not verified; no blog numbers for it')
+        return s
+
+    def calc(slug, income, filing, is_1099=False, **kw):
+        return taxcalc.calculate(income, filing, is_1099=is_1099, state=st(slug), **kw)
+
+    def verified(income_tax=None):
+        return [s['slug'] for s in STATES if state_is_verified(s)
+                and (income_tax is None or s['has_income_tax'] == income_tax)]
+
+    def state_table(slugs, income, filing='married', is_1099=False, sort=None, limit=None):
+        rows = [(slug, calc(slug, income, filing, is_1099)) for slug in slugs]
+        if sort == 'take_home':
+            rows.sort(key=lambda x: (-x[1]['take_home'], by_slug[x[0]]['name']))
+        elif sort == 'state_tax':
+            rows.sort(key=lambda x: (-x[1]['state_tax'], by_slug[x[0]]['name']))
+        rows = rows[:limit] if limit else rows
+        lines = ['| State | State income tax | Total tax | Take-home |', '|---|---|---|---|']
+        for slug, r in rows:
+            lines.append(f"| [{by_slug[slug]['name']}](/tax-calculator/{slug}) | {money(r['state_tax'])} "
+                         f"| {money(r['total_tax'])} | {money(r['take_home'])} |")
+        return '\n'.join(lines)
+
+    def pair_table(a, b, incomes, filing='married', is_1099=False):
+        na, nb = by_slug[a]['name'], by_slug[b]['name']
+        lines = [f'| Income | {na} state tax | {nb} state tax | {na} take-home | {nb} take-home | Difference |',
+                 '|---|---|---|---|---|---|']
+        for inc in incomes:
+            ra, rb = calc(a, inc, filing, is_1099), calc(b, inc, filing, is_1099)
+            lines.append(f"| {money(inc)} | {money(ra['state_tax'])} | {money(rb['state_tax'])} "
+                         f"| {money(ra['take_home'])} | {money(rb['take_home'])} "
+                         f"| {money(abs(ra['take_home'] - rb['take_home']))} |")
+        return '\n'.join(lines)
+
+    def rule(slug):
+        s = st(slug)
+        if not s['has_income_tax']:
+            return f"{s['name']} has no state income tax on wages in 2026 ([source]({s['source']}))."
+        return f"{s['description']} ([source]({s['source']}))"
+
+    return dict(state_table=state_table, pair_table=pair_table, rule=rule, calc=calc, verified=verified,
+                usd=money, R=taxcalc.RULES, FS=BLOG_FS,
+                name=lambda slug: by_slug[slug]['name'])
+
+
 @app.route('/blog/<slug>')
 def blog_post(slug):
     post = next((p for p in blogs if p['slug'] == slug), None)
     if not post:
         abort(404)
     
-    html_content = markdown.markdown(post['content'], extensions=['tables', 'fenced_code'])
+    content = post['content']
+    if post.get('live'):
+        content = app.jinja_env.from_string(content).render(**blog_helpers())
+    html_content = markdown.markdown(content, extensions=['tables', 'fenced_code'])
     
     try:
         nice_date = datetime.strptime(post['date'], '%Y-%m-%d').strftime('%B %d, %Y')

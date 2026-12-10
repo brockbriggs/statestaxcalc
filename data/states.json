@@ -834,12 +834,166 @@
     "has_income_tax": true,
     "top_rate": "2.95%",
     "competitiveness_rank": 10,
-    "description": "Indiana has further reduced its flat individual income tax rate to 2.95% as of January 1, 2026. This move is part of a multi-year effort to lower tax burdens and remains one of the lowest flat rates in the United States.",
+    "description": "Indiana taxes income at a flat 2.95% in 2026, after a $1,000 exemption per person. Every county adds its own income tax (0.5% to 3% in 2026), charged on the same amount, at the rate of the county you lived in on January 1. Sources: Indiana Department of Revenue.",
     "brackets": {
       "single": [[0, 999999999, 0.0295]],
       "married": [[0, 999999999, 0.0295]],
       "hoh": [[0, 999999999, 0.0295]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-10",
+    "source": "https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/",
+    "source_name": "Indiana Department of Revenue (income tax rates page; Departmental Notice #1; Schedule CT-40)",
+    "std_deduction": {
+      "single": 0,
+      "married": 0,
+      "hoh": 0
+    },
+    "exemption_per_person": 1000,
+    "addbacks_label": "county tax",
+    "county_tax": {
+      "default": "marion",
+      "label": "County you lived in on January 1, 2026",
+      "note": "Rates from DN #1 (R47 / 10-26). Boone is stored at its January 1, 2026 rate 0.017 (DN #1 marks it as changed to 0.0171 for withholding from Oct. 1, 2026); every other county is unmarked, so unchanged since January.",
+      "rates": {
+        "adams": {"name": "Adams", "code": "01", "rate": 0.016},
+        "allen": {"name": "Allen", "code": "02", "rate": 0.0159},
+        "bartholomew": {"name": "Bartholomew", "code": "03", "rate": 0.0175},
+        "benton": {"name": "Benton", "code": "04", "rate": 0.0179},
+        "blackford": {"name": "Blackford", "code": "05", "rate": 0.025},
+        "boone": {"name": "Boone", "code": "06", "rate": 0.017},
+        "brown": {"name": "Brown", "code": "07", "rate": 0.025234},
+        "carroll": {"name": "Carroll", "code": "08", "rate": 0.024733},
+        "cass": {"name": "Cass", "code": "09", "rate": 0.0295},
+        "clark": {"name": "Clark", "code": "10", "rate": 0.02},
+        "clay": {"name": "Clay", "code": "11", "rate": 0.0235},
+        "clinton": {"name": "Clinton", "code": "12", "rate": 0.0265},
+        "crawford": {"name": "Crawford", "code": "13", "rate": 0.0165},
+        "daviess": {"name": "Daviess", "code": "14", "rate": 0.015},
+        "dearborn": {"name": "Dearborn", "code": "15", "rate": 0.014},
+        "decatur": {"name": "Decatur", "code": "16", "rate": 0.0245},
+        "dekalb": {"name": "DeKalb", "code": "17", "rate": 0.0213},
+        "delaware": {"name": "Delaware", "code": "18", "rate": 0.015},
+        "dubois": {"name": "Dubois", "code": "19", "rate": 0.012},
+        "elkhart": {"name": "Elkhart", "code": "20", "rate": 0.02},
+        "fayette": {"name": "Fayette", "code": "21", "rate": 0.0282},
+        "floyd": {"name": "Floyd", "code": "22", "rate": 0.0189},
+        "fountain": {"name": "Fountain", "code": "23", "rate": 0.021},
+        "franklin": {"name": "Franklin", "code": "24", "rate": 0.017},
+        "fulton": {"name": "Fulton", "code": "25", "rate": 0.0288},
+        "gibson": {"name": "Gibson", "code": "26", "rate": 0.013},
+        "grant": {"name": "Grant", "code": "27", "rate": 0.0275},
+        "greene": {"name": "Greene", "code": "28", "rate": 0.0235},
+        "hamilton": {"name": "Hamilton", "code": "29", "rate": 0.011},
+        "hancock": {"name": "Hancock", "code": "30", "rate": 0.0194},
+        "harrison": {"name": "Harrison", "code": "31", "rate": 0.01},
+        "hendricks": {"name": "Hendricks", "code": "32", "rate": 0.017},
+        "henry": {"name": "Henry", "code": "33", "rate": 0.0202},
+        "howard": {"name": "Howard", "code": "34", "rate": 0.0235},
+        "huntington": {"name": "Huntington", "code": "35", "rate": 0.0195},
+        "jackson": {"name": "Jackson", "code": "36", "rate": 0.021},
+        "jasper": {"name": "Jasper", "code": "37", "rate": 0.02864},
+        "jay": {"name": "Jay", "code": "38", "rate": 0.025},
+        "jefferson": {"name": "Jefferson", "code": "39", "rate": 0.0103},
+        "jennings": {"name": "Jennings", "code": "40", "rate": 0.025},
+        "johnson": {"name": "Johnson", "code": "41", "rate": 0.014},
+        "knox": {"name": "Knox", "code": "42", "rate": 0.017},
+        "kosciusko": {"name": "Kosciusko", "code": "43", "rate": 0.01},
+        "lagrange": {"name": "LaGrange", "code": "44", "rate": 0.0165},
+        "lake": {"name": "Lake", "code": "45", "rate": 0.015},
+        "laporte": {"name": "LaPorte", "code": "46", "rate": 0.0145},
+        "lawrence": {"name": "Lawrence", "code": "47", "rate": 0.0175},
+        "madison": {"name": "Madison", "code": "48", "rate": 0.0225},
+        "marion": {"name": "Marion", "code": "49", "rate": 0.0202},
+        "marshall": {"name": "Marshall", "code": "50", "rate": 0.0125},
+        "martin": {"name": "Martin", "code": "51", "rate": 0.025},
+        "miami": {"name": "Miami", "code": "52", "rate": 0.0254},
+        "monroe": {"name": "Monroe", "code": "53", "rate": 0.0214},
+        "montgomery": {"name": "Montgomery", "code": "54", "rate": 0.0265},
+        "morgan": {"name": "Morgan", "code": "55", "rate": 0.0272},
+        "newton": {"name": "Newton", "code": "56", "rate": 0.01},
+        "noble": {"name": "Noble", "code": "57", "rate": 0.0175},
+        "ohio": {"name": "Ohio", "code": "58", "rate": 0.02},
+        "orange": {"name": "Orange", "code": "59", "rate": 0.0175},
+        "owen": {"name": "Owen", "code": "60", "rate": 0.025},
+        "parke": {"name": "Parke", "code": "61", "rate": 0.0265},
+        "perry": {"name": "Perry", "code": "62", "rate": 0.014},
+        "pike": {"name": "Pike", "code": "63", "rate": 0.012},
+        "porter": {"name": "Porter", "code": "64", "rate": 0.005},
+        "posey": {"name": "Posey", "code": "65", "rate": 0.0145},
+        "pulaski": {"name": "Pulaski", "code": "66", "rate": 0.0285},
+        "putnam": {"name": "Putnam", "code": "67", "rate": 0.023},
+        "randolph": {"name": "Randolph", "code": "68", "rate": 0.03},
+        "ripley": {"name": "Ripley", "code": "69", "rate": 0.0238},
+        "rush": {"name": "Rush", "code": "70", "rate": 0.0215},
+        "st-joseph": {"name": "St. Joseph", "code": "71", "rate": 0.0175},
+        "scott": {"name": "Scott", "code": "72", "rate": 0.0216},
+        "shelby": {"name": "Shelby", "code": "73", "rate": 0.017},
+        "spencer": {"name": "Spencer", "code": "74", "rate": 0.008},
+        "starke": {"name": "Starke", "code": "75", "rate": 0.0171},
+        "steuben": {"name": "Steuben", "code": "76", "rate": 0.0199},
+        "sullivan": {"name": "Sullivan", "code": "77", "rate": 0.017},
+        "switzerland": {"name": "Switzerland", "code": "78", "rate": 0.0145},
+        "tippecanoe": {"name": "Tippecanoe", "code": "79", "rate": 0.0128},
+        "tipton": {"name": "Tipton", "code": "80", "rate": 0.026},
+        "union": {"name": "Union", "code": "81", "rate": 0.0275},
+        "vanderburgh": {"name": "Vanderburgh", "code": "82", "rate": 0.0125},
+        "vermillion": {"name": "Vermillion", "code": "83", "rate": 0.015},
+        "vigo": {"name": "Vigo", "code": "84", "rate": 0.02},
+        "wabash": {"name": "Wabash", "code": "85", "rate": 0.029},
+        "warren": {"name": "Warren", "code": "86", "rate": 0.0212},
+        "warrick": {"name": "Warrick", "code": "87", "rate": 0.01},
+        "washington": {"name": "Washington", "code": "88", "rate": 0.02},
+        "wayne": {"name": "Wayne", "code": "89", "rate": 0.0125},
+        "wells": {"name": "Wells", "code": "90", "rate": 0.021},
+        "white": {"name": "White", "code": "91", "rate": 0.0232},
+        "whitley": {"name": "Whitley", "code": "92", "rate": 0.016829}
+      }
+    },
+    "sources": [
+      {
+        "what": "State rate 2.95% for 2026",
+        "url": "https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/",
+        "quote": "The Indiana Individual adjusted gross income tax rate for 2026 is 2.95% and will adjust in 2027 to 2.90%."
+      },
+      {
+        "what": "Exemption $1,000 per person",
+        "url": "https://www.in.gov/dor/files/dn01.pdf",
+        "quote": "Each employee is entitled to deduct $1,000 per year per exemption claimed on line 5 of his/her Form WH-4."
+      },
+      {
+        "what": "County rates for 92 counties (2026)",
+        "url": "https://www.in.gov/dor/files/dn01.pdf",
+        "quote": "The rates in this notice are effective for withholding purposes for periods beginning on or after Oct. 1, 2026."
+      },
+      {
+        "what": "Which county: where you lived on January 1",
+        "url": "https://www.in.gov/dor/files/dn01.pdf",
+        "quote": "Both the county of residence and the county of principal business or employment of an individual are determined on Jan. 1 of the calendar year in which the individual's taxable year begins."
+      },
+      {
+        "what": "County tax uses the same base as state tax",
+        "url": "https://www.in.gov/dor/files/dn01.pdf",
+        "quote": "The taxable income of $473.08 is the amount on which state and county tax should be calculated."
+      },
+      {
+        "what": "Annual return: county rate x IT-40 line 7 (Schedule CT-40, 2025)",
+        "url": "https://forms.in.gov/Download.aspx?id=16902",
+        "quote": "1. Enter the amount from IT-40, line 7. ... 3. Multiply line 1 by the rate on line 2"
+      },
+      {
+        "what": "Boone County mid-year change",
+        "url": "https://payroll.org/news-resources/news/news-detail/2026/09/30/one-indiana-county-has-tax-rate-change-effective-october-1",
+        "quote": "The tax rate in Boone County increases to 0.0171 from 0.017, effective October 1, 2026."
+      }
+    ],
+    "not_included": [
+      "dependent exemptions ($1,500 each) and the extra exemptions for age 65 or blindness",
+      "Indiana deductions such as the renter's deduction and Indiana's own deductions for tips and overtime",
+      "Indiana credits",
+      "living in one county and working in another county or state (county tax here uses where you lived on January 1)",
+      "Boone County uses its January 1, 2026 rate (1.70%); it rose to 1.71% for withholding from October 1, 2026"
+    ]
   },
   {
     "name": "Iowa",
@@ -1464,12 +1618,120 @@
     "has_income_tax": true,
     "top_rate": "10.9%",
     "competitiveness_rank": 50,
-    "description": "New York maintains one of the nation's most complex tax structures in 2026, with rates reaching 10.9% for extremely high earners. Please note that residents of New York City are subject to an additional local income tax ranging from approximately 3.078% to 3.876%.",
+    "description": "New York taxes income at 3.9% to 10.9% in 2026. Subtract the New York standard deduction ($8,000 single, $16,050 married filing jointly, $11,200 head of household); there is no personal exemption for you or your spouse. Above $107,650 of income, New York phases out the lower brackets, so higher earners pay their top rate on more of their income. New York City and Yonkers add their own income tax. Source: New York State Department of Taxation and Finance, Form IT-2105 instructions (2026).",
     "brackets": {
-      "single": [[0, 8500, 0.04], [8500, 11700, 0.045], [11700, 13900, 0.0525], [13900, 80650, 0.055], [80650, 215400, 0.06], [215400, 1077550, 0.0685], [1077550, 5000000, 0.0965], [5000000, 25000000, 0.103], [25000000, 999999999, 0.109]],
-      "married": [[0, 17150, 0.04], [17150, 23600, 0.045], [23600, 27900, 0.0525], [27900, 161550, 0.055], [161550, 323200, 0.06], [323200, 2155350, 0.0685], [2155350, 5000000, 0.0965], [5000000, 25000000, 0.103], [25000000, 999999999, 0.109]],
-      "hoh": [[0, 12800, 0.04], [12800, 17650, 0.045], [17650, 20900, 0.0525], [20900, 107650, 0.055], [107650, 269300, 0.06], [269300, 1616500, 0.0685], [1616500, 5000000, 0.0965], [5000000, 25000000, 0.103], [25000000, 999999999, 0.109]]
-    }
+      "single": [
+        [0, 8500, 0.039],
+        [8500, 11700, 0.044],
+        [11700, 13900, 0.0515],
+        [13900, 80650, 0.054],
+        [80650, 215400, 0.059],
+        [215400, 1077550, 0.0685],
+        [1077550, 5000000, 0.0965],
+        [5000000, 25000000, 0.103],
+        [25000000, 999999999, 0.109]
+      ],
+      "married": [
+        [0, 17150, 0.039],
+        [17150, 23600, 0.044],
+        [23600, 27900, 0.0515],
+        [27900, 161550, 0.054],
+        [161550, 323200, 0.059],
+        [323200, 2155350, 0.0685],
+        [2155350, 5000000, 0.0965],
+        [5000000, 25000000, 0.103],
+        [25000000, 999999999, 0.109]
+      ],
+      "hoh": [
+        [0, 12800, 0.039],
+        [12800, 17650, 0.044],
+        [17650, 20900, 0.0515],
+        [20900, 107650, 0.054],
+        [107650, 269300, 0.059],
+        [269300, 1616450, 0.0685],
+        [1616450, 5000000, 0.0965],
+        [5000000, 25000000, 0.103],
+        [25000000, 999999999, 0.109]
+      ]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-10",
+    "source": "https://nystax.gov/pdf/current_forms/it/it2105i.pdf",
+    "source_name": "New York State Department of Taxation and Finance, Instructions for Form IT-2105 (2026)",
+    "tax_table": {"married": [[0, 17150, 0.039, 0.0], [17150, 23600, 0.044, 85.6], [23600, 27900, 0.0515, 262.4], [27900, 161550, 0.054, 332.6], [161550, 323200, 0.059, 1140.45], [323200, 2155350, 0.0685, 4211.2], [2155350, 5000000, 0.0965, 64561.275], [5000000, 25000000, 0.103, 97061.0], [25000000, null, 0.109, 247061.0]], "single": [[0, 8500, 0.039, 0.0], [8500, 11700, 0.044, 42.0], [11700, 13900, 0.0515, 129.55], [13900, 80650, 0.054, 164.6], [80650, 215400, 0.059, 567.35], [215400, 1077550, 0.0685, 2613.9], [1077550, 5000000, 0.0965, 32785.575], [5000000, 25000000, 0.103, 65286.0], [25000000, null, 0.109, 215286.0]], "hoh": [[0, 12800, 0.039, 0.0], [12800, 17650, 0.044, 64.2], [17650, 20900, 0.0515, 196.975], [20900, 107650, 0.054, 249.6], [107650, 269300, 0.059, 787.35], [269300, 1616450, 0.0685, 3346.05], [1616450, 5000000, 0.0965, 48606.425], [5000000, 25000000, 0.103, 81106.0], [25000000, null, 0.109, 231106.0]]},
+    "tax_table_note": "IT-2105-I (2026) rate schedule as printed (amount + rate x excess), stored as income x rate - subtraction: subtraction = rate x row start - printed amount.",
+    "std_deduction": {
+      "single": 8000,
+      "married": 16050,
+      "hoh": 11200
+    },
+    "addbacks_label": "New York recapture (above $107,650 of income the lower brackets phase out)",
+    "ny_recapture": {
+      "agi_start": 107650,
+      "window": 50000,
+      "flat_over_agi": 25000000,
+      "flat_rate": 0.109,
+      "first_rate": {
+        "single": 0.059,
+        "married": 0.054,
+        "hoh": 0.059
+      },
+      "bands": {
+        "married": [
+          [161550, 333, 807],
+          [323200, 1140, 3071],
+          [2155350, 4211, 60350],
+          [5000000, 64561, 32500]
+        ],
+        "single": [
+          [215400, 567, 2047],
+          [1077550, 2614, 30172],
+          [5000000, 32786, 32500]
+        ],
+        "hoh": [
+          [269300, 787, 2559],
+          [1616450, 3346, 45260],
+          [5000000, 48606, 32500]
+        ]
+      },
+      "note": "Tax Law 601(d-5) via the 2026 IT-2105-I tax computation worksheets. Each band: [taxable income over, recapture base, incremental benefit]. The pairs were read from the form and each one is re-derived in tests/test_state_tax.py from the rate schedule (base = sum of earlier benefits; incremental = start x band rate - schedule tax at start - base)."
+    },
+    "sources": [
+      {
+        "what": "2026 form",
+        "url": "https://nystax.gov/pdf/current_forms/it/it2105i.pdf",
+        "quote": "IT-2105-I (2026)"
+      },
+      {
+        "what": "Standard deduction 2026",
+        "url": "https://nystax.gov/pdf/current_forms/it/it2105i.pdf",
+        "quote": "Single and you cannot be claimed as a dependent on another taxpayer's federal return: $8,000; Married filing joint return: $16,050; Head of household (with qualifying person): $11,200"
+      },
+      {
+        "what": "2026 rate schedule (married filing jointly, first and top rows)",
+        "url": "https://nystax.gov/pdf/current_forms/it/it2105i.pdf",
+        "quote": "$0 to $17,150: 3.90% of line 5 ... 25,000,000 and over: 2,477,939 plus 10.9% of the excess over 25,000,000"
+      },
+      {
+        "what": "Worksheets above $107,650",
+        "url": "https://nystax.gov/pdf/current_forms/it/it2105i.pdf",
+        "quote": "If NYAGI is more than $107,650, use the correct tax computation worksheet within your filing status"
+      },
+      {
+        "what": "2026 rate cut in withholding",
+        "url": "https://www.tax.ny.gov/bus/wt/rate.htm",
+        "quote": "We revised the 2026 New York State personal income tax rate schedules"
+      }
+    ],
+    "not_included": [
+      "New York City and Yonkers income tax",
+      "dependent exemptions ($1,000 each)",
+      "New York itemized deductions",
+      "New York credits (household credit, earned income credit, Empire State child credit)",
+      "the New York deduction for tips (up to $25,000 from 2026)",
+      "New York subtractions such as the pension and annuity exclusion and Social Security",
+      "below $65,000 of taxable income the official New York tax table can differ from the rate schedule by a few dollars"
+    ]
   },
   {
     "name": "North Carolina",

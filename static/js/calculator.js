@@ -16,6 +16,8 @@ document.addEventListener('DOMContentLoaded', function () {
     incomeInput.addEventListener('input', schedule);
     filingSelect.addEventListener('change', calculateTaxes);
     if (is1099Check) is1099Check.addEventListener('change', calculateTaxes);
+    const countySelect = document.getElementById('county');
+    if (countySelect) countySelect.addEventListener('change', calculateTaxes);
 });
 
 let latestRequest = 0;
@@ -45,7 +47,8 @@ async function calculateTaxes() {
                 income: income,
                 filing_status: filingStatus,
                 state_slug: stateSlug,
-                is_1099: is1099
+                is_1099: is1099,
+                county: document.getElementById('county') ? document.getElementById('county').value : null
             })
         });
 
@@ -87,6 +90,8 @@ function updateResults(data, income) {
             const el = document.getElementById(p[0]);
             if (el) el.textContent = formatCurrency(p[1]);
         });
+        const cn = document.getElementById('sm_county');
+        if (cn && sd.county) cn.textContent = sd.county.name + ' County, ' + (sd.county.rate * 100).toFixed(4).replace(/0+$/, '').replace(/\.$/, '') + '%';
     }
     if (window.updateBreakdown) window.updateBreakdown(document.getElementById('state_breakdown'), data);
 }

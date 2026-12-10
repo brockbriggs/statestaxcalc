@@ -820,3 +820,72 @@ def test_state_title_has_postal_code_and_meta_example():
     assert len(STATE_ABBR) == len(STATES)
     titles = {re.search(r'<title>\s*(.*?)\s*</title>', client.get(f"/tax-calculator/{s['slug']}").get_data(as_text=True), re.S).group(1) for s in STATES}
     assert len(titles) == len(STATES)
+
+
+def test_illinois_blog_post_is_a_guide_not_a_calculator():
+    # Backlog: Illinois cannibalization. The post keeps its URL, drops "calculator"
+    # from its title, links the state page, and every number matches the engine.
+    import app as _app, taxcalc as _tc
+    html = client.get('/blog/illinois-tax-calculator-2026').get_data(as_text=True)
+    title = html[html.index('<title>') + 7:html.index('</title>')]
+    assert 'calculator' not in title.lower()
+    h1 = html[html.index('<h1'):html.index('</h1>')]
+    assert 'calculator' not in h1.lower()
+    assert 'href="/tax-calculator/illinois"' in html
+    il = next(s for s in _app.STATES if s['slug'] == 'illinois')
+    for inc in (60000, 120000, 200000, 350000, 600000):
+        row = f"<td>${inc:,}</td>"
+        assert row in html
+        single = _tc.calculate(inc, 'single', state=il)['state_tax']
+        joint = _tc.calculate(inc, 'married', state=il)['state_tax']
+        cells = html[html.index(row):].split('</tr>')[0]
+        assert f"${single:,.0f}" in cells and f"${joint:,.0f}" in cells, inc
+    assert round((120000 - 2 * 2925) * 0.0495) == 5650
+
+
+def test_blog_posts_1_to_10_numbers_come_from_the_engine():
+    # Blog audit 2026-12-10 c: posts 1-10 are rendered with live numbers
+    # (app.blog_helpers); unverified states raise, so a post can't show one.
+    import app as _app, taxcalc as _tc
+    from data.blog_posts import blogs
+    for post in blogs[:10]:
+        assert post.get('live') is True, post['slug']
+        html = client.get('/blog/' + post['slug']).get_data(as_text=True)
+        assert '{{' not in html and '{%' not in html, post['slug']
+        for fake in ('Real Family', 'Real Stories', 'Case Study', 'Real Retiree', 'Real Escape'):
+            assert fake not in html, (post['slug'], fake)
+    by = {s['slug']: s for s in _app.STATES}
+    ca = _tc.calculate(150000, 'married', state=by['california'])
+    html = client.get('/blog/california-vs-texas-taxes-2026').get_data(as_text=True)
+    assert f"<td>$150,000</td>\n<td>${ca['state_tax']:,.0f}</td>\n<td>$0</td>" in html
+    ex = _tc.calculate(0, 'married', state=by['florida'], seniors=2, other_income=50000, ss_benefits=40000)
+    assert round(ex['federal_income_tax']) == 3176  # hand-checked: (78,100 - 35,500 - 12,000) -> 2,480 + 696
+    html = client.get('/blog/best-states-for-retirees-2026').get_data(as_text=True)
+    assert '<td>$3,176</td>' in html and '<td>$28,100</td>' in html
+    import pytest as _pt
+    with _pt.raises(ValueError):
+        _app.blog_helpers()['calc']('idaho', 100000, 'single')
+
+
+def test_blog_posts_11_to_20_numbers_come_from_the_engine():
+    # Blog audit posts 11-20 (2026-12-10 c). Illinois (post 12) has its own test.
+    import app as _app
+    from data.blog_posts import blogs
+    by = {s['slug']: s for s in _app.STATES}
+    for post in blogs[10:20]:
+        if post['slug'] == 'illinois-tax-calculator-2026':
+            continue
+        assert post.get('live') is True, post['slug']
+        html = client.get('/blog/' + post['slug']).get_data(as_text=True)
+        assert '{{' not in html and '{%' not in html, post['slug']
+        for fake in ('Real Family', 'Real Stories', 'Case Study', 'Real Washington', 'Real Family Timeline', 'Real Retiree'):
+            assert fake not in html, (post['slug'], fake)
+    # PA flat 3.07%, no deduction: $140,000 x 3.07% = $4,298 (hand-checked).
+    html = client.get('/blog/florida-vs-pennsylvania-taxes-2026').get_data(as_text=True)
+    assert '<td>$140,000</td>\n<td>$4,298</td>\n<td>$0</td>' in html
+    # New York verified 2026-12-10 d: the NY post shows engine numbers.
+    import taxcalc as _tc
+    html = client.get('/blog/new-york-taxes-2026').get_data(as_text=True)
+    ny = _tc.calculate(150000, 'single', state=by['new-york'])['state_tax']
+    assert round(ny, 2) == 8291.2  # hand-checked in tests/test_state_tax.py
+    assert '<td>$150,000</td>\n<td>$8,291</td>' in html

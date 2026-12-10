@@ -11,6 +11,22 @@ CSS/JS are self-hosted in static/vendor/ since 2026-12-08, so no --route flags a
 
 ## Audit log
 
+### 2026-12-10 — 13/16 (re-audit, nightly d, local build of agent/2026-12-10-c)
+Pages: the 7 audit pages + /tax-calculator/illinois (top GSC page) + newest templates (/about, /underpayment-penalty-calculator, /paycheck-calculator/wisconsin, /blog/california-vs-texas-taxes-2026).
+| 1 Answer first | 2 Next step | 3 Fewest steps | 4 Show | 5 Scannable | 6 Trust | 7 One look | 8 Fast |
+|---|---|---|---|---|---|---|---|
+| 2 | 1 | 2 | 2 | 1 | 2 | 2 | 2 |
+
+Up from 11: line 3 (every calculator updates as you type, prefilled example, no submit), line 6 (/about, honest state lines, blog numbers now come from the engine), line 8 (purged CSS, no Bootstrap JS: ~70–80 KB per page). Line 2 stays 1: the new "What to do with this number" box gives a clear next step, but nothing on the site is tied to money until an affiliate is approved (Inbox #29 item 1).
+Top problems:
+1. No money step (line 2): blocked on the TaxAct approval. The next-step box is only on 4 calculators + state pages; the 1099, self-employment, quarterly, DoorDash/Uber and paycheck pages end with related links. Shot: paycheck-calculator-wisconsin-audit-phone-top.jpg.
+2. Tips and senior pages still open with 5–6 line intros, and the tips page shows "Tip Tax Calculator" as a full-size second heading (overtime was shortened 12-10 b; these two were not in that task) (line 5). Shots: no-tax-on-tips-calculator-, senior-tax-deduction-calculator-audit-phone-top.jpg.
+3. Blog posts: the dark title block fills the first phone screen, and the first paragraph is a dense rule sentence; the template also sends no meta description (line 5). Shot: blog-california-vs-texas-taxes-2026-audit-phone-top.jpg.
+4. /all-calculators is one flat list of ~28 same-looking buttons with no groups or one-line descriptions (line 5). Shot: all-calculators-audit-phone-top.jpg.
+5. Underpayment penalty result: the explanation under the number is a 6-line paragraph with four amounts in it (line 5). Shot: underpayment-penalty-calculator-audit-phone-top.jpg.
+Did not improve after its task shipped: line 2 — the next-step box shipped (12-10 c) but the score needs a money step; it can't move until the affiliate is live.
+Shots: docs/design/shots/2026-12-10d/ (phone-top + desktop-top, 12 routes). Research (stage 2) not rerun: the 12-08 benchmarks are 2 days old.
+
 ### 2026-12-09 — 11/16 (re-audit, nightly g, local build of agent/2026-12-09-f)
 Pages: the 7 audit pages + /tax-calculator/illinois (top GSC page) + the 3 newest templates (/paycheck-calculator/north-carolina, /schedule-1-a, /trump-account-calculator).
 | 1 Answer first | 2 Next step | 3 Fewest steps | 4 Show | 5 Scannable | 6 Trust | 7 One look | 8 Fast |

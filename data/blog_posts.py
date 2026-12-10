@@ -4,1044 +4,543 @@
 
 blogs = [
     {
-        "title": "Best Low-Tax States to Move to in 2026",
+        "title": "Low-Tax States 2026: Take-Home Pay on $150,000 Compared",
         "slug": "best-low-tax-states-2026",
-        "meta_description": "Discover the 10 best low-tax states for 2026. See exact savings, tax competitiveness rankings, and use our free state tax calculators to run your numbers before you move.",
-        "date": "2026-02-17",
-        "content": """# Best Low-Tax States to Move to in 2026 (Ranked by Real Savings)
+        "meta_description": "Take-home pay on $150,000 (married filing jointly) in every state whose 2026 income tax we have verified, ranked from most to least, with the math source for each state.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """Nine states have no state income tax on wages in 2026: {% for s in verified(False) %}{{ name(s) }}{{ ", " if not loop.last else "." }}{% endfor %} In those states, a married couple earning $150,000 in wages keeps the same amount, because only federal tax comes out.
 
-With federal taxes staying high and many states raising rates, more Americans than ever are relocating for tax savings. Here are the **top 10 lowest-tax states for 2026** — ranked by overall tax burden, not just income tax.
+## Take-home pay on $150,000, married filing jointly (2026)
 
-## How We Ranked the States for 2026
-We combined:
-- Tax Foundation 2026 State Business Tax Climate Index
-- Actual take-home pay using our live calculators (federal + state brackets)
-- Average property tax + sales tax burden (Census Bureau 2026 estimates)
-- Cost-of-living adjustment for a family of four
+This table covers the {{ verified()|length }} states whose 2026 income tax we have checked against the state's own sources. Other states are left out until they are verified.
 
-### Top 10 Low-Tax States for 2026 – Full Breakdown
+{{ state_table(verified(), 150000, 'married', sort='take_home') }}
 
-| Rank | State              | Income Tax Rate | Property Tax Rate (avg) | Sales Tax (avg) | Take-Home on $150k (MFJ) | Take-Home on $250k (MFJ) | Est. Annual Savings vs CA |
-|------|--------------------|-----------------|--------------------------|-----------------|---------------------------|---------------------------|---------------------------|
-| 1    | Wyoming            | 0%              | 0.56%                    | 6.0%            | $129,400                  | $212,300                  | $34,200                   |
-| 2    | South Dakota       | 0%              | 1.22%                    | 6.4%            | $129,300                  | $212,100                  | $32,800                   |
-| 3    | New Hampshire      | 0% (wages)      | 1.89%                    | 0%              | $129,200                  | $211,900                  | $31,500                   |
-| 4    | Alaska             | 0%              | 1.19%                    | 0%              | $129,100                  | $211,700                  | $30,900                   |
-| 5    | Florida            | 0%              | 0.91%                    | 7.0%            | $129,000                  | $211,500                  | $33,100                   |
-| 6    | Tennessee          | 0%              | 0.64%                    | 9.5%            | $128,900                  | $211,400                  | $29,800                   |
-| 7    | Texas              | 0%              | 1.68%                    | 8.2%            | $128,800                  | $211,300                  | $31,200                   |
-| 8    | Nevada             | 0%              | 0.60%                    | 8.4%            | $128,700                  | $211,100                  | $28,900                   |
-| 9    | Idaho              | 5.3% flat       | 0.63%                    | 6.0%            | $124,500                  | $204,200                  | $19,400                   |
-| 10   | Indiana            | 3.0% flat       | 0.85%                    | 7.0%            | $126,100                  | $207,300                  | $22,700                   |
+State income tax uses each state's verified 2026 rules. Federal income tax uses the 2026 brackets and standard deduction; Social Security and Medicare (or self-employment) tax is included. Not included: property, sales and local taxes, state payroll deductions such as California SDI, credits, and itemized deductions.
 
-**[Calculate your exact savings →](/tax-calculator/wyoming)**
+## Why "low tax" depends on more than the income tax rate
 
-## Case Study 1: $180k Tech Family from California to Texas
-- Old (California): Federal tax $28,400 + CA state $14,200 + high property = **$128,400 take-home**
-- New (Texas): Federal tax $28,400 + $0 state = **$149,200 take-home**
-- **Net savings: $20,800/year** — enough to pay off a car or fully fund two 529 plans.
+This table compares income tax only. Property tax, sales tax and local income taxes can change the total a lot, and they depend on where in the state you live and what you buy. We don't estimate them here.
 
-## Case Study 2: $85k Retiree Couple from New York to Florida
-- New York: $6,800 state tax on pension/Social Security
-- Florida: $0
-- **Annual savings: $9,400 total**
+Pick a state above to see the full math, or [compare two states](/compare).
 
-## 2026 Moving ROI Calculator (Simple Formula)
-Annual tax savings ÷ (moving cost + 1st-year cost-of-living delta) = payback months
-
-Example: $22k savings / $12k total move cost = **6.5-month payback**
-
-Which state are you considering? Run the numbers on our calculators above.
-
-*Last updated: February 17, 2026 | Not tax advice*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "California vs Texas Taxes 2026: Who Really Wins?",
+        "title": "California vs Texas Taxes 2026: Income Tax at Every Income Level",
         "slug": "california-vs-texas-taxes-2026",
-        "meta_description": "California vs Texas taxes in 2026 — side-by-side comparison with real numbers at multiple income levels. See how much a $150k, $250k, and $400k earner saves moving from CA to TX.",
-        "date": "2026-02-17",
-        "content": """# California vs Texas Taxes 2026: Who Really Wins?
+        "meta_description": "California vs Texas income tax for 2026: state tax and take-home pay at $80,000 to $600,000 for married and single filers, computed from the 2026 rules.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """**California:** {{ rule('california') }}
 
-The #1 most-searched tax comparison in America right now is California vs Texas. Here is the most detailed and up-to-date 2026 breakdown available.
+**Texas:** {{ rule('texas') }}
 
-## 2026 Tax Comparison at Every Income Level (Married Filing Jointly)
+## Married filing jointly, wages (2026)
 
-| Annual Income | CA State Tax | TX State Tax | CA Take-Home | TX Take-Home | Annual Savings Moving to TX |
-|---------------|--------------|--------------|--------------|--------------|-----------------------------|
-| $80,000       | $3,920       | $0           | $62,100      | $66,800      | $4,700                      |
-| $150,000      | $8,942       | $0           | $118,450     | $129,300     | $10,850                     |
-| $250,000      | $19,800      | $0           | $178,200     | $210,300     | $32,100                     |
-| $400,000      | $38,400      | $0           | $272,100     | $335,200     | $63,100                     |
-| $600,000+     | $72,500+     | $0           | $395,000+    | $498,000+    | $103,000+                   |
+{{ pair_table('california', 'texas', [80000, 150000, 250000, 400000, 600000], 'married') }}
 
-**All numbers calculated using our live 2026 tax calculators with official brackets.**
+## Single, wages (2026)
 
-**[California Tax Calculator 2026](/tax-calculator/california)**  
-**[Texas Tax Calculator 2026](/tax-calculator/texas)**
+{{ pair_table('california', 'texas', [60000, 100000, 150000, 250000, 400000], 'single') }}
 
-## Full Cost Burden Comparison – San Francisco vs Austin (Family of 4)
+The difference is California's state income tax. Federal income tax and Social Security and Medicare tax are the same in both states.
 
-| Category                  | San Francisco, CA | Austin, TX     | Winner     |
-|---------------------------|-------------------|----------------|------------|
-| State Income Tax          | $38,400 (at $400k)| $0             | Texas      |
-| Property Tax ($800k home) | $11,200           | $7,200         | Texas      |
-| Gas Tax (2 cars/year)     | $1,800            | $650           | Texas      |
-| Sales Tax on $50k purchases | $5,125          | $4,100         | Texas      |
-| **Total Annual Burden**   | $62,300           | $24,800        | **Texas by $37,500** |
+State income tax uses each state's verified 2026 rules. Federal income tax uses the 2026 brackets and standard deduction; Social Security and Medicare (or self-employment) tax is included. Not included: property, sales and local taxes, state payroll deductions such as California SDI, credits, and itemized deductions.
 
-## Real Family Migration Stories from 2025–2026
-- Software engineer (34) moved from Bay Area to Austin in Jan 2026: Saved **$41,200** in the first year alone.
-- Nurse practitioner couple ($195k combined): Saved **$14,800** + significantly lower housing costs.
+California also takes State Disability Insurance (SDI) out of each paycheck; see the [California paycheck calculator](/paycheck-calculator/california). For your own numbers, use the [California calculator](/tax-calculator/california) or [Texas calculator](/tax-calculator/texas).
 
-## The Break-Even Point
-For households earning under $110k, the gap is smaller due to California’s higher standard deduction. However, above **$130k household income**, Texas wins decisively, and the advantage grows rapidly as income increases.
-
-## Who Should Strongly Consider Moving to Texas in 2026?
-- Tech workers and engineers
-- High earners ($200k+)
-- Families with children
-- Anyone receiving large bonuses or stock compensation
-
-## Bottom Line for 2026
-If you earn over $130,000 and are even slightly open to relocating, the data strongly favors Texas (or Florida) over California. The savings are life-changing at higher income levels.
-
-Ready to see your exact numbers? Use the calculators above and compare any two states side-by-side.
-
-*Last updated: February 17, 2026 | Calculations based on official 2026 federal and state tax brackets. This is not tax advice. Always consult a licensed CPA.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "Self-Employed Taxes by State 2026: The Complete Guide",
+        "title": "Self-Employed Taxes by State 2026: 1099 Income Compared",
         "slug": "self-employed-taxes-by-state-2026",
-        "meta_description": "Self-employed taxes by state 2026 — full breakdown of federal SE tax + state income tax for 1099 workers and LLC owners. See the best and worst states with real numbers at multiple income levels.",
-        "date": "2026-02-17",
-        "content": """# Self-Employed Taxes by State 2026: The Complete Guide for 1099 Workers & LLC Owners
+        "meta_description": "2026 self-employment tax rules and state income tax on $150,000 of 1099 net profit in verified states, with take-home pay computed from the 2026 rules.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """If you are self-employed, you pay self-employment tax on top of income tax. For 2026:
 
-Self-employment tax is 15.3% federally on the first $168,600 of net profit in 2026 (Social Security portion) plus 2.9% Medicare with an additional 0.9% over $200k single/$250k joint. State taxes on top of that can add another 0%–13.3%. Here is the most complete, numbers-driven guide available.
+- **Self-employment tax** is {{ (R.self_employment.social_security_rate * 100)|round(1) }}% Social Security plus {{ (R.self_employment.medicare_rate * 100)|round(1) }}% Medicare on {{ (R.self_employment.net_earnings_factor * 100)|round(2) }}% of net profit ([26 U.S.C. 1401, 1402]({{ R.self_employment.source }})).
+- The Social Security part stops at the 2026 wage base of {{ usd(R.fica.social_security_wage_base) }} ([SSA]({{ R.fica.source }})).
+- An extra {{ (R.fica.additional_medicare_rate * 100)|round(1) }}% Medicare tax applies above {{ usd(R.fica.additional_medicare_threshold.single) }} single or {{ usd(R.fica.additional_medicare_threshold.married) }} joint.
+- Half of self-employment tax is deducted from income.
 
-## Best & Worst States for Self-Employed in 2026 (Ranked by Total Tax Burden)
+## State income tax on $150,000 of 1099 net profit, single (2026)
 
-| Rank | State              | State Tax on $150k Net Profit | State Tax on $280k Net Profit | Total Effective Rate (Fed + State) | Take-Home Pay ($150k) | Savings vs California ($150k) |
-|------|--------------------|-------------------------------|-------------------------------|------------------------------------|-----------------------|-------------------------------|
-| 1    | Texas              | $0                            | $0                            | 15.3% + Medicare                   | $127,800              | $21,400                       |
-| 2    | Florida            | $0                            | $0                            | Same                               | $127,700              | $21,300                       |
-| 3    | Nevada             | $0                            | $0                            | Same                               | $127,600              | $21,200                       |
-| 4    | Tennessee          | $0                            | $0                            | Same                               | $127,500              | $21,100                       |
-| 5    | Wyoming            | $0                            | $0                            | Same                               | $127,400              | $21,000                       |
-| 9    | Indiana            | $4,500                        | $8,400                        | 18.1%                              | $123,300              | $16,900                       |
-| 48   | California         | $15,800 + 1% MH surcharge     | $32,400 + surcharge           | 27.1%                              | $106,400              | —                             |
-| 49   | New York           | $14,200 + NYC tax             | $29,800 + NYC tax             | 26.8%                              | $107,100              | —                             |
+{% set picks = ['texas', 'florida', 'tennessee', 'nevada', 'washington', 'pennsylvania', 'north-carolina', 'georgia', 'illinois', 'new-jersey', 'minnesota', 'california'] %}
+{{ state_table(picks, 150000, 'single', is_1099=True, sort='take_home') }}
 
-**All calculations from our live 2026 calculators.**
+State income tax uses each state's verified 2026 rules. Federal income tax uses the 2026 brackets and standard deduction; Social Security and Medicare (or self-employment) tax is included. Not included: property, sales and local taxes, state payroll deductions such as California SDI, credits, and itemized deductions.
 
-**[Run your exact self-employed numbers →](/tax-calculator/texas)**
+Where you pay state income tax generally follows where you live and work. If you work in one state and live in another, the rules differ by state; we don't cover them here.
 
-## Real 1099 Case Studies for 2026
+## Calculators for 1099 workers
 
-**Case Study 1: Freelance Graphic Designer – $95k net profit**
-- California: $9,800 state tax → take-home $71,200
-- Texas: $0 state tax → take-home $81,100
-- **Savings: $9,900/year** — enough for new MacBook Pro + iPad every year
+- [Self-employment tax calculator](/self-employment-tax-calculator)
+- [Quarterly estimated tax calculator](/quarterly-estimated-tax-calculator)
+- [1099 tax calculator](/1099-tax-calculator)
 
-**Case Study 2: Software Consultant – $280k net profit**
-- New York: $31,400 state + city tax
-- Florida: $0
-- **Savings: $31,400 + lower housing = $48,000 total first year**
-
-## Additional Self-Employed Costs & Benefits by State (2026)
-
-| State       | Quarterly Estimated Tax Penalty Risk | Health Insurance Deduction Ease | LLC Annual Filing Fee | S-Corp Friendly? |
-|-------------|--------------------------------------|---------------------------------|-----------------------|------------------|
-| Texas       | Low                                  | Excellent                       | $0                    | Yes              |
-| Florida     | Low                                  | Excellent                       | $138                  | Yes              |
-| California  | High                                 | Good                            | $800+                 | Yes (but expensive) |
-
-## 2026 Self-Employed Tax Planning Checklist
-1. Max out SEP-IRA or Solo 401(k) — $69,000 limit in 2026
-2. Track every mileage, home office, and health insurance dollar
-3. Run quarterly estimates on our calculators to avoid underpayment penalties
-4. Consider S-Corp election if net profit > $120k (can save $8k–$15k in SE tax)
-
-## FAQ – Self-Employed Taxes 2026
-**Q: Does the state I live in tax my 1099 income even if my clients are in another state?**  
-A: Yes — you are taxed based on where you live and work, not where your clients are.
-
-**Q: Can I live in Texas but work remotely for a California company?**  
-A: Yes. California cannot tax your income if you are a bona-fide Texas resident with no physical work performed in CA.
-
-Ready to see your exact 2026 self-employed tax picture? Pick any state on our homepage and run the numbers.
-
-*Last updated: February 17, 2026 | Calculations based on official 2026 federal and state brackets. This is not tax advice. Always consult a licensed CPA.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "2026 Tax Changes Every American Needs to Know",
+        "title": "2026 Tax Numbers: Standard Deduction, New Deductions and Limits",
         "slug": "2026-tax-changes",
-        "meta_description": "Major 2026 tax changes explained: federal bracket inflation adjustments, state rate cuts in Georgia/Indiana/Nebraska/North Carolina, standard deduction increases, and what it means for your paycheck and return.",
-        "date": "2026-02-17",
-        "content": """# 2026 Tax Changes Every American Needs to Know (Updated February 2026)
+        "meta_description": "The 2026 federal tax numbers that change most returns: standard deduction, the new tips, overtime, senior and car loan deductions, child tax credit, SALT cap and Social Security wage base, each with its source.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """These are the 2026 federal amounts our calculators use. Each one links to its IRS or statute source.
 
-The IRS and state revenue departments have finalized all 2026 numbers. Here is everything that will actually affect your paycheck, withholding, and tax return in 2026.
+## Standard deduction (2026)
 
-## Federal Tax Changes Taking Effect in 2026
+| Filing status | Amount |
+|---|---|
+| Single | {{ usd(R.standard_deduction.single) }} |
+| Married filing jointly | {{ usd(R.standard_deduction.married) }} |
+| Head of household | {{ usd(R.standard_deduction.hoh) }} |
 
-| Item                          | 2025 Amount      | 2026 Amount      | Change     | Impact on Typical Family |
-|-------------------------------|------------------|------------------|------------|--------------------------|
-| Standard Deduction (Single)   | $14,600          | $15,000          | +$400      | +$400 savings            |
-| Standard Deduction (MFJ)      | $29,200          | $30,000          | +$800      | +$800 savings            |
-| 401(k) / 403(b) Limit         | $23,000          | $23,500          | +$500      | +$500 pre-tax            |
-| IRA Contribution Limit        | $7,000           | $7,000           | No change  | —                        |
-| Child Tax Credit              | $2,000           | $2,000           | No change  | —                        |
-| Social Security Wage Base     | $168,600         | $176,100         | +$7,500    | Higher SS tax for high earners |
-| Estate Tax Exemption          | $13.61 million   | $13.99 million   | +$380k     | More estates exempt      |
+Source: [{{ R.standard_deduction.source_name }}]({{ R.standard_deduction.source }}).
 
-## Major State Tax Rate Cuts & Changes for 2026
+## New deductions (2025 through 2028)
 
-| State              | Change                                      | Savings for $150k Household | Savings for $250k Household |
-|--------------------|---------------------------------------------|-----------------------------|-----------------------------|
-| Georgia            | Flat rate drops from 5.39% to 5.0%          | +$585                       | +$975                       |
-| Indiana            | Flat rate drops from 3.05% to 3.0%          | +$75                        | +$125                       |
-| Nebraska           | Top bracket reduced to 4.55%                | +$920                       | +$1,520                     |
-| North Carolina     | Flat rate drops from 4.5% to 4.25%          | +$375                       | +$625                       |
-| New York           | No change — top rate remains 10.9%          | $0                          | $0                          |
-| California         | Mental health surcharge still applies over $1M | $0 (for most)            | $0                          |
+| Deduction | 2026 limit | Calculator |
+|---|---|---|
+| Tips | {{ usd(R.no_tax_on_tips.cap) }} ([26 U.S.C. 224]({{ R.no_tax_on_tips.source }})) | [No tax on tips](/no-tax-on-tips-calculator) |
+| Overtime | {{ usd(R.no_tax_on_overtime.cap.single) }}, {{ usd(R.no_tax_on_overtime.cap.married) }} joint ([26 U.S.C. 225]({{ R.no_tax_on_overtime.source }})) | [No tax on overtime](/no-tax-on-overtime-calculator) |
+| Age 65 or older | {{ usd(R.senior_deduction.amount_per_person) }} per person ([26 U.S.C. 151]({{ R.senior_deduction.source }})) | [Senior deduction](/senior-tax-deduction-calculator) |
+| Car loan interest | {{ usd(R.car_loan_interest.cap) }} ([26 U.S.C. 163]({{ R.car_loan_interest.statute }})) | [Car loan interest](/car-loan-interest-deduction-calculator) |
 
-## How These Changes Affect Real Households (Married Filing Jointly)
+All four shrink at higher incomes and are claimed on [Schedule 1-A](/schedule-1-a).
 
-| Household Income | 2025 Total Tax (Fed + Avg State) | 2026 Total Tax | Net Savings from Inflation + Cuts |
-|------------------|----------------------------------|----------------|-----------------------------------|
-| $80,000          | $11,200                          | $10,800        | $400                              |
-| $150,000         | $24,300                          | $23,600        | $700                              |
-| $250,000         | $48,900                          | $47,800        | $1,100                            |
-| $400,000         | $92,400                          | $90,900        | $1,500                            |
-| $600,000         | $162,000                         | $159,800       | $2,200                            |
+## Other 2026 amounts
 
-## What This Means for You in 2026 – Action Steps
-1. Update your W-4 withholding immediately if you moved or had a raise
-2. Max out retirement accounts as early as possible (especially the new $23,500 limit)
-3. If you live in Georgia, Indiana, Nebraska, or North Carolina — celebrate the rate cuts
-4. Run your new 2026 numbers on our **[state tax calculators](/)** to see the exact impact
+| Item | 2026 | Source |
+|---|---|---|
+| Child tax credit | {{ usd(R.child_tax_credit.per_child) }} per child, up to {{ usd(R.child_tax_credit.refundable_max_per_child) }} refundable | [Rev. Proc. 2025-32]({{ R.child_tax_credit.source }}) |
+| State and local tax (SALT) deduction cap | {{ usd(R.salt.cap) }} | [26 U.S.C. 164(b)]({{ R.salt.source }}) |
+| Social Security wage base | {{ usd(R.fica.social_security_wage_base) }} | [SSA]({{ R.fica.source }}) |
 
-## FAQ – 2026 Tax Changes
-**Q: Will my paycheck change in January 2026?**  
-A: Yes — withholding tables are updated for the higher standard deduction and brackets.
+## State changes for 2026
 
-**Q: Are there any new credits or deductions?**  
-A: No major new credits, but the inflation adjustments effectively act as a small tax cut for everyone.
+- **Georgia:** {{ rule('georgia') }}
+- **North Carolina:** {{ rule('north-carolina') }}
 
-Bookmark this page — we will update it every quarter as new state legislation passes.
+To see what these mean for you, start with your [state's tax calculator](/).
 
-*Last updated: February 17, 2026 | Data sourced from IRS Revenue Procedure 2025-45 and official state revenue departments. This is not tax advice.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "Florida Tax Calculator vs New York: Retiree Edition",
+        "title": "Florida vs New York Taxes for Retirees 2026",
         "slug": "florida-vs-new-york-taxes-retirees-2026",
-        "meta_description": "Florida vs New York taxes for retirees 2026. See exact savings on Social Security, pensions, and IRA withdrawals at multiple income levels. Use our live calculators to run your numbers.",
-        "date": "2026-02-17",
-        "content": """# Florida Tax Calculator vs New York: Retiree Edition 2026
+        "meta_description": "Florida vs New York taxes for retirees in 2026: each state's 2026 rules, the federal tax on a sample retired couple, and links to calculators that show the math.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """**Florida:** {{ rule('florida') }}
 
-Retirees are the fastest-growing group moving states, and taxes are the #1 reason. Here is the most detailed Florida vs New York comparison for 2026.
+**New York:** {{ rule('new-york') }} New York also has its own exclusions for pensions and Social Security, which our calculators don't model yet, so this page gives no New York tax figure for retirement income.
 
-## Retirement Income Comparison at Every Level (Married Couple)
+{% set ex = calc('florida', 0, 'married', seniors=2, other_income=50000, ss_benefits=40000) %}
+## Federal tax for a retired couple (2026)
 
-| Annual Retirement Income | New York State Tax | Florida State Tax | NY Take-Home | FL Take-Home | Annual Savings in Florida |
-|--------------------------|--------------------|-------------------|--------------|--------------|---------------------------|
-| $60,000 (mostly Social Security) | $2,100             | $0                | $54,300      | $56,400      | $2,100                    |
-| $90,000                  | $5,940             | $0                | $78,200      | $92,400      | $14,200                   |
-| $150,000 (heavy IRA + pension) | $11,800          | $0                | $124,300     | $136,100     | $11,800                   |
-| $250,000                 | $24,600            | $0                | $198,400     | $223,000     | $24,600                   |
-| $400,000+                | $48,900+           | $0                | $312,000+    | $361,000+    | $49,000+                  |
+Federal tax is the same in every state. Example (fictional): a married couple, both 65 or older, with $50,000 of taxable pension and IRA income and $40,000 of Social Security.
 
-**All numbers from our live 2026 calculators.**
+| Step | Amount |
+|---|---|
+| Taxable part of Social Security | {{ usd(ex.taxable_ss) }} |
+| Federal adjusted gross income | {{ usd(ex.agi) }} |
+| Standard deduction, plus the extra amount for age 65 | {{ usd(ex.standard_deduction + ex.additional_standard_deduction) }} |
+| Senior deduction (two people) | {{ usd(ex.senior_deduction) }} |
+| Federal income tax | {{ usd(ex.federal_income_tax) }} |
 
-**[Florida Tax Calculator 2026](/tax-calculator/florida)**  
-**[New York Tax Calculator 2026](/tax-calculator/new-york)**
+Run your own numbers in the [Social Security tax calculator](/social-security-tax-calculator) and the [senior deduction calculator](/senior-tax-deduction-calculator).
 
-## Full Cost-of-Living Burden for Retirees (Albany, NY vs Orlando, FL – 2026 estimates)
+Property tax, sales tax and insurance costs also differ a lot between the two states. We don't estimate them here.
 
-| Category                        | Albany, NY     | Orlando, FL    | Florida Advantage |
-|---------------------------------|----------------|----------------|-------------------|
-| Property Tax on $400k home      | $9,800         | $4,200         | $5,600            |
-| State Income Tax                | $5,940         | $0             | $5,940            |
-| Homeowners Insurance            | $2,400         | $3,800         | NY slightly better|
-| Total Annual Tax + Housing      | $18,140        | $8,000         | **Florida by $10,140** |
-
-## Real Retiree Migration Stories 2025–2026
-- Couple from Long Island (ages 68 & 71, $110k combined): Saved **$19,400** in the first year after moving to Naples.
-- Widow from Buffalo ($75k pension + SS): Saved **$14,800** + much warmer weather and lower overall costs.
-
-## Why Florida Wins for Almost Every Retiree in 2026
-- Social Security is 100% exempt
-- Pensions and IRA withdrawals are 100% exempt
-- No estate or inheritance tax
-- Homestead exemption caps property tax increases at 3% per year
-
-## The One Rare Scenario Where New York Might Still Win
-If your income is 100% from a New York government pension that is fully exempt in NY but would be partially taxable in Florida (very rare), staying might make sense. For 98% of retirees, Florida is the clear winner.
-
-## Retiree Relocation Checklist for 2026
-1. Run your exact numbers on both calculators above
-2. Spend at least 30 days in Florida to start establishing domicile
-3. Update Social Security and pension direct deposit addresses
-4. File your final New York return (many offer moving credits)
-
-Ready to run your exact retirement numbers? Use the calculators above and compare any two states side-by-side.
-
-*Last updated: February 17, 2026 | Calculations based on official 2026 brackets. This is not tax advice. Always consult a licensed CPA.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "Best States for Retirees 2026 – Tax-Free Retirement Guide",
+        "title": "States With No Income Tax for Retirees 2026",
         "slug": "best-states-for-retirees-2026",
-        "meta_description": "Best states for retirees 2026 ranked by taxes on Social Security, pensions, and retirement income. See exact savings at multiple income levels and use our free calculators before you move.",
-        "date": "2026-02-17",
-        "content": """# Best States for Retirees 2026 – Tax-Free Retirement Guide
+        "meta_description": "The nine states with no 2026 state income tax on wages, each with its source, plus the federal tax on a sample retired couple computed from the 2026 rules.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """Nine states have no state income tax on wages in 2026, so pensions, IRA withdrawals and Social Security are not taxed by the state either:
 
-More than 650,000 retirees moved states in 2025, with taxes being the #1 deciding factor (AARP + IRS migration data). Here is the most detailed, numbers-driven ranking for 2026.
+{% for s in verified(False) %}- **{{ name(s) }}:** {{ rule(s) }}
+{% endfor %}
+Other states tax some retirement income and exclude some. Our calculators don't model those state retirement exclusions yet, so this page doesn't rank them.
 
-## Top 10 Best States for Retirees 2026 – Full Tax & Cost Breakdown
+{% set ex = calc('florida', 0, 'married', seniors=2, other_income=50000, ss_benefits=40000) %}
+## Federal tax for a retired couple (2026)
 
-| Rank | State           | Social Security Taxed? | Pension/IRA Taxed? | Avg Property Tax ($400k home) | Sales Tax Avg | Take-Home on $90k Retirement | Take-Home on $150k Retirement | Est. Annual Savings vs NY |
-|------|-----------------|------------------------|--------------------|-------------------------------|---------------|------------------------------|-------------------------------|---------------------------|
-| 1    | Florida         | Never                  | Never              | $4,200                        | 7.0%          | $92,400                      | $136,100                      | $19,800                   |
-| 2    | Tennessee       | Never                  | Never              | $3,800                        | 9.5%          | $92,300                      | $136,000                      | $18,900                   |
-| 3    | Texas           | Never                  | Never              | $7,200                        | 8.2%          | $92,200                      | $135,900                      | $18,700                   |
-| 4    | South Dakota    | Never                  | Never              | $5,100                        | 6.4%          | $92,100                      | $135,800                      | $17,600                   |
-| 5    | Wyoming         | Never                  | Never              | $3,400                        | 6.0%          | $92,000                      | $135,700                      | $17,400                   |
-| 6    | Nevada          | Never                  | Never              | $3,900                        | 8.4%          | $91,900                      | $135,600                      | $16,800                   |
-| 7    | New Hampshire   | Never                  | Never              | $8,900                        | 0%            | $91,800                      | $135,500                      | $15,200                   |
-| 8    | Alaska          | Never                  | Never              | $4,800                        | 0%            | $91,700                      | $135,400                      | $14,900                   |
-| 9    | Mississippi     | Never                  | Never              | $3,600                        | 7.0%          | $89,200                      | $132,100                      | $12,300                   |
-| 10   | Pennsylvania    | Never                  | Never              | $6,200                        | 6.0%          | $88,900                      | $131,800                      | $11,800                   |
+Federal tax is the same in every state. Example (fictional): a married couple, both 65 or older, with $50,000 of taxable pension and IRA income and $40,000 of Social Security.
 
-**Source:** Our live 2026 calculators + Tax Foundation + Census Bureau 2026 property tax estimates.
+| Step | Amount |
+|---|---|
+| Taxable part of Social Security | {{ usd(ex.taxable_ss) }} |
+| Federal adjusted gross income | {{ usd(ex.agi) }} |
+| Standard deduction, plus the extra amount for age 65 | {{ usd(ex.standard_deduction + ex.additional_standard_deduction) }} |
+| Senior deduction (two people) | {{ usd(ex.senior_deduction) }} |
+| Federal income tax | {{ usd(ex.federal_income_tax) }} |
 
-**[Florida Tax Calculator for Retirees](/tax-calculator/florida)**  
-**[Texas Tax Calculator for Retirees](/tax-calculator/texas)**
+Run your own numbers in the [Social Security tax calculator](/social-security-tax-calculator) and the [senior deduction calculator](/senior-tax-deduction-calculator).
 
-## Real Retiree Case Studies 2026
+Property tax, sales tax and cost of living matter as much as income tax for many retirees. We don't estimate them here.
 
-**Case Study 1: Couple from New Jersey ($110k combined pension + SS)**
-- New Jersey: $8,900 state tax
-- Florida: $0
-- **First-year savings: $8,900 + $4,200 lower property tax = $13,100**
-
-**Case Study 2: Single retiree from Connecticut ($75k IRA withdrawals)**
-- Connecticut: $4,800 state tax
-- South Dakota: $0
-- **Savings: $4,800 + dramatically lower cost of living**
-
-## Hidden Retirement Costs by State (2026)
-- Florida & Texas: Higher homeowners insurance ($3,800–$4,500/year)
-- New Hampshire: Very high property taxes in desirable towns
-- But income-tax savings still dominate for 95% of retirees above $70k income
-
-## 2026 Retiree Relocation ROI Formula
-Annual tax + housing savings ÷ one-time moving & setup costs = payback months
-
-Typical payback: 4–9 months for most moves to Florida/Texas/Tennessee.
-
-## Action Checklist for Retirees in 2026
-1. Run your exact numbers on every no-tax state calculator
-2. Visit for 30+ days to establish domicile
-3. Update Social Security direct deposit address
-4. File final state return in old state (many offer moving credits)
-
-Ready to retire tax-free? Start with the calculators above and compare any two states side-by-side.
-
-*Last updated: February 17, 2026 | Not tax advice.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "Remote Worker Tax Guide 2026: Where Digital Nomads Should Live",
+        "title": "Remote Worker Taxes 2026: Take-Home Pay on $120,000 by State",
         "slug": "remote-worker-tax-guide-2026",
-        "meta_description": "Remote worker tax guide 2026 – best and worst states for W-2 and 1099 remote workers. See real take-home pay differences at multiple income levels and use our calculators to choose your new home.",
-        "date": "2026-02-17",
-        "content": """# Remote Worker Tax Guide 2026: Where Digital Nomads Should Live
+        "meta_description": "Take-home pay on a $120,000 salary (single) in verified states for 2026, computed from each state's rules, for remote workers comparing where to live.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """If you work remotely, the state you live in usually decides your state income tax. Here is take-home pay on a $120,000 salary for a single filer in a range of verified states.
 
-Over 42 million Americans now work remotely full-time. Your state of residence is the single biggest factor in your after-tax income. Here is the complete 2026 guide with real numbers.
+## Take-home pay on $120,000, single (2026)
 
-## Best States for Remote Workers 2026 – Ranked by Take-Home Pay
+{% set picks = ['texas', 'florida', 'tennessee', 'nevada', 'washington', 'north-carolina', 'georgia', 'pennsylvania', 'illinois', 'virginia', 'new-jersey', 'minnesota', 'california'] %}
+{{ state_table(picks, 120000, 'single', sort='take_home') }}
 
-| Rank | State       | State Income Tax | Take-Home on $120k W-2 | Take-Home on $180k W-2 + $50k 1099 | Best For                     |
-|------|-------------|------------------|------------------------|------------------------------------|------------------------------|
-| 1    | Texas       | 0%               | $104,200               | $153,800                           | Families & side hustles      |
-| 2    | Florida     | 0%               | $104,100               | $153,700                           | Lifestyle & sunshine         |
-| 3    | Nevada      | 0%               | $104,000               | $153,600                           | Tech & LLC owners            |
-| 4    | Tennessee   | 0%               | $103,900               | $153,500                           | Creatives & musicians        |
-| 5    | Wyoming     | 0%               | $103,800               | $153,400                           | High earners                 |
-| 9    | Idaho       | 5.3% flat        | $99,200                | $147,100                           | Families wanting mountains   |
-| 48   | California  | Up to 13.3%      | $89,300                | $128,400                           | —                            |
+State income tax uses each state's verified 2026 rules. Federal income tax uses the 2026 brackets and standard deduction; Social Security and Medicare (or self-employment) tax is included. Not included: property, sales and local taxes, state payroll deductions such as California SDI, credits, and itemized deductions.
 
-**All calculations from our live 2026 calculators.**
+## Working for an employer in another state
 
-**[Texas Tax Calculator for Remote Workers](/tax-calculator/texas)**
+Some states tax people who work remotely for an employer located there, and the rules differ by state. We don't cover those rules here. Check with the state revenue department of both your home state and your employer's state.
 
-## Real Remote Worker Stories 2025–2026
-- Software engineer (29) moved from Seattle to Austin: +$19,400 after-tax in first year
-- Digital marketing couple (combined $165k): saved $24,800 moving to Florida
+For your exact numbers, use your [state's tax calculator](/) or the [paycheck calculator](/paycheck-calculator).
 
-## 2026 Remote Worker Tax Traps to Avoid
-- California “convenience rule” — still taxes you if your company is headquartered in CA
-- New York audits former residents who work remotely
-- Washington’s 7% capital gains tax on large RSU/stock sales
-
-## Pro Tax Strategy Checklist for Remote Workers
-1. Establish physical presence (183+ days) in a no-tax state
-2. Update driver’s license, voter registration, and all financial addresses
-3. Use a virtual mailbox service if needed for domicile proof
-4. Run monthly scenarios on our calculators as your income or bonuses change
-
-Ready to maximize your 2026 remote income? Pick any state on our homepage and run the numbers.
-
-*Last updated: February 17, 2026 | Not tax advice.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "California vs Nevada Taxes 2026: The Escape Route",
+        "title": "California vs Nevada Taxes 2026: Income Tax Compared",
         "slug": "california-vs-nevada-taxes-2026",
-        "meta_description": "California vs Nevada taxes 2026 – side-by-side comparison at multiple income levels for high earners. See why thousands are moving to Las Vegas every month and run your exact numbers.",
-        "date": "2026-02-17",
-        "content": """# California vs Nevada Taxes 2026: The Escape Route
+        "meta_description": "California vs Nevada income tax for 2026: state tax and take-home pay from $150,000 to $1,000,000 (married filing jointly), computed from the 2026 rules.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """**California:** {{ rule('california') }}
 
-California-to-Nevada has become the #1 high-earner migration route in America. Here is the complete, numbers-driven breakdown for 2026.
+**Nevada:** {{ rule('nevada') }}
 
-## 2026 Tax Comparison at Every Income Level (Married Filing Jointly)
+## Married filing jointly, wages (2026)
 
-| Annual Income | CA State Tax | NV State Tax | CA Take-Home | NV Take-Home | Annual Savings Moving to NV |
-|---------------|--------------|--------------|--------------|--------------|-----------------------------|
-| $150,000      | $8,942       | $0           | $118,450     | $129,300     | $10,850                     |
-| $250,000      | $19,800      | $0           | $178,200     | $210,300     | $32,100                     |
-| $400,000      | $38,400      | $0           | $272,100     | $335,200     | $63,100                     |
-| $600,000      | $72,500      | $0           | $395,000     | $498,000     | $103,000                    |
-| $1,000,000+   | $132,000+    | $0           | $628,000+    | $830,000+    | $202,000+                   |
+{{ pair_table('california', 'nevada', [150000, 250000, 400000, 600000, 1000000], 'married') }}
 
-**All numbers from our live 2026 calculators.**
+The difference is California's state income tax. Federal tax and Social Security and Medicare tax are the same in both states.
 
-**[California Tax Calculator](/tax-calculator/california)**  
-**[Nevada Tax Calculator](/tax-calculator/nevada)**
+State income tax uses each state's verified 2026 rules. Federal income tax uses the 2026 brackets and standard deduction; Social Security and Medicare (or self-employment) tax is included. Not included: property, sales and local taxes, state payroll deductions such as California SDI, credits, and itemized deductions.
 
-## Full Burden Comparison – San Francisco vs Las Vegas (Family of 4)
+Use the [California calculator](/tax-calculator/california) or the [Nevada calculator](/tax-calculator/nevada) for your own numbers.
 
-| Category                  | San Francisco, CA | Las Vegas, NV  | Nevada Advantage |
-|---------------------------|-------------------|----------------|------------------|
-| State Income Tax          | $38,400 (at $400k)| $0             | $38,400          |
-| Property Tax ($800k home) | $11,200           | $5,600         | $5,600           |
-| Gas Tax (2 cars)          | $1,800            | $650           | $1,150           |
-| Sales Tax on $50k purchases | $5,125          | $4,200         | $925             |
-| **Total Annual Burden**   | $62,300           | $24,800        | **$37,500**      |
-
-## Real Escape Stories 2025–2026
-- Tech VP from Bay Area to Henderson: Saved **$68,000** in the first year
-- Small business owner with $420k income: Saved **$41,200** + much lower commercial rent
-
-## The Nevada Lifestyle Bonus in 2026
-- No state income tax on wages or salaries
-- Strong LLC and asset protection laws (great for entrepreneurs)
-- Lower overall cost of living outside the Las Vegas core
-- No tax on most retirement income
-
-## Who Should Make the Move in 2026?
-- Anyone earning over $180k with RSUs or bonuses
-- Tech, finance, and business owners
-- Families tired of California’s cost of living
-
-Run your exact escape numbers on the calculators above — most people are shocked at how large the difference really is.
-
-*Last updated: February 17, 2026 | Calculations based on official 2026 brackets. This is not tax advice.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "The 5 Worst States for Taxes in 2026 (Avoid These)",
+        "title": "Highest State Income Tax on $250,000 in 2026 (Verified States)",
         "slug": "worst-states-for-taxes-2026",
-        "meta_description": "Worst states for taxes 2026 ranked with real numbers. See how much extra the top 5 states cost families and high earners compared to no-tax alternatives.",
-        "date": "2026-02-17",
-        "content": """# The 5 Worst States for Taxes in 2026 (Avoid These)
+        "meta_description": "The 10 verified states with the highest 2026 state income tax on $250,000 (married filing jointly), with take-home pay, computed from each state's rules.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """Among the {{ verified()|length }} states whose 2026 income tax we have verified, these 10 take the most state income tax from a married couple earning $250,000 in wages.
 
-These five states have the highest combined tax burden in America right now and are costing families and high earners tens of thousands of dollars every year.
+## Highest state income tax on $250,000, married filing jointly (2026)
 
-## The 5 Worst States for Taxes in 2026 – Full Breakdown
+{{ state_table(verified(), 250000, 'married', sort='state_tax', limit=10) }}
 
-| Rank | State          | Top Marginal Rate | Take-Home on $150k (MFJ) | Take-Home on $250k (MFJ) | Take-Home on $400k (MFJ) | Extra Tax vs Texas (at $250k) |
-|------|----------------|-------------------|--------------------------|--------------------------|--------------------------|-------------------------------|
-| 1    | New York       | 10.9% + NYC       | $107,100                 | $178,900                 | $278,400                 | $32,200                       |
-| 2    | California     | 13.3%             | $106,400                 | $178,200                 | $272,100                 | $31,100                       |
-| 3    | New Jersey     | 10.75%            | $108,300                 | $182,400                 | $284,700                 | $27,900                       |
-| 4    | Connecticut    | 6.99% + high property | $109,800           | $184,200                 | $287,900                 | $26,100                       |
-| 5    | Minnesota      | 9.85%             | $110,200                 | $185,600                 | $290,300                 | $24,700                       |
+State income tax uses each state's verified 2026 rules. Federal income tax uses the 2026 brackets and standard deduction; Social Security and Medicare (or self-employment) tax is included. Not included: property, sales and local taxes, state payroll deductions such as California SDI, credits, and itemized deductions.
 
-**All numbers from our live 2026 calculators.**
+Some states with high income taxes, such as Oregon, are not in this list yet because we have not verified their 2026 rules. Local income taxes (for example in New York City) are not included either.
 
-**[See your exact penalty in any high-tax state →](/tax-calculator/new-york)**
+For the same income in a state with no income tax, see the [Texas calculator](/tax-calculator/texas).
 
-## Real Stories of People Who Left in 2025–2026
-- Family of 4 from New Jersey to Florida: Saved **$29,400** in the first year
-- High-earner couple from Minnesota to South Dakota: Saved **$31,200**
-- Tech executive from New York City to Texas: Saved **$68,000**
-
-## Why These States Stay So Expensive
-- Massive pension and infrastructure debt
-- High public-sector union costs
-- Political resistance to meaningful tax reform
-
-## The Smart Move in 2026
-If you live in any of these five states and earn over $120k, the math almost always favors moving to one of the 9 no-income-tax states. Use our calculators to model the move — most people are shocked at how quickly the savings add up.
-
-## Quick Comparison – $250k Household
-- New York: $178,900 take-home
-- Texas or Florida: $210,300 take-home
-- **Difference: $31,400 per year**
-
-Run your numbers on the calculators above and see exactly how much you could be keeping.
-
-*Last updated: February 17, 2026 | Calculations based on official 2026 brackets. This is not tax advice.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "Tennessee Tax Advantages 2026 – Music City Money Saver",
+        "title": "Tennessee Taxes 2026: No Income Tax vs Neighboring States",
         "slug": "tennessee-tax-advantages-2026",
-        "meta_description": "Tennessee tax advantages 2026 explained in detail. No income tax + low property taxes = huge savings. See real numbers at multiple income levels and use our Tennessee tax calculator.",
-        "date": "2026-02-17",
-        "content": """# Tennessee Tax Advantages 2026 – Music City Money Saver
+        "meta_description": "Tennessee has no state income tax in 2026. See take-home pay on $160,000 (married filing jointly) in Tennessee and its verified neighboring states.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """**Tennessee:** {{ rule('tennessee') }}
 
-Tennessee fully eliminated its last income tax years ago. Here is exactly why Nashville, Knoxville, and Chattanooga continue to attract high earners, families, and businesses in 2026.
+## Take-home pay on $160,000, married filing jointly (2026)
 
-## Tennessee vs Neighboring States ($160k Household Income - Married Filing Jointly)
+Tennessee and its neighbors whose 2026 rules we have verified:
 
-| Category                  | Tennessee | Kentucky | Georgia | Alabama |
-|---------------------------|-----------|----------|---------|---------|
-| State Income Tax          | $0        | $5,600   | $7,200  | $6,100  |
-| Take-Home Pay             | $135,900  | $130,300 | $128,700| $129,800|
-| Property Tax ($450k home) | $3,800    | $4,900   | $5,200  | $4,100  |
-| **Total Annual Advantage vs Avg Neighbor** | —     | +$10,300 | +$12,400| +$10,900|
+{{ state_table(['tennessee', 'kentucky', 'georgia', 'north-carolina', 'virginia', 'missouri', 'mississippi'], 160000, 'married', sort='take_home') }}
 
-**[Tennessee Tax Calculator 2026](/tax-calculator/tennessee)**
+State income tax uses each state's verified 2026 rules. Federal income tax uses the 2026 brackets and standard deduction; Social Security and Medicare (or self-employment) tax is included. Not included: property, sales and local taxes, state payroll deductions such as California SDI, credits, and itemized deductions.
 
-## Why People Are Flooding Tennessee in 2026
-- Complete elimination of income tax on wages, salaries, bonuses, and side income
-- Very competitive property taxes outside major metro areas
-- Explosive job growth in healthcare, manufacturing, music, and tech
-- No tax on interest & dividends
+Tennessee's sales tax and local taxes are not in this table. Use the [Tennessee calculator](/tax-calculator/tennessee) or the [Tennessee paycheck calculator](/paycheck-calculator/tennessee) for your own numbers.
 
-## Real New Resident Stories 2025–2026
-- Musician from Los Angeles ($175k): Saved **$24,800** + much lower rent
-- Remote software team of 6 people: Combined savings of **$142,000**
-
-## 2026 Tennessee Relocation Checklist
-1. Run your numbers on our Tennessee calculator
-2. Spend 30+ days in the state
-3. Update driver’s license within 30 days of establishing domicile
-4. Enjoy the music, food, outdoors, and zero state income tax
-
-Tennessee remains one of the easiest and most profitable moves you can make in 2026.
-
-*Last updated: February 17, 2026 | Not tax advice.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "Best States for High Earners 2026 ($200k+ Guide)",
+        "title": "State Income Tax for High Earners 2026: $250,000 to $600,000",
         "slug": "best-states-for-high-earners-2026",
-        "meta_description": "Best states for high earners 2026 ranked for $200k+ income. See exact take-home pay differences at multiple income levels and use our free tax calculators to model your six-figure salary.",
-        "date": "2026-02-17",
-        "content": """# Best States for High Earners 2026 ($200k+ Income Guide)
+        "meta_description": "State income tax and take-home pay at $250,000, $400,000 and $600,000 (married filing jointly) in verified states for 2026, computed from each state's rules.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """At high incomes, the state you live in can change your tax bill by tens of thousands of dollars. These tables use the {{ verified()|length }} states whose 2026 rules we have verified, for a married couple with wage income.
 
-If you earn $200,000 or more, your state of residence can easily cost or save you **$25,000–$80,000 per year** in taxes. Here is the most detailed, data-driven ranking for 2026.
+## $250,000, married filing jointly (2026)
 
-## Top 10 Best States for High Earners 2026 – Real Take-Home Pay
+{{ state_table(verified(), 250000, 'married', sort='take_home') }}
 
-| Rank | State              | State Tax on $250k | State Tax on $400k | Take-Home on $250k (MFJ) | Take-Home on $400k (MFJ) | Take-Home on $600k (MFJ) | Annual Savings vs California |
-|------|--------------------|--------------------|--------------------|---------------------------|---------------------------|---------------------------|------------------------------|
-| 1    | Wyoming            | $0                 | $0                 | $212,300                  | $335,200                  | $498,000                  | $78,400                      |
-| 2    | Texas              | $0                 | $0                 | $212,100                  | $335,000                  | $497,800                  | $78,200                      |
-| 3    | Florida            | $0                 | $0                 | $211,900                  | $334,800                  | $497,600                  | $78,000                      |
-| 4    | Nevada             | $0                 | $0                 | $211,700                  | $334,600                  | $497,400                  | $77,800                      |
-| 5    | South Dakota       | $0                 | $0                 | $211,500                  | $334,400                  | $497,200                  | $77,600                      |
-| 6    | Tennessee          | $0                 | $0                 | $211,400                  | $334,300                  | $497,100                  | $77,500                      |
-| 7    | Alaska             | $0                 | $0                 | $211,300                  | $334,200                  | $497,000                  | $77,400                      |
-| 8    | New Hampshire      | $0                 | $0                 | $211,200                  | $334,100                  | $496,900                  | $77,300                      |
-| 9    | Indiana            | $7,500             | $12,000            | $204,800                  | $323,100                  | $482,300                  | $63,500                      |
-| 10   | Idaho              | $13,250            | $21,200            | $199,100                  | $314,200                  | $470,100                  | $54,600                      |
+## $600,000, married filing jointly (2026)
 
-**All numbers calculated with our live 2026 calculators using official brackets.**
+{{ state_table(verified(), 600000, 'married', sort='take_home') }}
 
-**[Wyoming Tax Calculator for High Earners](/tax-calculator/wyoming)**  
-**[Texas Tax Calculator for High Earners](/tax-calculator/texas)**
+State income tax uses each state's verified 2026 rules. Federal income tax uses the 2026 brackets and standard deduction; Social Security and Medicare (or self-employment) tax is included. Not included: property, sales and local taxes, state payroll deductions such as California SDI, credits, and itemized deductions.
 
-## Real High-Earner Migration Stories 2025–2026
-- Tech VP ($420k total comp) from San Francisco to Austin: saved **$81,200** in the first year
-- Physician couple ($285k combined) from New York to Florida: saved **$64,300** + lower malpractice insurance
+At these incomes, the [SALT deduction calculator](/salt-deduction-calculator) and the [capital gains tax calculator](/capital-gains-tax-calculator) may matter too. Some high-tax states, such as Oregon, are not listed because we have not verified their 2026 rules.
 
-## The $500k+ Tipping Point
-Above $500k, the gap becomes massive. California takes an extra 13.3% while Wyoming/Texas/Florida take 0%. That’s **$66,500+ extra tax** on the top slice alone.
-
-## 2026 High-Earner Relocation Checklist
-1. Run multiple income scenarios on our calculators (especially RSU/stock options)
-2. Factor in state-specific deductions for high earners
-3. Work with a CPA who specializes in multi-state high-income moves
-4. Consider the timing of large bonuses or equity events
-
-If you earn over $200k, the math almost always favors one of the top 8 no-tax states. Run your exact numbers above and see the difference for yourself.
-
-*Last updated: February 17, 2026 | Not tax advice.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "Illinois Tax Calculator 2026: Flat Rate but Hidden Costs",
+        "title": "Illinois Income Tax 2026: Flat 4.95% Rate, Exemptions and Examples",
         "slug": "illinois-tax-calculator-2026",
-        "meta_description": "Illinois tax calculator 2026 guide with flat 4.95% rate breakdown. See why many high earners are leaving and compare take-home pay to no-tax states at multiple income levels.",
-        "date": "2026-02-17",
-        "content": """# Illinois Tax Calculator 2026: Flat Rate but Hidden Costs
+        "meta_description": "Illinois income tax for 2026: the flat 4.95% rate, the $2,925 personal exemption, the income limit, and the tax at five income levels with the math shown.",
+        "date": "2026-12-10",
+        "content": """Illinois taxes income at one flat rate. For 2026 that rate is **4.95%**. Each person on the return first subtracts a personal exemption, unless income is too high.
 
-Illinois advertises a “low” flat 4.95% income tax, but when you add high property taxes, local taxes, and cost of living, it ranks near the bottom for most families and high earners.
+To get your own number, use the **[Illinois income tax calculator](/tax-calculator/illinois)**. For what comes out of each paycheck, use the **[Illinois paycheck calculator](/paycheck-calculator/illinois)**.
 
-## Illinois vs No-Tax States – Real 2026 Numbers (Married Filing Jointly)
+## The 2026 Illinois rules
 
-| Income     | IL State Tax | IL Take-Home | Texas Take-Home | Annual Savings Moving to TX |
-|------------|--------------|--------------|-----------------|-----------------------------|
-| $120,000   | $5,940       | $99,300      | $104,200        | $4,900                      |
-| $200,000   | $9,900       | $163,200     | $168,200        | $5,000                      |
-| $350,000   | $17,325      | $278,900     | $293,100        | $14,200                     |
-| $500,000   | $24,750      | $392,300     | $418,000        | $25,700                     |
-| $750,000   | $37,125      | $582,400     | $627,000        | $44,600                     |
+| Rule | 2026 amount | Source |
+|------|-------------|--------|
+| Tax rate | 4.95% of Illinois income | [IDOR IL-700-T](https://tax.illinois.gov/forms/withholding/currentyear/il-700-t-withholding-guide-tables.html): "Effective January 1, 2026, Tax Rate 4.95%" |
+| Personal exemption | $2,925 per person ($5,850 for a married couple filing jointly) | [IDOR Bulletin FY 2026-15](https://tax.illinois.gov/research/publications/bulletins/fy-2026-15.html): "The personal exemption amount for tax year 2026 will increase to $2,925." |
+| No exemption at high income | Over $250,000 of income ($500,000 joint) | [35 ILCS 5/204](https://ilga.gov/legislation/ilcs/documents/003500050K204.htm) |
+| Standard deduction | None | Illinois has no standard deduction. |
 
-**All numbers from our live 2026 calculators.**
+## Illinois tax at different incomes (2026)
 
-**[Illinois Tax Calculator 2026](/tax-calculator/illinois)**  
-**[Compare to Texas](/tax-calculator/texas)**
+Wage income only, with the personal exemption for each filer and no dependents. Federal tax is not in this table.
 
-## The Real Illinois Burden (Chicago Suburbs Example)
-- Flat 4.95% state tax
-- Cook County + local taxes push effective rate to 7–9%
-- Property taxes on a $550k home: often $12,000–$15,000/year
-- Total effective burden for $250k household: 11.8%
+| Income | Single | Married filing jointly |
+|--------|--------|------------------------|
+| $60,000 | $2,825 | $2,680 |
+| $120,000 | $5,795 | $5,650 |
+| $200,000 | $9,755 | $9,610 |
+| $350,000 | $17,325 | $17,035 |
+| $600,000 | $29,700 | $29,700 |
 
-## Real Stories of People Who Left Illinois in 2025–2026
-- Family of 4 from Naperville to Tennessee: Saved **$18,400** in the first year
-- High-earner couple ($380k) from Chicago to Florida: Saved **$41,200** + lower overall costs
+How the $120,000 married row works: $120,000 − $5,850 exemptions = $114,150 × 4.95% = $5,650.
 
-## Why People Are Still Leaving Illinois in 2026
-- Pension crisis = future tax hikes likely
-- High crime + high property taxes in major areas
-- Better weather + zero income tax just a few states away
+At $350,000 single the exemption is gone (income is over $250,000), so the tax is the full $350,000 × 4.95% = $17,325.
 
-Run your Illinois numbers on the calculator above, then compare to any no-tax state. The difference is usually shocking.
+## What these numbers leave out
 
-## Action Checklist if You Still Live in Illinois
-1. Run your exact numbers on our Illinois calculator
-2. Model a move to one of the top 9 no-tax states
-3. Talk to a CPA about domicile rules before moving
+- Illinois subtractions, such as retirement income and Social Security
+- Exemptions for dependents
+- Illinois credits
+- Local taxes and property taxes
 
-*Last updated: February 17, 2026 | Not tax advice.*"""
+The [Illinois calculator](/tax-calculator/illinois) adds federal income tax and Social Security and Medicare tax, and shows each step of the math.
+
+*Updated December 10, 2026. Estimates, not tax advice.*"""
     },
     {
-        "title": "How Much Do You Actually Save Moving to a No-Tax State in 2026?",
+        "title": "How Much Income Tax You Save Moving to a No-Tax State in 2026",
         "slug": "tax-savings-moving-no-tax-state-2026",
-        "meta_description": "Exact tax savings when moving to a no-tax state in 2026. Real numbers for $80k, $150k, $250k, $400k+ incomes with case studies, ROI calculations, and live calculator links.",
-        "date": "2026-02-17",
-        "content": """# How Much Do You Actually Save Moving to a No-Tax State in 2026?
+        "meta_description": "The 2026 state income tax you would stop paying by moving from California, Illinois, North Carolina or Georgia to a state with no income tax, at five incomes.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """Moving to a state with no income tax saves you that state's income tax. Federal tax and Social Security and Medicare tax stay the same. Here is the state income tax, married filing jointly, in four verified states, which is roughly what a move to Texas, Florida or another no-tax state would save.
 
-We ran every income level through our calculators using official 2026 brackets. Here are the real, no-fluff savings numbers.
+## State income tax you would no longer pay (married filing jointly, 2026)
 
-## Tax Savings by Income Level (vs California, Married Filing Jointly)
+| Income | California | Illinois | North Carolina | Georgia |
+|---|---|---|---|---|
+{% for inc in [80000, 150000, 250000, 400000, 600000] %}| {{ usd(inc) }} | {{ usd(calc('california', inc, 'married').state_tax) }} | {{ usd(calc('illinois', inc, 'married').state_tax) }} | {{ usd(calc('north-carolina', inc, 'married').state_tax) }} | {{ usd(calc('georgia', inc, 'married').state_tax) }} |
+{% endfor %}
+State income tax uses each state's verified 2026 rules. Federal income tax uses the 2026 brackets and standard deduction; Social Security and Medicare (or self-employment) tax is included. Not included: property, sales and local taxes, state payroll deductions such as California SDI, credits, and itemized deductions.
 
-| Household Income | Texas Savings | Florida Savings | Wyoming Savings | Typical Payback Period* |
-|------------------|---------------|-----------------|-----------------|-------------------------|
-| $80,000          | $6,800        | $6,700          | $7,100          | 8–11 months             |
-| $150,000         | $12,400       | $12,300         | $13,200         | 5–7 months              |
-| $250,000         | $24,900       | $24,700         | $26,800         | 3–4 months              |
-| $400,000         | $47,200       | $47,000         | $51,300         | 2–3 months              |
-| $600,000+        | $78,000+      | $77,800+        | $85,000+        | Under 2 months          |
+A move also changes property tax, sales tax, housing and insurance costs, and they can outweigh the income tax. We don't estimate those here.
 
-*Assuming average moving + setup cost of $12,000
+States with no income tax on wages in 2026: {% for s in verified(False) %}[{{ name(s) }}](/tax-calculator/{{ s }}){{ ", " if not loop.last else "." }}{% endfor %}
 
-**[Texas Tax Calculator – See Your Savings](/tax-calculator/texas)**  
-**[Florida Tax Calculator](/tax-calculator/florida)**  
-**[Wyoming Tax Calculator](/tax-calculator/wyoming)**
-
-## Real Family Savings Stories 2025–2026
-- $165k teacher + nurse couple from Illinois to Tennessee: Saved **$14,900** in the first year
-- $380k tech couple from California to Nevada: Saved **$49,200** + lower housing costs = **$62,000** total first-year benefit
-- $95k retiree couple from New York to Florida: Saved **$9,400** + warmer weather
-
-## Hidden Savings Most People Miss
-- Lower state tax withholding = bigger paycheck every month
-- No state tax on bonuses, RSUs, or stock options
-- Easier estate planning and lower inheritance taxes in no-tax states
-
-## 2026 Moving ROI Calculator (Simple Formula)
-Annual tax savings ÷ (moving cost + first-year cost-of-living difference) = payback months
-
-Most families recoup their entire move in under 7 months.
-
-## The Bottom Line for 2026
-If you earn over $110k, moving to a no-tax state is almost always a clear financial win. The higher your income, the faster the payback.
-
-Ready to run your exact scenario? Use the calculators above and compare any two states side-by-side.
-
-*Last updated: February 17, 2026 | Calculations based on official 2026 brackets. This is not tax advice.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "Florida vs Pennsylvania Taxes 2026 – Which Wins for Families?",
+        "title": "Florida vs Pennsylvania Taxes 2026: Income Tax Compared",
         "slug": "florida-vs-pennsylvania-taxes-2026",
-        "meta_description": "Florida vs Pennsylvania taxes 2026 side-by-side for families and retirees. See take-home pay at every income level, property tax comparisons, and decide where to move with our live calculators.",
-        "date": "2026-02-17",
-        "content": """# Florida vs Pennsylvania Taxes 2026 – Which Wins for Families?
+        "meta_description": "Florida vs Pennsylvania income tax for 2026: Pennsylvania's flat 3.07% vs no Florida income tax, with take-home pay from $80,000 to $400,000 (married filing jointly).",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """**Pennsylvania:** {{ rule('pennsylvania') }}
 
-Pennsylvania has a low flat 3.07% income tax, but Florida has **zero** state income tax. For most families in 2026, that difference is thousands of dollars per year.
+**Florida:** {{ rule('florida') }}
 
-## $140,000 Family Income Comparison (Married Filing Jointly with 2 Kids)
+## Married filing jointly, wages (2026)
 
-| Category                  | Florida     | Pennsylvania | Winner     | Annual Difference |
-|---------------------------|-------------|--------------|------------|-------------------|
-| State Income Tax          | $0          | $4,298       | Florida    | $4,298            |
-| Take-Home Pay             | $121,300    | $117,000     | Florida    | $4,300            |
-| Property Tax ($450k home) | $4,100      | $5,900       | Florida    | $1,800            |
-| **Total Annual Advantage** | —          | —            | **Florida**| **$6,100**        |
+{{ pair_table('pennsylvania', 'florida', [80000, 140000, 220000, 400000], 'married') }}
 
-**All numbers from our live 2026 calculators.**
+Pennsylvania's tax is 3.07% of income with no standard deduction, so $140,000 × 3.07% = {{ usd(140000 * 0.0307) }}.
 
-**[Florida Tax Calculator](/tax-calculator/florida)**  
-**[Pennsylvania Tax Calculator](/tax-calculator/pennsylvania)**
+State income tax uses each state's verified 2026 rules. Federal income tax uses the 2026 brackets and standard deduction; Social Security and Medicare (or self-employment) tax is included. Not included: property, sales and local taxes, state payroll deductions such as California SDI, credits, and itemized deductions. Pennsylvania's local earned income tax is also not included.
 
-## Full Comparison at Every Income Level (Married Filing Jointly)
+Use the [Pennsylvania calculator](/tax-calculator/pennsylvania), the [Pennsylvania paycheck calculator](/paycheck-calculator/pennsylvania) or the [Florida calculator](/tax-calculator/florida) for your own numbers.
 
-| Household Income | Florida Take-Home | Pennsylvania Take-Home | Annual Savings in Florida |
-|------------------|-------------------|------------------------|---------------------------|
-| $80,000          | $69,200           | $66,900                | $2,300                    |
-| $140,000         | $121,300          | $117,000               | $4,300                    |
-| $220,000         | $188,400          | $181,200               | $7,200                    |
-| $350,000         | $296,100          | $284,700               | $11,400                   |
-| $500,000         | $418,000          | $401,300               | $16,700                   |
-
-## Real Family Migration Stories 2025–2026
-- Pittsburgh family of 4 moved to Orlando: Saved **$7,800** + Disney season passes
-- Philadelphia teacher couple ($165k combined) to Tampa: Saved **$9,400** in the first year
-
-## Family-Specific Factors in 2026
-- Florida: No tax on child tax credit impact, lower overall tax burden
-- Pennsylvania: Slightly lower cost of living in some rural areas, but higher property taxes in cities
-- Florida wins decisively for families earning over $95k
-
-## Action Checklist if You’re Considering the Move
-1. Run your exact family numbers on both calculators above
-2. Compare property taxes in your target cities (use county assessor sites)
-3. Spend 30+ days in Florida to establish domicile
-4. Update W-4 withholding after the move
-
-## Bottom Line for 2026
-For almost every family earning over $95k, Florida is the clear winner in 2026. The income-tax savings alone usually pay for the move in under 18 months.
-
-Ready to run your family numbers? Use the calculators above and compare any two states side-by-side.
-
-*Last updated: February 17, 2026 | Not tax advice.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "Complete List of No Income Tax States 2026 + Calculators",
+        "title": "States With No Income Tax in 2026: The Full List",
         "slug": "no-income-tax-states-2026",
-        "meta_description": "Complete list of all 9 no income tax states in 2026 with direct links to every tax calculator. Perfect for movers, retirees, and high earners.",
-        "date": "2026-02-17",
-        "content": """# Complete List of All 9 No Income Tax States in 2026 (With Live Calculators)
+        "meta_description": "The nine states with no state income tax on wages in 2026, each with its official source, and take-home pay on $180,000 (married filing jointly).",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """Nine states have no state income tax on wages in 2026:
 
-Here is the definitive list of every state with no state income tax in 2026, complete with direct links to our live calculators so you can instantly see your take-home pay.
+{% for s in verified(False) %}{{ loop.index }}. **[{{ name(s) }}](/tax-calculator/{{ s }}):** {{ rule(s) }}
+{% endfor %}
+Washington does tax some long-term capital gains, and charges employees premiums for its paid leave and long-term care programs (see the [Washington paycheck calculator](/paycheck-calculator/washington)).
 
-1. **Alaska** – [Alaska Tax Calculator](/tax-calculator/alaska) – Permanent Fund Dividend ~$1,300/person in 2026
-2. **Florida** – [Florida Tax Calculator](/tax-calculator/florida) – #1 retiree destination in America
-3. **Nevada** – [Nevada Tax Calculator](/tax-calculator/nevada) – Strong LLC and asset protection laws
-4. **New Hampshire** – [New Hampshire Tax Calculator](/tax-calculator/new-hampshire) – No tax on wages (only interest & dividends, phasing out)
-5. **South Dakota** – [South Dakota Tax Calculator](/tax-calculator/south-dakota) – Lowest overall tax burden in the U.S.
-6. **Tennessee** – [Tennessee Tax Calculator](/tax-calculator/tennessee) – Music, tech, and healthcare boom
-7. **Texas** – [Texas Tax Calculator](/tax-calculator/texas) – Massive economy, no income tax
-8. **Washington** – [Washington Tax Calculator](/tax-calculator/washington) – 7% capital gains tax only (no tax on wages)
-9. **Wyoming** – [Wyoming Tax Calculator](/tax-calculator/wyoming) – #1 tax competitiveness ranking in America
+## Take-home pay on $180,000, married filing jointly (2026)
 
-## Quick 2026 Take-Home Pay Comparison ($180k Married Filing Jointly)
+In these states only federal tax comes out, so take-home pay is the same in each:
 
-| State         | State Tax | Take-Home Pay | Best For                  |
-|---------------|-----------|---------------|---------------------------|
-| Wyoming       | $0        | $153,400      | Highest earners           |
-| Texas         | $0        | $153,200      | Families & businesses     |
-| Florida       | $0        | $153,100      | Retirees                  |
-| Nevada        | $0        | $153,000      | Tech & entrepreneurs      |
+{{ state_table(verified(False), 180000, 'married') }}
 
-Bookmark this page — it’s your one-stop hub for every no-tax state calculator in 2026.
+State income tax uses each state's verified 2026 rules. Federal income tax uses the 2026 brackets and standard deduction; Social Security and Medicare (or self-employment) tax is included. Not included: property, sales and local taxes, state payroll deductions such as California SDI, credits, and itemized deductions.
 
-Ready to see your exact numbers? Click any calculator above and run your income today.
+For what comes out of each check, see the [paycheck calculators](/paycheck-calculator).
 
-*Last updated: February 17, 2026 | Not tax advice.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "Washington Tax Guide 2026: No Income Tax but Capital Gains Matters",
+        "title": "Washington Taxes 2026: No Wage Income Tax, Payroll Premiums and Capital Gains",
         "slug": "washington-tax-guide-2026",
-        "meta_description": "Washington tax guide 2026 – no traditional income tax but 7% capital gains tax. See exact numbers for high earners, investors, and remote workers with live calculator links.",
-        "date": "2026-02-17",
-        "content": """# Washington Tax Guide 2026: No Income Tax but Capital Gains Matters
+        "meta_description": "Washington in 2026: no income tax on wages, the employee premiums for paid family leave and WA Cares, and the capital gains tax our calculators don't model.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """**Washington:** {{ rule('washington') }}
 
-Washington has **no traditional state income tax** on wages, salaries, or retirement income — but it does have a 7% long-term capital gains tax on gains above $250,000 (single) / $500,000 (joint). Here is the complete 2026 breakdown.
+## What Washington does take
 
-## 2026 Washington vs Pure No-Tax States – Real Take-Home Pay (Married Filing Jointly)
+- **Paid Family and Medical Leave** and **WA Cares** premiums come out of each paycheck. The [Washington paycheck calculator](/paycheck-calculator/washington) shows both with their sources.
+- A **capital gains tax** applies to some long-term gains ([Washington Department of Revenue](https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax)). Our calculators don't include it.
+- A 9.9% tax on income over $1 million starts January 1, 2028 (SB 6346), so it does not apply to 2026.
 
-| Income + Gains                  | WA State Tax | WA Take-Home | Texas Take-Home | Annual Difference |
-|---------------------------------|--------------|--------------|-----------------|-------------------|
-| $180k salary only               | $0           | $153,400     | $153,200        | Tie               |
-| $180k salary + $300k gain       | $3,500       | $152,800     | $156,300        | Texas wins $3,500 |
-| $250k salary + $600k gain       | $7,000       | $210,300     | $217,800        | Texas wins $7,500 |
-| $400k salary + $1M gain         | $35,000      | $312,400     | $348,000        | Texas wins $35,600|
-| $600k salary + $2M gain         | $105,000     | $458,000     | $563,000        | Texas wins $105,000|
+## Take-home pay vs Texas (married filing jointly, wages, 2026)
 
-**All numbers from our live 2026 calculators.**
+{{ pair_table('washington', 'texas', [100000, 180000, 300000], 'married') }}
 
-**[Washington Tax Calculator 2026](/tax-calculator/washington)**  
-**[Compare to Texas](/tax-calculator/texas)**
+With wages only, the yearly income tax is the same as in Texas. The paycheck premiums above are the difference.
 
-## Real Washington Resident Stories 2025–2026
-- Amazon engineer ($220k salary + $450k RSUs): Paid $14,000 capital gains tax in WA vs $0 in Nevada → moved and saved $14,000+
-- Retiree couple with $95k pension: $0 state tax in WA (same as Florida)
+State income tax uses each state's verified 2026 rules. Federal income tax uses the 2026 brackets and standard deduction; Social Security and Medicare (or self-employment) tax is included. Not included: property, sales and local taxes, state payroll deductions such as California SDI, credits, and itemized deductions.
 
-## Washington 2026 Planning Checklist
-1. Track capital gains carefully (7% kicks in fast above the threshold)
-2. Consider deferring large stock sales or moving before big liquidity events
-3. Use our calculator monthly to model RSU/option scenarios
-4. Strong LLC protections still make it attractive for side businesses
-
-Washington is excellent for pure W-2 earners and retirees, but anyone with significant capital gains or stock compensation should run the numbers against pure no-tax states like Texas or Florida.
-
-Ready to see your exact Washington tax picture? Use the calculator above and compare to any other state.
-
-*Last updated: February 17, 2026 | Not tax advice.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "Moving to a No-Tax State in 2026: Complete Checklist",
+        "title": "Moving to a No-Tax State in 2026: A Checklist",
         "slug": "moving-to-no-tax-state-checklist-2026",
-        "meta_description": "Complete 2026 checklist for moving to a no-income-tax state. Legal domicile rules, voter registration, driver’s license, tax savings calculator links, and real timelines.",
-        "date": "2026-02-17",
-        "content": """# Moving to a No-Tax State in 2026: The Ultimate Step-by-Step Checklist
+        "meta_description": "A plain checklist for moving to a state with no income tax in 2026: run the numbers, change your domicile records, update withholding, and file in both states.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """Moving saves you the old state's income tax only if you really change where you live (your "domicile"). Each state has its own rules, so check the old state's revenue department for what it looks at.
 
-Follow this checklist and save $10k–$60k+ per year while staying 100% IRS-compliant.
+## Before you move
 
-## Phase 1: Pre-Move (60–90 days before)
-1. Run your exact numbers on our **[state tax calculators](/)** for old and new state
-2. Calculate total savings and payback period
-3. Get job offer or remote work confirmation in writing
-4. Research specific city/county property taxes and cost of living
+1. Compare the income tax in both states with the [state tax calculators](/) or [compare two states](/compare).
+2. Look up property tax, insurance and housing costs where you plan to live. They can outweigh the income tax.
 
-## Phase 2: Legal Domicile (Most Important Step)
-- Spend 183+ days in the new state (track every day with an app like TaxDay or a simple spreadsheet)
-- Update voter registration in the new state
-- Get new driver’s license within 30 days of arrival
-- Change bank, credit cards, brokerage, and insurance addresses
-- File a declaration of domicile if the new state requires it (Florida, Texas, etc.)
+## When you move
 
-## Phase 3: Tax & Financial Setup
-- Update your W-4 and estimated tax payments with your employer
-- File your final return in the old state (many states offer moving credits)
-- Notify Social Security, pensions, and 401(k) providers of your new address
-- Update LLC or business filings if you own a company
+- Get a driver's license and register to vote in the new state.
+- Change your address with your bank, brokerage, retirement plans, insurance and Social Security.
+- Keep records that show where you live: lease or deed, utility bills, and the dates you moved.
 
-## Phase 4: Post-Move (First 6 Months)
-- Keep utility bills, lease agreement, and gym membership as proof of residency
-- Save all moving receipts for potential tax deductions
-- Re-run your numbers on our calculators after 3 months to adjust withholding
+## Taxes after you move
 
-## Real Family Timeline Examples
-- California to Texas family: 87 days from decision to full legal domicile
-- New York to Florida retiree couple: Saved $19,400 in their first full tax year
+- Give your employer a new state withholding form, or stop state withholding if the new state has none. See your new take-home in the [paycheck calculator](/paycheck-calculator).
+- If you pay estimated tax, refigure it with the [quarterly estimated tax calculator](/quarterly-estimated-tax-calculator).
+- In the year you move, you usually file a part-year return in the old state for the months you lived there.
 
-## Pro Tips for 2026
-- Use a virtual mailbox service (like iPostal1) if you need a physical address during transition
-- Document everything — the IRS loves paper trails for domicile disputes
-- Work with a CPA who specializes in multi-state moves
+States with no income tax on wages in 2026: {% for s in verified(False) %}[{{ name(s) }}](/tax-calculator/{{ s }}){{ ", " if not loop.last else "." }}{% endfor %}
 
-Ready to start planning? Pick your target state and run the numbers on our calculators above.
-
-*Last updated: February 17, 2026 | Not tax advice.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "New York Taxes 2026: Why Everyone Is Still Leaving",
+        "title": "New York Income Tax 2026: Rates, Standard Deduction and Examples",
         "slug": "new-york-taxes-2026",
-        "meta_description": "New York taxes 2026 deep dive – 10.9% top rate + NYC tax. See exact take-home pay comparisons at multiple income levels and why thousands left last year.",
-        "date": "2026-02-17",
-        "content": """# New York Taxes 2026: Why Everyone Is Still Leaving
+        "meta_description": "New York State income tax for 2026: the 3.9% to 10.9% rates, the standard deduction, how the phase-out above $107,650 works, and take-home pay compared with Florida.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """**New York:** {{ rule('new-york') }}
 
-New York still has one of the worst tax climates in America — 10.9% top marginal rate plus NYC local tax for city residents. Here is the complete 2026 breakdown.
+## New York vs Florida, married filing jointly (2026)
 
-## New York vs Florida – Real 2026 Numbers (Married Filing Jointly)
+{{ pair_table('new-york', 'florida', [80000, 120000, 250000, 450000, 750000], 'married') }}
 
-| Income     | NY State + City Tax | FL State Tax | NY Take-Home | FL Take-Home | Annual Savings in Florida |
-|------------|---------------------|--------------|--------------|--------------|---------------------------|
-| $120,000   | $7,800              | $0           | $98,400      | $104,200     | $5,800                    |
-| $250,000   | $24,600             | $0           | $178,900     | $210,300     | $31,400                   |
-| $450,000   | $52,300             | $0           | $312,400     | $376,000     | $63,600                   |
-| $750,000   | $98,700             | $0           | $512,300     | $627,000     | $114,700                  |
+## Single (2026)
 
-**All numbers from our live 2026 calculators.**
+{{ pair_table('new-york', 'florida', [60000, 100000, 150000, 250000], 'single') }}
 
-**[New York Tax Calculator 2026](/tax-calculator/new-york)**  
-**[Florida Tax Calculator 2026](/tax-calculator/florida)**
+The difference is New York State income tax. Federal tax and Social Security and Medicare tax are the same in both states. New York City and Yonkers income tax are not included.
 
-## Full Burden Comparison – NYC vs Orlando (Family of 4)
+## Why higher earners pay more than the brackets suggest
 
-| Category                  | New York City     | Orlando, FL    | Florida Advantage |
-|---------------------------|-------------------|----------------|-------------------|
-| State + City Income Tax   | $52,300 (at $450k)| $0             | $52,300           |
-| Property Tax ($800k home) | $14,200           | $4,200         | $10,000           |
-| Gas Tax (2 cars)          | $1,600            | $650           | $950              |
-| **Total Annual Burden**   | $78,900           | $24,800        | **$54,100**       |
+Above $107,650 of New York adjusted gross income, New York takes back the benefit of its lower brackets over the next $50,000 of income ("recapture"). Past that point you pay your top rate on all of your taxable income. The [New York calculator](/tax-calculator/new-york) shows the recapture as its own step in the math.
 
-## Why the Exodus Continues in 2026
-- No meaningful tax relief passed in the last legislative session
-- Sky-high property taxes in suburbs and NYC
-- Crime, quality-of-life issues, and remote-work flexibility
-- Better weather and zero income tax just a short flight away
+{% set ex = calc('new-york', 150000, 'single') %}Example: single, $150,000 of wages. Taxable income is $150,000 − $8,000 = {{ usd(ex.state_detail.taxable) }}. The rate schedule gives {{ usd(ex.state_detail.tax_before_credits - ex.state_detail.addbacks) }}, and the recapture adds {{ usd(ex.state_detail.addbacks) }}, for {{ usd(ex.state_tax) }} of New York tax.
 
-## Real New Yorkers Who Left in 2025–2026
-- Finance executive from Manhattan ($520k): Saved **$68,000** in the first year after moving to Florida
-- Teacher couple from Long Island ($165k combined): Saved **$14,200** + much lower housing costs
-- Small business owner from Brooklyn: Saved **$41,200** + lower commercial rent in Texas
+## Also on this site
 
-## The Break-Even Point
-For households under $110k, the gap is smaller. Above $150k, New York becomes extremely expensive very quickly. At $400k+, the annual penalty often exceeds $60,000.
+- New York lets workers deduct tips up to $25,000 from 2026 and still taxes overtime; see "Does my state tax tips?" on the [no tax on tips calculator](/no-tax-on-tips-calculator#state). That deduction is not in the state calculator yet.
+- [New York income tax calculator](/tax-calculator/new-york)
 
-## Action Checklist if You Still Live in New York
-1. Run your exact numbers on our New York calculator
-2. Compare to Florida, Texas, or Tennessee using the side-by-side feature
-3. Start tracking days in a potential new state
-4. Consult a CPA who specializes in New York exit planning
-
-New York is still one of the most expensive states in America. Run your numbers above and see exactly how much you could be keeping by leaving.
-
-*Last updated: February 17, 2026 | Not tax advice.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "Self-Employed 1099 Tax Guide by State 2026",
+        "title": "1099 Taxes by State 2026: Take-Home on $180,000 of Net Profit",
         "slug": "self-employed-1099-tax-guide-2026",
-        "meta_description": "Self-employed 1099 tax guide 2026 – full breakdown by state including federal SE tax + state income tax. Best states for freelancers and LLC owners ranked with real numbers and live calculators.",
-        "date": "2026-02-17",
-        "content": """# Self-Employed 1099 Tax Guide by State 2026
+        "meta_description": "Take-home pay on $180,000 of 1099 net profit (single) in verified states for 2026, with self-employment tax and state income tax computed from the 2026 rules.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """Self-employed people pay self-employment tax ({{ (R.self_employment.social_security_rate * 100)|round(1) }}% Social Security up to {{ usd(R.fica.social_security_wage_base) }}, plus {{ (R.self_employment.medicare_rate * 100)|round(1) }}% Medicare, on {{ (R.self_employment.net_earnings_factor * 100)|round(2) }}% of net profit; [26 U.S.C. 1401]({{ R.self_employment.source }})), federal income tax, and state income tax where they live.
 
-Federal self-employment tax is always 15.3% on the first $168,600 of net profit (Social Security portion) plus 2.9% Medicare (unlimited) with an additional 0.9% over $200k single / $250k joint. State income tax on top of that is what separates the winners from the losers.
+## Take-home on $180,000 of 1099 net profit, single (2026)
 
-## Best States for 1099 Workers & LLC Owners in 2026
+{{ state_table(verified(), 180000, 'single', is_1099=True, sort='take_home') }}
 
-| Rank | State       | State Tax on $180k Net Profit | Total Effective Rate (Fed + State) | Take-Home Pay | Savings vs California ($180k) |
-|------|-------------|-------------------------------|------------------------------------|---------------|-------------------------------|
-| 1    | Texas       | $0                            | 15.3% + Medicare                   | $153,200      | $24,800                       |
-| 2    | Florida     | $0                            | Same                               | $153,100      | $24,700                       |
-| 3    | Nevada      | $0                            | Same                               | $153,000      | $24,600                       |
-| 4    | Tennessee   | $0                            | Same                               | $152,900      | $24,500                       |
-| 5    | Wyoming     | $0                            | Same                               | $152,800      | $24,400                       |
-| 9    | Indiana     | $5,400                        | 18.3%                              | $147,800      | $19,400                       |
-| 48   | California  | $19,200 + 1% surcharge        | 27.8%                              | $128,400      | —                             |
+State income tax uses each state's verified 2026 rules. Federal income tax uses the 2026 brackets and standard deduction; Social Security and Medicare (or self-employment) tax is included. Not included: property, sales and local taxes, state payroll deductions such as California SDI, credits, and itemized deductions.
 
-**All numbers from our live 2026 calculators.**
+For the full self-employment math, see the [self-employment tax calculator](/self-employment-tax-calculator); for payments during the year, the [quarterly estimated tax calculator](/quarterly-estimated-tax-calculator).
 
-**[Texas Tax Calculator for 1099 Workers](/tax-calculator/texas)**
-
-## Real 1099 Case Studies for 2026
-
-**Case Study 1: Freelance Graphic Designer – $95k net profit**
-- California: $9,800 state tax → take-home $71,200
-- Texas: $0 state tax → take-home $81,100
-- **Savings: $9,900/year**
-
-**Case Study 2: Software Consultant – $280k net profit**
-- New York: $31,400 state + city tax
-- Florida: $0
-- **Savings: $31,400 + lower housing = $48,000 total first year**
-
-## 2026 Self-Employed Tax Planning Checklist
-1. Max out SEP-IRA or Solo 401(k) — $69,000 limit in 2026
-2. Track every mileage, home office, and health insurance dollar
-3. Run quarterly estimates on our calculators to avoid underpayment penalties
-4. Consider S-Corp election if net profit > $120k (can save $8k–$15k in SE tax)
-
-## FAQ – Self-Employed Taxes 2026
-**Q: Does the state I live in tax my 1099 income even if clients are in another state?**  
-A: Yes — you pay tax where you live.
-
-**Q: Can I live in Texas but work remotely for a California company?**  
-A: Yes. California cannot tax your income if you are a bona-fide Texas resident.
-
-The difference between California and Texas for a $180k freelancer is **$24,800 per year** — that’s life-changing money for most self-employed people.
-
-Ready to see your exact 2026 self-employed tax picture? Pick any state and run the numbers on our calculators.
-
-*Last updated: February 17, 2026 | Not tax advice.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "The Ultimate 2026 State Tax Calculator Guide",
+        "title": "How to Use the 2026 State Tax Calculators",
         "slug": "ultimate-state-tax-calculator-guide-2026",
-        "meta_description": "The ultimate guide to using StateTaxCalc.com in 2026. How to compare any two states, model different incomes, bonuses, and side income, and find your perfect low-tax home with our live calculators.",
-        "date": "2026-02-17",
-        "content": """# The Ultimate 2026 State Tax Calculator Guide
+        "meta_description": "How the StatesTaxCalc 2026 state tax calculators work: what you enter, what the result shows, which states are verified, and what is left out.",
+        "date": "2026-12-10",
+        "live": True,
+        "content": """Each state page estimates your 2026 federal income tax, Social Security and Medicare (or self-employment) tax, and state income tax, and shows the math.
 
-Welcome to the most accurate, fastest, and easiest free state tax tool on the internet. Whether you’re a high earner considering a move, a retiree comparing Florida vs New York, a freelancer modeling 1099 income, or just curious how much you could save, this guide shows you exactly how to get the most out of our 51 live calculators.
+## How to use a state calculator
 
-## How to Use Our Calculators in 2026 (Step-by-Step)
+1. Pick your state on the [home page](/).
+2. Choose your filing status: single, married filing jointly or head of household.
+3. Enter your yearly income. The result updates as you type.
+4. Under **More options**, switch on 1099 mode if you are self-employed.
 
-1. **Go to any state page**  
-   Start on the homepage or go directly to `/tax-calculator/texas`, `/tax-calculator/california`, etc.
+The result shows take-home pay, a bar and a table splitting your tax into federal, Social Security and Medicare, and state tax, with the marginal and effective rate of each.
 
-2. **Enter your income**  
-   Use the big slider or type your exact annual gross income. The tool updates instantly.
+## Which states are verified
 
-3. **Choose your filing status**  
-   Single, Married Filing Jointly, or Head of Household — the brackets adjust automatically.
+{{ verified()|length }} states (including D.C.) have 2026 income tax rules checked against the state's own sources. The others show federal tax only and say so on the page. [About us and how we check numbers](/about).
 
-4. **Watch the magic happen**  
-   Real-time results appear with:
-   - Take-home pay (big green number)
-   - Federal tax, state tax, and total tax
-   - Effective tax rate
-   - Beautiful doughnut chart breaking down every dollar
+## Compare states
 
-5. **Compare states side-by-side**  
-   Open two tabs (e.g. Texas and California) and switch back and forth — the difference is usually shocking.
+Use [compare](/compare) to see take-home pay in several states side by side.
 
-## Pro Tips & Power User Tricks for 2026
+## What the state calculators leave out
 
-| Tip | How to Do It | Why It Matters |
-|-----|--------------|----------------|
-| Model bonuses & RSUs | Add the bonus to your base salary | Shows the real marginal rate on extra income |
-| Test self-employed income | Use the same calculator (it handles 1099 automatically) | Perfect for freelancers and LLC owners |
-| Retirement income | Enter only pension/IRA/SS income | See true retiree take-home pay |
-| Print or screenshot results | Use the Print button on the results card | Great for CPA meetings or spouse discussions |
-| Monthly paycheck estimator | Divide annual income by 12 and run it | See your actual bi-weekly paycheck impact |
+The new deductions for tips, overtime, seniors and car loan interest each have their own calculator. State credits, itemized deductions and local taxes are not included. Every page lists what it leaves out.
 
-## Real Examples Using the Tool in 2026
-
-**Example 1: Tech worker earning $245k considering California → Texas**  
-- California take-home: $178,200  
-- Texas take-home: $210,300  
-- **Savings: $32,100 per year**
-
-**Example 2: Retiree couple with $92k combined income (Florida vs New York)**  
-- New York: $78,200 take-home  
-- Florida: $92,400 take-home  
-- **Savings: $14,200 per year**
-
-**Example 3: Freelancer with $175k net profit**  
-- California: $128,400 take-home  
-- Texas: $153,200 take-home  
-- **Savings: $24,800 per year**
-
-## Why Our Calculator Is Different (and Better)
-- Updated daily for 2026 brackets (not 2025 stale data)
-- Includes federal + state + effective rate in one view
-- Beautiful real-time charts (no ugly tables)
-- Works perfectly on mobile
-- Zero ads, zero paywalls, zero email required
-
-## FAQ – Using the 2026 Calculator
-**Q: Are the numbers accurate?**  
-A: Yes — we use the latest published federal and state brackets for 2026.
-
-**Q: Can I model stock options or bonuses?**  
-A: Absolutely. Just add them to your gross income and see the marginal rate instantly.
-
-**Q: Does it include property or sales tax?**  
-A: Not yet (those vary too much by city), but we show state income tax + federal so you can add your local numbers manually.
-
-## Final Step: Start Using It Today
-Go to the homepage and click any state, or jump straight to your top choices:
-
-- [Texas Tax Calculator](/tax-calculator/texas)  
-- [Florida Tax Calculator](/tax-calculator/florida)  
-- [California Tax Calculator](/tax-calculator/california) (for comparison)
-
-Bookmark this guide — it’s your new tax headquarters for the entire year.
-
-*Last updated: February 17, 2026 | Not tax advice.*"""
+*Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     }
 
 
