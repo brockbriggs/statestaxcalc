@@ -891,6 +891,24 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'annual_wages': _r(annual), 'standard_deduction': std, 'taxable': _r(taxable),
                 'bands': bands, 'annual_tax': _r(annual_tax), 'exact': _r(exact),
                 'withholding': float(math.floor(exact + 0.5))}
+    if rule['method'] == 'wi_formula':
+        # WI Pub. W-166 alternate formula: yearly wages - sliding deduction
+        # (single or married) - $400 x WT-4 exemptions, withholding rate
+        # schedule, / periods (to the cent, as the guide's examples are).
+        col = 'married' if filing == 'married' else 'single'
+        d = rule['deduction'][col]
+        annual = wages * periods
+        ded = min(d['max'], max(0.0, d['max'] - d['rate'] * (annual - d['start'])))
+        ex = allowances * rule['exemption']
+        net = max(0.0, annual - ded - ex)
+        row = [b for b in rule['brackets'] if net > b[0] or b[0] == 0][-1]
+        annual_tax = row[2] + (net - row[0]) * row[1]
+        return {'method': 'wi_formula', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'annual_wages': _r(annual), 'deduction': _r(ded), 'deduction_max': d['max'],
+                'deduction_start': d['start'], 'deduction_rate': d['rate'],
+                'exemption_each': rule['exemption'], 'exemption_total': _r(ex), 'net': _r(net),
+                'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'annual_tax': _r(annual_tax), 'withholding': _r(annual_tax / periods)}
     if rule['method'] == 'il_formula':
         allowance_total = allowances * rule['line1_allowance'] + extra_allowances * rule['line2_allowance']
         per_period = allowance_total / periods

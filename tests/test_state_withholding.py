@@ -266,3 +266,38 @@ def test_missouri_paycheck_page():
     assert 'married, spouse works' in works and '−$16,100' in works
     assert '/paycheck-calculator/missouri' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/missouri<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+WI = taxcalc.RULES['state_withholding']['wisconsin']
+
+
+def test_wi_formula_matches_w166_examples_and_tables():
+    f = lambda *a: taxcalc.state_withholding('wisconsin', *a)['withholding']
+    # W-166 worked examples (pp. 26-27), to the cent.
+    assert f(350, 'weekly', 'single', 1) == 7.59      # 18,200 - 6,651.60 - 400 = 11,148.40 x 3.54%
+    assert f(500, 'weekly', 'single', 3) == 14.34     # 26,000 - 5,715.60 - 1,200 = 19,084.40
+    assert f(1000, 'biweekly', 'married', 3) == 22.08 # 26,000 - 9,406.40 - 1,200 = 15,393.60
+    # W-166 wage-bracket table cells (row midpoint, table rounds to the dime).
+    cells = [(907.5, 'weekly', 'married', 0, 36.9), (907.5, 'weekly', 'married', 2, 36.1),
+             (1005, 'biweekly', 'single', 0, 31.1), (1005, 'biweekly', 'single', 2, 29.7),
+             (1505, 'biweekly', 'married', 2, 52.5), (1510, 'monthly', 'single', 2, 31.4)]
+    for w, fq, fs, ex, want in cells:
+        assert round(f(w, fq, fs, ex), 1) == want, (w, fq, fs, ex)
+    # Deduction gone at high pay; head of household uses the single deduction.
+    assert taxcalc.state_withholding('wisconsin', 4000, 'biweekly', 'single')['deduction'] == 0.0
+    assert f(1500, 'biweekly', 'hoh', 1) == f(1500, 'biweekly', 'single', 1)
+    assert f(10, 'weekly', 'single', 5) == 0.0
+
+
+def test_wisconsin_paycheck_page():
+    html = client.get('/paycheck-calculator/wisconsin').get_data(as_text=True)
+    # 2,230.77 x 26 = 58,000.02; deduction 6,702 - 12% x 40,220.02 = 1,875.60; - 400 = 55,724.42;
+    # 1,045.04 + 5.3% x 30,204.42 = 2,645.87; / 26 = 101.76
+    assert '$58,000.02' in html and '−$1,875.60' in html and '$55,724.42' in html and '$101.76' in html
+    assert 'pb166.pdf' in html and 'Form WT-4 with 1 exemption.' in html
+    assert 'name="extra_allowances"' not in html
+    m = client.get('/paycheck-calculator/wisconsin?pay_type=salary&salary=40000&frequency=biweekly'
+                   '&filing=married&allowances=3').get_data(as_text=True)
+    assert 'Form WT-4 married' in m and '3 × $400' in m
+    assert '/paycheck-calculator/wisconsin' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/wisconsin<' in client.get('/sitemap.xml').get_data(as_text=True)

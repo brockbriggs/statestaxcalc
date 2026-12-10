@@ -2023,6 +2023,85 @@
         }
       ],
       "table_note": "How the formula works: yearly wages (pay this check × pay periods) minus the 2026 standard deduction for your Form MO W-4 status (single, married with a working spouse, or married filing separately $16,100; head of household $24,150; married with a spouse who does not work $32,200), then Missouri's 2026 rates (0% on the first $1,348, then 2% up to 4.7% over $9,436), divided by the pay periods and rounded to the whole dollar. We checked this against Missouri's own 2026 withholding table: at the middle of each wage row it gives the table's amount in all 36 cells we compared (12 rows of the biweekly and monthly tables, all three columns). Form MO W-4 has no allowances; extra withholding you ask for is not included here."
+    },
+    "wisconsin": {
+      "method": "wi_formula",
+      "name": "Wisconsin income tax withholding (Publication W-166 alternate withholding formula)",
+      "source": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+      "source_name": "Wisconsin Department of Revenue, Publication W-166, Wisconsin Withholding Tax Guide (1/26), alternate withholding formula pp. 26–27",
+      "page": "https://www.revenue.wi.gov/Pages/Apps/Withholding-Calculator.aspx",
+      "verified": "2026-12-10",
+      "deduction": {
+        "single": {
+          "max": 6702,
+          "start": 17780,
+          "rate": 0.12
+        },
+        "married": {
+          "max": 9461,
+          "start": 25727,
+          "rate": 0.2
+        }
+      },
+      "exemption": 400,
+      "brackets": [
+        [
+          0,
+          0.0354,
+          0.0
+        ],
+        [
+          12760,
+          0.0465,
+          451.7
+        ],
+        [
+          25520,
+          0.053,
+          1045.04
+        ],
+        [
+          280950,
+          0.0765,
+          14582.83
+        ]
+      ],
+      "brackets_note": "Each entry is [annual net wage over, rate, tax at the start of the row]. W-166 'Schedule of Tax Rates for Withholding' (one schedule for single and married). These withholding rates are not the 2026 tax-return rates on the Wisconsin state page.",
+      "quotes": [
+        {
+          "url": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+          "text": "Effective for Withholding Periods Beginning on or After January 1, 2022"
+        },
+        {
+          "url": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+          "text": "Multiply the total wage for the payroll period by the number of payroll periods in a year"
+        },
+        {
+          "url": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+          "text": "deduction amount = $6,702 – 0.12 (Annual gross earnings – $17,780)"
+        },
+        {
+          "url": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+          "text": "deduction amount = $9,461 – 0.20 (Annual gross earnings – $25,727)"
+        },
+        {
+          "url": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+          "text": "Multiply the number of exemptions claimed by $400 and subtract the result from the amount determined in (b) above."
+        },
+        {
+          "url": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+          "text": "Divide (d) by the number of payroll periods. The result is the Wisconsin withholding tax for the payroll period."
+        },
+        {
+          "url": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+          "text": "Federal Form W-4 cannot be used for Wisconsin withholding tax purposes."
+        },
+        {
+          "url": "https://www.revenue.wi.gov/WithholdingTaxUpdate/25-1.pdf",
+          "text": "As of the date of this publication, there are no plans to change the withholding tax rates."
+        }
+      ],
+      "table_note": "How the formula works: yearly wages (pay this check × pay periods), minus a deduction that shrinks as pay rises (single: $6,702, minus 12% of yearly pay over $17,780, gone at $73,630; married: $9,461, minus 20% of yearly pay over $25,727, gone at $73,032), minus $400 for each exemption on Form WT-4, then the withholding rate schedule (3.54% up to $12,760, 4.65% to $25,520, 5.30% to $280,950, 7.65% above), divided by the pay periods. The guide's three worked examples ($7.59, $14.34, $22.08) come out to the cent with this math. Form WT-4 has only single and married (plus \"married, but withhold at the higher single rate\"); head of household and that last choice use the single deduction here. These withholding rates are not the 2026 tax rates on our Wisconsin income tax page; your actual 2026 Wisconsin tax is figured on your return."
     }
   },
   "gambling": {
