@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}{%- endmacro %}
+{% macro md(d) -%}{% set p = d.split('-') %}{{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1]|int - 1] }} {{ p[2]|int }}, {{ p[0] }}{%- endmacro %}
+{% set p = r.plan %}
+
+{% block title %}Underpayment Penalty Calculator (2026): IRS Estimated Tax Penalty | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 IRS underpayment penalty calculator (Form 2210 regular method): which quarterly payments were short, for how many days, at the IRS rates of 6% to 8%. Example: {{ usd(r.penalty, True) }} penalty for a freelancer who paid $1,000 a quarter. Law quoted, math shown.">
+<link rel="canonical" href="https://statestaxcalc.com/underpayment-penalty-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+    @media (max-width: 576px) { .ot-big { font-size: 2.4rem; } .ot-card { padding: 1.1rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-4 ot-body">
+    <h1 class="fw-bold text-white">Underpayment Penalty Calculator (2026)</h1>
+    <p>The IRS penalty for paying 2026 quarterly taxes late or short, quarter by quarter, at the IRS's own rates.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/underpayment-penalty-calculator">
+                <div class="mb-3">
+                    <label for="current_tax" class="form-label">Your total 2026 tax ($)</label>
+                    <input id="current_tax" name="current_tax" type="number" min="0" step="100" class="form-control form-control-lg" value="{{ '%.0f' % inp.current_tax }}">
+                    <div class="form-text">Income tax plus self-employment tax, before withholding and payments. The <a href="/quarterly-estimated-tax-calculator">quarterly tax calculator</a> can estimate it.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="prior_tax" class="form-label">Your total 2025 tax ($)</label>
+                    <input id="prior_tax" name="prior_tax" type="number" min="0" step="100" class="form-control form-control-lg" value="{{ '%.0f' % inp.prior_tax }}">
+                    <div class="form-text">Form 1040 (2025), line 24, less refundable credits.</div>
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" id="high_agi" name="high_agi" value="1" {% if inp.high_agi %}checked{% endif %}>
+                        <label class="form-check-label" for="high_agi">My 2025 AGI was over {{ usd(e.high_agi_threshold) }}</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="no_prior" name="no_prior" value="1" {% if inp.no_prior %}checked{% endif %}>
+                        <label class="form-check-label" for="no_prior">I filed no 2025 return</label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="withholding" class="form-label">2026 tax withheld from pay ($)</label>
+                    <input id="withholding" name="withholding" type="number" min="0" step="100" class="form-control form-control-lg" value="{{ '%.0f' % inp.withholding }}">
+                </div>
+                <div class="row g-2 mb-4">
+                    {% for k, lab in [('q1', 'Apr 15'), ('q2', 'Jun 15'), ('q3', 'Sep 15'), ('q4', 'Jan 15')] %}
+                    <div class="col-6">
+                        <label for="{{ k }}" class="form-label">Paid by {{ lab }} ($)</label>
+                        <input id="{{ k }}" name="{{ k }}" type="number" min="0" step="100" class="form-control form-control-lg" value="{{ '%.0f' % inp[k] }}">
+                    </div>
+                    {% endfor %}
+                    <div class="form-text">Estimated payments, each counted as paid on that due date.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Example:</strong> freelancer, $12,000 tax for 2026, $8,000 for 2025, paid $1,000 a quarter <span class="text-secondary">(fictional)</span></p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate:</strong> {{ usd(p.current_tax) }} 2026 tax, {{ usd(r.withholding) }} withheld, {{ usd(r.payments|sum) }} paid in</p>
+                {% endif %}
+                <div class="text-light">Estimated penalty through Mar 31, 2027</div>
+                <div class="ot-big" id="up_penalty">{{ usd(r.penalty, True) }}</div>
+                {% if r.small %}
+                <p class="mb-0">No penalty: your 2026 tax minus withholding is under {{ usd(e.minimum_owed) }}.</p>
+                {% else %}
+                <p class="mb-0 text-light">Each quarter you needed {{ usd(r.installment) }} in ({{ "%g" % (e.installment_share * 100) }}% of {{ usd(p.required_annual) }}).{% if r.still_open %} {{ usd(r.still_open) }} is still unpaid; paying it sooner stops the count. Each April 2027 day before you pay adds more, at a rate the IRS has not set yet.{% endif %}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>90% of your 2026 tax</td><td class="text-end">{{ usd(p.by_current) }}</td></tr>
+                        {% if p.by_prior is not none %}<tr><td>{{ "%g" % (p.prior_rate * 100) }}% of your 2025 tax</td><td class="text-end">{{ usd(p.by_prior) }}</td></tr>{% endif %}
+                        <tr><td><strong>Required for the year (the smaller)</strong></td><td class="text-end"><strong>{{ usd(p.required_annual) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <div class="table-responsive">
+                <table class="table ot-table" id="up_quarters">
+                    <thead><tr><th>Due</th><th class="text-end">Needed</th><th class="text-end">Paid{% if r.withholding %} (incl. ¼ of withholding){% endif %}</th><th class="text-end">Short</th></tr></thead>
+                    <tbody>
+                        {% for q in r.rows %}<tr><td>{{ md(q.due) }}</td><td class="text-end">{{ usd(q.required) }}</td><td class="text-end">{{ usd(q.paid) }}</td><td class="text-end">{{ usd(q.short) }}</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+                </div>
+                {% if r.chunks %}
+                <p class="small text-light mb-1">Each shortfall runs from its due date until a later payment covers it (oldest first) or Mar 31, 2027:</p>
+                <div class="table-responsive">
+                <table class="table ot-table" id="up_chunks">
+                    <thead><tr><th>Short</th><th>From → to</th><th class="text-end">Days × rate</th><th class="text-end">Penalty</th></tr></thead>
+                    <tbody>
+                        {% for c in r.chunks %}<tr><td>{{ usd(c.amount) }} (Q{{ c.installment }})</td><td>{{ md(c.start) }} → {% if c.open %}Mar 31, 2027{% else %}{{ md(c.end) }}{% endif %}</td><td class="text-end">{% for x in c.parts %}{{ x.days }} × {{ "%g" % (x.rate * 100) }}%{% if not loop.last %} + {% endif %}{% endfor %}</td><td class="text-end">{{ usd(c.penalty, True) }}</td></tr>{% endfor %}
+                        <tr><td colspan="3"><strong>Total (amount × rate × days ÷ 365, not compounded)</strong></td><td class="text-end"><strong>{{ usd(r.penalty, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                </div>
+                {% endif %}
+                <p class="small text-light mb-0">Estimate only, not tax advice. Federal only. Uses the regular method with even withholding, not the annualized income method (Form 2210 Schedule AI) some people with uneven income use.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Penalty through Mar 31, 2027' %}{% set mb_value = usd(r.penalty, True) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">IRS underpayment rates used</h2>
+    <table class="table ot-table" id="up_rates">
+        <thead><tr><th>Period</th><th class="text-end">Yearly rate</th></tr></thead>
+        <tbody>
+            {% for x in u.rates %}<tr><td>{{ x.label }}</td><td class="text-end"><a href="{{ x.url }}" rel="nofollow">{{ "%g" % (x.rate * 100) }}%</a></td></tr>{% endfor %}
+            <tr><td>Apr 1–15, 2027</td><td class="text-end">not set yet</td></tr>
+        </tbody>
+    </table>
+    <p>{{ u.period_end_note }}</p>
+
+    <h2 class="fw-bold text-white mt-5">How the penalty works, from the law</h2>
+    <ul>
+        <li>You owe a penalty on each quarterly payment that was short, for the days it stayed short.</li>
+        <li>The amount you needed each quarter is a quarter of the smaller of 90% of your 2026 tax or 100% of your 2025 tax (110% if your 2025 AGI was over {{ usd(e.high_agi_threshold) }}).</li>
+        <li>Withholding from pay counts as paid in equal parts on the four due dates, unless you show the actual dates.</li>
+        <li>A later payment pays off the oldest short quarter first.</li>
+        <li>No penalty if your 2026 tax minus withholding is under {{ usd(e.minimum_owed) }}.</li>
+        <li>The count stops when you pay or on April 15, 2027, whichever comes first.</li>
+    </ul>
+    <ul class="ot-src">
+        {% for x in u.quotes %}<li>“{{ x.text }}” (<a href="{{ x.url }}" rel="nofollow">source</a>)</li>{% endfor %}
+        {% for x in e.quotes[:4] %}<li>“{{ x.text }}” (<a href="{{ x.url }}" rel="nofollow">source</a>)</li>{% endfor %}
+    </ul>
+    <p class="ot-src">Sources: <a href="{{ u.source }}" rel="nofollow">{{ u.source_name }}</a>; <a href="{{ u.rates_source }}" rel="nofollow">{{ u.rates_source_name }}</a>; <a href="{{ e.form_source }}" rel="nofollow">{{ e.form_source_name }}</a>. Checked {{ u.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>The annualized income method, waivers for casualty, disaster or retirement, farmers and fishers, married filing separately, payments made on dates other than the due dates, withholding on actual dates, state penalties, and the April 1–15, 2027 days.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

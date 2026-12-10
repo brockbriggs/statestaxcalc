@@ -89,6 +89,8 @@ CALCULATORS = [
      'blurb': 'New 2026 $7,500 FSA limit vs. the bigger child care credit: which saves more.'},
     {'url': '/salt-deduction-calculator', 'name': 'SALT Deduction Calculator (2026)',
      'blurb': 'The new $40,400 cap, the phase-down over $505,000, and whether to itemize.'},
+    {'url': '/underpayment-penalty-calculator', 'name': 'Underpayment Penalty Calculator (2026)',
+     'blurb': 'IRS penalty for paying quarterly taxes late or short, quarter by quarter.'},
     {'url': '/schedule-1-a', 'name': 'Schedule 1-A Guide (2026)',
      'blurb': 'Line-by-line walk-through of the new deductions form.'},
 ]
@@ -385,6 +387,36 @@ def salt_calculator():
     ladder = [taxcalc.salt_deduction('married', m, 10**7) for m in
               (505000, 550000, 600000, 606334, 1000000)]
     return render_template('salt_calculator.html', r=r, inp=inp, s=s, ladder=ladder,
+                           is_example=is_example, rules=taxcalc.RULES)
+
+
+# Underpayment penalty. Fictional freelancer: 2026 tax $12,000, 2025 tax
+# $8,000 (AGI under $150,000), no withholding, $1,000 paid each quarter.
+UP_EXAMPLE = {'current_tax': 12000.0, 'prior_tax': 8000.0, 'high_agi': False,
+              'withholding': 0.0, 'q1': 1000.0, 'q2': 1000.0, 'q3': 1000.0, 'q4': 1000.0,
+              'no_prior': False}
+
+
+@app.route('/underpayment-penalty-calculator')
+def underpayment_penalty_calculator():
+    a = request.args
+    is_example = 'current_tax' not in a
+    inp = dict(UP_EXAMPLE)
+    if not is_example:
+        inp = {'current_tax': _num(a, 'current_tax', 0.0),
+               'prior_tax': _num(a, 'prior_tax', 0.0),
+               'high_agi': a.get('high_agi') == '1',
+               'no_prior': a.get('no_prior') == '1',
+               'withholding': _num(a, 'withholding', 0.0),
+               'q1': _num(a, 'q1', 0.0), 'q2': _num(a, 'q2', 0.0),
+               'q3': _num(a, 'q3', 0.0), 'q4': _num(a, 'q4', 0.0)}
+    r = taxcalc.underpayment_penalty(
+        inp['current_tax'], None if inp['no_prior'] else inp['prior_tax'],
+        200000.0 if inp['high_agi'] else 0.0, inp['withholding'],
+        (inp['q1'], inp['q2'], inp['q3'], inp['q4']))
+    u = taxcalc.RULES['underpayment_penalty']
+    return render_template('underpayment_penalty_calculator.html', r=r, inp=inp, u=u,
+                           e=taxcalc.RULES['estimated_tax'],
                            is_example=is_example, rules=taxcalc.RULES)
 
 
