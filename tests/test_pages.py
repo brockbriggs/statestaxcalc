@@ -349,7 +349,7 @@ def test_state_pages_canonical_and_description():
     assert 'content="Nevada has no state income tax on wages.' in html
     assert '$150,000 married → $123,185' in html
     html = client.get('/tax-calculator/illinois').get_data(as_text=True)
-    assert 'content="2026 Illinois income tax calculator: Illinois state tax' in html
+    assert 'content="2026 Illinois (IL) income tax calculator. Example: $150,000 married' in html
     # Unverified state never claims its state tax is included
     html = client.get('/tax-calculator/idaho').get_data(as_text=True)
     assert 'Idaho state tax is not included yet.' in html
@@ -806,3 +806,17 @@ def test_doordash_take_out_taxes_section():
     assert 'DoorDash does not automatically withhold taxes from independent contractors.' in html
     assert 'paid you $2,000 or more in 2026' in html and 'it was $600 through 2025' in html
     assert 'href="/1099-threshold-2026"' in html and 'href="/underpayment-penalty-calculator"' in html
+
+
+def test_state_title_has_postal_code_and_meta_example():
+    import re
+    html = client.get('/tax-calculator/pennsylvania').get_data(as_text=True)
+    title = re.search(r'<title>\s*(.*?)\s*</title>', html, re.S).group(1)
+    assert title == 'Pennsylvania (PA) Income Tax Calculator 2026 | StatesTaxCalc'
+    meta = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
+    # Example $150,000 married: PA tax = 3.07% x 150,000 = $4,605 (no deduction/exemption).
+    assert '(PA)' in meta and '$150,000 married' in meta and '$4,605 Pennsylvania tax' in meta
+    from app import STATES, STATE_ABBR
+    assert len(STATE_ABBR) == len(STATES)
+    titles = {re.search(r'<title>\s*(.*?)\s*</title>', client.get(f"/tax-calculator/{s['slug']}").get_data(as_text=True), re.S).group(1) for s in STATES}
+    assert len(titles) == len(STATES)
