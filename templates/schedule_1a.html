@@ -21,14 +21,14 @@
 {% endblock %}
 
 {% block content %}
-<div class="container ot-wrap py-5 ot-body">
+<div class="container ot-wrap py-4 ot-body">
     <h1 class="fw-bold text-white">Schedule 1-A (2026): How to Fill Out the New Deductions Form</h1>
-    <p>Schedule 1-A is the new IRS form for four deductions from the 2025 tax law: <strong>no tax on tips</strong>, <strong>no tax on overtime</strong>, <strong>car loan interest</strong> and the <strong>extra $6,000 deduction for people 65 and older</strong>. You can take them whether or not you itemize. The form adds them up on line 44, and that total goes to Form 1040, line {{ f.to_form_1040_line }}.</p>
+    <p>The new IRS form for the tips, overtime, car loan interest and age-65 deductions, with every line filled in.</p>
 
-    <p class="ot-note"><strong>Line numbers come from the IRS draft.</strong> The line numbers and quotes on this page are from the IRS's draft 2026 Schedule 1-A (form created {{ f.form_created }}, marked "DRAFT—NOT FOR FILING"; we read it {{ f.read }}). The IRS can renumber lines before the final form comes out, so check the final form before you file. The dollar limits are set by law and do not depend on the draft.</p>
+    <p class="ot-note"><strong>Line numbers come from the IRS draft</strong> and can change on the final form. <a href="#about-schedule-1a">Details</a></p>
 
     <h2 class="h3 fw-bold">Worked example: every line filled in</h2>
-    <p>A fictional filer: single, born in 1960 (so 66 in 2026), with income (MAGI) of {{ usd(ex.magi) }}. Her W-2 shows {{ usd(ex.tips) }} of tips in box 12 code TP and {{ usd(ex.overtime) }} of overtime premium in box 12 code TT. She paid {{ usd(ex.car_interest) }} of interest on a loan for a new car assembled in the U.S.</p>
+    <p>A fictional single filer born in 1960, income (MAGI) {{ usd(ex.magi) }}, with {{ usd(ex.tips) }} tips, {{ usd(ex.overtime) }} overtime premium and {{ usd(ex.car_interest) }} car loan interest.</p>
     <div class="ot-card mb-3">
         <table class="table ot-table mb-0" id="s1a_example">
             <thead><tr><th>Line</th><th>What it says</th><th class="text-end">Amount</th></tr></thead>
@@ -63,6 +63,10 @@
         </table>
     </div>
     <p>Her {{ usd(L['44']) }} total comes off her income on top of the standard deduction. Note the car loan part: her income is over the {{ usd(L['32']) }} limit by {{ usd(L['33']) }}, and the car loan line rounds that <em>up</em> to {{ L['34'] }} thousands, so she loses {{ usd(L['35']) }} of her {{ usd(L['30']) }}. The tips and overtime parts round <em>down</em> instead, and they only start shrinking above {{ usd(L['11']) }} of income.</p>
+
+    <h2 class="h3 fw-bold" id="about-schedule-1a">What Schedule 1-A is</h2>
+    <p>Schedule 1-A is the new IRS form for four deductions from the 2025 tax law: <strong>no tax on tips</strong>, <strong>no tax on overtime</strong>, <strong>car loan interest</strong> and the <strong>extra $6,000 deduction for people 65 and older</strong>. You can take them whether or not you itemize. The form adds them up on line 44, and that total goes to Form 1040, line {{ f.to_form_1040_line }}.</p>
+    <p class="ot-note"><strong>Line numbers come from the IRS draft.</strong> The line numbers and quotes on this page are from the IRS's draft 2026 Schedule 1-A (form created {{ f.form_created }}, marked "DRAFT—NOT FOR FILING"; we read it {{ f.read }}). The IRS can renumber lines before the final form comes out, so check the final form before you file. The dollar limits are set by law and do not depend on the draft.</p>
 
     <h2 class="h3 fw-bold">Part I (lines 1–3): your income for the limits</h2>
     <p>Line 1 is your adjusted gross income: the form says <q>{{ parts['I'].quotes['1'] }}</q>. Lines 2a–2e add back income you left out because you lived or worked abroad or in Puerto Rico; most people enter zero. Line 3 (<q>{{ parts['I'].quotes['3'] }}</q>) is the income number every later part checks against its limit.</p>

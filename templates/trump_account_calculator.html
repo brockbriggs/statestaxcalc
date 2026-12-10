@@ -20,9 +20,9 @@
 {% endblock %}
 
 {% block content %}
-<div class="container ot-wrap py-5 ot-body">
+<div class="container ot-wrap py-4 ot-body">
     <h1 class="fw-bold text-white">Trump Account Calculator</h1>
-    <p>A Trump account is a new savings account for children, set up by the 2025 tax law. Children born in 2025 through 2028 can get a one-time {{ usd(t.pilot_amount) }} deposit from the U.S. Treasury. Family, employers and others can add up to {{ usd(t.annual_limit) }} a year until the year before the child turns 18. Enter your numbers to see what the account could hold by then. You choose the yearly return; nobody knows what it will be.</p>
+    <p>A Trump account is a new savings account for children from the 2025 tax law. See what it could hold by age 18.</p>
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
@@ -56,7 +56,7 @@
         <div class="calc-result">
             <div class="ot-card" id="results" data-minibar-hero>
                 {% if is_example %}
-                <p class="mb-2"><strong>Example</strong> (a fictional child born in {{ inp.birth_year }}): family puts in {{ usd(inp.family) }} a year, no employer money, tested at {{ inp.rate|round(1) }}% a year.</p>
+                <p class="mb-2"><strong>Example:</strong> born {{ inp.birth_year }}, family adds {{ usd(inp.family) }} a year, {{ "%g" % inp.rate }}% return <span class="text-secondary">(fictional child, no employer money)</span></p>
                 {% else %}
                 <p class="mb-2"><strong>Your estimate</strong>: born {{ inp.birth_year }}, {{ usd(r.family) }} family + {{ usd(r.employer) }} employer a year, {{ inp.rate|round(1) }}% a year.</p>
                 {% endif %}
@@ -88,6 +88,8 @@
     </div>
     {% set mb_label = 'Value at the end of ' ~ r.last_year %}{% set mb_value = usd(r.balance) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
     <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <p class="mt-4">Children born in 2025 through 2028 can get a one-time {{ usd(t.pilot_amount) }} deposit from the U.S. Treasury. Family, employers and others can add up to {{ usd(t.annual_limit) }} a year until the year before the child turns 18. You choose the yearly return; nobody knows what it will be.</p>
 
     <h2 class="fw-bold text-white mt-5">Year by year</h2>
     <div class="table-responsive">

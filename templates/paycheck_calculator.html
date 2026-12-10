@@ -41,7 +41,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 <div class="container pc-wrap py-4 pc-body">
     <h1 class="fw-bold text-white h2">{{ state.name }} Paycheck Calculator (2026)</h1>
     {% if swr %}
-    <p class="mb-3">Your {{ state.name }} paycheck loses federal income tax, {{ state.name }} income tax{% for it in state_payroll %}, {{ it.short }}{% endfor %}, Social Security and Medicare. Each amount below uses the official 2026 tables, with the math shown.</p>
+    <p class="mb-3">Take-home pay after federal and {{ state.name }} income tax{% for it in state_payroll %}, {{ it.short }}{% endfor %}, Social Security and Medicare, from official 2026 tables.</p>
     {% elif state_payroll %}
     <p class="mb-3">{{ state.name }} has no state income tax on wages, but {% if state_payroll|length > 1 %}two state premiums come{% else %}one state premium comes{% endif %} out of your check: {% for it in state_payroll %}{{ it.short }}{% if not loop.last %} and {% endif %}{% endfor %}.</p>
     {% else %}
@@ -50,13 +50,14 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
     <div class="pc-card mb-4" id="result">
         {% if is_example %}
-        <p class="mb-1"><strong>Worked example</strong> (a fictional {{ state.name }} worker): {% if inp.pay_type == 'salary' %}{{ usd(inp.salary, False) }} salary{% else %}{{ usd(inp.rate) }} an hour, {{ num(inp.hours) }} hours{% if inp.overtime %} + {{ num(inp.overtime) }} overtime hours{% endif %} a week{% endif %}, paid {{ freq_names[inp.frequency]|lower }}, {{ fs[inp.filing] }}, 2026 Form W-4 with no other entries{% if swr and state.slug == 'missouri' %}, {{ st_form }} {{ 'married, spouse works' if inp.filing == 'married' and inp.both_working else ('married, spouse does not work' if inp.filing == 'married' else fs[inp.filing]|lower) }}, no extra withholding{% elif swr and state.slug == 'utah' %} (Utah uses the same form){% elif swr %}, {{ st_form }} with {{ inp.allowances }} {{ allow_word[:-1] if inp.allowances == 1 else allow_word }}{% if state.slug == 'georgia' and inp.filing == 'married' %}{{ ', both spouses working' if inp.both_working else ', one spouse working' }}{% endif %}{% if inp.extra_allowances %} and {{ inp.extra_allowances }} {{ extra_label }}{% endif %}{% endif %}.</p>
+        <p class="mb-1"><strong>Example:</strong> {% if inp.pay_type == 'salary' %}{{ usd(inp.salary, False) }} salary{% else %}{{ usd(inp.rate) }} an hour, {{ num(inp.hours) }} hours{% if inp.overtime %} + {{ num(inp.overtime) }} overtime hours{% endif %} a week{% endif %}, paid {{ inp.frequency if inp.frequency != 'semimonthly' else 'twice a month' }}, {{ fs[inp.filing] }} <span class="text-secondary">(fictional)</span></p>
         {% else %}
         <p class="mb-1"><strong>Your estimate</strong>, paid {{ freq_names[inp.frequency]|lower }}, {{ fs[inp.filing] }}.</p>
         {% endif %}
         <div class="text-light">Take-home pay per check</div>
         <div class="pc-big" id="net">{{ usd(p.net) }}</div>
         <div class="text-light">from {{ usd(p.gross) }} gross · about {{ usd(p.annual.net, False) }} a year</div>
+        {% if is_example %}<div class="small text-secondary mt-1">Assumes 2026 Form W-4 with no other entries{% if swr and state.slug == 'missouri' %}, {{ st_form }} {{ 'married, spouse works' if inp.filing == 'married' and inp.both_working else ('married, spouse does not work' if inp.filing == 'married' else fs[inp.filing]|lower) }}, no extra withholding{% elif swr and state.slug == 'utah' %} (Utah uses the same form){% elif swr %}, {{ st_form }} with {{ inp.allowances }} {{ allow_word[:-1] if inp.allowances == 1 else allow_word }}{% if state.slug == 'georgia' and inp.filing == 'married' %}{{ ', both spouses working' if inp.both_working else ', one spouse working' }}{% endif %}{% if inp.extra_allowances %} and {{ inp.extra_allowances }} {{ extra_label }}{% endif %}{% endif %}.</div>{% endif %}
 
         <table class="table pc-table mt-3 mb-1" id="breakdown">
             <thead><tr><th>Per check</th><th class="text-end">Amount</th><th class="text-end">% of gross</th></tr></thead>
