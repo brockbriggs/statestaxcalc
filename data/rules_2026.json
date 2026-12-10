@@ -1770,6 +1770,126 @@
         }
       ],
       "table_note": "The IL-700-T booklet also prints wage-bracket tables, which can differ from this formula by a few cents per check."
+    },
+    "north-carolina": {
+      "method": "nc_percentage",
+      "name": "North Carolina income tax withholding (NC-30, 2026, percentage method)",
+      "source": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open",
+      "source_name": "NC Department of Revenue, NC-30 2026 Income Tax Withholding Tables and Instructions for Employers",
+      "page": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers",
+      "verified": "2026-12-09",
+      "rate": 0.0409,
+      "round_to_dollar": true,
+      "standard_deduction": {
+        "single_married": {
+          "weekly": 245.19,
+          "biweekly": 490.38,
+          "semimonthly": 531.25,
+          "monthly": 1062.5
+        },
+        "hoh": {
+          "weekly": 367.79,
+          "biweekly": 735.58,
+          "semimonthly": 796.88,
+          "monthly": 1593.75
+        }
+      },
+      "allowance": {
+        "weekly": 48.08,
+        "biweekly": 96.15,
+        "semimonthly": 104.17,
+        "monthly": 208.33
+      },
+      "quotes": [
+        {
+          "url": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open",
+          "text": "the individual income tax rate for tax year 2026 will be 3.99%"
+        },
+        {
+          "url": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open",
+          "text": "The withholding calculations are based on the individual income tax rate of 3.99% plus 0.1%."
+        },
+        {
+          "url": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open",
+          "text": "This results in a withholding tax rate of 4.09%."
+        },
+        {
+          "url": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open",
+          "text": "Tax to be withheld. Multiply Line 5 by .0409 (Round to the nearest whole dollar)"
+        },
+        {
+          "url": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open",
+          "text": "Multiply the number of allowances by $48.08"
+        }
+      ],
+      "table_note": "NC-30's percentage-method worksheets list the per-period standard deduction for 'Single, Married, or Surviving Spouse' (weekly $245.19, biweekly $490.38, semimonthly $531.25, monthly $1,062.50) and for Head of Household (weekly $367.79, biweekly $735.58, semimonthly $796.88, monthly $1,593.75); each allowance is $48.08 weekly, $96.15 biweekly, $104.17 semimonthly, $208.33 monthly ($2,500 a year). Withholding uses 4.09% (3.99% + 0.1%), so it runs a little above the 3.99% tax on purpose. NC-30 says wages have 'the same meaning as in section 3401 of the Internal Revenue Code', so pre-tax 401(k) and section 125 health are left out, as for federal withholding."
+    },
+    "georgia": {
+      "method": "ga_percentage",
+      "name": "Georgia income tax withholding (2026 Employer's Tax Guide, percentage method)",
+      "source": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+      "source_name": "Georgia Department of Revenue, 2026 Employer's Tax Guide (revised September 2026), Table E, page 51",
+      "page": "https://dor.georgia.gov/employers-tax-guide",
+      "verified": "2026-12-09",
+      "rate": 0.0499,
+      "rate_before_may_11": 0.0519,
+      "standard_deduction": {
+        "mfj_one_working": {
+          "weekly": 576.92,
+          "biweekly": 1153.85,
+          "semimonthly": 1250.0,
+          "monthly": 2500.0
+        },
+        "single_hoh": {
+          "weekly": 288.46,
+          "biweekly": 576.92,
+          "semimonthly": 625.0,
+          "monthly": 1250.0
+        },
+        "mfs_or_both_working": {
+          "weekly": 288.46,
+          "biweekly": 576.92,
+          "semimonthly": 625.0,
+          "monthly": 1250.0
+        }
+      },
+      "dependent": {
+        "weekly": 96.15,
+        "biweekly": 192.31,
+        "semimonthly": 208.33,
+        "monthly": 416.67
+      },
+      "quotes": [
+        {
+          "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+          "text": "The income tax rate has been reduced from a flat rate of 5.19% to a flat rate of 4.99%."
+        },
+        {
+          "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+          "text": "can begin withholding at the new rate of 4.99%, starting May 11, 2026"
+        },
+        {
+          "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+          "text": "Subtract from the taxable wages the applicable standard deduction as indicated in column (1) - (3) of Table E."
+        },
+        {
+          "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+          "text": "If employees claim dependents, subtract from the amount arrived at in (1) the appropriate dependent amount as set out in column (4) of Table E."
+        },
+        {
+          "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+          "text": "Multiply the amount arrived in (2) by 4.99%"
+        },
+        {
+          "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+          "text": "Married couples, both having income, should use the standard deduction allowed in column (3) of Table E."
+        },
+        {
+          "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download",
+          "text": "Contributions must be deducted from gross wages prior to the calculation of taxable income."
+        }
+      ],
+      "table_note": "Table E (page 51) gives the per-period standard deduction: married filing jointly with one spouse working weekly $576.92, biweekly $1,153.85, semimonthly $1,250.00, monthly $2,500.00 ($30,000 a year); single, head of household, married filing separately, and married couples who both work: weekly $288.46, biweekly $576.92, semimonthly $625.00, monthly $1,250.00 ($15,000 a year). Each dependent is weekly $96.15, biweekly $192.31, semimonthly $208.33, monthly $416.67 ($5,000 a year). The guide's own example: married, semimonthly $2,000.00, one dependent: $2,000 − $1,250 − $208.33 = $541.67 × 4.99% = $27.03. The 4.99% rate applies from May 11, 2026; checks paid earlier in 2026 were withheld at 5.19%. Page 28 says 401(k), profit-sharing and deferred-compensation contributions come out of wages first ('Georgia follows the federal guidelines governing such plans')."
     }
   },
   "gambling": {
@@ -1810,5 +1930,193 @@
     ],
     "pending_bill": "On 2026-09-16 the House Ways and Means Committee approved H.R. 10357 with a provision to restore the full (100%) deduction for 2026; it still needed both the House and the Senate, and we found no report of it becoming law as of 2026-12-09.",
     "pending_bill_url": "https://www.legalsportsreport.com/277757/gambling-loss-deduction-fix-clears-key-hurdle/"
+  },
+  "schedule_1a": {
+    "source": "https://irs.gov/pub/irs-dft/f1040s1a--dft.pdf?o3d4hb7vd4s=",
+    "source_name": "IRS draft 2026 Schedule 1-A (Form 1040), Additional Deductions (created 6/16/26, marked 'DRAFT—NOT FOR FILING')",
+    "status": "draft",
+    "form_created": "2026-06-16",
+    "read": "2026-12-09",
+    "news_page": "https://www.irs.gov/newsroom/schedule-1-a-additional-deductions-what-to-know-about-the-new-form",
+    "to_form_1040_line": "13a",
+    "magi_from_form_1040_line": "11b",
+    "senior_born_before": "January 2, 1962",
+    "parts": [
+      {
+        "part": "I",
+        "title": "Modified Adjusted Gross Income (MAGI) Amount",
+        "lines": "1-3",
+        "quotes": {
+          "1": "Enter the amount from Form 1040, 1040-SR, or 1040-NR, line 11b",
+          "3": "Add lines 1 and 2e"
+        }
+      },
+      {
+        "part": "II",
+        "title": "No Tax on Tips",
+        "lines": "4-15",
+        "quotes": {
+          "4": "Qualified tips received as an employee",
+          "4iii": "Qualified tips included in Form W-2, box 12, code \"TP\"",
+          "4iv": "Qualified tips included in Form 4137, line 1, column (c)",
+          "6": "Qualified tips received in the course of a trade or business",
+          "9": "Enter the smaller of the amount on line 8 or $25,000",
+          "11": "Enter $150,000 ($300,000 if married filing jointly)",
+          "13": "Divide line 12 by $1,000. If the resulting number isn't a whole number, decrease the result to the next lower whole number.",
+          "14": "Multiply line 13 by $100",
+          "15": "Qualified tips deduction. Subtract line 14 from line 9. If zero or less, enter -0-"
+        }
+      },
+      {
+        "part": "III",
+        "title": "No Tax on Overtime",
+        "lines": "16-27",
+        "quotes": {
+          "16iii": "Qualified overtime compensation included in Form W-2, box 12, code \"TT\"",
+          "18iv": "Qualified overtime compensation included in Form 1099-NEC, box 1d, or Form 1099-MISC, box 14",
+          "21": "Enter the smaller of the amount on line 20 or $12,500 ($25,000 if married filing jointly)",
+          "23": "Enter $150,000 ($300,000 if married filing jointly)",
+          "25": "Divide line 24 by $1,000. If the resulting number isn't a whole number, decrease the result to the next lower whole number.",
+          "26": "Multiply line 25 by $100",
+          "27": "Qualified overtime compensation deduction. Subtract line 26 from line 21. If zero or less, enter -0-"
+        }
+      },
+      {
+        "part": "IV",
+        "title": "No Tax on Car Loan Interest",
+        "lines": "28-36",
+        "quotes": {
+          "28q1": "Did the original use of this vehicle start with you, or your spouse if married filing jointly (a used vehicle does not qualify)?",
+          "28q2": "Did final assembly of this vehicle occur within the United States",
+          "30": "Enter the smaller of the amount on line 29 or $10,000",
+          "32": "Enter $100,000 ($200,000 if married filing jointly)",
+          "34": "Divide line 33 by $1,000. If the resulting number isn't a whole number, increase the result to the next higher whole number.",
+          "35": "Multiply line 34 by $200",
+          "36": "Qualified passenger vehicle loan interest deduction. Subtract line 35 from line 30. If zero or less, enter -0-"
+        }
+      },
+      {
+        "part": "V",
+        "title": "Enhanced Deduction for Seniors",
+        "lines": "37-43",
+        "quotes": {
+          "38": "Enter $75,000 ($150,000 if married filing jointly)",
+          "40": "Multiply line 39 by 6% (0.06)",
+          "41": "Subtract line 40 from $6,000. If zero or less, enter -0-",
+          "42a": "If you have a valid social security number (see instructions) and were born before January 2, 1962, enter the amount from line 41",
+          "43": "Enhanced deduction for seniors. Add lines 42a and 42b"
+        }
+      },
+      {
+        "part": "VI",
+        "title": "Total Additional Deductions",
+        "lines": "44",
+        "quotes": {
+          "44": "Add lines 15, 27, 36, and 43. Enter here and on Form 1040, 1040-SR, or 1040-NR, line 13a"
+        }
+      }
+    ]
+  },
+  "trump_account": {
+    "source": "https://www.irs.gov/instructions/i4547",
+    "source_name": "IRS, Instructions for Form 4547 (12/2025), Trump Account Election(s)",
+    "notice": "https://www.irs.gov/pub/irs-drop/n-25-68.pdf",
+    "notice_name": "IRS Notice 2025-68",
+    "statute": "https://www.law.cornell.edu/uscode/text/26/530A",
+    "statute_name": "26 U.S.C. 530A, 6434, 128 (P.L. 119-21 sec. 70204)",
+    "verified": "2026-12-09",
+    "pilot_amount": 1000,
+    "pilot_born_after_year": 2024,
+    "pilot_born_before_year": 2029,
+    "annual_limit": 5000,
+    "annual_limit_note": "$5,000 for 2026 and 2027; cost-of-living adjusted after 2027 (later amounts not announced; we keep $5,000).",
+    "employer_limit": 2500,
+    "first_contribution_date": "2026-07-04",
+    "first_year": 2026,
+    "election_2026_born_after_year": 2008,
+    "growth_period_ends_age": 18,
+    "fund_fee_cap_pct": 0.1,
+    "quotes": [
+      {
+        "key": "pilot_birth",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "Is born after December 31, 2024, and before January 1, 2029;"
+      },
+      {
+        "key": "pilot_citizen",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "Is a U.S. citizen; and"
+      },
+      {
+        "key": "annual_limit",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "are subject to an annual limit of $5,000"
+      },
+      {
+        "key": "annual_limit_years",
+        "url": "https://www.irs.gov/pub/irs-drop/n-25-68.pdf",
+        "text": "$5,000 per year for 2026 and 2027, and thereafter is subject to cost-of-living adjustments."
+      },
+      {
+        "key": "no_limit",
+        "url": "https://www.irs.gov/pub/irs-drop/n-25-68.pdf",
+        "text": "Pilot program contributions, qualified general contributions, and qualified rollover contributions ... are not subject to an annual contribution limit."
+      },
+      {
+        "key": "employer_limit",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "section 128 employer contributions are subject to a $2,500 limit"
+      },
+      {
+        "key": "employer_excluded",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "not includible in the gross income of the employee under section 128"
+      },
+      {
+        "key": "employer_in_5000",
+        "url": "https://www.irs.gov/newsroom/understanding-trump-accounts-working-families-tax-cuts-youtube-video-text-script",
+        "text": "This would be part of the overall $5,000 contribution"
+      },
+      {
+        "key": "start",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "Contributions cannot be made to a Trump account before July 4, 2026."
+      },
+      {
+        "key": "growth_end",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "ends on December 31st of the year before the calendar year in which the child turns age 18."
+      },
+      {
+        "key": "election_2026",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "for an election in 2026, the child must have been born after December 31, 2008"
+      },
+      {
+        "key": "basis",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "Contributions from other sources during the growth period create basis in the Trump account."
+      },
+      {
+        "key": "no_basis",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "do not create basis in a Trump account."
+      },
+      {
+        "key": "ira",
+        "url": "https://www.irs.gov/pub/irs-drop/n-25-68.pdf",
+        "text": "distributions from a Trump account generally are subject to the rules that apply to distributions from a traditional IRA"
+      },
+      {
+        "key": "fees",
+        "url": "https://www.irs.gov/pub/irs-drop/n-25-68.pdf",
+        "text": "does not have annual fees and expenses of more than 0.1 percent of the balance of the investment in the fund"
+      },
+      {
+        "key": "index",
+        "url": "https://www.irs.gov/instructions/i4547",
+        "text": "a mutual fund or an exchange traded fund (ETF) that tracks an index of primarily U.S. companies"
+      }
+    ]
   }
 }

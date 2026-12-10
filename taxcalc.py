@@ -805,11 +805,14 @@ def _per_allowance_row(rows, n):
 
 
 def state_withholding(slug, wages, frequency='biweekly', filing='single',
-                      allowances=0, extra_allowances=0):
+                      allowances=0, extra_allowances=0, both_working=False):
     """State income tax withheld from one paycheck (rules_2026.json
     state_withholding). wages = this check's wages after pre-tax 401(k) and
     section 125 health. Returns None for states without a withholding rule.
-    California: EDD 2026 Method B. Illinois: IL-700-T 2026 formula."""
+    California: EDD 2026 Method B. Illinois: IL-700-T 2026 formula.
+    North Carolina: NC-30 2026 percentage method. Georgia: 2026 Employer's
+    Tax Guide percentage method (allowances = dependents; both_working picks
+    Table E column 3 for married filing jointly)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -817,6 +820,32 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     allowances = max(0, int(allowances))
     extra_allowances = max(0, int(extra_allowances))
     periods = RULES['withholding_pub15t']['pay_periods'][frequency]
+    if rule['method'] == 'nc_percentage':
+        # NC-30 2026 percentage method: wages - per-period standard deduction
+        # - allowances x per-period allowance, x 4.09%, rounded to the dollar.
+        col = 'hoh' if filing == 'hoh' else 'single_married'
+        std = rule['standard_deduction'][col][frequency]
+        allow = allowances * rule['allowance'][frequency]
+        net = max(0.0, wages - std - allow)
+        return {'method': 'nc_percentage', 'wages': _r(wages), 'periods': periods,
+                'column': col, 'standard_deduction': std, 'allowance_each': rule['allowance'][frequency],
+                'allowance_total': _r(allow), 'net': _r(net), 'rate': rule['rate'],
+                'exact': _r(net * rule['rate']),
+                'withholding': float(math.floor(net * rule['rate'] + 0.5))}
+    if rule['method'] == 'ga_percentage':
+        # GA 2026 Employer's Tax Guide p.51: wages - Table E standard deduction
+        # - dependents x Table E column 4, x 4.99% (guide example rounds to cents).
+        if filing == 'married':
+            col = 'mfs_or_both_working' if both_working else 'mfj_one_working'
+        else:
+            col = 'single_hoh'
+        std = rule['standard_deduction'][col][frequency]
+        dep = allowances * rule['dependent'][frequency]
+        net = max(0.0, wages - std - dep)
+        return {'method': 'ga_percentage', 'wages': _r(wages), 'periods': periods,
+                'column': col, 'standard_deduction': std, 'dependent_each': rule['dependent'][frequency],
+                'dependent_total': _r(dep), 'net': _r(net), 'rate': rule['rate'],
+                'withholding': _r(net * rule['rate'])}
     if rule['method'] == 'il_formula':
         allowance_total = allowances * rule['line1_allowance'] + extra_allowances * rule['line2_allowance']
         per_period = allowance_total / periods
@@ -896,7 +925,8 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
     swh = None
     if state_wh:
         swh = state_withholding(state_wh['slug'], income_tax_wages, frequency, filing,
-                                state_wh.get('allowances', 0), state_wh.get('extra_allowances', 0))
+                                state_wh.get('allowances', 0), state_wh.get('extra_allowances', 0),
+                                state_wh.get('both_working', False))
     state_income_tax = swh['withholding'] if swh else 0.0
     net = _r(gross - wh['withholding'] - ss - med - k401 - health - state_total - state_income_tax)
     thr = pd['additional_medicare_withholding_threshold']
@@ -922,3 +952,89 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
         'hits_wage_base': annual_fica_wages > fica['social_security_wage_base'],
         'over_additional_medicare': annual_fica_wages > thr,
     }
+
+
+def schedule_1a(filing, magi, tips=0.0, overtime=0.0, car_interest=0.0, seniors=0):
+    """Schedule 1-A (Form 1040), 2026, line by line (IRS draft created 6/16/26;
+    line numbers in RULES['schedule_1a']). magi = line 3. tips = line 8,
+    overtime = line 20, car_interest = line 29, seniors = filers who qualify
+    for line 42a/42b (0-2). Returns {line: amount}. Same rules as the
+    tips/overtime/car-loan/senior functions above; the test checks they agree."""
+    f = filing if filing in FILING_STATUSES else 'single'
+    t, o = RULES['no_tax_on_tips'], RULES['no_tax_on_overtime']
+    c, s = RULES['car_loan_interest'], RULES['senior_deduction']
+    L = {'3': magi}
+    # Part II, tips
+    L['8'] = max(0.0, tips)
+    L['9'] = min(L['8'], t['cap'])
+    L['10'] = magi
+    L['11'] = t['phaseout_start'][f]
+    L['12'] = max(0.0, L['10'] - L['11'])
+    L['13'] = math.floor(L['12'] / 1000)
+    L['14'] = L['13'] * t['phaseout_per_1000']
+    L['15'] = L['9'] if L['12'] <= 0 else max(0.0, L['9'] - L['14'])
+    # Part III, overtime
+    L['20'] = max(0.0, overtime)
+    L['21'] = min(L['20'], o['cap'][f])
+    L['22'] = magi
+    L['23'] = o['phaseout_start'][f]
+    L['24'] = max(0.0, L['22'] - L['23'])
+    L['25'] = math.floor(L['24'] / 1000)
+    L['26'] = L['25'] * o['phaseout_per_1000']
+    L['27'] = L['21'] if L['24'] <= 0 else max(0.0, L['21'] - L['26'])
+    # Part IV, car loan interest (rounds UP)
+    L['29'] = max(0.0, car_interest)
+    L['30'] = min(L['29'], c['cap'])
+    L['31'] = magi
+    L['32'] = c['phaseout_start'][f]
+    L['33'] = max(0.0, L['31'] - L['32'])
+    L['34'] = math.ceil(L['33'] / 1000)
+    L['35'] = L['34'] * c['phaseout_per_1000']
+    L['36'] = L['30'] if L['33'] <= 0 else max(0.0, L['30'] - L['35'])
+    # Part V, seniors
+    n = max(0, min(int(seniors or 0), 2 if f == 'married' else 1))
+    L['37'] = magi
+    L['38'] = s['phaseout_start'][f]
+    L['39'] = max(0.0, L['37'] - L['38'])
+    L['40'] = round(L['39'] * s['phaseout_rate'], 2)
+    L['41'] = max(0.0, s['amount_per_person'] - L['40'])
+    L['42a'] = L['41'] if n >= 1 else 0.0
+    L['42b'] = L['41'] if n >= 2 else 0.0
+    L['43'] = L['42a'] + L['42b']
+    # Part VI
+    L['44'] = L['15'] + L['27'] + L['36'] + L['43']
+    return L
+
+
+def trump_account(birth_year, family=0.0, employer=0.0, rate_pct=0.0):
+    """Trump account (26 U.S.C. 530A) projection. One deposit per year at the
+    END of each year, from 2026 (first contributions July 4, 2026) or the birth
+    year, through the year before the child turns 18 (end of the growth
+    period). The $1,000 pilot deposit goes in the first year for children born
+    2025-2028. Employer money is capped at $2,500 and counts toward the $5,000
+    yearly limit; family money fills the rest. rate_pct = the user's yearly
+    return; we assume none. Returns the yearly table and totals."""
+    t = RULES['trump_account']
+    birth_year = int(birth_year)
+    pilot_ok = t['pilot_born_after_year'] < birth_year < t['pilot_born_before_year']
+    employer = min(max(0.0, float(employer or 0)), t['employer_limit'])
+    family = min(max(0.0, float(family or 0)), t['annual_limit'] - employer)
+    r = max(-0.99, float(rate_pct or 0) / 100.0)
+    first = max(t['first_year'], birth_year)
+    last = birth_year + t['growth_period_ends_age'] - 1
+    rows, bal = [], 0.0
+    tot = {'pilot': 0.0, 'family': 0.0, 'employer': 0.0}
+    for y in range(first, last + 1):
+        growth = bal * r
+        pilot = t['pilot_amount'] if (pilot_ok and y == first) else 0.0
+        bal = bal + growth + pilot + family + employer
+        tot['pilot'] += pilot; tot['family'] += family; tot['employer'] += employer
+        rows.append({'year': y, 'age_end': y - birth_year, 'growth': _r(growth),
+                     'pilot': pilot, 'family': family, 'employer': employer, 'balance': _r(bal)})
+    put_in = tot['pilot'] + tot['family'] + tot['employer']
+    return {'birth_year': birth_year, 'pilot_eligible': pilot_ok, 'family': family,
+            'employer': employer, 'rate_pct': rate_pct, 'first_year': first, 'last_year': last,
+            'years': len(rows), 'rows': rows, 'balance': _r(bal),
+            'total_pilot': tot['pilot'], 'total_family': _r(tot['family']),
+            'total_employer': _r(tot['employer']), 'total_in': _r(put_in),
+            'growth': _r(bal - put_in), 'basis': _r(tot['family'])}

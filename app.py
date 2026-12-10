@@ -79,6 +79,10 @@ CALCULATORS = [
      'blurb': 'Tax on 2026 winnings under the new 90% loss rule.'},
     {'url': '/401k-withdrawal-tax-calculator', 'name': '401(k) & IRA Withdrawal Tax Calculator',
      'blurb': 'Income tax and the 10% early withdrawal penalty on a withdrawal.'},
+    {'url': '/trump-account-calculator', 'name': 'Trump Account Calculator',
+     'blurb': 'Growth of the $1,000 seed plus yearly deposits, to age 18.'},
+    {'url': '/schedule-1-a', 'name': 'Schedule 1-A Guide (2026)',
+     'blurb': 'Line-by-line walk-through of the new deductions form.'},
 ]
 
 
@@ -164,6 +168,7 @@ def state_page(slug):
         state_verified=verified,
         rules=taxcalc.RULES,
         bd=breakdown(example, state['name'], verified),
+        tt=tax_table(example, state, verified),
     )
 
 @app.route('/calculate', methods=['POST'])
@@ -192,6 +197,7 @@ def calculate():
     r['se_tax_only'] = r['payroll']['total'] if r['is_1099'] else 0.0
     r['state_verified'] = verified
     r['state_name'] = state['name'] if state else None
+    r['table'] = tax_table(r, state, verified)
     if not verified:
         r['state_tax'] = None
     return jsonify(r)
@@ -224,6 +230,39 @@ def stat_row(r, name, used, cap):
     }
 
 
+TABLE_STEP = 100.0  # marginal rate = extra tax on the next $100 of pay
+
+
+def tax_table(r, state=None, state_verified=False):
+    """Display-only breakdown table for state pages (design 2026-12-09 f,
+    SmartAsset-style): each tax with its amount, marginal rate (extra tax on the
+    next $100 of pay, figured by running the same engine again) and effective
+    rate (amount / gross pay). No new tax numbers or rules."""
+    gross = r['gross_income']
+    st = state if state_verified else None
+    nxt = taxcalc.calculate(r['income'] + TABLE_STEP, r['filing_status'],
+                            is_1099=r['is_1099'], state=st)
+
+    def row(key, label, amt, amt_next):
+        marg = max(0.0, (amt_next - amt) / TABLE_STEP * 100)
+        eff = (amt / gross * 100) if gross else 0.0
+        return {'key': key, 'label': label, 'amount': amt,
+                'marginal': f'{marg + 1e-9:.2f}'.rstrip('0').rstrip('.'), 'effective': f'{eff + 1e-9:.1f}'}
+
+    rows = [row('federal', 'Federal income tax', r['federal_income_tax'], nxt['federal_income_tax']),
+            row('fica', 'Self-employment tax' if r['is_1099'] else 'FICA (Social Security + Medicare)',
+                r['payroll']['total'], nxt['payroll']['total'])]
+    state_name = state['name'] if state else 'State'
+    if state_verified:
+        rows.append(row('state', f'{state_name} state tax', r['state_tax'], nxt['state_tax']))
+    total_now = r['federal_income_tax'] + r['payroll']['total'] + (r['state_tax'] if state_verified else 0.0)
+    total_next = nxt['federal_income_tax'] + nxt['payroll']['total'] + (nxt['state_tax'] if state_verified else 0.0)
+    total = row('total', 'Total tax', total_now, total_next)
+    return {'rows': rows, 'total': total, 'take_home': r['take_home'],
+            'take_home_pct': f"{(r['take_home'] / gross * 100) if gross else 0.0:.1f}",
+            'state_missing': None if state_verified else f'{state_name} state tax: not included yet'}
+
+
 def breakdown(r, state_name=None, state_verified=False):
     """Display-only split of gross pay for the breakdown bar (design 2026-12-09 e):
     take-home, federal income tax, state tax (verified states only) and FICA or
@@ -243,6 +282,52 @@ def breakdown(r, state_name=None, state_verified=False):
     if state_name and not state_verified:
         note = f'{state_name} tax: not included yet'
     return {'parts': out, 'state_note': note}
+
+
+# Schedule 1-A guide. Fictional filer: single, born 1960, MAGI $108,400,
+# $3,200 tips (W-2 code TP), $6,000 overtime premium (W-2 code TT),
+# $2,400 interest on a new U.S.-assembled car loan.
+S1A_EXAMPLE = {'filing': 'single', 'magi': 108400.0, 'tips': 3200.0,
+               'overtime': 6000.0, 'car_interest': 2400.0, 'seniors': 1}
+
+
+@app.route('/schedule-1-a')
+def schedule_1a_guide():
+    e = S1A_EXAMPLE
+    L = taxcalc.schedule_1a(e['filing'], e['magi'], e['tips'], e['overtime'],
+                            e['car_interest'], e['seniors'])
+    rules = taxcalc.RULES
+    return render_template('schedule_1a.html', L=L, ex=e, rules=rules,
+                           f=rules['schedule_1a'],
+                           parts={p['part']: p for p in rules['schedule_1a']['parts']})
+
+
+# Trump account calculator. Example: a child born in 2026, family puts in
+# $1,000 a year, no employer money, a 5% example return (the visitor picks the
+# rate; the page also shows the 0% total).
+TA_EXAMPLE = {'birth_year': 2026, 'family': 1000.0, 'employer': 0.0, 'rate': 5.0}
+
+
+@app.route('/trump-account-calculator')
+def trump_account_calculator():
+    a = request.args
+    is_example = 'birth_year' not in a
+    inp = dict(TA_EXAMPLE)
+    if not is_example:
+        try:
+            by = int(a.get('birth_year', 2026))
+        except (TypeError, ValueError):
+            by = 2026
+        inp = {'birth_year': min(max(by, 2009), 2028),
+               'family': _num(a, 'family', 0.0, hi=5000.0),
+               'employer': _num(a, 'employer', 0.0, hi=2500.0),
+               'rate': _num(a, 'rate', 0.0, lo=-20.0, hi=20.0)}
+    r = taxcalc.trump_account(inp['birth_year'], inp['family'], inp['employer'], inp['rate'])
+    zero = taxcalc.trump_account(inp['birth_year'], inp['family'], inp['employer'], 0.0)
+    t = taxcalc.RULES['trump_account']
+    return render_template('trump_account_calculator.html', r=r, zero=zero, inp=inp,
+                           t=t, q={x['key']: x for x in t['quotes']},
+                           is_example=is_example, rules=taxcalc.RULES)
 
 
 @app.route('/no-tax-on-overtime-calculator')
@@ -899,6 +984,17 @@ PAYCHECK_EXAMPLES = {
                  'salary': 0.0, 'rate': 22.0, 'hours': 40.0, 'overtime': 0.0,
                  'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                  'allowances': 1, 'extra_allowances': 0},
+    # NC-4 allowances (NC has no second allowance line).
+    'north-carolina': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                       'salary': 52000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                       'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                       'allowances': 1, 'extra_allowances': 0},
+    # allowances = dependents claimed on Form G-4; both_working = married
+    # couple who both have income (GA Table E column 3).
+    'georgia': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                'salary': 48000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                'k401': 100.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                'allowances': 0, 'extra_allowances': 0, 'both_working': False},
 }
 
 
@@ -913,7 +1009,8 @@ def paycheck_for(slug, inp):
     state_wh = None
     if slug in taxcalc.RULES.get('state_withholding', {}):
         state_wh = {'slug': slug, 'allowances': inp.get('allowances', 0),
-                    'extra_allowances': inp.get('extra_allowances', 0)}
+                    'extra_allowances': inp.get('extra_allowances', 0),
+                    'both_working': inp.get('both_working', False)}
     return taxcalc.paycheck(inp['frequency'], inp['filing'],
                             salary=inp['salary'] if inp['pay_type'] == 'salary' else None,
                             hourly_rate=inp['rate'], hours=inp['hours'],
@@ -964,7 +1061,8 @@ def paycheck_calculator(slug):
                'step4c': _num(a, 'step4c', 0.0, hi=1_000_000.0),
                'wacares_exempt': a.get('wacares_exempt') == '1',
                'allowances': int(_num(a, 'allowances', 0.0, hi=99.0)),
-               'extra_allowances': int(_num(a, 'extra_allowances', 0.0, hi=99.0))}
+               'extra_allowances': int(_num(a, 'extra_allowances', 0.0, hi=99.0)),
+               'both_working': a.get('both_working') == '1'}
     p = paycheck_for(slug, inp)
     others = [s for s in STATES if paycheck_page_ok(s) and s['slug'] != slug]
     return render_template('paycheck_calculator.html', state=state, p=p, inp=inp,

@@ -7,22 +7,9 @@
     <h6 class="fw-bold text-light" id="takehome_label">{% if state_verified %}after federal income tax, state tax and FICA{% else %}after federal income tax and FICA ({{ state.name }} tax not included){% endif %}</h6>
 </div>
 
-{% set bd_id = "state_breakdown" %}{% include "_breakdown_bar.html" %}
+{% set bd_id = "state_breakdown" %}{% set bd_no_legend = true %}{% include "_breakdown_bar.html" %}
 
-<div class="row text-center g-3 mb-4">
-    <div class="col-4">
-        <div class="small text-light">Federal Income Tax</div>
-        <div id="federal_tax" class="fw-bold text-white">{{ usd(ex.federal_income_tax) }}</div>
-    </div>
-    <div class="col-4">
-        <div class="small text-light">{{ state.name }} State Tax</div>
-        <div id="state_tax" class="fw-bold text-white">{% if state_verified %}{{ usd(ex.state_tax) }}{% else %}{{ state.name }} tax not included yet{% endif %}</div>
-    </div>
-    <div class="col-4">
-        <div class="small text-light" id="fica_label">FICA (Social Security + Medicare)</div>
-        <div id="fica_tax" class="fw-bold text-white">{{ usd(ex.payroll.total) }}</div>
-    </div>
-</div>
+{% include "_tax_table.html" %}
 
 <p class="small text-light" id="example_math">How the example works: {{ usd(ex.income) }} − {{ usd(ex.standard_deduction) }} standard deduction = {{ usd(ex.taxable_income) }} taxable income, taxed at the 2026 federal brackets = {{ usd(ex.federal_income_tax) }}. FICA is 7.65% of wages = {{ usd(ex.payroll.total) }}. Sources: <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>, <a href="{{ rules.fica.source }}" rel="nofollow">{{ rules.fica.source_name }}</a>.</p>
 

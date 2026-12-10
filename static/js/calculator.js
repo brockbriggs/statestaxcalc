@@ -77,12 +77,7 @@ function updateResults(data, income) {
     if (exNote) exNote.textContent = 'Your estimate: ' + formatCurrency(income) + (data.is_1099 ? ' self-employment income.' : ' in wages.');
     const exMath = document.getElementById('example_math');
     if (exMath) exMath.classList.add('d-none');
-    document.getElementById('federal_tax').textContent = formatCurrency(data.federal_tax);
-    // State tax shows only for states whose rates have been checked against
-    // the state's own tax site (server sends state_verified).
-    document.getElementById('state_tax').textContent = data.state_verified
-        ? formatCurrency(data.state_tax)
-        : stateName + ' tax not included yet';
+    fillTaxTable(data.table);
     // Keep the server-rendered state math in step with the new numbers.
     if (data.state_verified && data.state_detail) {
         const sd = data.state_detail;
@@ -93,12 +88,26 @@ function updateResults(data, income) {
             if (el) el.textContent = formatCurrency(p[1]);
         });
     }
-    const fica = document.getElementById('fica_tax');
-    if (fica) fica.textContent = formatCurrency(data.fica_tax);
-    const ficaLabel = document.getElementById('fica_label');
-    if (ficaLabel) ficaLabel.textContent = data.is_1099 ? 'Self-Employment Tax' : 'FICA (Social Security + Medicare)';
-
     if (window.updateBreakdown) window.updateBreakdown(document.getElementById('state_breakdown'), data);
+}
+
+// Breakdown table (templates/_tax_table.html): refill amounts and rates from
+// the server's table (app.tax_table), row by row.
+function fillTaxTable(t) {
+    const table = document.getElementById('tax_table');
+    if (!table || !t) return;
+    const set = function (key, row) {
+        const tr = table.querySelector('tr[data-row="' + key + '"]');
+        if (!tr) return;
+        const q = function (sel) { return tr.querySelector(sel); };
+        if (row.label && q('[data-label]')) q('[data-label]').textContent = row.label;
+        if (q('[data-amt]')) q('[data-amt]').textContent = formatCurrency(row.amount);
+        if (q('[data-marg]') && row.marginal !== undefined) q('[data-marg]').textContent = row.marginal + '%';
+        if (q('[data-eff]')) q('[data-eff]').textContent = row.effective + '%';
+    };
+    t.rows.forEach(function (r) { set(r.key, r); });
+    set('total', t.total);
+    set('takehome', {amount: t.take_home, effective: t.take_home_pct});
 }
 
 // Share function used in results_partial.html

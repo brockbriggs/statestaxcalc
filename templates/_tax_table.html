@@ -1,0 +1,13 @@
+{# Breakdown table (design 2026-12-09 f): each tax with amount, marginal and effective rate, then take-home. Expects tt = app.tax_table(...). Display only; static/js/calculator.js refills it from /calculate. #}
+<table class="table table-dark table-sm tt mb-1" id="tax_table">
+    <caption class="text-light small">Marginal rate = extra tax on your next $100 of pay. Effective rate = tax ÷ total pay.</caption>
+    <thead><tr><th scope="col">Tax</th><th scope="col" class="text-end">Amount</th><th scope="col" class="text-end">Marginal</th><th scope="col" class="text-end">Effective</th></tr></thead>
+    <tbody>
+    {% for t in tt.rows %}
+    <tr data-row="{{ t.key }}"><th scope="row" class="fw-normal"><span class="bd-dot bd-{{ t.key }}"></span><span data-label>{{ t.label }}</span></th><td class="text-end" id="{{ t.key }}_tax" data-amt>${{ "{:,.0f}".format(t.amount) }}</td><td class="text-end" data-marg>{{ t.marginal }}%</td><td class="text-end" data-eff>{{ t.effective }}%</td></tr>
+    {% endfor %}
+    {% if tt.state_missing %}<tr data-row="state-missing"><th scope="row" class="fw-normal">{{ tt.state_missing }}</th><td class="text-end" id="state_tax">—</td><td></td><td></td></tr>{% endif %}
+    <tr data-row="total" class="tt-total"><th scope="row">{{ tt.total.label }}</th><td class="text-end" data-amt>${{ "{:,.0f}".format(tt.total.amount) }}</td><td class="text-end" data-marg>{{ tt.total.marginal }}%</td><td class="text-end" data-eff>{{ tt.total.effective }}%</td></tr>
+    <tr data-row="takehome" class="tt-takehome"><th scope="row"><span class="bd-dot bd-takehome"></span>Take-home pay</th><td class="text-end" data-amt>${{ "{:,.0f}".format(tt.take_home) }}</td><td></td><td class="text-end" data-eff>{{ tt.take_home_pct }}%</td></tr>
+    </tbody>
+</table>
