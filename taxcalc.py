@@ -1233,3 +1233,34 @@ def dependent_care(filing, wages, children, expenses, fsa=0.0):
             'fsa_used': _r(fsa_used), 'fica_rate': fica_rate,
             'tax_no_help': _r(none['federal_income_tax']), 'credit_only': a, 'with_fsa': b,
             'best': best, 'difference': _r(abs(b['saved'] - a['saved']))}
+
+
+def salt_deduction(filing, magi, salt_paid, other_itemized=0.0):
+    """2026 SALT deduction (26 U.S.C. 164(b)(6)-(7), P.L. 119-21): cap
+    $40,400, reduced by 30% of MAGI over $505,000, never below $10,000.
+    Then itemized (allowed SALT + other itemized) vs. the 2026 standard
+    deduction, with federal income tax both ways (AGI taken = MAGI)."""
+    s = RULES['salt']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    magi = max(0.0, float(magi or 0))
+    salt_paid = max(0.0, float(salt_paid or 0))
+    other = max(0.0, float(other_itemized or 0))
+    excess = max(0.0, magi - s['threshold'])
+    reduction = excess * s['phasedown_rate']
+    cap = max(s['floor'], s['cap'] - reduction)
+    allowed = min(salt_paid, cap)
+    itemized = allowed + other
+    std = RULES['standard_deduction'][filing]
+    itemize = itemized > std
+    brackets = RULES['federal_brackets'][filing]
+    tax_std = bracket_tax(max(0.0, magi - std), brackets)
+    tax_item = bracket_tax(max(0.0, magi - itemized), brackets)
+    return {'filing': filing, 'magi': _r(magi), 'salt_paid': _r(salt_paid),
+            'other_itemized': _r(other), 'excess': _r(excess), 'reduction': _r(reduction),
+            'cap': _r(cap), 'floored': s['cap'] - reduction < s['floor'],
+            'allowed': _r(allowed), 'lost': _r(salt_paid - allowed),
+            'itemized': _r(itemized), 'standard': std, 'itemize': itemize,
+            'deduction': _r(max(itemized, std)), 'tax_standard': _r(tax_std),
+            'tax_itemized': _r(tax_item), 'tax_saved': _r(max(0.0, tax_std - tax_item)),
+            'marginal': marginal_rate(max(0.0, magi - max(itemized, std)), filing)}

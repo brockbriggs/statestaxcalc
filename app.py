@@ -87,6 +87,8 @@ CALCULATORS = [
      'blurb': 'Growth of the $1,000 seed plus yearly deposits, to age 18.'},
     {'url': '/dependent-care-fsa-calculator', 'name': 'Dependent Care FSA vs. Credit Calculator',
      'blurb': 'New 2026 $7,500 FSA limit vs. the bigger child care credit: which saves more.'},
+    {'url': '/salt-deduction-calculator', 'name': 'SALT Deduction Calculator (2026)',
+     'blurb': 'The new $40,400 cap, the phase-down over $505,000, and whether to itemize.'},
     {'url': '/schedule-1-a', 'name': 'Schedule 1-A Guide (2026)',
      'blurb': 'Line-by-line walk-through of the new deductions form.'},
 ]
@@ -359,6 +361,30 @@ def dependent_care_calculator():
     d = taxcalc.RULES['dependent_care']
     return render_template('dependent_care_calculator.html', r=r, inp=inp, d=d,
                            q={x['key']: x for x in d['quotes']},
+                           is_example=is_example, rules=taxcalc.RULES)
+
+
+# SALT deduction. Fictional married couple: $250,000 MAGI, $12,000 state
+# income tax + $9,000 property tax, $15,000 mortgage interest and gifts.
+SALT_EXAMPLE = {'filing': 'married', 'magi': 250000.0, 'salt': 21000.0, 'other': 15000.0}
+
+
+@app.route('/salt-deduction-calculator')
+def salt_calculator():
+    a = request.args
+    is_example = 'magi' not in a
+    inp = dict(SALT_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'married')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'married',
+               'magi': _num(a, 'magi', 0.0),
+               'salt': _num(a, 'salt', 0.0),
+               'other': _num(a, 'other', 0.0)}
+    r = taxcalc.salt_deduction(inp['filing'], inp['magi'], inp['salt'], inp['other'])
+    s = taxcalc.RULES['salt']
+    ladder = [taxcalc.salt_deduction('married', m, 10**7) for m in
+              (505000, 550000, 600000, 606334, 1000000)]
+    return render_template('salt_calculator.html', r=r, inp=inp, s=s, ladder=ladder,
                            is_example=is_example, rules=taxcalc.RULES)
 
 

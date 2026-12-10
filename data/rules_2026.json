@@ -2657,5 +2657,82 @@
         "text": "If you received dependent care benefits that you exclude or deduct from your income, you must subtract the amount of those benefits from the dollar limit that applies to you."
       }
     ]
+  },
+  "salt": {
+    "source": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+    "source_name": "26 U.S.C. 164(b)(6)–(7) (as amended by P.L. 119-21, sec. 70120)",
+    "irs": "https://www.irs.gov/forms-pubs/correction-to-state-and-local-income-tax-deduction-amount-in-the-2026-form-1040-es",
+    "irs_name": "IRS, Correction to state and local income tax deduction amount in the 2026 Form 1040-ES",
+    "verified": "2026-12-10",
+    "cap": 40400,
+    "cap_mfs": 20200,
+    "threshold": 505000,
+    "threshold_mfs": 252500,
+    "phasedown_rate": 0.3,
+    "floor": 10000,
+    "floor_mfs": 5000,
+    "cap_2030": 10000,
+    "quotes": [
+      {
+        "key": "irs_cap",
+        "url": "https://www.irs.gov/forms-pubs/correction-to-state-and-local-income-tax-deduction-amount-in-the-2026-form-1040-es",
+        "text": "For 2026, the limit is $40,400 ($20,200 if married filing separately)"
+      },
+      {
+        "key": "irs_magi",
+        "url": "https://www.irs.gov/forms-pubs/correction-to-state-and-local-income-tax-deduction-amount-in-the-2026-form-1040-es",
+        "text": "the overall limit is reduced if your modified adjusted gross income is more than $505,000"
+      },
+      {
+        "key": "irs_floor",
+        "url": "https://www.irs.gov/forms-pubs/correction-to-state-and-local-income-tax-deduction-amount-in-the-2026-form-1040-es",
+        "text": "($252,500 if married filing separately) but will not be reduced below $10,000 ($5,000 if married filing separately)."
+      },
+      {
+        "key": "cap_2025",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "in the case of any taxable year beginning in calendar year 2025, $40,000,"
+      },
+      {
+        "key": "indexing",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "in the case of any taxable year beginning after calendar year 2026 and before 2030, 101 percent of the dollar amount in effect under this subparagraph for taxable years beginning in the preceding calendar year, and"
+      },
+      {
+        "key": "cap",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "in the case of any taxable year beginning in calendar year 2026, $40,400,"
+      },
+      {
+        "key": "rate",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "the applicable limitation amount shall be reduced by 30 percent of the excess (if any) of the taxpayer's modified adjusted gross income over the threshold amount"
+      },
+      {
+        "key": "threshold",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "$505,000, and"
+      },
+      {
+        "key": "floor",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "The reduction under clause (i) shall not result in the applicable limitation amount being less than $10,000."
+      },
+      {
+        "key": "magi",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "adjusted gross income increased by any amount excluded from gross income under section 911, 931, or 933."
+      },
+      {
+        "key": "later",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "in the case of any taxable year beginning after calendar year 2029, $10,000."
+      },
+      {
+        "key": "mfs",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "(half the applicable limitation amount in the case of a married individual filing a separate return)"
+      }
+    ]
   }
 }

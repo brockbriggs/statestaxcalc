@@ -184,7 +184,8 @@ def test_get_calculators_are_live_with_server_fallback():
     c = flask_app.test_client()
     routes = ['/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator',
               '/senior-tax-deduction-calculator', '/car-loan-interest-deduction-calculator',
-              '/trump-account-calculator', '/social-security-tax-calculator']
+              '/trump-account-calculator', '/social-security-tax-calculator',
+              '/dependent-care-fsa-calculator', '/salt-deduction-calculator']
     for r in routes:
         html = c.get(r).get_data(as_text=True)
         assert 'data-live ' in html and 'data-live-steps' in html, r

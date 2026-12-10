@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
+{% set fs = {'single': 'single', 'hoh': 'head of household', 'married': 'married filing jointly'} %}
+
+{% block title %}SALT Deduction Calculator (2026): $40,400 Cap and Phase-Down | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 SALT deduction calculator: the $40,400 cap on state and local taxes, cut by 30% of income over $505,000 but never below $10,000, and whether itemizing beats the standard deduction. Law and IRS quoted, math shown.">
+<link rel="canonical" href="https://statestaxcalc.com/salt-deduction-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+    @media (max-width: 576px) { .ot-big { font-size: 2.4rem; } .ot-card { padding: 1.1rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-4 ot-body">
+    <h1 class="fw-bold text-white">SALT Deduction Calculator (2026)</h1>
+    <p>Your 2026 state and local tax deduction under the new {{ usd(s.cap) }} cap, and whether itemizing beats the standard deduction.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/salt-deduction-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k in ['married', 'single', 'hoh'] %}<option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ fs[k]|capitalize }}</option>{% endfor %}
+                    </select>
+                    <div class="form-text">Married filing separately: half the cap, threshold and floor (not in this calculator).</div>
+                </div>
+                <div class="mb-3">
+                    <label for="magi" class="form-label">Income for 2026 (AGI) ($)</label>
+                    <input id="magi" name="magi" type="number" min="0" step="1000" class="form-control form-control-lg" value="{{ '%.0f' % inp.magi }}">
+                    <div class="form-text">Adjusted gross income. Add back any foreign earned income you exclude.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="salt" class="form-label">State and local taxes you pay in 2026 ($)</label>
+                    <input id="salt" name="salt" type="number" min="0" step="100" class="form-control form-control-lg" value="{{ '%.0f' % inp.salt }}">
+                    <div class="form-text">State and local income tax (or sales tax instead) plus property tax on your home and car.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="other" class="form-label">Other itemized deductions ($)</label>
+                    <input id="other" name="other" type="number" min="0" step="100" class="form-control form-control-lg" value="{{ '%.0f' % inp.other }}">
+                    <div class="form-text">Mortgage interest, gifts to charity, large medical bills (what you could deduct on Schedule A).</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Example:</strong> married, {{ usd(inp.magi) }} income, {{ usd(inp.salt) }} state and property tax <span class="text-secondary">(fictional)</span></p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate:</strong> {{ fs[r.filing] }}, {{ usd(r.magi) }} income, {{ usd(r.salt_paid) }} paid</p>
+                {% endif %}
+                <div class="text-light">SALT you can deduct</div>
+                <div class="ot-big" id="salt_allowed">{{ usd(r.allowed) }}</div>
+                <div class="text-light">of {{ usd(r.salt_paid) }} paid · your cap {{ usd(r.cap) }}</div>
+                <div class="text-light mt-3">{% if r.itemize %}Itemize: {{ usd(r.itemized) }} beats the {{ usd(r.standard) }} standard deduction{% else %}Take the {{ usd(r.standard) }} standard deduction: itemizing gives only {{ usd(r.itemized) }}{% endif %}</div>
+                <div class="fw-bold text-white fs-4">{% if r.itemize %}{{ usd(r.tax_saved) }} less federal tax{% else %}No gain from itemizing{% endif %}</div>
+            </div>
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>2026 SALT cap</td><td class="text-end">{{ usd(s.cap) }}</td></tr>
+                        <tr><td>Income over {{ usd(s.threshold) }}: {{ usd(r.excess) }} × {{ "%g" % (s.phasedown_rate * 100) }}%</td><td class="text-end">−{{ usd(r.reduction) }}</td></tr>
+                        <tr><td>Your cap{% if r.floored %} (stops at the {{ usd(s.floor) }} floor){% endif %}</td><td class="text-end">{{ usd(r.cap) }}</td></tr>
+                        <tr><td>SALT deduction: smaller of {{ usd(r.salt_paid) }} paid and {{ usd(r.cap) }}</td><td class="text-end">{{ usd(r.allowed) }}</td></tr>
+                        <tr><td>+ Other itemized deductions</td><td class="text-end">{{ usd(r.other_itemized) }}</td></tr>
+                        <tr><td>Itemized total</td><td class="text-end">{{ usd(r.itemized) }}</td></tr>
+                        <tr><td>2026 standard deduction, {{ fs[r.filing] }}</td><td class="text-end">{{ usd(r.standard) }}</td></tr>
+                        <tr><td>Federal income tax with the standard deduction</td><td class="text-end">{{ usd(r.tax_standard) }}</td></tr>
+                        <tr><td>Federal income tax if you itemize</td><td class="text-end">{{ usd(r.tax_itemized) }}</td></tr>
+                        <tr><td><strong>{% if r.itemize %}Saved by itemizing{% else %}Itemizing would not lower your tax{% endif %}</strong></td><td class="text-end"><strong>{{ usd(r.tax_saved) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Estimate only, not tax advice. Federal income tax only, no credits; income is treated as all ordinary income.{% if r.marginal >= 0.37 %} In the 37% bracket, 2026 rules can trim the value of itemized deductions; that is not included here.{% endif %}</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'SALT you can deduct' %}{% set mb_value = usd(r.allowed) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">How the 2026 SALT cap shrinks at high incomes</h2>
+    <p>Married filing jointly, single and head of household all use the same {{ usd(s.cap) }} cap. Above {{ usd(s.threshold) }} of income it drops by 30 cents per dollar, until it hits {{ usd(s.floor) }}.</p>
+    <div class="table-responsive">
+    <table class="table ot-table" id="salt_ladder">
+        <thead><tr><th>Income (MAGI)</th><th class="text-end">Cut: 30% of income over {{ usd(s.threshold) }}</th><th class="text-end">SALT cap</th></tr></thead>
+        <tbody>
+            {% for x in ladder %}<tr><td>{{ usd(x.magi) }}</td><td class="text-end">{{ usd(x.reduction) }}</td><td class="text-end">{{ usd(x.cap) }}{% if x.floored %} (floor){% endif %}</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    <h2 class="fw-bold text-white mt-5">The 2026 SALT rules, from the law and the IRS</h2>
+    <table class="table ot-table mt-3">
+        <tbody>
+            <tr><td>Cap</td><td>{{ usd(s.cap) }} ({{ usd(s.cap_mfs) }} married filing separately). It was $10,000 for 2018–2024 and $40,000 for 2025.</td></tr>
+            <tr><td>Phase-down</td><td>Cut by 30% of modified AGI over {{ usd(s.threshold) }} ({{ usd(s.threshold_mfs) }} married filing separately).</td></tr>
+            <tr><td>Floor</td><td>Never below {{ usd(s.floor) }} ({{ usd(s.floor_mfs) }} married filing separately).</td></tr>
+            <tr><td>2027–2029</td><td>The cap and threshold each rise 1% a year.</td></tr>
+            <tr><td>2030 on</td><td>Back to {{ usd(s.cap_2030) }}.</td></tr>
+            <tr><td>Who it helps</td><td>Only people who itemize: total itemized deductions must beat the standard deduction ({{ usd(rules.standard_deduction.single) }} single, {{ usd(rules.standard_deduction.married) }} married, {{ usd(rules.standard_deduction.hoh) }} head of household for 2026).</td></tr>
+        </tbody>
+    </table>
+    <ul class="ot-src">
+        {% for x in s.quotes %}<li>“{{ x.text }}” (<a href="{{ x.url }}" rel="nofollow">source</a>)</li>{% endfor %}
+    </ul>
+    <p class="ot-src">Sources: <a href="{{ s.source }}" rel="nofollow">{{ s.source_name }}</a>; <a href="{{ s.irs }}" rel="nofollow">{{ s.irs_name }}</a>. Standard deduction and brackets: <a href="{{ rules.standard_deduction.source }}" rel="nofollow">{{ rules.standard_deduction.source_name }}</a>. Checked {{ s.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>Married filing separately, 2026 limits that can trim itemized deductions in the 37% bracket or for charity, the extra standard deduction for age 65 or blind, the new senior, tips, overtime and car loan deductions, credits, capital gains rates, and state tax. Business owners: pass-through entity tax workarounds are not covered.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}
