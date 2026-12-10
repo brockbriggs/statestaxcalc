@@ -889,3 +889,22 @@ def test_blog_posts_11_to_20_numbers_come_from_the_engine():
     ny = _tc.calculate(150000, 'single', state=by['new-york'])['state_tax']
     assert round(ny, 2) == 8291.2  # hand-checked in tests/test_state_tax.py
     assert '<td>$150,000</td>\n<td>$8,291</td>' in html
+
+
+def test_1099_with_deductions_section_numbers_and_sources():
+    import app as appmod
+    import taxcalc
+    html = appmod.app.test_client().get('/1099-tax-calculator').get_data(as_text=True)
+    assert 'id="with-deductions"' in html
+    ex = appmod._split_miles(dict(appmod.TEN99_EXAMPLE))
+    _, with_s = appmod._gig_estimate(ex)
+    _, without_s = appmod._gig_estimate(dict(ex, expenses=0.0, miles_h1=0.0, miles_h2=0.0))
+    seg = html[html.index('id="with-deductions"'):]
+    assert '${:,.0f}'.format(with_s['total']) in seg
+    assert '${:,.0f}'.format(without_s['total']) in seg
+    assert without_s['total'] > with_s['total']
+    assert 'https://www.irs.gov/publications/p334' in seg
+    be = taxcalc.RULES['business_expenses']
+    assert be['source'] == 'https://www.irs.gov/publications/p334' and be['verified']
+    for q in be['quotes']:
+        assert q['text'] and q['where']

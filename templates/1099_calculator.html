@@ -28,11 +28,11 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
     <h1 class="fw-bold text-white">1099 Tax Calculator (2026)</h1>
-    <p>When you are paid on a 1099 (freelance, contract or side work), no tax is taken out. You owe self-employment tax (Social Security and Medicare) plus federal income tax on your profit, which is your 1099 income minus business expenses. This calculator estimates both for the {{ rules.tax_year }} tax year, tells you how much of each payment to set aside, and shows every step with IRS sources.</p>
+    <p>Your 2026 self-employment tax and federal income tax on 1099 income, and how much to set aside (IRS 2026 rules, math shown).</p>
 
-    <div class="row g-4 mt-2">
-        <div class="col-lg-5">
-            <form class="ot-card" method="get" action="/1099-tax-calculator">
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/1099-tax-calculator">
                 <div class="mb-3">
                     <label for="filing" class="form-label">Filing status</label>
                     <select id="filing" name="filing" class="form-select form-select-lg">
@@ -56,7 +56,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             </form>
         </div>
 
-        <div class="col-lg-7">
+        <div class="calc-result">
             <div class="ot-card" id="results">
                 {% if is_example %}
                 <p class="mb-2"><strong>Worked example</strong> (a fictional freelancer): single, {{ usd(inp.earnings) }} of 1099 income, {{ usd(inp.expenses) }} of business expenses, no business driving, no other job.</p>
@@ -70,7 +70,10 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
             </div>
             {% set ns = next_steps("gig") %}{% include "_next_steps.html" %}
-            <div class="ot-card mt-3">
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
                 <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
                 <table class="table ot-table">
                     <tbody>
@@ -92,6 +95,11 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         </div>
     </div>
 
+    {% set mb_label = 'Total federal tax' %}{% set mb_value = usd(s.total) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <p class="mt-4">When you are paid on a 1099 (freelance, contract or side work), no tax is taken out. You owe self-employment tax (Social Security and Medicare) plus federal income tax on your profit, which is your 1099 income minus business expenses. This calculator estimates both for the {{ rules.tax_year }} tax year, tells you how much of each payment to set aside, and shows every step with IRS sources.</p>
+
     <h2 class="fw-bold text-white mt-5">The 2026 rules this uses</h2>
     <table class="table ot-table mt-3">
         <tbody>
@@ -106,6 +114,30 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
     <h2 class="fw-bold text-white mt-5">How much to set aside for 1099 taxes</h2>
     <p>There is no single right percentage, because it depends on your profit, filing status and other income. In the worked example the total is {{ s.set_aside_pct }}% of what clients paid. Self-employment tax alone is about 14.1% of profit (15.3% × 92.35%) until your earnings pass the {{ usd(rules.fica.social_security_wage_base) }} Social Security wage base, and income tax comes on top once your income is above the standard deduction. Enter your own numbers above to get your percentage.</p>
+
+    {% set be = rules.business_expenses %}
+    <h2 class="fw-bold text-white mt-5" id="with-deductions">1099 tax with deductions: what lowers the bill</h2>
+    <p>Two kinds of deductions apply to 1099 income. <strong>Business expenses</strong> come off your income first, so they cut both self-employment tax and income tax. Deductions that come after profit (the standard deduction, the QBI deduction) cut income tax only. The IRS test for a business expense: it must be &ldquo;common and accepted in your field of business&rdquo; and &ldquo;helpful and appropriate for your business&rdquo; (<a href="{{ be.source }}" rel="nofollow">{{ be.source_name }}</a>, chapter 8). Personal, living and family costs are on the IRS list of expenses you usually cannot deduct.</p>
+
+    <table class="table ot-table">
+        <thead><tr><th>Example freelancer (fictional): {{ usd(ded.inp.earnings) }} of 1099 pay, single</th><th class="text-end">No deductions</th><th class="text-end">With {{ usd(ded.inp.expenses) }} of expenses</th></tr></thead>
+        <tbody>
+            <tr><td>Profit</td><td class="text-end">{{ usd(ded.without.profit) }}</td><td class="text-end">{{ usd(ded.with.profit) }}</td></tr>
+            <tr><td>Self-employment tax</td><td class="text-end">{{ usd(ded.without_r.payroll.total) }}</td><td class="text-end">{{ usd(ded.with_r.payroll.total) }}</td></tr>
+            <tr><td>Federal income tax</td><td class="text-end">{{ usd(ded.without_r.federal_income_tax) }}</td><td class="text-end">{{ usd(ded.with_r.federal_income_tax) }}</td></tr>
+            <tr><td><strong>Total tax</strong></td><td class="text-end"><strong>{{ usd(ded.without.total) }}</strong></td><td class="text-end"><strong>{{ usd(ded.with.total) }}</strong></td></tr>
+        </tbody>
+    </table>
+    <p>The expenses cut this freelancer&rsquo;s tax by {{ usd(ded.saved) }}. Each dollar of expense saves less than a dollar of tax; it lowers the bill, it does not erase the cost.</p>
+
+    <ul>
+        <li><strong>Business expenses:</strong> supplies, software, equipment, the business share of your phone and internet. Enter them in the box above.</li>
+        <li><strong>Business miles:</strong> {{ "%g" % (m.business_jan_jun * 100) }} cents a mile for Jan. 1&ndash;June 30 and {{ "%g" % (m.business_jul_dec * 100) }} cents for July 1&ndash;Dec. 31, 2026. See the miles boxes above.</li>
+        <li><strong>Half of your self-employment tax:</strong> IRS: &ldquo;Deduct one-half of your SE tax as an adjustment to income&rdquo; (Publication 334, chapter 1). The calculator takes it automatically (step 5).</li>
+        <li><strong>QBI deduction:</strong> up to 20% of business profit, shown in step 7 above.</li>
+        <li><strong>Standard deduction:</strong> {{ usd(rules.standard_deduction.single) }} single, {{ usd(rules.standard_deduction.married) }} married filing jointly.</li>
+        <li><strong>Not in this calculator:</strong> the <a href="/home-office-deduction-calculator">home office deduction</a> (use its own calculator and subtract the result from profit by entering it as an expense), self-employed health insurance, retirement contributions.</li>
+    </ul>
 
     <h2 class="fw-bold text-white mt-5">Good to know</h2>
     <ul>

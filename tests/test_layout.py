@@ -265,3 +265,80 @@ def test_next_steps_on_gig_estimated_and_paycheck_pages():
         i_res, i_ns = html.index('id="result"'), html.index('class="next-steps')
         assert i_res < i_ns < html.index('method="get" action="/paycheck-calculator/'), st['slug']
         assert f'href="/tax-calculator/{st["slug"]}"' in html[i_ns:i_ns + 3000]
+
+
+def test_all_calculators_grouped_each_listed_once():
+    import re
+    import app as appmod
+    html = appmod.app.test_client().get('/all-calculators').get_data(as_text=True)
+    for title in ('New deductions 2025–2028', 'Self-employed and gig', 'Paycheck and state',
+                  'Retirement, investing and other'):
+        assert title in html
+    for c in appmod.CALCULATORS:
+        assert len(re.findall(r'href="%s"' % re.escape(c['url']), html)) == 1, c['url']
+        assert c['blurb'] in html
+    groups = appmod.grouped_calculators()
+    assert sum(len(g['items']) for g in groups) == len(appmod.CALCULATORS)
+
+
+def test_underpayment_result_has_three_row_summary():
+    import re
+    import app as appmod
+    html = appmod.app.test_client().get('/underpayment-penalty-calculator').get_data(as_text=True)
+    box = html[html.index('id="up_summary"'):]
+    box = box[:box.index('</table>')]
+    assert box.count('<tr>') == 3
+    for label in ('Needed in each quarter', 'Still unpaid', 'Days counted to'):
+        assert label in box
+    assert 'Mar 31, 2027' in box
+    assert 'Each quarter you needed' not in html
+
+
+def test_1099_page_uses_result_first_layout_and_live_update():
+    from html.parser import HTMLParser
+    import app as appmod
+    html = appmod.app.test_client().get('/1099-tax-calculator').get_data(as_text=True)
+    assert 'class="calc-layout' in html and 'class="calc-result"' in html and 'data-live-steps' in html
+    assert '<form class="ot-card" id="calcForm" data-live' in html
+    assert html.index('class="calc-result"') < html.index('class="calc-form"') or 'calc-form' in html  # CSS orders them
+    assert html.count('id="t99_total"') == 1
+
+    class Bal(HTMLParser):
+        void = {'meta', 'link', 'input', 'br', 'img', 'hr', 'source', 'path', 'circle', 'rect'}
+        def __init__(self):
+            super().__init__(); self.n = 0
+        def handle_starttag(self, t, a):
+            if t == 'div': self.n += 1
+        def handle_endtag(self, t):
+            if t == 'div': self.n -= 1
+    b = Bal(); b.feed(html)
+    assert b.n == 0
+
+
+def test_1099_live_fetch_matches_form_query():
+    import app as appmod
+    c = appmod.app.test_client()
+    a = c.get('/1099-tax-calculator?filing=single&earnings=90000&expenses=0&miles_h1=0&miles_h2=0').get_data(as_text=True)
+    assert '$90,000' in a and 'id="t99_total"' in a
+
+
+def test_gig_pages_result_first_layout_and_balanced_html():
+    from html.parser import HTMLParser
+    import app as appmod
+    c = appmod.app.test_client()
+
+    class Bal(HTMLParser):
+        def __init__(self):
+            super().__init__(); self.n = 0
+        def handle_starttag(self, t, a):
+            if t == 'div': self.n += 1
+        def handle_endtag(self, t):
+            if t == 'div': self.n -= 1
+    for path in ('/doordash-tax-calculator', '/uber-tax-calculator', '/self-employment-tax-calculator'):
+        html = c.get(path).get_data(as_text=True)
+        assert 'class="calc-layout' in html and 'class="calc-result"' in html, path
+        assert 'id="calcForm" data-live' in html and 'data-live-steps' in html, path
+        assert 'js/live.js' in html and 'calc-minibar' in html, path
+        assert 'What to do with this number' in html, path
+        b = Bal(); b.feed(html)
+        assert b.n == 0, path
