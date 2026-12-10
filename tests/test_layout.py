@@ -207,3 +207,25 @@ def test_about_page_footer_and_compare_link():
     assert 'id="compareItem" hidden' in home          # shown by JS only once a state is added
     assert 'precise' not in c.get('/all-calculators').get_data(as_text=True)
     assert '/about</loc>' in c.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_next_steps_block_right_after_result():
+    # Design 2026-12-10 c: "What to do with this number" sits right after the
+    # result card (before the inputs on phone), outside #results so live.js keeps it.
+    for url in ['/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator',
+                '/senior-tax-deduction-calculator', '/car-loan-interest-deduction-calculator']:
+        html = client.get(url).get_data(as_text=True)
+        assert html.count('What to do with this number') == 1, url
+        i_res, i_ns, i_form = html.index('id="results"'), html.index('class="next-steps'), html.index('class="calc-form')
+        assert i_res < i_ns, url
+        assert 'href="/schedule-1-a"' in html[i_ns:i_ns + 2000]
+        assert 'href="/paycheck-calculator"' in html[i_ns:i_ns + 2000]
+    html = client.get('/tax-calculator/illinois').get_data(as_text=True)
+    ns = html[html.index('class="next-steps'):]
+    assert html.index('id="resultsContainer"') < html.index('class="next-steps')
+    assert 'href="/paycheck-calculator/illinois"' in ns  # verified state with a paycheck page
+    assert '$12,500 of overtime ($25,000 joint) and $25,000' in ns  # caps from rules_2026.json
+    assert 'href="/quarterly-estimated-tax-calculator"' in ns
+    html = client.get('/tax-calculator/idaho').get_data(as_text=True)
+    ns = html[html.index('class="next-steps'):]
+    assert 'href="/paycheck-calculator"' in ns and '/paycheck-calculator/idaho' not in ns

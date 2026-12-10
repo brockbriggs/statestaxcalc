@@ -120,6 +120,7 @@
                 <div id="resultsContainer" class="right-panel p-4 p-lg-5">
                     {% include "results_partial.html" %}
                 </div>
+                {% set ns = next_steps("state", state) %}{% include "_next_steps.html" %}
 
                 <div id="placeholder" class="d-none"></div>
                 <div class="mt-3">

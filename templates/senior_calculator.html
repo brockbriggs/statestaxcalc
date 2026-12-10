@@ -80,6 +80,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="ot-big">{{ usd(r.new_law_savings) }}</div>
 
             </div>
+            {% set ns = next_steps("deduction") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

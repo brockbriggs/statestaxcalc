@@ -116,6 +116,42 @@ def new_law_cards():
     ]
 
 
+def next_steps(page, state=None):
+    """'What to do with this number' links shown right after a result
+    (design 2026-12-10 c). Links only; caps read from rules_2026.json, no new
+    tax numbers. page: 'deduction' (overtime/tips/senior/car loan) or 'state'."""
+    r = taxcalc.RULES
+    money = lambda n: f"${n:,.0f}"
+    if page == 'deduction':
+        return [
+            {'title': 'Claim it on your 2026 return',
+             'text': 'This deduction goes on Schedule 1-A, filed with your Form 1040.',
+             'url': '/schedule-1-a', 'link': 'Schedule 1-A, line by line'},
+            {'title': 'Or get it in your paychecks',
+             'text': 'Withholding leaves it out unless you list deductions on your W-4 (Step 4(b)).',
+             'url': '/paycheck-calculator', 'link': 'See your take-home per check'},
+        ]
+    pay_url = f"/paycheck-calculator/{state['slug']}" if paycheck_page_ok(state) else '/paycheck-calculator'
+    pay_link = f"{state['name']} paycheck calculator" if paycheck_page_ok(state) else 'Paycheck calculator'
+    return [
+        {'title': 'See it per paycheck',
+         'text': 'Your yearly tax, split into what comes out of each check.',
+         'url': pay_url, 'link': pay_link},
+        {'title': 'Paid overtime or tips?',
+         'text': f"New deductions: up to {money(r['no_tax_on_overtime']['cap']['single'])} of overtime "
+                 f"({money(r['no_tax_on_overtime']['cap']['married'])} joint) and {money(r['no_tax_on_tips']['cap'])} "
+                 f"of tips. Not in this estimate.",
+         'url': '/no-tax-on-overtime-calculator', 'link': 'Overtime',
+         'url2': '/no-tax-on-tips-calculator', 'link2': 'Tips'},
+        {'title': 'Self-employed (1099)?',
+         'text': 'Usually no tax is taken out of 1099 pay, so it is paid in quarterly estimated payments.',
+         'url': '/quarterly-estimated-tax-calculator', 'link': 'Quarterly payment calculator'},
+    ]
+
+
+app.jinja_env.globals['next_steps'] = next_steps
+
+
 @app.route('/')
 def home():
     return render_template('index.html', states=STATES, new_law_cards=new_law_cards())
