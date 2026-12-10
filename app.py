@@ -61,6 +61,10 @@ CALCULATORS = [
      'blurb': 'Will you get a 1099-NEC, 1099-MISC or 1099-K? New $2,000 rule.'},
     {'url': '/self-employment-tax-calculator', 'name': 'Self-Employment Tax Calculator',
      'blurb': 'Schedule SE line by line, with a W-2 job too.'},
+    {'url': '/home-office-deduction-calculator', 'name': 'Home Office Deduction Calculator',
+     'blurb': 'Simplified ($5/sq ft) vs. regular method, and the tax it saves.'},
+    {'url': '/earned-income-credit-calculator', 'name': 'Earned Income Credit Calculator (2026)',
+     'blurb': 'Your 2026 EITC by number of children, with the phase-out math.'},
     {'url': '/capital-gains-tax-calculator', 'name': 'Capital Gains Tax Calculator',
      'blurb': 'Tax on selling stock, crypto or property at 0%, 15% or 20%.'},
     {'url': '/car-loan-interest-deduction-calculator', 'name': 'Car Loan Interest Deduction Calculator',
@@ -93,6 +97,8 @@ CALCULATORS = [
      'blurb': 'IRS penalty for paying quarterly taxes late or short, quarter by quarter.'},
     {'url': '/schedule-1-a', 'name': 'Schedule 1-A Guide (2026)',
      'blurb': 'Line-by-line walk-through of the new deductions form.'},
+    {'url': '/2027-tax-brackets', 'name': '2027 Tax Brackets vs. 2026',
+     'blurb': 'IRS 2027 brackets and standard deduction, and how much your tax changes.'},
 ]
 
 
@@ -982,6 +988,50 @@ def se_tax_calculator():
                            rules=taxcalc.RULES, is_example=is_example)
 
 
+# Fictional worker: head of household, two children, $40,000 of wages.
+EITC_EXAMPLE = {'filing': 'hoh', 'children': 2, 'earned': 40000.0, 'other': 0.0,
+                'investment': 0.0}
+
+
+@app.route('/earned-income-credit-calculator')
+def eitc_calculator():
+    a = request.args
+    is_example = 'earned' not in a
+    inp = dict(EITC_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'children': int(_num(a, 'children', 0.0, hi=3.0)),
+               'earned': _num(a, 'earned', 0.0), 'other': _num(a, 'other', 0.0),
+               'investment': _num(a, 'investment', 0.0)}
+    c = taxcalc.eitc(inp['earned'], inp['filing'], inp['children'], inp['other'], inp['investment'])
+    e = taxcalc.RULES['eitc']
+    return render_template('eitc_calculator.html', c=c, inp=inp, is_example=is_example,
+                           rules=taxcalc.RULES, e=e, q={x['key']: x for x in e['quotes']})
+
+
+# Fictional freelancer: $60,000 Schedule C profit, a 200 sq ft office in a
+# 1,500 sq ft apartment, $27,000 a year of rent, utilities and renters insurance.
+HOME_OFFICE_EXAMPLE = {'filing': 'single', 'profit': 60000.0, 'office': 200.0,
+                       'home': 1500.0, 'expenses': 27000.0}
+
+
+@app.route('/home-office-deduction-calculator')
+def home_office_calculator():
+    a = request.args
+    is_example = 'profit' not in a
+    inp = dict(HOME_OFFICE_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'profit': _num(a, 'profit', 0.0), 'office': _num(a, 'office', 0.0, hi=100_000.0),
+               'home': _num(a, 'home', 0.0, hi=1_000_000.0), 'expenses': _num(a, 'expenses', 0.0)}
+    h = taxcalc.home_office(inp['profit'], inp['office'], inp['home'], inp['expenses'], inp['filing'])
+    return render_template('home_office_calculator.html', h=h, inp=inp, is_example=is_example,
+                           rules=taxcalc.RULES, ho=taxcalc.RULES['home_office'],
+                           q={x['key']: x for x in taxcalc.RULES['home_office']['quotes']})
+
+
 # Fictional freelancer: $60,000 of 1099 profit in 2026; 2025 return showed
 # $8,000 of total tax and $52,000 AGI; no withholding.
 EST_EXAMPLE = {'filing': 'single', 'profit': 60000.0, 'tax_override': 0.0,
@@ -1116,6 +1166,33 @@ def threshold_1099():
 # sports bets in 2026, $20,000 of other itemized deductions.
 GAMBLING_EXAMPLE = {'filing': 'single', 'wages': 60000.0, 'winnings': 10000.0,
                     'losses': 10000.0, 'other_itemized': 20000.0, 'withheld': 0.0}
+
+
+# Fictional worker for the 2027 brackets page: single, $75,000 of wages.
+BRACKETS_2027_EXAMPLE = {'filing': 'single', 'income': 75000.0}
+
+
+@app.route('/2027-tax-brackets')
+def brackets_2027():
+    a = request.args
+    is_example = 'income' not in a
+    inp = dict(BRACKETS_2027_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'income': _num(a, 'income', 0.0)}
+    c = taxcalc.brackets_2027_compare(inp['income'], inp['filing'])
+    r26, r27 = taxcalc.RULES, taxcalc.RULES_2027
+    rows = {}
+    for f in taxcalc.FILING_STATUSES:
+        b26, b27 = r26['federal_brackets'][f], r27['federal_brackets'][f]
+        out, lo26, lo27 = [], 0, 0
+        for (u26, rate), (u27, _) in zip(b26, b27):
+            out.append({'rate': rate, 'lo26': lo26, 'hi26': u26, 'lo27': lo27, 'hi27': u27})
+            lo26, lo27 = u26, u27
+        rows[f] = out
+    return render_template('brackets_2027.html', c=c, inp=inp, is_example=is_example,
+                           rows=rows, r26=r26, r27=r27, fs=r26["filing_status_keys"])
 
 
 @app.route('/gambling-winnings-tax-calculator')
@@ -1360,6 +1437,21 @@ PAYCHECK_EXAMPLES = {
                      'salary': 55000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
                      'k401': 100.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                      'allowances': 0, 'extra_allowances': 0, 'both_working': False},
+    # Michigan: allowances = MI-W4 personal and dependency exemptions.
+    'michigan': {'frequency': 'weekly', 'filing': 'married', 'pay_type': 'hourly',
+                 'salary': 0.0, 'rate': 25.0, 'hours': 40.0, 'overtime': 0.0,
+                 'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                 'allowances': 3, 'extra_allowances': 0, 'both_working': False},
+    # New Jersey: allowances = NJ-W4 allowances; single = Rate A, else Rate B.
+    'new-jersey': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                   'salary': 60000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                   'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                   'allowances': 1, 'extra_allowances': 0, 'both_working': False},
+    # New York: allowances = IT-2104 line 1 (NYS); NYC/Yonkers not modeled.
+    'new-york': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                 'salary': 65000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                 'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                 'allowances': 1, 'extra_allowances': 0, 'both_working': False},
     # Utah: no state form; the federal W-4 filing status picks the schedule.
     'utah': {'frequency': 'biweekly', 'filing': 'married', 'pay_type': 'hourly',
              'salary': 0.0, 'rate': 26.0, 'hours': 40.0, 'overtime': 0.0,

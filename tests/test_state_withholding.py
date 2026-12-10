@@ -96,7 +96,7 @@ def test_user_inputs_change_state_withholding():
 
 
 def test_income_tax_state_without_rule_has_no_paycheck_page():
-    assert client.get('/paycheck-calculator/new-jersey').status_code == 404
+    assert client.get('/paycheck-calculator/ohio').status_code == 404
 
 
 NC = taxcalc.RULES['state_withholding']['north-carolina']
@@ -367,3 +367,116 @@ def test_pennsylvania_paycheck_page():
     assert 'name="allowances"' not in html and 'name="extra_allowances"' not in html
     assert '/paycheck-calculator/pennsylvania' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/pennsylvania<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_ny_method_ii_matches_nys50_examples():
+    import taxcalc
+    sw = taxcalc.state_withholding
+    # NYS-50-T-NYS (1/26) pp. 16 and 18, worked examples (to the cent).
+    assert sw('new-york', 400, 'weekly', 'single', 3)['withholding'] == 8.01        # Table A 200.05
+    assert sw('new-york', 50000, 'monthly', 'single', 3)['withholding'] == 3576.63  # line 10
+    assert sw('new-york', 400, 'weekly', 'married', 4)['withholding'] == 6.69       # Table A 229.90
+    assert sw('new-york', 50000, 'monthly', 'married', 3)['withholding'] == 3622.09 # line 11
+    # Single semimonthly $5,000, 1 allowance: the guide prints $258.51 but its own
+    # step 4 (165.00 x 0.0753 = 12.4245) rounds to 12.42, so 258.50.
+    r = sw('new-york', 5000, 'semimonthly', 'single', 1)
+    assert r['table_a'] == 350.00 and r['net'] == 4650.00 and r['withholding'] == 258.50
+    # Head of household uses the single tables (IT-2104 'Single or Head of household').
+    assert sw('new-york', 400, 'weekly', 'hoh', 3)['withholding'] == 8.01
+    # More than 10 allowances: Table B + n x Table C. Biweekly single, 12: 284.60 + 12 x 38.50 = 746.60.
+    assert sw('new-york', 3000, 'biweekly', 'single', 12)['table_a'] == 746.60
+    assert sw('new-york', 100, 'biweekly', 'single', 0)['withholding'] == 0.0
+
+
+def test_ny_pfl_and_dbl_lines():
+    import taxcalc, app
+    items = app.state_payroll_items('new-york')
+    p = taxcalc.paycheck('biweekly', 'single', salary=65000, state_items=items,
+                         state_wh={'slug': 'new-york', 'allowances': 1})
+    lines = {l['key']: l for l in p['state_lines']}
+    assert lines['ny_pfl']['amount'] == 10.80            # 2,500 x 0.432%
+    assert lines['ny_dbl']['amount'] == 1.20             # 12.50 capped at 0.60 x 2 weeks
+    assert lines['ny_dbl']['annual'] == 31.20            # 0.60 x 52
+    assert p['state_income_tax'] == 111.20               # (2,176.90 - 535) x 5.4% + 22.54
+    # Weekly $100: DBL 0.50 is under the 60-cent cap.
+    q = taxcalc.paycheck('weekly', 'single', salary=5200, state_items=items)
+    assert {l['key']: l['amount'] for l in q['state_lines']}['ny_dbl'] == 0.50
+    # PFL yearly maximum: $411.91 at the $95,348.76 cap.
+    big = taxcalc.paycheck('biweekly', 'single', salary=200000, state_items=items)
+    assert {l['key']: l['annual'] for l in big['state_lines']}['ny_pfl'] == 411.91
+
+
+def test_new_york_paycheck_page():
+    html = client.get('/paycheck-calculator/new-york').get_data(as_text=True)
+    assert '$111.20' in html and '$10.80' in html and '$1.20' in html and '$1,969.40' in html
+    assert 'nys50_t_nys.pdf' in html and 'mark the Single or Head of household box on Form IT-2104.' in html
+    assert '$411.91' in html and 'no more than sixty cents a week.' in html
+    assert 'New York City' in html
+    assert 'name="extra_allowances"' not in html and 'name="allowances"' in html
+    assert '/paycheck-calculator/new-york' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/new-york<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_nj_percentage_method_hand_checked():
+    import taxcalc
+    sw = taxcalc.state_withholding
+    # Biweekly single $60,000/26 = 2,307.69; 1 allowance $38.40 -> 2,269.29;
+    # Rate A row over $1,538: $31.00 + 6.1% x 731.29 = 31.00 + 44.61 = 75.61.
+    r = sw('new-jersey', 60000 / 26, 'biweekly', 'single', 1)
+    assert r['table'] == 'A' and r['net'] == 2269.29 and r['withholding'] == 75.61
+    # Monthly married, 2 allowances: 4,000 - 166.60 = 3,833.40; Rate B row over
+    # $1,667: $25.00 + 2% x 2,166.40 = 68.33.
+    r = sw('new-jersey', 4000, 'monthly', 'married', 2)
+    assert r['table'] == 'B' and r['withholding'] == 68.33
+    # Head of household uses Rate B (NJ-W4 box 4).
+    assert sw('new-jersey', 1000, 'weekly', 'hoh', 0)['table'] == 'B'
+    # Weekly single $300, 0 allowances: first row 1.5% = 4.50.
+    assert sw('new-jersey', 300, 'weekly', 'single', 0)['withholding'] == 4.50
+
+
+def test_nj_payroll_lines_and_caps():
+    import taxcalc, app
+    items = app.state_payroll_items('new-jersey')
+    p = taxcalc.paycheck('biweekly', 'single', salary=60000, state_items=items,
+                         state_wh={'slug': 'new-jersey', 'allowances': 1})
+    a = {l['key']: l for l in p['state_lines']}
+    assert a['nj_ui']['amount'] == 9.81 and a['nj_tdi']['amount'] == 4.38 and a['nj_fli']['amount'] == 5.31
+    assert a['nj_ui']['annual'] == 190.40               # 0.425% x $44,800
+    big = taxcalc.paycheck('biweekly', 'single', salary=250000, state_items=items)
+    b = {l['key']: l['annual'] for l in big['state_lines']}
+    assert b['nj_tdi'] == 325.09 and b['nj_fli'] == 393.53   # x $171,100
+    assert p['net'] == 1842.96
+
+
+def test_new_jersey_paycheck_page():
+    html = client.get('/paycheck-calculator/new-jersey').get_data(as_text=True)
+    assert '$75.61' in html and '$1,842.96' in html and 'Rate A' in html
+    assert 'withholdingtables.pdf' in html and 'October 1, 2020' in html
+    assert '$171,100' in html and '$44,800' in html
+    assert 'name="extra_allowances"' not in html
+    assert '/paycheck-calculator/new-jersey' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/new-jersey<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_mi_flat_rate_after_exemptions():
+    import taxcalc
+    sw = taxcalc.state_withholding
+    # Weekly $1,000, 3 exemptions: 3 x 5,900 / 52 = 340.38; 659.62 x 4.25% = 28.03.
+    r = sw('michigan', 1000, 'weekly', 'married', 3)
+    assert r['exemption_total'] == 340.38 and r['withholding'] == 28.03
+    # Biweekly $2,000, 1 exemption: 5,900 / 26 = 226.92; 1,773.08 x 4.25% = 75.36.
+    assert sw('michigan', 2000, 'biweekly', 'single', 1)['withholding'] == 75.36
+    # Exemptions larger than pay: $0.
+    assert sw('michigan', 100, 'monthly', 'single', 2)['withholding'] == 0.0
+    # 0 exemptions: flat 4.25%.
+    assert sw('michigan', 3000, 'monthly', 'hoh', 0)['withholding'] == 127.50
+
+
+def test_michigan_paycheck_page():
+    html = client.get('/paycheck-calculator/michigan').get_data(as_text=True)
+    assert '$28.03' in html and '$857.39' in html and '4.25%' in html
+    assert 'after deducting the personal and dependency exemption allowance.' in html
+    assert '446_Withholding-Guide_2026.pdf' in html and 'Detroit' in html
+    assert 'name="extra_allowances"' not in html and 'name="allowances"' in html
+    assert '/paycheck-calculator/michigan' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/michigan<' in client.get('/sitemap.xml').get_data(as_text=True)

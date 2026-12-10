@@ -1,0 +1,50 @@
+{
+  "tax_year": 2027,
+  "verified": "2026-12-10",
+  "source": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+  "source_name": "IRS Rev. Proc. 2026-35 (IR-2026-133, Nov. 5, 2026)",
+  "release_url": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts",
+  "federal_brackets": {
+    "source": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+    "source_name": "IRS Rev. Proc. 2026-35 sec. 3.01, Tables 1-3",
+    "note": "Each entry is [upper bound of bracket, rate]. null = no upper bound. tests/test_brackets_2027.py checks the printed tax at each edge.",
+    "single": [[12800, 0.1], [52025, 0.12], [109125, 0.22], [208325, 0.24], [264550, 0.32], [661375, 0.35], [null, 0.37]],
+    "married": [[25600, 0.1], [104050, 0.12], [218250, 0.22], [416650, 0.24], [529100, 0.32], [793650, 0.35], [null, 0.37]],
+    "hoh": [[18250, 0.1], [69650, 0.12], [109100, 0.22], [208300, 0.24], [264550, 0.32], [661350, 0.35], [null, 0.37]],
+    "quotes": [
+      "Table 3 (unmarried): Over $661,375 $199,237.75 plus 37% of the excess over $661,375",
+      "Table 1 (married filing jointly): Over $793,650 $213,290.50 plus 37% of the excess over $793,650",
+      "Table 2 (heads of households): Over $264,550 but not over $661,350 $58,480.00 plus 35% of the excess over $264,550"
+    ],
+    "printed_tax_at_edge": {
+      "single": [[661375, 199237.75]],
+      "married": [[793650, 213290.50]],
+      "hoh": [[264550, 58480.00]]
+    }
+  },
+  "standard_deduction": {
+    "source": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts",
+    "source_name": "IRS IR-2026-133 / Rev. Proc. 2026-35 sec. 3.15",
+    "quote": "For tax year 2027, the standard deduction increases to $33,200 for married couples filing jointly, up $1,000 from 2026.",
+    "single": 16600, "married": 33200, "hoh": 24925
+  },
+  "additional_standard_deduction_65": {
+    "source": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+    "source_name": "IRS Rev. Proc. 2026-35 sec. 3.15(3)",
+    "quote": "the additional standard deduction amount under § 63(f) for the aged or the blind is $1,700. The additional standard deduction amount is increased to $2,100 if the individual is also unmarried and not a surviving spouse.",
+    "married": 1700, "unmarried": 2100
+  },
+  "gift_annual_exclusion": {
+    "source": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts",
+    "source_name": "IRS IR-2026-133 / Rev. Proc. 2026-35 sec. 3.46",
+    "quote": "For calendar year 2027, the annual exclusion for gifts increases to $20,000, up from $19,000 for calendar year 2026.",
+    "amount": 20000, "amount_2026": 19000
+  },
+  "elective_deferral_401k": {
+    "source": "https://irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500",
+    "source_name": "IRS IR-2026-136 / Notice 2026-66",
+    "quote": "the amount individuals can contribute to their 401(k) plans in 2027 has increased to $25,500, up from $24,500 for 2026.",
+    "amount": 25500, "amount_2026": 24500, "ira_limit": 7500
+  },
+  "not_included": "2027 EITC amounts (table column order not double-checked) and the 2027 Social Security wage base (no verbatim SSA quote of the amount yet). The tips, overtime and senior deduction amounts are set by statute for 2025-2028 and are not inflation-adjusted; their sources are in rules_2026.json."
+}

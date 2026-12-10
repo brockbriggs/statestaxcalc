@@ -939,6 +939,113 @@
           }
         ]
       }
+    ],
+    "new-york": [
+      {
+        "key": "ny_pfl",
+        "name": "New York Paid Family Leave contribution",
+        "short": "paid family leave",
+        "rate": 0.00432,
+        "employee_share": 1.0,
+        "wage_cap": 95348.76,
+        "source": "https://paidfamilyleave.ny.gov/2026",
+        "source_name": "New York State Paid Family Leave, 2026 updates",
+        "quotes": [
+          {
+            "url": "https://paidfamilyleave.ny.gov/2026",
+            "text": "employees will contribute 0.432 % of their gross wages per pay period"
+          },
+          {
+            "url": "https://paidfamilyleave.ny.gov/2026",
+            "text": "maximum annual contribution of $411.91"
+          },
+          {
+            "url": "https://paidfamilyleave.ny.gov/2026",
+            "text": "the NYSAWW is $1,833.63",
+            "note": "Wage cap = $1,833.63 x 52 = $95,348.76; 0.432% of that is the $411.91 maximum."
+          }
+        ]
+      },
+      {
+        "key": "ny_dbl",
+        "name": "New York disability (DBL) contribution",
+        "short": "disability insurance",
+        "rate": 0.005,
+        "employee_share": 1.0,
+        "wage_cap": null,
+        "weekly_max": 0.6,
+        "source": "https://www.wcb.ny.gov/content/main/DisabilityBenefits/employer-disability-benefits.jsp",
+        "source_name": "NYS Workers' Compensation Board, Disability and Paid Family Leave benefits for employers",
+        "quotes": [
+          {
+            "url": "https://www.wcb.ny.gov/content/main/DisabilityBenefits/employer-disability-benefits.jsp",
+            "text": "An employee's contribution is computed at the rate of one-half of one percent of their wages"
+          },
+          {
+            "url": "https://www.wcb.ny.gov/content/main/DisabilityBenefits/employer-disability-benefits.jsp",
+            "text": "no more than sixty cents a week."
+          }
+        ]
+      }
+    ],
+    "new-jersey": [
+      {
+        "key": "nj_ui",
+        "name": "New Jersey unemployment and workforce funds (UI + WF/SWF)",
+        "short": "unemployment insurance",
+        "rate": 0.00425,
+        "employee_share": 1.0,
+        "wage_cap": 44800,
+        "source": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+        "source_name": "NJ Department of Labor, Rate information, contributions, and due dates",
+        "quotes": [
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "U.I. 0.003825 | D.I. 0.0019 | W.F./S.W.F. 0.000425 | F.L.I 0.0023 (2026 worker rates, January 1, 2026 to December 31, 2026)",
+            "note": "Worker table, 2026; UI 0.3825% + WF/SWF 0.0425% = 0.425%."
+          },
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "2026 Taxable Wage Base ( UI and WF/SWF - workers and employers, TDI \u2013 employers ): $44,800"
+          }
+        ]
+      },
+      {
+        "key": "nj_tdi",
+        "name": "New Jersey temporary disability insurance (TDI)",
+        "short": "disability insurance",
+        "rate": 0.0019,
+        "employee_share": 1.0,
+        "wage_cap": 171100,
+        "source": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+        "source_name": "NJ Department of Labor, Rate information, contributions, and due dates",
+        "quotes": [
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "2026 Taxable Wage Base (TDI , FLI \u2013 workers only): $171,100"
+          },
+          {
+            "url": "https://www.nj.gov/labor/lwdhome/press/2025/20251229_newbenefitrates2026.shtml",
+            "text": "The taxable wage base for workers covered under the Temporary Disability Insurance and Family Leave Insurance programs increases to $171,100 in 2026 from $165,400 in 2025."
+          }
+        ]
+      },
+      {
+        "key": "nj_fli",
+        "name": "New Jersey family leave insurance (FLI)",
+        "short": "family leave insurance",
+        "rate": 0.0023,
+        "employee_share": 1.0,
+        "wage_cap": 171100,
+        "source": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+        "source_name": "NJ Department of Labor, Rate information, contributions, and due dates",
+        "quotes": [
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "2026 Taxable Wage Base (TDI , FLI \u2013 workers only): $171,100"
+          }
+        ]
+      }
     ]
   },
   "child_tax_credit": {
@@ -2271,6 +2378,1016 @@
           "text": "The benefits selected or purchased are nontaxable under the IRC when offered under a cafeteria plan described in section 125 of the IRC."
         }
       ]
+    },
+    "new-york": {
+      "method": "ny_exact",
+      "name": "New York State income tax withholding (Method II, exact calculation)",
+      "source": "https://www.tax.ny.gov/pdf/publications/withholding/nys50_t_nys.pdf",
+      "source_name": "NYS-50-T-NYS (1/26), New York State Withholding Tax Tables and Methods, effective January 1, 2026",
+      "page": "https://www.tax.ny.gov/forms/html-instructions/2026/it/it2104i-2026.htm",
+      "verified": "2026-12-10",
+      "table_a": {
+        "weekly": {
+          "single": [
+            142.3,
+            161.55,
+            180.8,
+            200.05,
+            219.3,
+            238.55,
+            257.8,
+            277.05,
+            296.3,
+            315.55,
+            334.8
+          ],
+          "married": [
+            152.9,
+            172.15,
+            191.4,
+            210.65,
+            229.9,
+            249.15,
+            268.4,
+            287.65,
+            306.9,
+            326.15,
+            345.4
+          ]
+        },
+        "biweekly": {
+          "single": [
+            284.6,
+            323.1,
+            361.6,
+            400.1,
+            438.6,
+            477.1,
+            515.6,
+            554.1,
+            592.6,
+            631.1,
+            669.6
+          ],
+          "married": [
+            305.8,
+            344.3,
+            382.8,
+            421.3,
+            459.8,
+            498.3,
+            536.8,
+            575.3,
+            613.8,
+            652.3,
+            690.8
+          ]
+        },
+        "semimonthly": {
+          "single": [
+            308.35,
+            350.0,
+            391.65,
+            433.3,
+            474.95,
+            516.6,
+            558.25,
+            599.9,
+            641.55,
+            683.2,
+            724.85
+          ],
+          "married": [
+            331.25,
+            372.9,
+            414.55,
+            456.2,
+            497.85,
+            539.5,
+            581.15,
+            622.8,
+            664.45,
+            706.1,
+            747.75
+          ]
+        },
+        "monthly": {
+          "single": [
+            616.7,
+            700.0,
+            783.3,
+            866.6,
+            949.9,
+            1033.2,
+            1116.5,
+            1199.8,
+            1283.1,
+            1366.4,
+            1449.7
+          ],
+          "married": [
+            662.5,
+            745.8,
+            829.1,
+            912.4,
+            995.7,
+            1079.0,
+            1162.3,
+            1245.6,
+            1328.9,
+            1412.2,
+            1495.5
+          ]
+        }
+      },
+      "exemption_value": {
+        "weekly": 19.25,
+        "biweekly": 38.5,
+        "semimonthly": 41.65,
+        "monthly": 83.3
+      },
+      "method_iii_start": {
+        "single": {
+          "weekly": 20722,
+          "biweekly": 41444,
+          "semimonthly": 44898,
+          "monthly": 89796
+        },
+        "married": {
+          "weekly": 41449,
+          "biweekly": 82898,
+          "semimonthly": 89806,
+          "monthly": 179613
+        }
+      },
+      "rate_tables": {
+        "single": {
+          "weekly": [
+            [
+              0,
+              0.039,
+              0
+            ],
+            [
+              163,
+              0.044,
+              6.38
+            ],
+            [
+              225,
+              0.0515,
+              9.08
+            ],
+            [
+              267,
+              0.054,
+              11.27
+            ],
+            [
+              1551,
+              0.059,
+              80.58
+            ],
+            [
+              1862,
+              0.0703,
+              98.9
+            ],
+            [
+              2070,
+              0.0753,
+              113.58
+            ],
+            [
+              3032,
+              0.064,
+              186.02
+            ],
+            [
+              4142,
+              0.1144,
+              257.1
+            ],
+            [
+              5104,
+              0.0735,
+              367.13
+            ]
+          ],
+          "biweekly": [
+            [
+              0,
+              0.039,
+              0
+            ],
+            [
+              327,
+              0.044,
+              12.77
+            ],
+            [
+              450,
+              0.0515,
+              18.15
+            ],
+            [
+              535,
+              0.054,
+              22.54
+            ],
+            [
+              3102,
+              0.059,
+              161.15
+            ],
+            [
+              3723,
+              0.0703,
+              197.81
+            ],
+            [
+              4140,
+              0.0753,
+              227.15
+            ],
+            [
+              6063,
+              0.064,
+              372.04
+            ],
+            [
+              8285,
+              0.1144,
+              514.19
+            ],
+            [
+              10208,
+              0.0735,
+              734.27
+            ]
+          ],
+          "semimonthly": [
+            [
+              0,
+              0.039,
+              0
+            ],
+            [
+              354,
+              0.044,
+              13.83
+            ],
+            [
+              488,
+              0.0515,
+              19.67
+            ],
+            [
+              579,
+              0.054,
+              24.42
+            ],
+            [
+              3360,
+              0.059,
+              174.58
+            ],
+            [
+              4033,
+              0.0703,
+              214.29
+            ],
+            [
+              4485,
+              0.0753,
+              246.08
+            ],
+            [
+              6569,
+              0.064,
+              403.04
+            ],
+            [
+              8975,
+              0.1144,
+              557.04
+            ],
+            [
+              11058,
+              0.0735,
+              795.46
+            ]
+          ],
+          "monthly": [
+            [
+              0,
+              0.039,
+              0
+            ],
+            [
+              708,
+              0.044,
+              27.67
+            ],
+            [
+              975,
+              0.0515,
+              39.33
+            ],
+            [
+              1158,
+              0.054,
+              48.83
+            ],
+            [
+              6721,
+              0.059,
+              349.17
+            ],
+            [
+              8067,
+              0.0703,
+              428.58
+            ],
+            [
+              8971,
+              0.0753,
+              492.17
+            ],
+            [
+              13138,
+              0.064,
+              806.08
+            ],
+            [
+              17950,
+              0.1144,
+              1114.08
+            ],
+            [
+              22117,
+              0.0735,
+              1590.92
+            ]
+          ]
+        },
+        "married": {
+          "weekly": [
+            [
+              0,
+              0.039,
+              0
+            ],
+            [
+              163,
+              0.044,
+              6.38
+            ],
+            [
+              225,
+              0.0515,
+              9.08
+            ],
+            [
+              267,
+              0.054,
+              11.27
+            ],
+            [
+              1551,
+              0.059,
+              80.58
+            ],
+            [
+              1862,
+              0.0657,
+              98.9
+            ],
+            [
+              2070,
+              0.0707,
+              112.6
+            ],
+            [
+              3032,
+              0.0801,
+              180.54
+            ],
+            [
+              4068,
+              0.064,
+              263.62
+            ],
+            [
+              6215,
+              0.1349,
+              401.04
+            ],
+            [
+              7177,
+              0.0735,
+              530.77
+            ],
+            [
+              20722,
+              0.0765,
+              1526.33
+            ]
+          ],
+          "biweekly": [
+            [
+              0,
+              0.039,
+              0
+            ],
+            [
+              327,
+              0.044,
+              12.77
+            ],
+            [
+              450,
+              0.0515,
+              18.15
+            ],
+            [
+              535,
+              0.054,
+              22.54
+            ],
+            [
+              3102,
+              0.059,
+              161.15
+            ],
+            [
+              3723,
+              0.0657,
+              197.81
+            ],
+            [
+              4140,
+              0.0707,
+              225.19
+            ],
+            [
+              6063,
+              0.0801,
+              361.08
+            ],
+            [
+              8137,
+              0.064,
+              527.23
+            ],
+            [
+              12431,
+              0.1349,
+              802.08
+            ],
+            [
+              14354,
+              0.0735,
+              1061.54
+            ],
+            [
+              41444,
+              0.0765,
+              3052.65
+            ]
+          ],
+          "semimonthly": [
+            [
+              0,
+              0.039,
+              0
+            ],
+            [
+              354,
+              0.044,
+              13.83
+            ],
+            [
+              488,
+              0.0515,
+              19.67
+            ],
+            [
+              579,
+              0.054,
+              24.42
+            ],
+            [
+              3360,
+              0.059,
+              174.58
+            ],
+            [
+              4033,
+              0.0657,
+              214.29
+            ],
+            [
+              4485,
+              0.0707,
+              243.96
+            ],
+            [
+              6569,
+              0.0801,
+              391.17
+            ],
+            [
+              8815,
+              0.064,
+              571.17
+            ],
+            [
+              13467,
+              0.1349,
+              868.92
+            ],
+            [
+              15550,
+              0.0735,
+              1150.0
+            ],
+            [
+              44898,
+              0.0765,
+              3307.04
+            ]
+          ],
+          "monthly": [
+            [
+              0,
+              0.039,
+              0
+            ],
+            [
+              708,
+              0.044,
+              27.67
+            ],
+            [
+              975,
+              0.0515,
+              39.33
+            ],
+            [
+              1158,
+              0.054,
+              48.83
+            ],
+            [
+              6721,
+              0.059,
+              349.17
+            ],
+            [
+              8067,
+              0.0657,
+              428.58
+            ],
+            [
+              8971,
+              0.0707,
+              487.92
+            ],
+            [
+              13138,
+              0.0801,
+              782.33
+            ],
+            [
+              17629,
+              0.064,
+              1142.33
+            ],
+            [
+              26933,
+              0.1349,
+              1737.83
+            ],
+            [
+              31100,
+              0.0735,
+              2300.0
+            ],
+            [
+              89796,
+              0.0765,
+              6614.08
+            ]
+          ]
+        }
+      },
+      "table_note": "How it works: from wages this check, subtract Table A (the New York deduction allowance plus $1,000 a year for each IT-2104 line 1 allowance, split by the number of checks). Find the row of the Method II table for your pay period, subtract the row's starting amount, multiply by the row's rate and add the row's fixed amount. Head of household uses the single tables (IT-2104 has one 'Single or Head of household' box). Not included: New York City and Yonkers withholding, 'married, but withhold at higher single rate', and Method III, which NY requires once yearly net wages reach $1,077,550 (single) or $2,155,350 (married).",
+      "quotes": [
+        {
+          "url": "https://www.tax.ny.gov/pdf/publications/withholding/nys50_t_nys.pdf",
+          "text": "Subtract the total exemption and deduction amount from the wages to get net wages.",
+          "note": "Method II, Step 1 (pp. 16, 18)"
+        },
+        {
+          "url": "https://www.tax.ny.gov/pdf/publications/withholding/nys50_t_nys.pdf",
+          "text": "Subtract the column 3 amount from net wages.",
+          "note": "Step 3"
+        },
+        {
+          "url": "https://www.tax.ny.gov/forms/html-instructions/2026/it/it2104i-2026.htm",
+          "text": "mark the Single or Head of household box on Form IT-2104."
+        }
+      ]
+    },
+    "new-jersey": {
+      "method": "nj_percentage",
+      "name": "New Jersey income tax withholding (percentage method, Rate A / Rate B)",
+      "source": "https://nj.gov/treasury/taxation/pdf/withholdingtables.pdf",
+      "source_name": "New Jersey Withholding Rate Tables (Division of Taxation; applicable to wages paid on and after October 1, 2020, the current tables as of the NJ-WT September 2025 booklet)",
+      "page": "https://www.nj.gov/treasury/taxation/pdf/current/njwt.pdf",
+      "verified": "2026-12-10",
+      "allowance": {
+        "weekly": 19.2,
+        "biweekly": 38.4,
+        "semimonthly": 41.6,
+        "monthly": 83.3
+      },
+      "rate_tables": {
+        "A": {
+          "weekly": [
+            [
+              0,
+              0.015,
+              0
+            ],
+            [
+              385,
+              0.02,
+              5.77
+            ],
+            [
+              673,
+              0.039,
+              11.54
+            ],
+            [
+              769,
+              0.061,
+              15.29
+            ],
+            [
+              1442,
+              0.07,
+              56.35
+            ],
+            [
+              9615,
+              0.099,
+              628.46
+            ],
+            [
+              19231,
+              0.118,
+              1580.38
+            ]
+          ],
+          "biweekly": [
+            [
+              0,
+              0.015,
+              0
+            ],
+            [
+              769,
+              0.02,
+              12.0
+            ],
+            [
+              1346,
+              0.039,
+              23.0
+            ],
+            [
+              1538,
+              0.061,
+              31.0
+            ],
+            [
+              2885,
+              0.07,
+              113.0
+            ],
+            [
+              19231,
+              0.099,
+              1257.0
+            ],
+            [
+              38462,
+              0.118,
+              3161.0
+            ]
+          ],
+          "semimonthly": [
+            [
+              0,
+              0.015,
+              0
+            ],
+            [
+              833,
+              0.02,
+              13.0
+            ],
+            [
+              1458,
+              0.039,
+              25.0
+            ],
+            [
+              1667,
+              0.061,
+              33.0
+            ],
+            [
+              3125,
+              0.07,
+              122.0
+            ],
+            [
+              20833,
+              0.099,
+              1362.0
+            ],
+            [
+              41667,
+              0.118,
+              3424.0
+            ]
+          ],
+          "monthly": [
+            [
+              0,
+              0.015,
+              0
+            ],
+            [
+              1667,
+              0.02,
+              25.0
+            ],
+            [
+              2917,
+              0.039,
+              50.0
+            ],
+            [
+              3333,
+              0.061,
+              66.0
+            ],
+            [
+              6250,
+              0.07,
+              244.0
+            ],
+            [
+              41667,
+              0.099,
+              2723.0
+            ],
+            [
+              83333,
+              0.118,
+              6848.0
+            ]
+          ]
+        },
+        "B": {
+          "weekly": [
+            [
+              0,
+              0.015,
+              0
+            ],
+            [
+              385,
+              0.02,
+              5.77
+            ],
+            [
+              962,
+              0.027,
+              17.31
+            ],
+            [
+              1346,
+              0.039,
+              27.69
+            ],
+            [
+              1538,
+              0.061,
+              35.19
+            ],
+            [
+              2885,
+              0.07,
+              117.31
+            ],
+            [
+              9615,
+              0.099,
+              588.46
+            ],
+            [
+              19231,
+              0.118,
+              1540.38
+            ]
+          ],
+          "biweekly": [
+            [
+              0,
+              0.015,
+              0
+            ],
+            [
+              769,
+              0.02,
+              12.0
+            ],
+            [
+              1923,
+              0.027,
+              35.0
+            ],
+            [
+              2692,
+              0.039,
+              55.0
+            ],
+            [
+              3077,
+              0.061,
+              70.0
+            ],
+            [
+              5769,
+              0.07,
+              235.0
+            ],
+            [
+              19231,
+              0.099,
+              1177.0
+            ],
+            [
+              38462,
+              0.118,
+              3081.0
+            ]
+          ],
+          "semimonthly": [
+            [
+              0,
+              0.015,
+              0
+            ],
+            [
+              833,
+              0.02,
+              12.5
+            ],
+            [
+              2083,
+              0.027,
+              37.5
+            ],
+            [
+              2917,
+              0.039,
+              59.99
+            ],
+            [
+              3333,
+              0.061,
+              76.25
+            ],
+            [
+              6250,
+              0.07,
+              254.19
+            ],
+            [
+              20833,
+              0.099,
+              1275.0
+            ],
+            [
+              41667,
+              0.118,
+              3338.0
+            ]
+          ],
+          "monthly": [
+            [
+              0,
+              0.015,
+              0
+            ],
+            [
+              1667,
+              0.02,
+              25.0
+            ],
+            [
+              4167,
+              0.027,
+              75.0
+            ],
+            [
+              5833,
+              0.039,
+              120.0
+            ],
+            [
+              6667,
+              0.061,
+              153.0
+            ],
+            [
+              12500,
+              0.07,
+              508.0
+            ],
+            [
+              41667,
+              0.099,
+              2550.0
+            ],
+            [
+              83333,
+              0.118,
+              6675.0
+            ]
+          ]
+        }
+      },
+      "table_note": "How it works: subtract $1,000 a year for each NJ-W4 allowance (split by the number of checks) from wages this check, then use the percentage-method table: the row's fixed amount plus the row's rate on wages over the row's start. Single (NJ-W4 box 1) uses Rate A; married/civil union joint, head of household and qualifying widow(er) (boxes 2, 4, 5) use Rate B. Not included: the NJ-W4 line 3 wage chart (Rates C, D and E, for two-earner households over $50,000), married/civil union partner filing separately (box 3, Rate A), and New Jersey's treatment of cafeteria-plan health premiums, which we did not check: if your employer adds them back for New Jersey, your withholding is a little higher. The tables we use are the Division of Taxation's current ones, applicable to wages paid on and after October 1, 2020; no newer table was posted when we checked.",
+      "quotes": [
+        {
+          "url": "https://www.nj.gov/treasury/taxation/pdf/current/njwt.pdf",
+          "text": "Multiply the proper withholding allowance (above table) by the number of exemptions claimed by the employee;"
+        },
+        {
+          "url": "https://www.nj.gov/treasury/taxation/pdf/current/njwt.pdf",
+          "text": "Subtract this amount from the wages for the period to determine wages subject to withholding; and"
+        },
+        {
+          "url": "https://www.nj.gov/treasury/taxation/pdf/current/njwt.pdf",
+          "text": "Withhold at Rate A If Box 1 or 3 on Line 2 (Filing Status) is checked"
+        },
+        {
+          "url": "https://www.nj.gov/treasury/taxation/pdf/current/njwt.pdf",
+          "text": "Withhold at Rate B If Box 2, 4 or 5 is checked and Line 3 is blank"
+        },
+        {
+          "url": "https://www.nj.gov/treasury/taxation/pdf/current/njwt.pdf",
+          "text": "401(k) contributions up to the federal limit",
+          "note": "listed under Compensation Not Subject to Withholding"
+        },
+        {
+          "url": "https://nj.gov/treasury/taxation/pdf/withholdingtables.pdf",
+          "text": "Applicable to Wages, Salaries, and Commissions Paid on and after October 1, 2020"
+        }
+      ]
+    },
+    "michigan": {
+      "method": "mi_flat",
+      "name": "Michigan income tax withholding (4.25% after exemptions)",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf?rev=21866d1f17d94a40b31cf2210221c2c6&hash=E76ACF8B9E1CDBD2B6767226386E9122",
+      "source_name": "Form 446 (Rev. 02-26), 2026 Michigan Income Tax Withholding Guide",
+      "page": "https://www.michigan.gov/taxes/biz-forms/withholding/2026-withholding-tax-forms",
+      "verified": "2026-12-10",
+      "rate": 0.0425,
+      "exemption": 5900,
+      "table_note": "How it works: Michigan withholds 4.25% of pay after subtracting $5,900 for each personal and dependency exemption on your MI-W4. The guide gives the $5,900 as one amount and says to use a direct percentage computation or Treasury's calculator; we split the $5,900 evenly across the year's checks (our math). Wages follow the federal taxable-wage rules in IRS Publication 15, which the guide points to, so pre-tax 401(k) and cafeteria-plan health premiums are left out as they are for federal withholding. Not included: city income tax (Detroit and some other Michigan cities tax wages), and the MI-W4 'exempt' claim.",
+      "quotes": [
+        {
+          "url": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf?rev=21866d1f17d94a40b31cf2210221c2c6&hash=E76ACF8B9E1CDBD2B6767226386E9122",
+          "text": "The withholding rate is 4.25 percent of compensation after deducting the personal and dependency exemption allowance."
+        },
+        {
+          "url": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf?rev=21866d1f17d94a40b31cf2210221c2c6&hash=E76ACF8B9E1CDBD2B6767226386E9122",
+          "text": "Personal Exemption Amount: $5,900"
+        },
+        {
+          "url": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf?rev=21866d1f17d94a40b31cf2210221c2c6&hash=E76ACF8B9E1CDBD2B6767226386E9122",
+          "text": "An employee may not claim more exemptions on the MI-W4 than can be claimed on the employee's Michigan income tax return."
+        }
+      ]
     }
   },
   "gambling": {
@@ -2874,6 +3991,148 @@
         "key": "how",
         "url": "https://irs.gov/newsroom/interest-rates-increase-for-the-first-quarter-of-2027",
         "text": "For taxpayers other than corporations, the overpayment and underpayment rate is the federal short-term rate plus 3 percentage points."
+      }
+    ]
+  },
+  "home_office": {
+    "source": "https://www.irs.gov/Businesses/Small-Businesses-&-Self-Employed/Simplified-Option-for-Home-Office-Deduction",
+    "source_name": "IRS Simplified Option for Home Office Deduction; FAQs (Rev. Proc. 2013-13); Pub. 587; Form 8829 instructions",
+    "verified": "2026-12-10",
+    "simplified_rate": 5.0,
+    "simplified_max_sqft": 300,
+    "note": "The $1,500 simplified maximum is derived: 300 sq ft x $5.",
+    "quotes": [
+      {
+        "key": "rate",
+        "url": "https://www.irs.gov/Businesses/Small-Businesses-&-Self-Employed/Simplified-Option-for-Home-Office-Deduction",
+        "text": "Standard deduction of $5 per square foot of home used for business (maximum 300 square feet)."
+      },
+      {
+        "key": "revproc",
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/faqs-simplified-method-for-home-office-deduction",
+        "text": "announced in Revenue Procedure 2013-13"
+      },
+      {
+        "key": "simple_limit",
+        "url": "https://www.irs.gov/Businesses/Small-Businesses-&-Self-Employed/Simplified-Option-for-Home-Office-Deduction",
+        "text": "Deduction cannot exceed gross income from business use of home less business expenses."
+      },
+      {
+        "key": "simple_no_carry",
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/faqs-simplified-method-for-home-office-deduction",
+        "text": "Any amount in excess of the gross income limitation may not be carried over"
+      },
+      {
+        "key": "pct",
+        "url": "https://www.irs.gov/publications/p587",
+        "text": "Divide the area (length multiplied by the width) used for business by the total area of your home."
+      },
+      {
+        "key": "regular_limit",
+        "url": "https://www.irs.gov/publications/p587",
+        "text": "is limited to the gross income from the business use of your home."
+      },
+      {
+        "key": "carry",
+        "url": "https://www.irs.gov/publications/p587",
+        "text": "you can carry over the excess to the next year in which you use actual expenses."
+      },
+      {
+        "key": "line8",
+        "url": "https://www.irs.gov/instructions/i8829",
+        "text": "subtract from that amount the total expenses shown on Schedule C, line 28."
+      },
+      {
+        "key": "employee",
+        "url": "https://www.irs.gov/Businesses/Small-Businesses-&-Self-Employed/Simplified-Option-for-Home-Office-Deduction",
+        "text": "taxpayers can no longer claim a deduction for use of a home office as an employee"
+      },
+      {
+        "key": "67h",
+        "url": "https://uscode.house.gov/us/usc/t26/s67/",
+        "text": "no miscellaneous itemized deduction shall be allowed for any taxable year beginning after December 31, 2017."
+      }
+    ]
+  },
+  "eitc": {
+    "source": "https://www.irs.gov/irb/2025-45_IRB",
+    "source_name": "IRS Rev. Proc. 2025-32 sec. 4.06 (IRB 2025-45); 26 U.S.C. 32",
+    "verified": "2026-12-10",
+    "by_children": {
+      "0": {
+        "earned_income_amount": 8680,
+        "max_credit": 664,
+        "credit_pct": 0.0765,
+        "phaseout_pct": 0.0765,
+        "phaseout_start": {
+          "other": 10860,
+          "married": 18140
+        },
+        "phaseout_end": {
+          "other": 19540,
+          "married": 26820
+        }
+      },
+      "1": {
+        "earned_income_amount": 13020,
+        "max_credit": 4427,
+        "credit_pct": 0.34,
+        "phaseout_pct": 0.1598,
+        "phaseout_start": {
+          "other": 23890,
+          "married": 31160
+        },
+        "phaseout_end": {
+          "other": 51593,
+          "married": 58863
+        }
+      },
+      "2": {
+        "earned_income_amount": 18290,
+        "max_credit": 7316,
+        "credit_pct": 0.4,
+        "phaseout_pct": 0.2106,
+        "phaseout_start": {
+          "other": 23890,
+          "married": 31160
+        },
+        "phaseout_end": {
+          "other": 58629,
+          "married": 65899
+        }
+      },
+      "3": {
+        "earned_income_amount": 18290,
+        "max_credit": 8231,
+        "credit_pct": 0.45,
+        "phaseout_pct": 0.2106,
+        "phaseout_start": {
+          "other": 23890,
+          "married": 31160
+        },
+        "phaseout_end": {
+          "other": 62974,
+          "married": 70244
+        }
+      }
+    },
+    "investment_income_limit": 12200,
+    "note": "Table restated from Rev. Proc. 2025-32 sec. 4.06(1) (IRB 2025-45); every cell checked against the 26 USC 32(b) percentages (tests/test_eitc.py). 'other' = all filing statuses other than married filing jointly.",
+    "quotes": [
+      {
+        "key": "max3",
+        "url": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
+        "text": "The tax year 2026 maximum Earned Income Tax Credit (EITC) amount is $8,231 for qualifying taxpayers who have three or more qualifying children, up from $8,046 for tax year 2025."
+      },
+      {
+        "key": "invest",
+        "url": "https://www.irs.gov/irb/2025-45_IRB",
+        "text": "is not allowed under \u00a7 32(i) if the aggregate amount of certain investment income exceeds $12,200"
+      },
+      {
+        "key": "pcts",
+        "url": "https://www.law.cornell.edu/uscode/text/26/32",
+        "text": "1 qualifying child: 34 / 15.98; 2 qualifying children: 40 / 21.06; 3 or more qualifying children: 45 / 21.06; No qualifying children: 7.65 / 7.65 (credit percentage / phaseout percentage, 26 U.S.C. 32(b)(1))"
       }
     ]
   }

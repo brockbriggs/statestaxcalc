@@ -11,6 +11,8 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 
 with open(os.path.join(_HERE, 'data', 'rules_2026.json')) as f:
     RULES = json.load(f)
+with open(os.path.join(_HERE, 'data', 'rules_2027.json')) as f:
+    RULES_2027 = json.load(f)
 
 FILING_STATUSES = ('single', 'married', 'hoh')
 
@@ -850,7 +852,10 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     Tax Guide percentage method (allowances = dependents; both_working picks
     Table E column 3 for married filing jointly). Virginia: withholding guide
     formula (allowances = VA-4 exemptions E1, extra_allowances = 65/blind E2).
-    Missouri: Form 4282 formula (no allowances; both_working = spouse works)."""
+    Missouri: Form 4282 formula (no allowances; both_working = spouse works).
+    New York: NYS-50-T-NYS Method II (allowances = IT-2104 line 1).
+    New Jersey: NJ-WT percentage method, Rate A/B (allowances = NJ-W4 allowances).
+    Michigan: Form 446 4.25% after MI-W4 exemptions (allowances)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -964,6 +969,47 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
         # Caller passes wages with 401(k) deferrals added back (taxes_401k).
         return {'method': 'pa_flat', 'wages': _r(wages), 'periods': periods,
                 'rate': rule['rate'], 'withholding': _r(wages * rule['rate'])}
+    if rule['method'] == 'ny_exact':
+        # NYS-50-T-NYS (1/26) Method II: wages - Table A (deduction + IT-2104
+        # line 1 allowances; over 10 adds Table C per allowance) = net wages;
+        # row of the pay-period table: (net - over) x rate + plus, to the cent.
+        col = 'married' if filing == 'married' else 'single'
+        ta = rule['table_a'][frequency][col]
+        if allowances <= 10:
+            allow = ta[allowances]
+        else:
+            allow = ta[0] + allowances * rule['exemption_value'][frequency]
+        net = max(0.0, wages - allow)
+        rows = rule['rate_tables'][col][frequency]
+        row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+        return {'method': 'ny_exact', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'table_a': _r(allow), 'net': _r(net), 'row_over': row[0], 'row_rate': row[1],
+                'row_plus': row[2], 'step3': _r(net - row[0]),
+                'step4': _r((net - row[0]) * row[1]),
+                'method_iii': net >= rule['method_iii_start'][col][frequency],
+                'withholding': _r((net - row[0]) * row[1] + row[2])}
+    if rule['method'] == 'mi_flat':
+        # Form 446 (2026): 4.25% of compensation after the personal and
+        # dependency exemption allowance ($5,900 each, split over the year's checks).
+        ex_each = rule['exemption'] / periods
+        ex = allowances * ex_each
+        net = max(0.0, wages - ex)
+        return {'method': 'mi_flat', 'wages': _r(wages), 'periods': periods,
+                'exemption_each': _r(ex_each), 'exemption_total': _r(ex), 'net': _r(net),
+                'rate': rule['rate'], 'withholding': _r(net * rule['rate'])}
+    if rule['method'] == 'nj_percentage':
+        # NJ-WT: wages - NJ-W4 allowances x per-period value; Rate A (single)
+        # or Rate B (married/civil union joint, head of household); row fixed
+        # amount + rate x (wages - row start), to the cent.
+        table = 'A' if filing == 'single' else 'B'
+        allow = allowances * rule['allowance'][frequency]
+        net = max(0.0, wages - allow)
+        rows = rule['rate_tables'][table][frequency]
+        row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+        return {'method': 'nj_percentage', 'wages': _r(wages), 'periods': periods, 'table': table,
+                'allowance_each': rule['allowance'][frequency], 'allowance_total': _r(allow),
+                'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'withholding': _r(row[2] + (net - row[0]) * row[1])}
     if rule['method'] == 'il_formula':
         allowance_total = allowances * rule['line1_allowance'] + extra_allowances * rule['line2_allowance']
         per_period = allowance_total / periods
@@ -1032,11 +1078,18 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
         eff = it['rate'] * it['employee_share']
         cap = it.get('wage_cap')
         yearly_wages = annual_fica_wages if cap is None else min(annual_fica_wages, cap)
+        amount, annual = fica_wages * eff, yearly_wages * eff
+        # NY DBL: capped per week (52 weeks spread over the year's checks).
+        wk = it.get('weekly_max')
+        check_max = wk * 52 / periods if wk is not None else None
+        if wk is not None:
+            amount, annual = min(amount, check_max), min(annual, wk * 52)
         state_lines.append({
             'key': it['key'], 'name': it['name'], 'rate': it['rate'],
             'employee_share': it['employee_share'], 'effective_rate': eff,
-            'wage_cap': cap, 'amount': _r(fica_wages * eff),
-            'annual': _r(yearly_wages * eff),
+            'wage_cap': cap, 'amount': _r(amount), 'annual': _r(annual),
+            'weekly_max': wk, 'check_max': _r(check_max) if check_max is not None else None,
+            'hits_weekly_max': wk is not None and fica_wages * eff > check_max,
             'hits_cap': cap is not None and annual_fica_wages > cap,
         })
     state_total = _r(sum(s['amount'] for s in state_lines))
@@ -1373,3 +1426,90 @@ def underpayment_penalty(current_tax, prior_tax=None, prior_agi=0.0, withholding
             'payments': [_r(p) for p in pays], 'rows': rows, 'chunks': out_chunks,
             'small': small, 'penalty': 0.0 if small else _r(total),
             'still_open': _r(sum(c['amount'] for c in out_chunks if c['open']))}
+
+
+def brackets_2027_compare(income, filing='single'):
+    """Federal income tax on the same gross income (wages and other ordinary
+    income, standard deduction, no other deductions or credits) under 2026
+    rules (Rev. Proc. 2025-32) and 2027 rules (Rev. Proc. 2026-35)."""
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    income = max(0.0, float(income or 0))
+    out = {'filing': filing, 'income': _r(income)}
+    for yr, rules in (('2026', RULES), ('2027', RULES_2027)):
+        std = rules['standard_deduction'][filing]
+        taxable = max(0.0, income - std)
+        br = rules['federal_brackets'][filing]
+        out['std_' + yr] = std
+        out['taxable_' + yr] = _r(taxable)
+        out['tax_' + yr] = _r(bracket_tax(taxable, br))
+        out['rate_' + yr] = next(r for up, r in br if up is None or taxable <= up)
+    out['difference'] = _r(out['tax_2026'] - out['tax_2027'])
+    return out
+
+
+def home_office(net_profit, office_sqft, home_sqft, home_expenses, filing='single'):
+    """Home office deduction for a self-employed person (rules_2026.json
+    home_office). net_profit = Schedule C profit before the home office
+    (gross income minus other business expenses: the income limit).
+    Simplified: $5 x office sq ft (max 300), capped at net profit, no carryover.
+    Regular (Form 8829): office / home area x yearly home expenses, capped at
+    net profit; the excess carries over. Tax saved is figured through the
+    engine (income tax + self-employment tax, 1099 mode)."""
+    h = RULES['home_office']
+    net_profit = max(0.0, float(net_profit or 0))
+    office = max(0.0, float(office_sqft or 0))
+    home = max(0.0, float(home_sqft or 0))
+    office = min(office, home) if home else 0.0
+    expenses = max(0.0, float(home_expenses or 0))
+    simple_area = min(office, h['simplified_max_sqft'])
+    simple_full = simple_area * h['simplified_rate']
+    simple = min(simple_full, net_profit)
+    pct = office / home if home else 0.0
+    regular_full = expenses * pct
+    regular = min(regular_full, net_profit)
+    carryover = regular_full - regular
+    best = 'regular' if regular > simple else 'simplified'
+    deduction = max(regular, simple)
+    base = calculate(net_profit, filing, is_1099=True)
+    after = calculate(net_profit - deduction, filing, is_1099=True)
+    saved_income = base['federal_income_tax'] - after['federal_income_tax']
+    saved_se = base['payroll']['total'] - after['payroll']['total']
+    return {'net_profit': _r(net_profit), 'office_sqft': office, 'home_sqft': home,
+            'simple_area': simple_area, 'simple_full': _r(simple_full), 'simple': _r(simple),
+            'pct': pct, 'expenses': _r(expenses), 'regular_full': _r(regular_full),
+            'regular': _r(regular), 'carryover': _r(carryover), 'best': best,
+            'deduction': _r(deduction), 'saved_income_tax': _r(saved_income),
+            'saved_se_tax': _r(saved_se), 'saved_total': _r(saved_income + saved_se),
+            'tax_before': base, 'tax_after': after}
+
+
+def eitc(earned, filing='single', children=0, other_income=0.0, investment_income=0.0):
+    """2026 earned income credit (26 USC 32; Rev. Proc. 2025-32 sec. 4.06).
+    Credit = credit % x earned income up to the earned income amount (= the
+    maximum credit), minus phaseout % x (the larger of AGI and earned income
+    over the phaseout start). None if investment income is over the limit.
+    Exact formula; the IRS EIC table uses $50 income bands, so a return can
+    differ by a few dollars."""
+    e = RULES['eitc']
+    k = str(max(0, min(3, int(children or 0))))
+    row = e['by_children'][k]
+    col = 'married' if filing == 'married' else 'other'
+    earned = max(0.0, float(earned or 0))
+    other_income = max(0.0, float(other_income or 0))
+    investment_income = max(0.0, float(investment_income or 0))
+    agi = earned + other_income
+    phase_income = max(agi, earned)
+    start = row['phaseout_start'][col]
+    tentative = min(row['credit_pct'] * earned, row['max_credit'])
+    reduction = max(0.0, phase_income - start) * row['phaseout_pct']
+    blocked = investment_income > e['investment_income_limit']
+    credit = 0.0 if blocked else max(0.0, tentative - reduction)
+    if phase_income >= row['phaseout_end'][col]:
+        credit = 0.0
+    stage = ('phase-in' if row['credit_pct'] * earned < row['max_credit'] and phase_income <= start
+             else 'plateau' if phase_income <= start else 'phase-out')
+    return {'children': int(k), 'filing': filing, 'col': col, 'earned': _r(earned), 'agi': _r(agi),
+            'phase_income': _r(phase_income), 'tentative': _r(tentative), 'reduction': _r(reduction),
+            'credit': _r(credit), 'blocked': blocked, 'stage': stage, 'row': row,
+            'start': start, 'end': row['phaseout_end'][col]}

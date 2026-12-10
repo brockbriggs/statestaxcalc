@@ -28,7 +28,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
     <h1 class="fw-bold text-white">New Senior Tax Deduction Calculator (2026)</h1>
-    <p>For people age 65 or older. Estimate the new {{ usd(sd.amount_per_person) }} senior deduction, how much of your Social Security is taxable, and your federal income tax for the {{ rules.tax_year }} tax year. It uses the IRS 2026 brackets and standard deduction, and shows every step of the math.</p>
+    <p>Age 65+: your {{ usd(sd.amount_per_person) }} deduction, taxable Social Security and {{ rules.tax_year }} tax.</p>
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
@@ -70,7 +70,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         <div class="calc-result">
             <div class="ot-card" id="results" data-minibar-hero>
                 {% if is_example %}
-                <p class="mb-2"><strong>Worked example</strong> (a fictional retiree, age 67): single, {{ usd(inp.ss) }} Social Security, {{ usd(inp.other) }} from a pension and IRA.</p>
+                <p class="mb-2"><strong>Example:</strong> single, 67, {{ usd(inp.ss) }} Social Security, {{ usd(inp.other) }} pension/IRA <span class="text-secondary">(fictional)</span></p>
                 {% else %}
                 <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, {{ inp.seniors }} age 65+, {{ usd(r.gross_income) }} total income)</p>
                 {% endif %}
