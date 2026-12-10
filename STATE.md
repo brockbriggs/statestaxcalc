@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-09 (nightly h) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-10 (nightly b) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Thesis
@@ -13,27 +13,32 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - 2026-11-30 GSC (6 mo): 10.4k impressions, 6 clicks. DR 0.
 - 2026-12-06/07 Ahrefs US (data/raw/): capital gains calc 15k/KD5; no tax on overtime calc 13k/KD2; overtime calculator 17k/KD2; SE tax calc 8.4k; 1099 calc 7.3k; schedule 1-a 6.3k/KD3; social security tax calc 2.4k/KD8.
 - 2026-12-08 Ahrefs (data/raw/ahrefs_paycheck_us_2026-12-08.csv): state paycheck calculators 157 kw, 579K/mo at KD<=20; missouri 7.8k, virginia 7.4k, wisconsin 6.8k, utah 5.9k.
-- Ahrefs units: 2026-12-09 nightly 0, b–g 0, h 0. Workspace 156,133/200,000 used before 12-07 refill (resets 2026-12-29).
+- Ahrefs units: 2026-12-10 nightly b 0; 2026-12-10 nightly 0; 2026-12-09 runs 0. Workspace 156,133/200,000 used before 12-07 refill (resets 2026-12-29).
 
-## Code state (2026-12-09 h)
-- main @ PR #27 merged 2026-12-09. Hourly PA task deploys main within the hour of a merge. Brock merges by hand.
-- Open agent PR: agent/2026-12-09-h — 4 tasks: page weight cut (design), Virginia paycheck, Missouri paycheck, Social Security tax calculator. 237 tests pass.
-- 20 standalone calculators/guides + paycheck hub + 14 state paycheck pages (TX FL NV TN NH WY WA AK + CA IL NC GA VA MO); 35 of 51 state tax pages verified.
+## Code state (2026-12-10)
+- main @ PR #30 merged 2026-12-10 (single inbox rule). Hourly PA task deploys main within the hour of a merge. Brock merges by hand.
+- Open agent PR #31 (agent/2026-12-10): 8 tasks: live results (design), WI, UT paycheck, 1099 threshold guide; nightly b: shorter text above the number (design), PA paycheck, dependent care FSA vs credit, SALT calculator. 257 tests pass.
+- 23 standalone calculators/guides + paycheck hub + 17 state paycheck pages (TX FL NV TN NH WY WA AK + CA IL NC GA VA MO WI UT PA); 35 of 51 state tax pages verified.
+- Live results: static/js/live.js fetches the same GET URL and swaps #results, [data-live-steps] and the mini-bar; server stays the only place math runs. Used on overtime, tips, senior, car-loan, Trump account, Social Security, 1099 threshold.
 - Page weight: base.html loads static/vendor/bootstrap.purged.css (36 KB; scripts/purgecss.config.cjs, PurgeCSS 6.0.0) and no Bootstrap JS; tests/test_page_weight.py guards missing classes. static/vendor/bootstrap.min.css stays as the purge source; bootstrap.bundle.min.js and chart.umd.js are unused files.
-- Paycheck engine: taxcalc.paycheck / withholding_per_period (W-4 2020+); state_items= adds WA PFML, WA Cares, AK UI, CA SDI. taxcalc.state_withholding: CA EDD Method B, IL IL-700-T, NC NC-30 (4.09%), GA Table E (4.99%), VA guide formula (Rev. 10/26: $8,750 std, $930/$800 exemptions, yearly tax rounded to dollar as in guide example), MO Form 4282 formula (no allowances; spouse-works flag; checked against 36 cells of the DOR 2026 table).
+- Paycheck engine: taxcalc.paycheck / withholding_per_period (W-4 2020+); state_items= adds WA PFML, WA Cares, AK UI, CA SDI. taxcalc.state_withholding: CA EDD Method B, IL IL-700-T, NC NC-30 (4.09%), GA Table E (4.99%), VA guide formula (Rev. 10/26), MO Form 4282 formula (36 DOR table cells), WI W-166 (1/26) alternate formula (3 guide examples + 6 table cells; WT-4 exemptions $400), UT Pub. 14 Rev. 4/26 schedules (for pay periods from 2026-06-01; rounded to dollar; Example 2 + 4 table cells), PA flat 3.07% on pay minus section 125 health only (taxes_401k; 61 Pa. Code 113.3).
+- 1099 thresholds: taxcalc.form_1099_check, rules_2026.json form_1099_thresholds (6041(a) $2,000 or more; 6050W(e) > $20,000 and > 200; cards none; royalties $10). 2027 indexed amount not published.
 - Social Security: taxcalc.calculate(tax_exempt_interest=) counts it in the 86 test only; app.ss_worksheet = Pub. 915 (2026) Worksheet 1 lines 1–19.
+- Dependent care: taxcalc.care_credit_rate / dependent_care (21(a)(2) 50%→35%→20%, $3k/$6k minus FSA, FSA $7,500, credit capped at income tax per 26(a)). SALT: taxcalc.salt_deduction ($40,400 − 30% over $505k, floor $10k; itemize vs standard; 37%-bracket §68 trim not modeled).
 - Child tax credit: taxcalc.child_tax_credit; 3+ children SS method not modeled. Schedule 1-A: taxcalc.schedule_1a (draft form). Trump account: taxcalc.trump_account.
 - Held states (16, docs/state_research.md): waiting on 2026 forms — ID, AZ, LA, MD, ME, NE, VT, OR, AR, AL; need engine work — NY, OH, MA, IN, CO, IA.
 - Not modeled: most credits (EITC, CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
 ## Backlog
-24 unchecked Agent items. Next: paycheck pages WI, UT (PA needs section 125 source; NJ needs SDI/FLI sources; OH school-district decision; MI 446 guide unreadable); 1099 threshold guide; dependent care FSA calculator; SALT calculator. Design next: live results on the GET calculators (overtime, tips, senior, car-loan, Trump account, now also Social Security). Recheck Schedule 1-A line numbers when the final 2026 form is posted. VA standard deduction drops to $3,000 after 2026 (guide p.5) — update for 2027.
+~22 unchecked Agent items. Paycheck pages: 13 named states shipped or held (NJ SDI/FLI sources, OH school-district decision, NY engine, MI 446 guide). T8 re-source waits on 2026 state forms (late Dec–Jan). Next: underpayment penalty, DoorDash "does DoorDash take out taxes" (link /1099-threshold-2026), state titles, Illinois cannibalization, blog audits, SEO tests. Design next: /about trust page, "what to do with this number" block. Recheck Schedule 1-A line numbers on the final 2026 form. VA std deduction drops to $3,000 after 2026 (guide p.5). Utah: recheck Pub. 14 for a 2027 edition.
 
 ## Blocked
-- Affiliate links: FreeTaxUSA declined 2026-12-09; TaxAct pending (issue #10). Reapply FreeTaxUSA after 2027-02-15 with traffic numbers.
+- Affiliate links: FreeTaxUSA declined 2026-12-09; TaxAct pending (Inbox #29 item 1; old issue #10 closed into it). Reapply FreeTaxUSA after 2027-02-15 with traffic numbers.
 - Noindex of still-unverified state pages: not before 2027-02-15.
 
 ## Decisions (newest first, keep)
+- 2026-12-10 b: Design shortening moves assumptions below the number (meaning unchanged). PA paycheck: 401(k) stays in PA wages; health excluded assuming a no-cash section 125 plan. Dependent care: compares credit-only vs chosen FSA (+credit on rest); assumes both spouses earn more than costs. SALT: AGI = MAGI, ordinary income only.
+- 2026-12-10: GET calculators update live via server fetch (no JS tax math). WI/UT paycheck: HOH uses single (state forms have only single/married); UT rounds to dollar per guide example. 1099 threshold page ships with statute + IRS quotes; 2027 indexed amount left out until published.
 - 2026-12-09 h: Bootstrap CSS purged to used classes, Bootstrap JS dropped. VA paycheck rounds the yearly tax to the dollar (as the guide's example does). MO formula accepted because it reproduces the DOR's own 2026 table. SS calculator example is a single 67-year-old (tax impact visible); new law framed as "did not change SS taxation".
 - 2026-12-09 g: GA paycheck uses 4.99% (from May 11, 2026). Design re-audit 11/16.
 - 2026-12-09 f: Schedule 1-A guide ships from the IRS draft form, labeled draft. PA paycheck page waits for a section 125 source.
@@ -47,8 +52,8 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - 2026-11-30: All tax numbers live in data/rules_2026.json / data/states.json with a primary-source URL.
 
 ## Waiting on Brock
-1. Review/merge PR for agent/2026-12-09-h (4 changes; live within the hour after merge).
-2. TaxAct approval email from CJ (issue #10); optional TurboTax application.
+1. Review/merge PR #31 (8 tasks; live within the hour after merge).
+2. TaxAct approval email from CJ (Inbox #29 item 1); optional TurboTax application.
 
 ## Links
 Site: statestaxcalc.com | Repo: github.com/brockbriggs/statestaxcalc | GSC: in Ahrefs project 10840874

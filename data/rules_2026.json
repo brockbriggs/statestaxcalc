@@ -2023,6 +2023,205 @@
         }
       ],
       "table_note": "How the formula works: yearly wages (pay this check × pay periods) minus the 2026 standard deduction for your Form MO W-4 status (single, married with a working spouse, or married filing separately $16,100; head of household $24,150; married with a spouse who does not work $32,200), then Missouri's 2026 rates (0% on the first $1,348, then 2% up to 4.7% over $9,436), divided by the pay periods and rounded to the whole dollar. We checked this against Missouri's own 2026 withholding table: at the middle of each wage row it gives the table's amount in all 36 cells we compared (12 rows of the biweekly and monthly tables, all three columns). Form MO W-4 has no allowances; extra withholding you ask for is not included here."
+    },
+    "wisconsin": {
+      "method": "wi_formula",
+      "name": "Wisconsin income tax withholding (Publication W-166 alternate withholding formula)",
+      "source": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+      "source_name": "Wisconsin Department of Revenue, Publication W-166, Wisconsin Withholding Tax Guide (1/26), alternate withholding formula pp. 26–27",
+      "page": "https://www.revenue.wi.gov/Pages/Apps/Withholding-Calculator.aspx",
+      "verified": "2026-12-10",
+      "deduction": {
+        "single": {
+          "max": 6702,
+          "start": 17780,
+          "rate": 0.12
+        },
+        "married": {
+          "max": 9461,
+          "start": 25727,
+          "rate": 0.2
+        }
+      },
+      "exemption": 400,
+      "brackets": [
+        [
+          0,
+          0.0354,
+          0.0
+        ],
+        [
+          12760,
+          0.0465,
+          451.7
+        ],
+        [
+          25520,
+          0.053,
+          1045.04
+        ],
+        [
+          280950,
+          0.0765,
+          14582.83
+        ]
+      ],
+      "brackets_note": "Each entry is [annual net wage over, rate, tax at the start of the row]. W-166 'Schedule of Tax Rates for Withholding' (one schedule for single and married). These withholding rates are not the 2026 tax-return rates on the Wisconsin state page.",
+      "quotes": [
+        {
+          "url": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+          "text": "Effective for Withholding Periods Beginning on or After January 1, 2022"
+        },
+        {
+          "url": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+          "text": "Multiply the total wage for the payroll period by the number of payroll periods in a year"
+        },
+        {
+          "url": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+          "text": "deduction amount = $6,702 – 0.12 (Annual gross earnings – $17,780)"
+        },
+        {
+          "url": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+          "text": "deduction amount = $9,461 – 0.20 (Annual gross earnings – $25,727)"
+        },
+        {
+          "url": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+          "text": "Multiply the number of exemptions claimed by $400 and subtract the result from the amount determined in (b) above."
+        },
+        {
+          "url": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+          "text": "Divide (d) by the number of payroll periods. The result is the Wisconsin withholding tax for the payroll period."
+        },
+        {
+          "url": "https://www.revenue.wi.gov/DOR Publications/pb166.pdf",
+          "text": "Federal Form W-4 cannot be used for Wisconsin withholding tax purposes."
+        },
+        {
+          "url": "https://www.revenue.wi.gov/WithholdingTaxUpdate/25-1.pdf",
+          "text": "As of the date of this publication, there are no plans to change the withholding tax rates."
+        }
+      ],
+      "table_note": "How the formula works: yearly wages (pay this check × pay periods), minus a deduction that shrinks as pay rises (single: $6,702, minus 12% of yearly pay over $17,780, gone at $73,630; married: $9,461, minus 20% of yearly pay over $25,727, gone at $73,032), minus $400 for each exemption on Form WT-4, then the withholding rate schedule (3.54% up to $12,760, 4.65% to $25,520, 5.30% to $280,950, 7.65% above), divided by the pay periods. The guide's three worked examples ($7.59, $14.34, $22.08) come out to the cent with this math. Form WT-4 has only single and married (plus \"married, but withhold at the higher single rate\"); head of household and that last choice use the single deduction here. These withholding rates are not the 2026 tax rates on our Wisconsin income tax page; your actual 2026 Wisconsin tax is figured on your return."
+    },
+    "utah": {
+      "method": "ut_formula",
+      "name": "Utah income tax withholding (Publication 14 percentage method)",
+      "source": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+      "source_name": "Utah State Tax Commission, Publication 14, Withholding Tax Guide (Rev. 4/26), withholding schedules 1–7",
+      "page": "https://tax.utah.gov/form-pubs/pub-14",
+      "verified": "2026-12-10",
+      "rate": 0.0445,
+      "phaseout_rate": 0.013,
+      "base_allowance": {
+        "weekly": {
+          "single": 9,
+          "married": 19
+        },
+        "biweekly": {
+          "single": 19,
+          "married": 37
+        },
+        "semimonthly": {
+          "single": 20,
+          "married": 40
+        },
+        "monthly": {
+          "single": 40,
+          "married": 81
+        }
+      },
+      "phaseout_start": {
+        "weekly": {
+          "single": 180,
+          "married": 360
+        },
+        "biweekly": {
+          "single": 360,
+          "married": 719
+        },
+        "semimonthly": {
+          "single": 390,
+          "married": 779
+        },
+        "monthly": {
+          "single": 779,
+          "married": 1558
+        }
+      },
+      "annual_check": {
+        "single": {
+          "base_allowance": 485,
+          "phaseout_start": 9348
+        },
+        "married": {
+          "base_allowance": 970,
+          "phaseout_start": 18696
+        }
+      },
+      "quotes": [
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "The income tax withholding tables in this revision are effective for pay periods beginning on or after June 1, 2026."
+        },
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "Multiply line 1 by .0445 (4.45%)"
+        },
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "Base allowance 19"
+        },
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "Line 1 minus $360 (not less than 0)"
+        },
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "Multiply line 4 by .013 (1.3%)"
+        },
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "Withholding tax line 2 minus line 6 (not less than 0)"
+        },
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "Use the Single column for taxpayers who file as head-of-household on their federal return."
+        },
+        {
+          "url": "https://files.tax.utah.gov/tax/forms/pubs/pub-14.pdf",
+          "text": "Utah calculates withholding tax based on wages subject to federal withholding tax (as defined by the IRS)."
+        }
+      ],
+      "table_note": "How the schedule works: wages this check × 4.45%, minus a base allowance (single $19, married $37 every two weeks), and that allowance shrinks by 1.3% of wages over a set amount (single $360, married $719 every two weeks). The other pay periods use the same yearly amounts ($485 / $9,348 single, $970 / $18,696 married) split by the number of checks. We round the result to the whole dollar: that gives the guide's own example ($2,600 every two weeks, single: $116) and the four cells of its 2026 tables we checked. Utah uses the federal Form W-4 filing status; married filing jointly uses the married schedule, everything else the single one (Publication 14 says to use single for head of household). These schedules apply to pay periods starting June 1, 2026 or later, and use the 4.45% rate Utah law sets for 2026."
+    },
+    "pennsylvania": {
+      "method": "pa_flat",
+      "name": "Pennsylvania income tax withholding (flat rate on compensation)",
+      "source": "https://www.law.cornell.edu/regulations/pennsylvania/61-Pa-Code-SS-113-3",
+      "source_name": "61 Pa. Code § 113.3, Computing withholding of Pennsylvania Personal Income Tax",
+      "page": "https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide/gross-compensation",
+      "verified": "2026-12-10",
+      "rate": 0.0307,
+      "taxes_401k": true,
+      "table_note": "Pennsylvania withholding has no allowances, standard deduction or exemptions: every check is withheld at the same 3.07%. Unlike federal withholding, employee 401(k) deferrals stay in Pennsylvania wages, so the state line is figured on gross pay minus only pre-tax health premiums. Health premiums are left out on the assumption that they are paid through a section 125 cafeteria plan with no cash option, the conditions the regulation sets (113.3(d)); if your plan lets you take cash instead, Pennsylvania taxes that amount too.",
+      "quotes": [
+        {
+          "url": "https://www.law.cornell.edu/regulations/pennsylvania/61-Pa-Code-SS-113-3",
+          "text": "the tax to be withheld from the compensation of an employee by multiplying the compensation by the rate prescribed in Article III of the TRC"
+        },
+        {
+          "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax.html",
+          "text": "is levied at the rate of 3.07 percent"
+        },
+        {
+          "url": "https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide/gross-compensation",
+          "text": "Employee contributions to any retirement plan are always taxable as compensation."
+        },
+        {
+          "url": "https://www.law.cornell.edu/regulations/pennsylvania/61-Pa-Code-SS-113-3",
+          "text": "The benefits selected or purchased are nontaxable under the IRC when offered under a cafeteria plan described in section 125 of the IRC."
+        }
+      ]
     }
   },
   "gambling": {
@@ -2249,6 +2448,290 @@
         "key": "index",
         "url": "https://www.irs.gov/instructions/i4547",
         "text": "a mutual fund or an exchange traded fund (ETF) that tracks an index of primarily U.S. companies"
+      }
+    ]
+  },
+  "form_1099_thresholds": {
+    "verified": "2026-12-10",
+    "statute": "26 U.S.C. 6041(a), 6041A(a), 6050W(e) as amended by Pub. L. 119-21 (One Big Beautiful Bill Act) sections 70432 and 70433",
+    "nec_misc": {
+      "threshold": 2000,
+      "old_threshold": 600,
+      "compare": ">=",
+      "applies": "payments made after December 31, 2025",
+      "indexed_from": 2027,
+      "quotes": [
+        {
+          "url": "https://uscode.house.gov/us/usc/119-118/t26/s6041/",
+          "text": "of $2,000 or more in any calendar year",
+          "note": "26 U.S.C. 6041(a)"
+        },
+        {
+          "url": "https://uscode.house.gov/us/usc/119-118/t26/s6041/",
+          "text": "Amendment by section 70433(a), (b), (e) of Pub. L. 119-21 applicable with respect to payments made after Dec. 31, 2025",
+          "note": "Effective date note"
+        },
+        {
+          "url": "https://uscode.house.gov/us/usc/119-118/t26/s6041/",
+          "text": "In the case of any calendar year after 2026, the dollar amount in subsection (a) shall be increased by an amount equal to",
+          "note": "26 U.S.C. 6041(h), inflation adjustment, rounded to the nearest $100"
+        },
+        {
+          "url": "https://www.law.cornell.edu/uscode/text/26/6041A",
+          "text": "equals or exceeds the dollar amount in effect for such calendar year under section 6041(a)",
+          "note": "26 U.S.C. 6041A(a)(2): payments for services"
+        },
+        {
+          "url": "https://www.irs.gov/instructions/i1099mec",
+          "text": "nonemployee compensation (NEC) of $2,000 or more.",
+          "note": "2026 Instructions for Forms 1099-MISC and 1099-NEC, box 1 of Form 1099-NEC"
+        },
+        {
+          "url": "https://www.irs.gov/instructions/i1099mec",
+          "text": "may be adjusted for inflation beginning in calendar year 2027.",
+          "note": "2026 Instructions, What's New"
+        }
+      ]
+    },
+    "royalties": {
+      "threshold": 10,
+      "quotes": [
+        {
+          "url": "https://www.irs.gov/instructions/i1099mec",
+          "text": "At least $10 in royalties",
+          "note": "2026 Instructions for Forms 1099-MISC and 1099-NEC"
+        }
+      ]
+    },
+    "direct_sales": {
+      "threshold": 5000,
+      "quotes": [
+        {
+          "url": "https://www.law.cornell.edu/uscode/text/26/6041A",
+          "text": "$5,000 or more",
+          "note": "26 U.S.C. 6041A(b): sales of consumer products for resale (Form 1099-NEC box 2); not indexed"
+        }
+      ]
+    },
+    "k_tpso": {
+      "amount": 20000,
+      "transactions": 200,
+      "compare": ">",
+      "applies": "calendar years after 2021 (retroactive)",
+      "quotes": [
+        {
+          "url": "https://uscode.house.gov/us/usc/119-118/t26/s6050W/",
+          "text": "exceeds $20,000, and (2) the aggregate number of such transactions exceeds 200.",
+          "note": "26 U.S.C. 6050W(e)"
+        },
+        {
+          "url": "https://irs.gov/newsroom/irs-issues-faqs-on-form-1099-k-threshold-under-the-one-big-beautiful-bill-dollar-limit-reverts-to-20000",
+          "text": "retroactively reinstated the reporting threshold in effect prior to the passage of the American Rescue Plan Act of 2021.",
+          "note": "IRS IR-2025-107, Oct. 23, 2025"
+        },
+        {
+          "url": "https://www.irs.gov/newsroom/form-1099-k-faqs-general-information",
+          "text": "total gross payments for goods or services exceed $20,000 and there are more than 200 transactions",
+          "note": "IRS Form 1099-K FAQs, A2 (payment apps and online marketplaces)"
+        }
+      ]
+    },
+    "k_card": {
+      "quotes": [
+        {
+          "url": "https://www.irs.gov/newsroom/form-1099-k-faqs-general-information",
+          "text": "There is no threshold amount that must be met to receive a Form 1099-K",
+          "note": "IRS Form 1099-K FAQs, A2 (payment card transactions)"
+        }
+      ]
+    },
+    "still_taxable": [
+      {
+        "url": "https://www.irs.gov/newsroom/form-1099-k-faqs-general-information",
+        "text": "All income, no matter the amount, is taxable unless the tax law says it isn't",
+        "note": "IRS Form 1099-K FAQs, A7"
+      },
+      {
+        "url": "https://www.irs.gov/businesses/gig-economy-tax-center",
+        "text": "Not reported on an information return form — like a Form 1099-K, 1099-MISC, 1099-NEC, W-2 or other income statement",
+        "note": "IRS Gig Economy Tax Center: you must report gig income even if it is..."
+      }
+    ]
+  },
+  "dependent_care": {
+    "source": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+    "source_name": "26 U.S.C. 21 (as amended by P.L. 119-21, sec. 70405)",
+    "fsa_source": "https://uscode.house.gov/us/usc/119-136/t26/s129",
+    "fsa_source_name": "26 U.S.C. 129 (as amended by P.L. 119-21, sec. 70404)",
+    "verified": "2026-12-10",
+    "max_rate": 0.5,
+    "mid_floor": 0.35,
+    "min_rate": 0.2,
+    "first_threshold": 15000,
+    "first_step": 2000,
+    "second_threshold": {
+      "single": 75000,
+      "hoh": 75000,
+      "married": 150000
+    },
+    "second_step": {
+      "single": 2000,
+      "hoh": 2000,
+      "married": 4000
+    },
+    "expense_limit": {
+      "one": 3000,
+      "two_or_more": 6000
+    },
+    "fsa_limit": 7500,
+    "fsa_limit_mfs": 3750,
+    "quotes": [
+      {
+        "key": "rate",
+        "url": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+        "text": "the term “applicable percentage” means 50 percent—"
+      },
+      {
+        "key": "rate_a",
+        "url": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+        "text": "reduced (but not below 35 percent) by 1 percentage point for each $2,000 or fraction thereof … by which the taxpayer’s adjusted gross income for the taxable year exceeds $15,000, and"
+      },
+      {
+        "key": "rate_b",
+        "url": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+        "text": "further reduced (but not below 20 percent) by 1 percentage point for each $2,000 ($4,000 in the case of a joint return) … or fraction thereof by which the taxpayer’s adjusted gross income for the taxable year exceeds $75,000 ($150,000 in the case of a joint return)."
+      },
+      {
+        "key": "limit",
+        "url": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+        "text": "shall not exceed— (1) $3,000 if there is 1 qualifying individual with respect to the taxpayer for such taxable year, or (2) $6,000 if there are 2 or more qualifying individuals"
+      },
+      {
+        "key": "reduce",
+        "url": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+        "text": "The amount determined under paragraph (1) or (2) (whichever is applicable) shall be reduced by the aggregate amount … excludable from gross income under section 129 for the taxable year."
+      },
+      {
+        "key": "joint",
+        "url": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+        "text": "If the taxpayer is married at the close of the taxable year, the credit shall be allowed under subsection (a) … only if the taxpayer and his spouse file a joint return for the taxable year."
+      },
+      {
+        "key": "effective",
+        "url": "https://uscode.house.gov/us/usc/119-149/t26/s21/",
+        "text": "shall apply to taxable years beginning after December 31, 2025."
+      },
+      {
+        "key": "fsa",
+        "url": "https://uscode.house.gov/us/usc/119-136/t26/s129",
+        "text": "shall not exceed $7,500 ($3,750 in the case of a separate return by a married individual)."
+      },
+      {
+        "key": "irs_fsa",
+        "url": "https://www.irs.gov/node/164651",
+        "text": "P.L. 119-21, section 70404, increased the maximum amount of the exclusion to $7,500 beginning in 2026."
+      },
+      {
+        "key": "irs_rate",
+        "url": "https://www.irs.gov/vi/newsroom/one-big-beautiful-bill-provisions",
+        "text": "Beginning with tax year 2026, the maximum credit rate increases from 35% to 50% of qualifying expenses,"
+      },
+      {
+        "key": "cap",
+        "url": "https://www.law.cornell.edu/uscode/text/26/26",
+        "text": "The aggregate amount of credits allowed by this subpart for the taxable year shall not exceed the sum of—"
+      },
+      {
+        "key": "fica",
+        "url": "https://ssa.gov/OP_Home/handbook/handbook.13/handbook-1339.html",
+        "text": "Payments provided by your employer for dependent care assistance under a written program are not wages (provided the program qualifies under section 129 of the IRC)."
+      },
+      {
+        "key": "earned",
+        "url": "https://www.irs.gov/instructions/i2441",
+        "text": "You (and your spouse if filing jointly) must have earned income to take the credit or exclude dependent care benefits from your income."
+      },
+      {
+        "key": "tc602",
+        "url": "https://www.irs.gov/taxtopics/tc602",
+        "text": "If you received dependent care benefits that you exclude or deduct from your income, you must subtract the amount of those benefits from the dollar limit that applies to you."
+      }
+    ]
+  },
+  "salt": {
+    "source": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+    "source_name": "26 U.S.C. 164(b)(6)–(7) (as amended by P.L. 119-21, sec. 70120)",
+    "irs": "https://www.irs.gov/forms-pubs/correction-to-state-and-local-income-tax-deduction-amount-in-the-2026-form-1040-es",
+    "irs_name": "IRS, Correction to state and local income tax deduction amount in the 2026 Form 1040-ES",
+    "verified": "2026-12-10",
+    "cap": 40400,
+    "cap_mfs": 20200,
+    "threshold": 505000,
+    "threshold_mfs": 252500,
+    "phasedown_rate": 0.3,
+    "floor": 10000,
+    "floor_mfs": 5000,
+    "cap_2030": 10000,
+    "quotes": [
+      {
+        "key": "irs_cap",
+        "url": "https://www.irs.gov/forms-pubs/correction-to-state-and-local-income-tax-deduction-amount-in-the-2026-form-1040-es",
+        "text": "For 2026, the limit is $40,400 ($20,200 if married filing separately)"
+      },
+      {
+        "key": "irs_magi",
+        "url": "https://www.irs.gov/forms-pubs/correction-to-state-and-local-income-tax-deduction-amount-in-the-2026-form-1040-es",
+        "text": "the overall limit is reduced if your modified adjusted gross income is more than $505,000"
+      },
+      {
+        "key": "irs_floor",
+        "url": "https://www.irs.gov/forms-pubs/correction-to-state-and-local-income-tax-deduction-amount-in-the-2026-form-1040-es",
+        "text": "($252,500 if married filing separately) but will not be reduced below $10,000 ($5,000 if married filing separately)."
+      },
+      {
+        "key": "cap_2025",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "in the case of any taxable year beginning in calendar year 2025, $40,000,"
+      },
+      {
+        "key": "indexing",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "in the case of any taxable year beginning after calendar year 2026 and before 2030, 101 percent of the dollar amount in effect under this subparagraph for taxable years beginning in the preceding calendar year, and"
+      },
+      {
+        "key": "cap",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "in the case of any taxable year beginning in calendar year 2026, $40,400,"
+      },
+      {
+        "key": "rate",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "the applicable limitation amount shall be reduced by 30 percent of the excess (if any) of the taxpayer's modified adjusted gross income over the threshold amount"
+      },
+      {
+        "key": "threshold",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "$505,000, and"
+      },
+      {
+        "key": "floor",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "The reduction under clause (i) shall not result in the applicable limitation amount being less than $10,000."
+      },
+      {
+        "key": "magi",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "adjusted gross income increased by any amount excluded from gross income under section 911, 931, or 933."
+      },
+      {
+        "key": "later",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "in the case of any taxable year beginning after calendar year 2029, $10,000."
+      },
+      {
+        "key": "mfs",
+        "url": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
+        "text": "(half the applicable limitation amount in the case of a married individual filing a separate return)"
       }
     ]
   }

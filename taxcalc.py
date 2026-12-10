@@ -891,6 +891,46 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'annual_wages': _r(annual), 'standard_deduction': std, 'taxable': _r(taxable),
                 'bands': bands, 'annual_tax': _r(annual_tax), 'exact': _r(exact),
                 'withholding': float(math.floor(exact + 0.5))}
+    if rule['method'] == 'wi_formula':
+        # WI Pub. W-166 alternate formula: yearly wages - sliding deduction
+        # (single or married) - $400 x WT-4 exemptions, withholding rate
+        # schedule, / periods (to the cent, as the guide's examples are).
+        col = 'married' if filing == 'married' else 'single'
+        d = rule['deduction'][col]
+        annual = wages * periods
+        ded = min(d['max'], max(0.0, d['max'] - d['rate'] * (annual - d['start'])))
+        ex = allowances * rule['exemption']
+        net = max(0.0, annual - ded - ex)
+        row = [b for b in rule['brackets'] if net > b[0] or b[0] == 0][-1]
+        annual_tax = row[2] + (net - row[0]) * row[1]
+        return {'method': 'wi_formula', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'annual_wages': _r(annual), 'deduction': _r(ded), 'deduction_max': d['max'],
+                'deduction_start': d['start'], 'deduction_rate': d['rate'],
+                'exemption_each': rule['exemption'], 'exemption_total': _r(ex), 'net': _r(net),
+                'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'annual_tax': _r(annual_tax), 'withholding': _r(annual_tax / periods)}
+    if rule['method'] == 'ut_formula':
+        # UT Pub. 14 schedule (lines 1-7): wages x 4.45% minus (base allowance
+        # - 1.3% of wages over the phase-out start, not below 0), not below 0;
+        # rounded to the dollar (matches the guide's example and its tables).
+        col = 'married' if filing == 'married' else 'single'
+        line2 = wages * rule['rate']
+        base = rule['base_allowance'][frequency][col]
+        start = rule['phaseout_start'][frequency][col]
+        line4 = max(0.0, wages - start)
+        line5 = line4 * rule['phaseout_rate']
+        line6 = max(0.0, base - line5)
+        exact = max(0.0, line2 - line6)
+        return {'method': 'ut_formula', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'rate': rule['rate'], 'line2': _r(line2), 'base_allowance': base,
+                'phaseout_start': start, 'phaseout_rate': rule['phaseout_rate'],
+                'line4': _r(line4), 'line5': _r(line5), 'line6': _r(line6), 'exact': _r(exact),
+                'withholding': float(math.floor(exact + 0.5))}
+    if rule['method'] == 'pa_flat':
+        # 61 Pa. Code 113.3(a)(1)(i): compensation x 3.07%, no allowances.
+        # Caller passes wages with 401(k) deferrals added back (taxes_401k).
+        return {'method': 'pa_flat', 'wages': _r(wages), 'periods': periods,
+                'rate': rule['rate'], 'withholding': _r(wages * rule['rate'])}
     if rule['method'] == 'il_formula':
         allowance_total = allowances * rule['line1_allowance'] + extra_allowances * rule['line2_allowance']
         per_period = allowance_total / periods
@@ -969,7 +1009,9 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
     state_total = _r(sum(s['amount'] for s in state_lines))
     swh = None
     if state_wh:
-        swh = state_withholding(state_wh['slug'], income_tax_wages, frequency, filing,
+        st_rule = RULES.get('state_withholding', {}).get(state_wh['slug'], {})
+        st_wages = income_tax_wages + (k401 if st_rule.get('taxes_401k') else 0.0)
+        swh = state_withholding(state_wh['slug'], st_wages, frequency, filing,
                                 state_wh.get('allowances', 0), state_wh.get('extra_allowances', 0),
                                 state_wh.get('both_working', False))
     state_income_tax = swh['withholding'] if swh else 0.0
@@ -1083,3 +1125,142 @@ def trump_account(birth_year, family=0.0, employer=0.0, rate_pct=0.0):
             'total_pilot': tot['pilot'], 'total_family': _r(tot['family']),
             'total_employer': _r(tot['employer']), 'total_in': _r(put_in),
             'growth': _r(bal - put_in), 'basis': _r(tot['family'])}
+
+
+FORM_1099_KINDS = ('services', 'rent_other', 'royalties', 'app', 'card')
+
+
+def form_1099_check(kind, amount, transactions=0):
+    """Will one payer have to send a 2026 Form 1099 for this money?
+    rules_2026.json form_1099_thresholds. 1099-NEC/-MISC: $2,000 or more
+    (26 USC 6041(a), 6041A(a)); royalties $10 or more; 1099-K from a payment
+    app or marketplace: more than $20,000 AND more than 200 transactions
+    (26 USC 6050W(e)); card payments: no threshold."""
+    t = RULES['form_1099_thresholds']
+    amount = max(0.0, float(amount))
+    transactions = max(0, int(transactions))
+    if kind not in FORM_1099_KINDS:
+        kind = 'services'
+    if kind in ('services', 'rent_other'):
+        thr = t['nec_misc']['threshold']
+        return {'kind': kind, 'form': '1099-NEC' if kind == 'services' else '1099-MISC',
+                'amount': _r(amount), 'threshold': thr, 'expected': amount >= thr,
+                'short_by': _r(max(0.0, thr - amount))}
+    if kind == 'royalties':
+        thr = t['royalties']['threshold']
+        return {'kind': kind, 'form': '1099-MISC', 'amount': _r(amount), 'threshold': thr,
+                'expected': amount >= thr, 'short_by': _r(max(0.0, thr - amount))}
+    if kind == 'app':
+        k = t['k_tpso']
+        over_amount = amount > k['amount']
+        over_count = transactions > k['transactions']
+        return {'kind': kind, 'form': '1099-K', 'amount': _r(amount), 'threshold': k['amount'],
+                'transactions': transactions, 'count_threshold': k['transactions'],
+                'over_amount': over_amount, 'over_count': over_count,
+                'expected': over_amount and over_count}
+    return {'kind': kind, 'form': '1099-K', 'amount': _r(amount), 'threshold': 0,
+            'expected': amount > 0}
+
+
+def care_credit_rate(agi, filing='single'):
+    """26 U.S.C. 21(a)(2) as amended by P.L. 119-21 (2026+): 50%, minus 1 point
+    per $2,000 (or fraction) of AGI over $15,000, not below 35%; then minus 1
+    point per $2,000 ($4,000 joint) (or fraction) over $75,000 ($150,000
+    joint), not below 20%. Returns whole percentage points."""
+    d = RULES['dependent_care']
+    agi = max(0.0, float(agi or 0))
+    top = round(d['max_rate'] * 100)
+    mid = round(d['mid_floor'] * 100)
+    low = round(d['min_rate'] * 100)
+    rate = max(mid, top - _ceil_steps(agi - d['first_threshold'], d['first_step']))
+    thr = d['second_threshold'][filing]
+    rate = max(low, rate - _ceil_steps(agi - thr, d['second_step'][filing]))
+    return rate
+
+
+def _ceil_steps(excess, step):
+    return math.ceil(excess / step) if excess > 0 else 0
+
+
+def dependent_care(filing, wages, children, expenses, fsa=0.0):
+    """Dependent care FSA vs. child and dependent care credit, 2026.
+    wages = household W-2 wages (= AGI here) before any FSA money.
+    Compares (A) credit only, no FSA, with (B) FSA money (excluded from income
+    and Social Security/Medicare tax, 26 U.S.C. 129; SSA handbook 1339) plus the
+    credit on whatever dollar limit is left (21(c) last sentence). The credit
+    cannot exceed income tax (26 U.S.C. 26(a)). Assumes both spouses work and
+    each earns more than the care costs, and the FSA paycheck is under the
+    Social Security wage base."""
+    d = RULES['dependent_care']
+    fica = RULES['fica']
+    if filing not in ('single', 'hoh', 'married'):
+        filing = 'single'
+    wages = max(0.0, float(wages or 0))
+    expenses = max(0.0, float(expenses or 0))
+    children = 2 if int(children or 0) >= 2 else 1
+    limit = d['expense_limit']['two_or_more' if children >= 2 else 'one']
+    fsa_used = min(max(0.0, float(fsa or 0)), d['fsa_limit'], expenses, wages)
+    fica_rate = fica['social_security_rate'] + fica['medicare_rate']
+
+    def scenario(fsa_amt):
+        base = calculate(wages - fsa_amt, filing)
+        agi = base['agi']
+        rate = care_credit_rate(agi, filing)
+        left_limit = max(0.0, limit - fsa_amt)
+        creditable = min(max(0.0, expenses - fsa_amt), left_limit)
+        tentative = creditable * rate / 100
+        tax = base['federal_income_tax']
+        credit = min(tentative, tax)
+        return {'fsa': _r(fsa_amt), 'agi': _r(agi), 'rate': rate,
+                'left_limit': _r(left_limit), 'creditable': _r(creditable),
+                'tentative': _r(tentative), 'tax_before_credit': _r(tax),
+                'credit': _r(credit), 'capped': tentative > tax + 0.005,
+                'tax_after_credit': _r(tax - credit),
+                'fica': _r((wages - fsa_amt) * fica_rate)}
+
+    none = calculate(wages, filing)
+    base_tax = none['federal_income_tax'] + wages * fica_rate
+    a = scenario(0.0)
+    b = scenario(fsa_used)
+    for s in (a, b):
+        s['total'] = _r(s['tax_after_credit'] + s['fica'])
+        s['saved'] = _r(base_tax - s['tax_after_credit'] - s['fica'])
+    b['income_tax_saved'] = _r(none['federal_income_tax'] - b['tax_before_credit'])
+    b['fica_saved'] = _r(fsa_used * fica_rate)
+    best = 'fsa' if b['saved'] > a['saved'] + 0.005 else ('tie' if abs(b['saved'] - a['saved']) <= 0.005 else 'credit')
+    return {'filing': filing, 'wages': _r(wages), 'children': children,
+            'expenses': _r(expenses), 'limit': limit, 'fsa_asked': _r(max(0.0, float(fsa or 0))),
+            'fsa_used': _r(fsa_used), 'fica_rate': fica_rate,
+            'tax_no_help': _r(none['federal_income_tax']), 'credit_only': a, 'with_fsa': b,
+            'best': best, 'difference': _r(abs(b['saved'] - a['saved']))}
+
+
+def salt_deduction(filing, magi, salt_paid, other_itemized=0.0):
+    """2026 SALT deduction (26 U.S.C. 164(b)(6)-(7), P.L. 119-21): cap
+    $40,400, reduced by 30% of MAGI over $505,000, never below $10,000.
+    Then itemized (allowed SALT + other itemized) vs. the 2026 standard
+    deduction, with federal income tax both ways (AGI taken = MAGI)."""
+    s = RULES['salt']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    magi = max(0.0, float(magi or 0))
+    salt_paid = max(0.0, float(salt_paid or 0))
+    other = max(0.0, float(other_itemized or 0))
+    excess = max(0.0, magi - s['threshold'])
+    reduction = excess * s['phasedown_rate']
+    cap = max(s['floor'], s['cap'] - reduction)
+    allowed = min(salt_paid, cap)
+    itemized = allowed + other
+    std = RULES['standard_deduction'][filing]
+    itemize = itemized > std
+    brackets = RULES['federal_brackets'][filing]
+    tax_std = bracket_tax(max(0.0, magi - std), brackets)
+    tax_item = bracket_tax(max(0.0, magi - itemized), brackets)
+    return {'filing': filing, 'magi': _r(magi), 'salt_paid': _r(salt_paid),
+            'other_itemized': _r(other), 'excess': _r(excess), 'reduction': _r(reduction),
+            'cap': _r(cap), 'floored': s['cap'] - reduction < s['floor'],
+            'allowed': _r(allowed), 'lost': _r(salt_paid - allowed),
+            'itemized': _r(itemized), 'standard': std, 'itemize': itemize,
+            'deduction': _r(max(itemized, std)), 'tax_standard': _r(tax_std),
+            'tax_itemized': _r(tax_item), 'tax_saved': _r(max(0.0, tax_std - tax_item)),
+            'marginal': marginal_rate(max(0.0, magi - max(itemized, std)), filing)}

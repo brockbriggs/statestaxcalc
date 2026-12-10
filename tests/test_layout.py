@@ -175,3 +175,22 @@ def test_calculate_returns_tax_table():
     d = client.post('/calculate', json={'income': 80000, 'filing_status': 'single',
                                         'state_slug': 'idaho'}).get_json()
     assert [x['key'] for x in d['table']['rows']] == ['federal', 'fica']
+
+
+def test_get_calculators_are_live_with_server_fallback():
+    """GET calculators update on input (static/js/live.js) but keep the no-JS
+    Calculate button and the server-rendered worked example in raw HTML."""
+    from app import app as flask_app
+    c = flask_app.test_client()
+    routes = ['/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator',
+              '/senior-tax-deduction-calculator', '/car-loan-interest-deduction-calculator',
+              '/trump-account-calculator', '/social-security-tax-calculator',
+              '/dependent-care-fsa-calculator', '/salt-deduction-calculator']
+    for r in routes:
+        html = c.get(r).get_data(as_text=True)
+        assert 'data-live ' in html and 'data-live-steps' in html, r
+        assert 'js/live.js' in html, r
+        assert 'type="submit"' in html, r          # no-JS fallback
+        assert 'id="results"' in html and '$' in html.split('id="results"')[1][:3000], r
+    js = open('static/js/live.js').read()
+    assert "swap(doc, '#results')" in js and 'replaceState' in js

@@ -26,7 +26,7 @@
       new MutationObserver(function () { value.textContent = src.textContent; })
         .observe(src, { childList: true, characterData: true, subtree: true });
     }
-  } else if (form) {
+  } else if (form && !form.hasAttribute('data-live')) {
     var hint = bar.querySelector('.calc-minibar-hint');
     form.addEventListener('input', function () {
       if (hint) hint.hidden = false;

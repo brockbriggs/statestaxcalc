@@ -10,9 +10,9 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% set fica = rules.fica %}
 {% set ws = p.worksheet %}
 {% set sw = p.state_withholding %}
-{% set st_form = {'california': 'Form DE 4', 'illinois': 'Form IL-W-4', 'north-carolina': 'Form NC-4', 'georgia': 'Form G-4', 'virginia': 'Form VA-4', 'missouri': 'Form MO W-4'}.get(state.slug, 'state form') %}
-{% set allow_label = {'california': 'regular withholding allowances', 'illinois': 'Line 1 allowances', 'north-carolina': 'number of allowances', 'georgia': 'dependents', 'virginia': 'personal and dependent exemptions'}.get(state.slug, 'allowances') %}
-{% set allow_word = {'north-carolina': 'allowances', 'virginia': 'exemptions'}.get(state.slug, allow_label) %}
+{% set st_form = {'california': 'Form DE 4', 'illinois': 'Form IL-W-4', 'north-carolina': 'Form NC-4', 'georgia': 'Form G-4', 'virginia': 'Form VA-4', 'missouri': 'Form MO W-4', 'wisconsin': 'Form WT-4', 'utah': 'Form W-4', 'pennsylvania': 'Form W-4'}.get(state.slug, 'state form') %}
+{% set allow_label = {'california': 'regular withholding allowances', 'illinois': 'Line 1 allowances', 'north-carolina': 'number of allowances', 'georgia': 'dependents', 'virginia': 'personal and dependent exemptions', 'wisconsin': 'exemptions'}.get(state.slug, 'allowances') %}
+{% set allow_word = {'north-carolina': 'allowances', 'virginia': 'exemptions', 'wisconsin': 'exemptions'}.get(state.slug, allow_label) %}
 {% set extra_label = {'california': 'additional allowances for estimated deductions', 'illinois': 'Line 2 allowances', 'virginia': 'age 65 and blind exemptions'}.get(state.slug, 'extra allowances') %}
 {% set freq_names = {'weekly': 'Weekly', 'biweekly': 'Every 2 weeks (biweekly)', 'semimonthly': 'Twice a month (semimonthly)', 'monthly': 'Monthly'} %}
 {% set freq_word = {'weekly': 'week', 'biweekly': 'two weeks', 'semimonthly': 'half month', 'monthly': 'month'} %}
@@ -41,7 +41,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 <div class="container pc-wrap py-4 pc-body">
     <h1 class="fw-bold text-white h2">{{ state.name }} Paycheck Calculator (2026)</h1>
     {% if swr %}
-    <p class="mb-3">Your {{ state.name }} paycheck loses federal income tax, {{ state.name }} income tax{% for it in state_payroll %}, {{ it.short }}{% endfor %}, Social Security and Medicare. Each amount below uses the official 2026 tables, with the math shown.</p>
+    <p class="mb-3">Take-home pay after federal and {{ state.name }} income tax{% for it in state_payroll %}, {{ it.short }}{% endfor %}, Social Security and Medicare, from official 2026 tables.</p>
     {% elif state_payroll %}
     <p class="mb-3">{{ state.name }} has no state income tax on wages, but {% if state_payroll|length > 1 %}two state premiums come{% else %}one state premium comes{% endif %} out of your check: {% for it in state_payroll %}{{ it.short }}{% if not loop.last %} and {% endif %}{% endfor %}.</p>
     {% else %}
@@ -50,13 +50,14 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
     <div class="pc-card mb-4" id="result">
         {% if is_example %}
-        <p class="mb-1"><strong>Worked example</strong> (a fictional {{ state.name }} worker): {% if inp.pay_type == 'salary' %}{{ usd(inp.salary, False) }} salary{% else %}{{ usd(inp.rate) }} an hour, {{ num(inp.hours) }} hours{% if inp.overtime %} + {{ num(inp.overtime) }} overtime hours{% endif %} a week{% endif %}, paid {{ freq_names[inp.frequency]|lower }}, {{ fs[inp.filing] }}, 2026 Form W-4 with no other entries{% if swr and state.slug == 'missouri' %}, {{ st_form }} {{ 'married, spouse works' if inp.filing == 'married' and inp.both_working else ('married, spouse does not work' if inp.filing == 'married' else fs[inp.filing]|lower) }}, no extra withholding{% elif swr %}, {{ st_form }} with {{ inp.allowances }} {{ allow_word[:-1] if inp.allowances == 1 else allow_word }}{% if state.slug == 'georgia' and inp.filing == 'married' %}{{ ', both spouses working' if inp.both_working else ', one spouse working' }}{% endif %}{% if inp.extra_allowances %} and {{ inp.extra_allowances }} {{ extra_label }}{% endif %}{% endif %}.</p>
+        <p class="mb-1"><strong>Example:</strong> {% if inp.pay_type == 'salary' %}{{ usd(inp.salary, False) }} salary{% else %}{{ usd(inp.rate) }} an hour, {{ num(inp.hours) }} hours{% if inp.overtime %} + {{ num(inp.overtime) }} overtime hours{% endif %} a week{% endif %}, paid {{ inp.frequency if inp.frequency != 'semimonthly' else 'twice a month' }}, {{ fs[inp.filing] }} <span class="text-secondary">(fictional)</span></p>
         {% else %}
         <p class="mb-1"><strong>Your estimate</strong>, paid {{ freq_names[inp.frequency]|lower }}, {{ fs[inp.filing] }}.</p>
         {% endif %}
         <div class="text-light">Take-home pay per check</div>
         <div class="pc-big" id="net">{{ usd(p.net) }}</div>
         <div class="text-light">from {{ usd(p.gross) }} gross · about {{ usd(p.annual.net, False) }} a year</div>
+        {% if is_example %}<div class="small text-secondary mt-1">Assumes 2026 Form W-4 with no other entries{% if swr and state.slug == 'missouri' %}, {{ st_form }} {{ 'married, spouse works' if inp.filing == 'married' and inp.both_working else ('married, spouse does not work' if inp.filing == 'married' else fs[inp.filing]|lower) }}, no extra withholding{% elif swr and state.slug == 'utah' %} (Utah uses the same form){% elif swr and state.slug == 'pennsylvania' %}; Pennsylvania uses no allowances{% if inp.k401 %}; the {{ usd(inp.k401) }} 401(k) deferral is still taxed by Pennsylvania{% endif %}{% elif swr %}, {{ st_form }} with {{ inp.allowances }} {{ allow_word[:-1] if inp.allowances == 1 else allow_word }}{% if state.slug == 'georgia' and inp.filing == 'married' %}{{ ', both spouses working' if inp.both_working else ', one spouse working' }}{% endif %}{% if inp.extra_allowances %} and {{ inp.extra_allowances }} {{ extra_label }}{% endif %}{% endif %}.</div>{% endif %}
 
         <table class="table pc-table mt-3 mb-1" id="breakdown">
             <thead><tr><th>Per check</th><th class="text-end">Amount</th><th class="text-end">% of gross</th></tr></thead>
@@ -153,11 +154,11 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                     <label class="form-check-label" for="both_working">Married and your spouse works (uses the $16,100 standard deduction instead of $32,200)</label>
                 </div>
             </div>
-            {% elif swr %}
+            {% elif swr and state.slug not in ('utah', 'pennsylvania') %}
             <div class="col-sm-6">
                 <label for="allowances" class="form-label">{{ st_form }}: {{ allow_label }}</label>
                 <input id="allowances" name="allowances" type="number" min="0" max="99" step="1" class="form-control form-control-lg" value="{{ inp.allowances }}">
-                {% if state.slug == 'california' %}<div class="form-text">From your DE 4. The filing status above picks the California table.</div>{% elif state.slug == 'north-carolina' %}<div class="form-text">From Line 1 of your NC-4 (0 if you claimed none). Head of household uses its own NC table; single and married use the same one.</div>{% elif state.slug == 'virginia' %}<div class="form-text">Line 1 of your VA-4: you, your spouse if you claim them, and each dependent (0 if none). Each one lowers taxed wages by $930 a year.</div>{% elif state.slug == 'georgia' %}<div class="form-text">Dependents you claimed on your G-4 (0 if none). Each one lowers taxed wages by $5,000 a year.</div>{% else %}<div class="form-text">From Line 1 of your IL-W-4.</div>{% endif %}
+                {% if state.slug == 'california' %}<div class="form-text">From your DE 4. The filing status above picks the California table.</div>{% elif state.slug == 'north-carolina' %}<div class="form-text">From Line 1 of your NC-4 (0 if you claimed none). Head of household uses its own NC table; single and married use the same one.</div>{% elif state.slug == 'virginia' %}<div class="form-text">Line 1 of your VA-4: you, your spouse if you claim them, and each dependent (0 if none). Each one lowers taxed wages by $930 a year.</div>{% elif state.slug == 'wisconsin' %}<div class="form-text">Line 1 of your WT-4: exemptions for you, your spouse and dependents (0 if you filed no WT-4). Each lowers taxed wages by $400 a year. Married uses the married deduction; single and head of household use the single one.</div>{% elif state.slug == 'georgia' %}<div class="form-text">Dependents you claimed on your G-4 (0 if none). Each one lowers taxed wages by $5,000 a year.</div>{% else %}<div class="form-text">From Line 1 of your IL-W-4.</div>{% endif %}
             </div>
             {% if state.slug == 'georgia' %}
             <div class="col-sm-6 d-flex align-items-center">
@@ -167,7 +168,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 </div>
             </div>
             {% endif %}
-            {% if state.slug not in ('north-carolina', 'georgia') %}
+            {% if state.slug not in ('north-carolina', 'georgia', 'wisconsin') %}
             <div class="col-sm-6">
                 <label for="extra_allowances" class="form-label">{{ st_form }}: {{ extra_label }}</label>
                 <input id="extra_allowances" name="extra_allowances" type="number" min="0" max="99" step="1" class="form-control form-control-lg" value="{{ inp.extra_allowances }}">
@@ -254,6 +255,46 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         </tbody>
     </table>
     <p>{{ swr.table_note }}</p>
+    {% elif sw.method == 'wi_formula' %}
+    <p>Wisconsin employers can use the withholding formula in Publication W-166. Your {{ freq_names[inp.frequency]|lower }} pay, Form WT-4 {{ sw.column }}, {{ inp.allowances }} exemption{{ '' if inp.allowances == 1 else 's' }}:</p>
+    <table class="table pc-table" id="state-worksheet">
+        <tbody>
+            <tr><td>(a) Wages this check{% if p.pretax_401k or p.pretax_health %} (gross minus pre-tax 401(k) and health){% endif %} × {{ sw.periods }} pay periods</td><td class="text-end">{{ usd(sw.annual_wages) }}</td></tr>
+            <tr><td>(b) Deduction: {{ usd(sw.deduction_max, False) }} − {{ "%g" % (sw.deduction_rate * 100) }}% of yearly pay over {{ usd(sw.deduction_start, False) }} (not below $0)</td><td class="text-end">−{{ usd(sw.deduction) }}</td></tr>
+            <tr><td>(c) Exemptions: {{ inp.allowances }} × {{ usd(sw.exemption_each, False) }}</td><td class="text-end">−{{ usd(sw.exemption_total) }}</td></tr>
+            <tr><td>Yearly net wage</td><td class="text-end">{{ usd(sw.net) }}</td></tr>
+            <tr><td>(d) Yearly tax: {{ usd(sw.row_plus) }} + {{ "%g" % (sw.row_rate * 100) }}% of the amount over {{ usd(sw.row_over, False) }}</td><td class="text-end">{{ usd(sw.annual_tax) }}</td></tr>
+            <tr><td><strong>(e) ÷ {{ sw.periods }} = Wisconsin income tax withheld per check</strong></td><td class="text-end"><strong>{{ usd(sw.withholding) }}</strong></td></tr>
+        </tbody>
+    </table>
+    <p>{{ swr.table_note }}</p>
+    {% elif sw.method == 'pa_flat' %}
+    <p>Pennsylvania employers withhold one flat rate from compensation, with no allowances. Your {{ freq_names[inp.frequency]|lower }} pay:</p>
+    <table class="table pc-table" id="state-worksheet">
+        <tbody>
+            <tr><td>Gross pay this check</td><td class="text-end">{{ usd(p.gross) }}</td></tr>
+            {% if p.pretax_health %}<tr><td>Pre-tax health premiums (section 125 plan)</td><td class="text-end">−{{ usd(p.pretax_health) }}</td></tr>{% endif %}
+            {% if p.pretax_401k %}<tr><td>401(k) deferral: not subtracted (Pennsylvania taxes it)</td><td class="text-end">−$0.00</td></tr>{% endif %}
+            <tr><td>Pennsylvania compensation this check</td><td class="text-end">{{ usd(sw.wages) }}</td></tr>
+            <tr><td><strong>× {{ "%.2f" % (sw.rate * 100) }}% = Pennsylvania income tax withheld per check</strong></td><td class="text-end"><strong>{{ usd(sw.withholding) }}</strong></td></tr>
+        </tbody>
+    </table>
+    <p>{{ swr.table_note }}</p>
+    <p>Not included: the local earned income tax most Pennsylvania towns and school districts also withhold (often 1% or more; Philadelphia's wage tax is higher). Your employer withholds it based on where you live and work.</p>
+    {% elif sw.method == 'ut_formula' %}
+    <p>Utah employers use the withholding schedules in Publication 14. Utah has no state W-4: your federal Form W-4 filing status picks the {{ sw.column }} schedule{% if inp.filing == 'hoh' %} (head of household uses single){% endif %}. Your {{ freq_names[inp.frequency]|lower }} pay:</p>
+    <table class="table pc-table" id="state-worksheet">
+        <tbody>
+            <tr><td>1. Utah taxable wages this check{% if p.pretax_401k or p.pretax_health %} (gross minus pre-tax 401(k) and health){% endif %}</td><td class="text-end">{{ usd(sw.wages) }}</td></tr>
+            <tr><td>2. Line 1 × {{ "%.2f" % (sw.rate * 100) }}%</td><td class="text-end">{{ usd(sw.line2) }}</td></tr>
+            <tr><td>3. Base allowance</td><td class="text-end">{{ usd(sw.base_allowance) }}</td></tr>
+            <tr><td>4. Line 1 minus {{ usd(sw.phaseout_start, False) }} (not less than 0)</td><td class="text-end">{{ usd(sw.line4) }}</td></tr>
+            <tr><td>5. Line 4 × {{ "%g" % (sw.phaseout_rate * 100) }}%</td><td class="text-end">{{ usd(sw.line5) }}</td></tr>
+            <tr><td>6. Line 3 minus line 5 (not less than 0)</td><td class="text-end">{{ usd(sw.line6) }}</td></tr>
+            <tr><td><strong>7. Line 2 minus line 6 = {{ usd(sw.exact) }}, rounded to the whole dollar = Utah income tax withheld per check</strong></td><td class="text-end"><strong>{{ usd(sw.withholding) }}</strong></td></tr>
+        </tbody>
+    </table>
+    <p>{{ swr.table_note }}</p>
     {% elif sw.method == 'va_formula' %}
     <p>Virginia employers use the formula on page 22 of the Virginia withholding guide. Your {{ freq_names[inp.frequency]|lower }} pay, {{ inp.allowances }} VA-4 exemption{{ '' if inp.allowances == 1 else 's' }}{% if inp.extra_allowances %} plus {{ inp.extra_allowances }} age 65/blind exemption{{ '' if inp.extra_allowances == 1 else 's' }}{% endif %}:</p>
     <table class="table pc-table" id="state-worksheet">
@@ -292,7 +333,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     <p>{{ swr.table_note }}</p>
     {% endif %}
     <ul>{% for q in swr.quotes %}<li>"{{ q.text }}" (<a href="{{ q.url }}" rel="nofollow">source</a>)</li>{% endfor %}</ul>
-    <p class="pc-src">Source: <a href="{{ swr.source }}" rel="nofollow">{{ swr.source_name }}</a>. Checked {{ swr.verified }}. Wages here are your pay minus pre-tax 401(k) and health premiums, the same amount used for federal withholding; that is our assumption, so check your pay stub. For your full-year {{ state.name }} tax, see the <a href="/tax-calculator/{{ state.slug }}">{{ state.name }} income tax calculator</a>.</p>
+    <p class="pc-src">Source: <a href="{{ swr.source }}" rel="nofollow">{{ swr.source_name }}</a>. Checked {{ swr.verified }}. {% if swr.taxes_401k %}Wages here are your pay minus pre-tax health premiums only (401(k) stays taxed), as the rules above say; check your pay stub.{% else %}Wages here are your pay minus pre-tax 401(k) and health premiums, the same amount used for federal withholding; that is our assumption, so check your pay stub.{% endif %} For your full-year {{ state.name }} tax, see the <a href="/tax-calculator/{{ state.slug }}">{{ state.name }} income tax calculator</a>.</p>
     {% endif %}
 
     {% if state_payroll %}

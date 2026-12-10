@@ -266,3 +266,104 @@ def test_missouri_paycheck_page():
     assert 'married, spouse works' in works and '−$16,100' in works
     assert '/paycheck-calculator/missouri' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/missouri<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+WI = taxcalc.RULES['state_withholding']['wisconsin']
+
+
+def test_wi_formula_matches_w166_examples_and_tables():
+    f = lambda *a: taxcalc.state_withholding('wisconsin', *a)['withholding']
+    # W-166 worked examples (pp. 26-27), to the cent.
+    assert f(350, 'weekly', 'single', 1) == 7.59      # 18,200 - 6,651.60 - 400 = 11,148.40 x 3.54%
+    assert f(500, 'weekly', 'single', 3) == 14.34     # 26,000 - 5,715.60 - 1,200 = 19,084.40
+    assert f(1000, 'biweekly', 'married', 3) == 22.08 # 26,000 - 9,406.40 - 1,200 = 15,393.60
+    # W-166 wage-bracket table cells (row midpoint, table rounds to the dime).
+    cells = [(907.5, 'weekly', 'married', 0, 36.9), (907.5, 'weekly', 'married', 2, 36.1),
+             (1005, 'biweekly', 'single', 0, 31.1), (1005, 'biweekly', 'single', 2, 29.7),
+             (1505, 'biweekly', 'married', 2, 52.5), (1510, 'monthly', 'single', 2, 31.4)]
+    for w, fq, fs, ex, want in cells:
+        assert round(f(w, fq, fs, ex), 1) == want, (w, fq, fs, ex)
+    # Deduction gone at high pay; head of household uses the single deduction.
+    assert taxcalc.state_withholding('wisconsin', 4000, 'biweekly', 'single')['deduction'] == 0.0
+    assert f(1500, 'biweekly', 'hoh', 1) == f(1500, 'biweekly', 'single', 1)
+    assert f(10, 'weekly', 'single', 5) == 0.0
+
+
+def test_wisconsin_paycheck_page():
+    html = client.get('/paycheck-calculator/wisconsin').get_data(as_text=True)
+    # 2,230.77 x 26 = 58,000.02; deduction 6,702 - 12% x 40,220.02 = 1,875.60; - 400 = 55,724.42;
+    # 1,045.04 + 5.3% x 30,204.42 = 2,645.87; / 26 = 101.76
+    assert '$58,000.02' in html and '−$1,875.60' in html and '$55,724.42' in html and '$101.76' in html
+    assert 'pb166.pdf' in html and 'Form WT-4 with 1 exemption.' in html
+    assert 'name="extra_allowances"' not in html
+    m = client.get('/paycheck-calculator/wisconsin?pay_type=salary&salary=40000&frequency=biweekly'
+                   '&filing=married&allowances=3').get_data(as_text=True)
+    assert 'Form WT-4 married' in m and '3 × $400' in m
+    assert '/paycheck-calculator/wisconsin' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/wisconsin<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+UT = taxcalc.RULES['state_withholding']['utah']
+
+
+def test_ut_formula_matches_pub14_example_and_tables():
+    f = lambda *a: taxcalc.state_withholding('utah', *a)['withholding']
+    # Pub. 14 Example 2: biweekly single $2,600 -> line 2 115.70, line 6 0 -> $116.
+    assert f(2600, 'biweekly', 'single') == 116.0
+    # Pub. 14 2026 wage-bracket cells (row midpoints).
+    assert f(1075, 'biweekly', 'single') == 38.0 and f(1075, 'biweekly', 'married') == 15.0
+    assert f(4171, 'monthly', 'single') == 186.0 and f(4171, 'monthly', 'married') == 139.0
+    # Head of household uses the single schedule; low pay withholds nothing.
+    assert f(1500, 'biweekly', 'hoh') == f(1500, 'biweekly', 'single')
+    assert f(300, 'biweekly', 'married') == 0.0
+    # Per-period schedule amounts = the annual schedule ($485/$9,348 single,
+    # $970/$18,696 married) split by pay periods, rounded to the dollar.
+    periods = taxcalc.RULES['withholding_pub15t']['pay_periods']
+    for fq in UT['base_allowance']:
+        for col in ('single', 'married'):
+            a = UT['annual_check'][col]
+            assert UT['base_allowance'][fq][col] == round(a['base_allowance'] / periods[fq]), (fq, col)
+            assert UT['phaseout_start'][fq][col] == round(a['phaseout_start'] / periods[fq]), (fq, col)
+
+
+def test_ut_rate_matches_state_page():
+    import json
+    ut = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'utah')
+    assert ut['brackets']['single'][0][2] == UT['rate'] == 0.0445
+    assert ut['taxpayer_credit']['phaseout_rate'] == UT['phaseout_rate']
+
+
+def test_utah_paycheck_page():
+    html = client.get('/paycheck-calculator/utah').get_data(as_text=True)
+    # $26 x 40 x 52 / 26 = 2,080; x 4.45% = 92.56; 37 - 1.3% x (2,080 - 719) = 19.31; 92.56 - 19.31 = 73.25 -> $73
+    assert '$92.56' in html and '$1,361.00' in html and '$73.25' in html and '$73.00' in html
+    assert 'files.tax.utah.gov/tax/forms/pubs/pub-14.pdf' in html
+    assert 'name="allowances"' not in html and 'name="extra_allowances"' not in html
+    assert '/paycheck-calculator/utah' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/utah<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_pa_flat_rate_keeps_401k_in_wages():
+    import taxcalc
+    # $55,000 / 26 = 2,115.38 gross; $100 401(k) is NOT subtracted for PA.
+    p = taxcalc.paycheck('biweekly', 'single', salary=55000, pretax_401k=100,
+                         state_wh={'slug': 'pennsylvania'})
+    assert p['gross'] == 2115.38 and p['income_tax_wages'] == 2015.38
+    assert p['state_withholding']['wages'] == 2115.38
+    assert p['state_income_tax'] == 64.94          # 2,115.38 x 3.07% = 64.942
+    # Section 125 health is still left out: 2,115.38 - 200 = 1,915.38 x 3.07% = 58.80
+    p2 = taxcalc.paycheck('biweekly', 'single', salary=55000, pretax_health=200,
+                          state_wh={'slug': 'pennsylvania'})
+    assert p2['state_income_tax'] == 58.80
+    # Weekly, no allowances: 1,000 x 3.07% = 30.70
+    assert taxcalc.state_withholding('pennsylvania', 1000, 'weekly', 'married', 5)['withholding'] == 30.70
+
+
+def test_pennsylvania_paycheck_page():
+    html = client.get('/paycheck-calculator/pennsylvania').get_data(as_text=True)
+    assert '$64.94' in html and '3.07%' in html
+    assert 'Employee contributions to any retirement plan are always taxable as compensation.' in html
+    assert '61-Pa-Code-SS-113-3' in html and 'local earned income tax' in html
+    assert 'name="allowances"' not in html and 'name="extra_allowances"' not in html
+    assert '/paycheck-calculator/pennsylvania' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/pennsylvania<' in client.get('/sitemap.xml').get_data(as_text=True)

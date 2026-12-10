@@ -57,6 +57,8 @@ CALCULATORS = [
      'blurb': 'Sole proprietor vs S corp: what you would save.'},
     {'url': '/1099-tax-calculator', 'name': '1099 Tax Calculator',
      'blurb': 'Self-employment and income tax for any 1099 income.'},
+    {'url': '/1099-threshold-2026', 'name': '1099 Threshold 2026 Checker',
+     'blurb': 'Will you get a 1099-NEC, 1099-MISC or 1099-K? New $2,000 rule.'},
     {'url': '/self-employment-tax-calculator', 'name': 'Self-Employment Tax Calculator',
      'blurb': 'Schedule SE line by line, with a W-2 job too.'},
     {'url': '/capital-gains-tax-calculator', 'name': 'Capital Gains Tax Calculator',
@@ -83,6 +85,10 @@ CALCULATORS = [
      'blurb': 'Income tax and the 10% early withdrawal penalty on a withdrawal.'},
     {'url': '/trump-account-calculator', 'name': 'Trump Account Calculator',
      'blurb': 'Growth of the $1,000 seed plus yearly deposits, to age 18.'},
+    {'url': '/dependent-care-fsa-calculator', 'name': 'Dependent Care FSA vs. Credit Calculator',
+     'blurb': 'New 2026 $7,500 FSA limit vs. the bigger child care credit: which saves more.'},
+    {'url': '/salt-deduction-calculator', 'name': 'SALT Deduction Calculator (2026)',
+     'blurb': 'The new $40,400 cap, the phase-down over $505,000, and whether to itemize.'},
     {'url': '/schedule-1-a', 'name': 'Schedule 1-A Guide (2026)',
      'blurb': 'Line-by-line walk-through of the new deductions form.'},
 ]
@@ -329,6 +335,56 @@ def trump_account_calculator():
     t = taxcalc.RULES['trump_account']
     return render_template('trump_account_calculator.html', r=r, zero=zero, inp=inp,
                            t=t, q={x['key']: x for x in t['quotes']},
+                           is_example=is_example, rules=taxcalc.RULES)
+
+
+# Dependent care FSA vs. credit. Fictional married couple, both working,
+# $90,000 of W-2 wages, 2 children, $10,000 of daycare, $7,500 FSA offered.
+DC_EXAMPLE = {'filing': 'married', 'wages': 90000.0, 'children': 2,
+              'expenses': 10000.0, 'fsa': 7500.0}
+
+
+@app.route('/dependent-care-fsa-calculator')
+def dependent_care_calculator():
+    a = request.args
+    is_example = 'wages' not in a
+    inp = dict(DC_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'married')
+        inp = {'filing': f if f in ('single', 'hoh', 'married') else 'married',
+               'wages': _num(a, 'wages', 0.0),
+               'children': 2 if a.get('children') == '2' else 1,
+               'expenses': _num(a, 'expenses', 0.0, hi=1_000_000.0),
+               'fsa': _num(a, 'fsa', 0.0, hi=7500.0)}
+    r = taxcalc.dependent_care(inp['filing'], inp['wages'], inp['children'],
+                               inp['expenses'], inp['fsa'])
+    d = taxcalc.RULES['dependent_care']
+    return render_template('dependent_care_calculator.html', r=r, inp=inp, d=d,
+                           q={x['key']: x for x in d['quotes']},
+                           is_example=is_example, rules=taxcalc.RULES)
+
+
+# SALT deduction. Fictional married couple: $250,000 MAGI, $12,000 state
+# income tax + $9,000 property tax, $15,000 mortgage interest and gifts.
+SALT_EXAMPLE = {'filing': 'married', 'magi': 250000.0, 'salt': 21000.0, 'other': 15000.0}
+
+
+@app.route('/salt-deduction-calculator')
+def salt_calculator():
+    a = request.args
+    is_example = 'magi' not in a
+    inp = dict(SALT_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'married')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'married',
+               'magi': _num(a, 'magi', 0.0),
+               'salt': _num(a, 'salt', 0.0),
+               'other': _num(a, 'other', 0.0)}
+    r = taxcalc.salt_deduction(inp['filing'], inp['magi'], inp['salt'], inp['other'])
+    s = taxcalc.RULES['salt']
+    ladder = [taxcalc.salt_deduction('married', m, 10**7) for m in
+              (505000, 550000, 600000, 606334, 1000000)]
+    return render_template('salt_calculator.html', r=r, inp=inp, s=s, ladder=ladder,
                            is_example=is_example, rules=taxcalc.RULES)
 
 
@@ -894,6 +950,33 @@ def capital_gains_calculator():
                            rules=taxcalc.RULES, is_example=is_example)
 
 
+# Fictional freelancer: one client paid $1,800 for design work in 2026.
+THRESHOLD_1099_EXAMPLE = {'kind': 'services', 'amount': 1800.0, 'transactions': 0}
+KIND_NAMES_1099 = {
+    'services': 'Pay for work or services from a business (contractor, freelance)',
+    'rent_other': 'Rent, prizes or other income from a business',
+    'royalties': 'Royalties',
+    'app': 'Sales or payments through a payment app or online marketplace',
+    'card': 'Credit or debit card payments to your business (card processor)',
+}
+
+
+@app.route('/1099-threshold-2026')
+def threshold_1099():
+    a = request.args
+    is_example = 'amount' not in a
+    inp = dict(THRESHOLD_1099_EXAMPLE)
+    if not is_example:
+        k = a.get('kind', 'services')
+        inp = {'kind': k if k in taxcalc.FORM_1099_KINDS else 'services',
+               'amount': _num(a, 'amount', 0.0),
+               'transactions': int(_num(a, 'transactions', 0.0, hi=10_000_000.0))}
+    c = taxcalc.form_1099_check(inp['kind'], inp['amount'], inp['transactions'])
+    t = taxcalc.RULES['form_1099_thresholds']
+    return render_template('threshold_1099.html', c=c, inp=inp, is_example=is_example,
+                           t=t, kinds=KIND_NAMES_1099, rules=taxcalc.RULES)
+
+
 # Fictional bettor: single, $60,000 pay, $10,000 won and $10,000 lost on
 # sports bets in 2026, $20,000 of other itemized deductions.
 GAMBLING_EXAMPLE = {'filing': 'single', 'wages': 60000.0, 'winnings': 10000.0,
@@ -1063,6 +1146,21 @@ PAYCHECK_EXAMPLES = {
                  'salary': 0.0, 'rate': 24.0, 'hours': 40.0, 'overtime': 4.0,
                  'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                  'allowances': 0, 'extra_allowances': 0, 'both_working': False},
+    # Wisconsin: allowances = Form WT-4 exemptions (no second line).
+    'wisconsin': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                  'salary': 58000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                  'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                  'allowances': 1, 'extra_allowances': 0, 'both_working': False},
+    # Pennsylvania: flat 3.07%, no allowances; 401(k) deferrals stay taxed.
+    'pennsylvania': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                     'salary': 55000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                     'k401': 100.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                     'allowances': 0, 'extra_allowances': 0, 'both_working': False},
+    # Utah: no state form; the federal W-4 filing status picks the schedule.
+    'utah': {'frequency': 'biweekly', 'filing': 'married', 'pay_type': 'hourly',
+             'salary': 0.0, 'rate': 26.0, 'hours': 40.0, 'overtime': 0.0,
+             'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+             'allowances': 0, 'extra_allowances': 0, 'both_working': False},
 }
 
 
