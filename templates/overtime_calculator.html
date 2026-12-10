@@ -30,7 +30,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
-            <form class="ot-card" id="calcForm" method="get" action="/no-tax-on-overtime-calculator">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/no-tax-on-overtime-calculator">
                 <div class="mb-3">
                     <label for="filing" class="form-label">Filing status</label>
                     <select id="filing" name="filing" class="form-select form-select-lg">
@@ -82,7 +82,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             </div>
         </div>
 
-        <div class="calc-steps">
+        <div class="calc-steps" data-live-steps>
             <div class="ot-card">
                 <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
                 <table class="table ot-table">
@@ -108,6 +108,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         </div>
     </div>
     {% set mb_label = 'Federal tax saved' %}{% set mb_value = usd(r.new_law_savings) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
 
     <h2 class="fw-bold text-white mt-5">The 2026 overtime deduction rules</h2>
     <table class="table ot-table mt-3">
