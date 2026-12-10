@@ -99,6 +99,8 @@ CALCULATORS = [
      'blurb': 'Line-by-line walk-through of the new deductions form.'},
     {'url': '/gift-tax-calculator', 'name': 'Gift Tax Calculator (2026)',
      'blurb': 'Whether a gift needs Form 709, how much of the $15 million lifetime amount it uses, and any tax.'},
+    {'url': '/roth-conversion-tax-calculator', 'name': 'Roth Conversion Tax Calculator (2026)',
+     'blurb': 'Extra federal tax from converting an IRA to a Roth, including Social Security and the senior deduction.'},
     {'url': '/2027-tax-brackets', 'name': '2027 Tax Brackets vs. 2026',
      'blurb': 'IRS 2027 brackets and standard deduction, and how much your tax changes.'},
 ]
@@ -532,6 +534,33 @@ def salt_calculator():
     ladder = [taxcalc.salt_deduction('married', m, 10**7) for m in
               (505000, 550000, 600000, 606334, 1000000)]
     return render_template('salt_calculator.html', r=r, inp=inp, s=s, ladder=ladder,
+                           is_example=is_example, rules=taxcalc.RULES)
+
+
+# Roth conversion. Fictional married couple, both 66: $40,000 Social Security,
+# $50,000 pension and IRA withdrawals, converting $80,000 in 2026.
+ROTH_EXAMPLE = {'filing': 'married', 'conversion': 80000.0, 'wages': 0.0,
+                'other': 50000.0, 'ss': 40000.0, 'seniors': 2}
+
+
+@app.route('/roth-conversion-tax-calculator')
+def roth_conversion_calculator():
+    a = request.args
+    is_example = 'conversion' not in a
+    inp = dict(ROTH_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'married')
+        f = f if f in taxcalc.FILING_STATUSES else 'married'
+        inp = {'filing': f, 'conversion': _num(a, 'conversion', 0.0),
+               'wages': _num(a, 'wages', 0.0), 'other': _num(a, 'other', 0.0),
+               'ss': _num(a, 'ss', 0.0),
+               'seniors': max(0, min(int(_num(a, 'seniors', 0.0)), 2 if f == 'married' else 1))}
+    r = taxcalc.roth_conversion(inp['conversion'], inp['filing'], inp['wages'], inp['other'],
+                                inp['ss'], inp['seniors'])
+    ladder = [taxcalc.roth_conversion(x, inp['filing'], inp['wages'], inp['other'], inp['ss'], inp['seniors'])
+              for x in (10000, 25000, 50000, 100000, 200000)]
+    return render_template('roth_conversion_calculator.html', r=r, inp=inp, ladder=ladder,
+                           rc=taxcalc.RULES['roth_conversion'], sd=taxcalc.RULES['senior_deduction'],
                            is_example=is_example, rules=taxcalc.RULES)
 
 

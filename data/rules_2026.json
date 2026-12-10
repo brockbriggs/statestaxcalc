@@ -4211,5 +4211,41 @@
       }
     ],
     "not_included": "Gifts to a spouse, future-interest gifts (for example most gifts to a trust), generation-skipping transfer tax, estate tax at death, state gift, estate or inheritance taxes, and gifts in prior years that already went over the lifetime amount."
+  },
+  "roth_conversion": {
+    "verified": "2026-12-10",
+    "source": "https://law.cornell.edu/uscode/text/26/408A",
+    "source_name": "26 U.S.C. 408A(d)(3)",
+    "regulation": "https://www.ecfr.gov/current/title-26/chapter-I/subchapter-A/part-1/section-1.408A-4",
+    "regulation_name": "26 CFR 1.408A-4, Q&A-7",
+    "form_instructions": "https://www.irs.gov/instructions/i8606",
+    "form_instructions_name": "Instructions for Form 8606 (2025)",
+    "quotes": [
+      {
+        "url": "https://law.cornell.edu/uscode/text/26/408A",
+        "text": "there shall be included in gross income any amount which would be includible"
+      },
+      {
+        "url": "https://law.cornell.edu/uscode/text/26/408A",
+        "text": "section 72(t) shall not apply"
+      },
+      {
+        "url": "https://www.ecfr.gov/current/title-26/chapter-I/subchapter-A/part-1/section-1.408A-4",
+        "text": "Any amount that is converted to a Roth IRA is includible in gross income as a distribution"
+      },
+      {
+        "url": "https://www.ecfr.gov/current/title-26/chapter-I/subchapter-A/part-1/section-1.408A-4",
+        "text": "The 10-percent additional tax under section 72(t) generally does not apply to the taxable conversion amount."
+      },
+      {
+        "url": "https://www.irs.gov/instructions/i8606",
+        "text": "cannot be recharacterized as having been made to a traditional IRA"
+      },
+      {
+        "url": "https://www.irs.gov/instructions/i8606",
+        "text": "Your basis in traditional IRAs is the total of all your nondeductible contributions"
+      }
+    ],
+    "not_included": "After-tax money (basis) in your traditional IRAs, which makes part of a conversion tax-free (Form 8606); Medicare IRMAA premium increases two years later; state income tax; the 5-year rules for withdrawing converted money; credits; capital gains rates."
   }
 }

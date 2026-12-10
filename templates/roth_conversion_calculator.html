@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}{%- endmacro %}
+{% set fs = {'single': 'single', 'hoh': 'head of household', 'married': 'married filing jointly'} %}
+{% set b = r.base %}{% set w = r['with'] %}
+
+{% block title %}Roth Conversion Tax Calculator (2026): Extra Tax, Social Security and Senior Deduction | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 Roth conversion tax calculator: the extra federal income tax from converting a traditional IRA to a Roth, including how it can make more Social Security taxable and shrink the $6,000 senior deduction. Law quoted, math shown.">
+<link rel="canonical" href="https://statestaxcalc.com/roth-conversion-tax-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+    .ot-warn { border-left: 4px solid #f59e0b; padding-left: .75rem; }
+    @media (max-width: 576px) { .ot-big { font-size: 2.4rem; } .ot-card { padding: 1.1rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-4 ot-body">
+    <h1 class="fw-bold text-white">Roth Conversion Tax Calculator (2026)</h1>
+    <p>The extra federal income tax from moving money from a traditional IRA to a Roth IRA in 2026, with Social Security and the senior deduction included.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/roth-conversion-tax-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k in ['married', 'single', 'hoh'] %}<option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ fs[k]|capitalize }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="conversion" class="form-label">Amount to convert in 2026 ($)</label>
+                    <input id="conversion" name="conversion" type="number" min="0" step="1000" class="form-control form-control-lg" value="{{ '%.0f' % inp.conversion }}">
+                    <div class="form-text">Pre-tax money moved from a traditional IRA (or 401(k)) to a Roth IRA.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="other" class="form-label">Other taxable income without payroll tax ($)</label>
+                    <input id="other" name="other" type="number" min="0" step="1000" class="form-control form-control-lg" value="{{ '%.0f' % inp.other }}">
+                    <div class="form-text">Pensions, IRA or 401(k) withdrawals, taxable interest.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="ss" class="form-label">Social Security benefits for the year ($)</label>
+                    <input id="ss" name="ss" type="number" min="0" step="1000" class="form-control form-control-lg" value="{{ '%.0f' % inp.ss }}">
+                </div>
+                <div class="mb-3">
+                    <label for="wages" class="form-label">Wages from a job ($)</label>
+                    <input id="wages" name="wages" type="number" min="0" step="1000" class="form-control form-control-lg" value="{{ '%.0f' % inp.wages }}">
+                </div>
+                <div class="mb-4">
+                    <label for="seniors" class="form-label">People age 65 or older on the return</label>
+                    <select id="seniors" name="seniors" class="form-select form-select-lg">
+                        {% for n in [0, 1, 2] %}<option value="{{ n }}" {% if inp.seniors == n %}selected{% endif %}>{{ n }}</option>{% endfor %}
+                    </select>
+                    <div class="form-text">Born before January 2, 1962. 2 only for married filing jointly.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Example:</strong> married couple, both 66, {{ usd(inp.ss) }} Social Security, {{ usd(inp.other) }} pension and IRA withdrawals, converting {{ usd(inp.conversion) }} <span class="text-secondary">(fictional)</span></p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate:</strong> {{ fs[r.filing] }}, converting {{ usd(r.conversion) }}</p>
+                {% endif %}
+                <div class="text-light">Extra federal income tax from the conversion</div>
+                <div class="ot-big" id="roth_extra">{{ usd(r.extra_tax) }}</div>
+                <div class="text-light">{{ "%.1f" % (r.rate_on_conversion * 100) }}% of the amount converted · top bracket after: {{ "%g" % (r.marginal_after * 100) }}%</div>
+                {% if r.lost_senior > 0 %}<p class="mt-3 mb-0 ot-warn">This conversion costs you {{ usd(r.lost_senior) }} of the senior deduction, which shrinks by 6% of income over {{ usd(sd.phaseout_start[r.filing]) }}.</p>{% endif %}
+                {% if r.extra_taxable_ss > 0 %}<p class="mt-2 mb-0 ot-warn">It also makes {{ usd(r.extra_taxable_ss) }} more of your Social Security taxable.</p>{% endif %}
+            </div>
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
+                <div class="table-responsive">
+                <table class="table ot-table">
+                    <thead><tr><th></th><th class="text-end">Without</th><th class="text-end">With</th></tr></thead>
+                    <tbody>
+                        <tr><td>Roth conversion</td><td class="text-end">$0</td><td class="text-end">{{ usd(r.conversion) }}</td></tr>
+                        <tr><td>Taxable Social Security</td><td class="text-end">{{ usd(b.taxable_ss) }}</td><td class="text-end">{{ usd(w.taxable_ss) }}</td></tr>
+                        <tr><td>Adjusted gross income</td><td class="text-end">{{ usd(b.agi) }}</td><td class="text-end">{{ usd(w.agi) }}</td></tr>
+                        <tr><td>Standard deduction{% if inp.seniors %} + extra for 65+{% endif %}</td><td class="text-end">−{{ usd(b.standard_deduction + b.additional_standard_deduction) }}</td><td class="text-end">−{{ usd(w.standard_deduction + w.additional_standard_deduction) }}</td></tr>
+                        {% if inp.seniors %}<tr><td>Senior deduction ({{ usd(sd.amount_per_person) }} each, cut 6% of income over {{ usd(sd.phaseout_start[r.filing]) }})</td><td class="text-end">−{{ usd(b.senior_deduction) }}</td><td class="text-end">−{{ usd(w.senior_deduction) }}</td></tr>{% endif %}
+                        <tr><td>Taxable income</td><td class="text-end">{{ usd(b.taxable_income) }}</td><td class="text-end">{{ usd(w.taxable_income) }}</td></tr>
+                        <tr><td>Federal income tax (2026 brackets)</td><td class="text-end">{{ usd(b.federal_income_tax, True) }}</td><td class="text-end">{{ usd(w.federal_income_tax, True) }}</td></tr>
+                        <tr><td><strong>Extra tax from converting</strong></td><td></td><td class="text-end"><strong>{{ usd(r.extra_tax, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <p class="small text-light mb-0">Estimate only, not tax advice. Federal income tax only, no credits; all income treated as ordinary income. Assumes every traditional IRA dollar is pre-tax (no after-tax basis). No 10% early withdrawal tax applies to the converted amount itself.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Extra tax from converting' %}{% set mb_value = usd(r.extra_tax) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">Extra tax at other conversion amounts</h2>
+    <p>Same income as above, converting different amounts:</p>
+    <div class="table-responsive">
+    <table class="table ot-table" id="roth_ladder">
+        <thead><tr><th>Convert</th><th class="text-end">Extra tax</th><th class="text-end">% of amount</th><th class="text-end">Senior deduction lost</th></tr></thead>
+        <tbody>
+            {% for x in ladder %}<tr><td>{{ usd(x.conversion) }}</td><td class="text-end">{{ usd(x.extra_tax) }}</td><td class="text-end">{{ "%.1f" % (x.rate_on_conversion * 100) }}%</td><td class="text-end">{{ usd(x.lost_senior) }}</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <p>Many people spread a conversion over several years to keep each year's income in a lower bracket. The senior deduction runs 2025 through 2028, so income above {{ usd(sd.phaseout_start.single) }} ({{ usd(sd.phaseout_start.married) }} joint) in those years also shrinks it.</p>
+
+    <h2 class="fw-bold text-white mt-5">The rules this uses</h2>
+    <table class="table ot-table mt-3">
+        <tbody>
+            <tr><td>Conversion is income</td><td>The pre-tax amount you convert is added to your income for the year, as if you took it out (26 U.S.C. 408A(d)(3)).</td></tr>
+            <tr><td>No 10% early tax</td><td>The 10% additional tax for being under 59½ does not apply to the conversion itself.</td></tr>
+            <tr><td>No undo</td><td>Since 2018 a conversion cannot be reversed (recharacterized).</td></tr>
+            <tr><td>Social Security</td><td>Higher income can make up to 85% of benefits taxable (26 U.S.C. 86).</td></tr>
+            <tr><td>Senior deduction</td><td>{{ usd(sd.amount_per_person) }} per person 65+, cut by 6% of income over {{ usd(sd.phaseout_start.single) }} ({{ usd(sd.phaseout_start.married) }} joint), 2025–2028.</td></tr>
+            <tr><td>Reported on</td><td>Form 8606 Part II and Form 1040 line 4.</td></tr>
+        </tbody>
+    </table>
+    <ul class="ot-src">
+        {% for x in rc.quotes %}<li>“{{ x.text }}” (<a href="{{ x.url }}" rel="nofollow">source</a>)</li>{% endfor %}
+        <li>“{{ sd.faq.quotes.reduction }} {{ sd.faq.quotes.reduction_2 }}” (<a href="{{ sd.source }}" rel="nofollow">source</a>)</li>
+    </ul>
+    <p class="ot-src">Sources: <a href="{{ rc.source }}" rel="nofollow">{{ rc.source_name }}</a>; <a href="{{ rc.regulation }}" rel="nofollow">{{ rc.regulation_name }}</a>; <a href="{{ rc.form_instructions }}" rel="nofollow">{{ rc.form_instructions_name }}</a>; <a href="{{ sd.source }}" rel="nofollow">{{ sd.source_name }}</a>; Social Security: <a href="{{ rules.social_security_benefits.source }}" rel="nofollow">{{ rules.social_security_benefits.source_name }}</a>; brackets and standard deduction: <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>. Checked {{ rc.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>{{ rc.not_included }} More of the details on Social Security taxes: <a href="/social-security-tax-calculator">Social Security tax calculator</a>; the senior deduction alone: <a href="/senior-tax-deduction-calculator">senior deduction calculator</a>.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

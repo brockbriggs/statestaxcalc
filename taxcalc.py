@@ -1556,3 +1556,25 @@ def gift_tax(amount, recipients=1, split=False, prior_used=0.0):
             'credit_total': _r(credit_total), 'credit_left': _r(credit_left),
             'tentative': _r(tentative), 'tax': _r(tax), 'basic_exclusion': bea,
             'annual_exclusion': ex}
+
+
+def roth_conversion(conversion, filing='single', wages=0.0, other_income=0.0,
+                    ss_benefits=0.0, seniors=0):
+    """Extra 2026 federal income tax from converting a pre-tax (traditional)
+    IRA to a Roth IRA. 408A(d)(3)(A): the converted amount is included in
+    gross income as if distributed; 72(t) 10% tax does not apply. Runs the
+    full engine with and without the conversion (other_income), so taxable
+    Social Security (86) and the senior deduction phase-out (151(d)(5)) move
+    with it. Assumes no after-tax basis in any traditional IRA."""
+    conversion = max(0.0, float(conversion or 0))
+    kw = dict(filing=filing, seniors=seniors, ss_benefits=ss_benefits)
+    base = calculate(wages, other_income=other_income, **kw)
+    conv = calculate(wages, other_income=other_income + conversion, **kw)
+    extra = conv['federal_income_tax'] - base['federal_income_tax']
+    return {'conversion': _r(conversion), 'filing': base['filing_status'],
+            'base': base, 'with': conv, 'extra_tax': _r(extra),
+            'rate_on_conversion': (extra / conversion) if conversion else 0.0,
+            'extra_taxable_ss': _r(conv['taxable_ss'] - base['taxable_ss']),
+            'lost_senior': _r(base['senior_deduction'] - conv['senior_deduction']),
+            'agi_increase': _r(conv['agi'] - base['agi']),
+            'marginal_after': marginal_rate(conv['taxable_income'], base['filing_status'])}
