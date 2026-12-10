@@ -10,7 +10,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% set fica = rules.fica %}
 {% set ws = p.worksheet %}
 {% set sw = p.state_withholding %}
-{% set st_form = {'california': 'Form DE 4', 'illinois': 'Form IL-W-4', 'north-carolina': 'Form NC-4', 'georgia': 'Form G-4', 'virginia': 'Form VA-4', 'missouri': 'Form MO W-4', 'wisconsin': 'Form WT-4', 'utah': 'Form W-4', 'pennsylvania': 'Form W-4', 'new-york': 'Form IT-2104'}.get(state.slug, 'state form') %}
+{% set st_form = {'california': 'Form DE 4', 'illinois': 'Form IL-W-4', 'north-carolina': 'Form NC-4', 'georgia': 'Form G-4', 'virginia': 'Form VA-4', 'missouri': 'Form MO W-4', 'wisconsin': 'Form WT-4', 'utah': 'Form W-4', 'pennsylvania': 'Form W-4', 'new-york': 'Form IT-2104', 'new-jersey': 'Form NJ-W4'}.get(state.slug, 'state form') %}
 {% set allow_label = {'california': 'regular withholding allowances', 'illinois': 'Line 1 allowances', 'north-carolina': 'number of allowances', 'georgia': 'dependents', 'virginia': 'personal and dependent exemptions', 'wisconsin': 'exemptions', 'new-york': 'line 1 allowances'}.get(state.slug, 'allowances') %}
 {% set allow_word = {'north-carolina': 'allowances', 'virginia': 'exemptions', 'wisconsin': 'exemptions'}.get(state.slug, allow_label) %}
 {% set extra_label = {'california': 'additional allowances for estimated deductions', 'illinois': 'Line 2 allowances', 'virginia': 'age 65 and blind exemptions'}.get(state.slug, 'extra allowances') %}
@@ -158,7 +158,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             <div class="col-sm-6">
                 <label for="allowances" class="form-label">{{ st_form }}: {{ allow_label }}</label>
                 <input id="allowances" name="allowances" type="number" min="0" max="99" step="1" class="form-control form-control-lg" value="{{ inp.allowances }}">
-                {% if state.slug == 'california' %}<div class="form-text">From your DE 4. The filing status above picks the California table.</div>{% elif state.slug == 'north-carolina' %}<div class="form-text">From Line 1 of your NC-4 (0 if you claimed none). Head of household uses its own NC table; single and married use the same one.</div>{% elif state.slug == 'virginia' %}<div class="form-text">Line 1 of your VA-4: you, your spouse if you claim them, and each dependent (0 if none). Each one lowers taxed wages by $930 a year.</div>{% elif state.slug == 'wisconsin' %}<div class="form-text">Line 1 of your WT-4: exemptions for you, your spouse and dependents (0 if you filed no WT-4). Each lowers taxed wages by $400 a year. Married uses the married deduction; single and head of household use the single one.</div>{% elif state.slug == 'new-york' %}<div class="form-text">Line 1 of your IT-2104: New York State allowances (0 if you claimed none). Each lowers taxed wages by $1,000 a year. Head of household uses the single tables, as the form's "Single or Head of household" box does.</div>{% elif state.slug == 'georgia' %}<div class="form-text">Dependents you claimed on your G-4 (0 if none). Each one lowers taxed wages by $5,000 a year.</div>{% else %}<div class="form-text">From Line 1 of your IL-W-4.</div>{% endif %}
+                {% if state.slug == 'california' %}<div class="form-text">From your DE 4. The filing status above picks the California table.</div>{% elif state.slug == 'north-carolina' %}<div class="form-text">From Line 1 of your NC-4 (0 if you claimed none). Head of household uses its own NC table; single and married use the same one.</div>{% elif state.slug == 'virginia' %}<div class="form-text">Line 1 of your VA-4: you, your spouse if you claim them, and each dependent (0 if none). Each one lowers taxed wages by $930 a year.</div>{% elif state.slug == 'wisconsin' %}<div class="form-text">Line 1 of your WT-4: exemptions for you, your spouse and dependents (0 if you filed no WT-4). Each lowers taxed wages by $400 a year. Married uses the married deduction; single and head of household use the single one.</div>{% elif state.slug == 'new-jersey' %}<div class="form-text">Allowances on your NJ-W4 (0 if you claimed none). Each lowers taxed wages by $1,000 a year. Single uses Rate A; married/civil union joint and head of household use Rate B.</div>{% elif state.slug == 'new-york' %}<div class="form-text">Line 1 of your IT-2104: New York State allowances (0 if you claimed none). Each lowers taxed wages by $1,000 a year. Head of household uses the single tables, as the form's "Single or Head of household" box does.</div>{% elif state.slug == 'georgia' %}<div class="form-text">Dependents you claimed on your G-4 (0 if none). Each one lowers taxed wages by $5,000 a year.</div>{% else %}<div class="form-text">From Line 1 of your IL-W-4.</div>{% endif %}
             </div>
             {% if state.slug == 'georgia' %}
             <div class="col-sm-6 d-flex align-items-center">
@@ -168,7 +168,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 </div>
             </div>
             {% endif %}
-            {% if state.slug not in ('north-carolina', 'georgia', 'wisconsin', 'new-york') %}
+            {% if state.slug not in ('north-carolina', 'georgia', 'wisconsin', 'new-york', 'new-jersey') %}
             <div class="col-sm-6">
                 <label for="extra_allowances" class="form-label">{{ st_form }}: {{ extra_label }}</label>
                 <input id="extra_allowances" name="extra_allowances" type="number" min="0" max="99" step="1" class="form-control form-control-lg" value="{{ inp.extra_allowances }}">
@@ -268,6 +268,17 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         </tbody>
     </table>
     <p>{{ swr.table_note }}</p>
+    {% elif sw.method == 'nj_percentage' %}
+    <p>New Jersey employers can use the percentage method in the Division of Taxation's withholding rate tables. Your {{ freq_names[inp.frequency]|lower }} pay, Rate {{ sw.table }}, {{ inp.allowances }} allowance{{ '' if inp.allowances == 1 else 's' }}:</p>
+    <table class="table pc-table" id="state-worksheet">
+        <tbody>
+            <tr><td>Wages this check{% if p.pretax_401k or p.pretax_health %} (gross minus pre-tax 401(k) and health){% endif %}</td><td class="text-end">{{ usd(sw.wages) }}</td></tr>
+            <tr><td>Allowances: {{ inp.allowances }} × {{ usd(sw.allowance_each) }}</td><td class="text-end">−{{ usd(sw.allowance_total) }}</td></tr>
+            <tr><td>Wages subject to withholding</td><td class="text-end">{{ usd(sw.net) }}</td></tr>
+            <tr><td><strong>Rate {{ sw.table }}: {{ usd(sw.row_plus) }} + {{ "%g" % (sw.row_rate * 100) }}% of the amount over {{ usd(sw.row_over, False) }} = New Jersey income tax withheld per check</strong></td><td class="text-end"><strong>{{ usd(sw.withholding) }}</strong></td></tr>
+        </tbody>
+    </table>
+    <p>{{ swr.table_note }}</p>
     {% elif sw.method == 'ny_exact' %}
     <p>New York employers can use the exact calculation method (Method II) in Publication NYS-50-T-NYS. Your {{ freq_names[inp.frequency]|lower }} pay, Form IT-2104 {{ 'married' if sw.column == 'married' else 'single or head of household' }}, {{ inp.allowances }} allowance{{ '' if inp.allowances == 1 else 's' }}:</p>
     <table class="table pc-table" id="state-worksheet">
@@ -359,6 +370,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     {% if it.key == 'wa_pfml' %}<p>Employers may pay some or all of the employee share for you; if your pay stub shows less, your employer covers the rest. Your premium per check here = wages × 1.13% × 71.43% ≈ 0.807% of pay.</p>{% endif %}
     {% if it.key == 'ny_pfl' %}<p>Per check = wages × 0.432%. It stops once your 2026 pay reaches {{ usd(it.wage_cap) }} (the state average weekly wage of $1,833.63 × 52), which caps the year at $411.91.</p>{% endif %}
     {% if it.key == 'ny_dbl' %}<p>Per check = wages × 0.5%, but no more than 60 cents for each week the check covers (we spread 52 weeks over the year's checks: {{ usd(0.6 * 52 / p.periods) }} per {{ freq_names[inp.frequency]|lower }} check). Employers may collect less or nothing; if your pay stub shows less, your employer pays the rest.</p>{% endif %}
+    {% if it.key in ('nj_ui', 'nj_tdi', 'nj_fli') %}<p>Per check = wages × {{ "%g" % (it.rate * 100) }}%. It stops once your 2026 pay reaches {{ usd(it.wage_cap, False) }}, so the year's most is {{ usd(it.rate * it.wage_cap) }} (our math from the rate and wage base).</p>{% endif %}
     {% if it.key == 'wa_cares' %}<p>If you have an approved exemption, tick "I have an approved WA Cares exemption" above. Who can apply: {{ it.exempt_note }}</p>{% endif %}
     {% endfor %}
     <p class="pc-src">Checked {{ rules.state_payroll.verified }}. Wages here are your pay minus pre-tax health premiums, the same amount Social Security uses; that is our assumption, so check your pay stub.</p>

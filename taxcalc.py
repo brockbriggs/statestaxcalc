@@ -853,7 +853,8 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     Table E column 3 for married filing jointly). Virginia: withholding guide
     formula (allowances = VA-4 exemptions E1, extra_allowances = 65/blind E2).
     Missouri: Form 4282 formula (no allowances; both_working = spouse works).
-    New York: NYS-50-T-NYS Method II (allowances = IT-2104 line 1)."""
+    New York: NYS-50-T-NYS Method II (allowances = IT-2104 line 1).
+    New Jersey: NJ-WT percentage method, Rate A/B (allowances = NJ-W4 allowances)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -986,6 +987,19 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'step4': _r((net - row[0]) * row[1]),
                 'method_iii': net >= rule['method_iii_start'][col][frequency],
                 'withholding': _r((net - row[0]) * row[1] + row[2])}
+    if rule['method'] == 'nj_percentage':
+        # NJ-WT: wages - NJ-W4 allowances x per-period value; Rate A (single)
+        # or Rate B (married/civil union joint, head of household); row fixed
+        # amount + rate x (wages - row start), to the cent.
+        table = 'A' if filing == 'single' else 'B'
+        allow = allowances * rule['allowance'][frequency]
+        net = max(0.0, wages - allow)
+        rows = rule['rate_tables'][table][frequency]
+        row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+        return {'method': 'nj_percentage', 'wages': _r(wages), 'periods': periods, 'table': table,
+                'allowance_each': rule['allowance'][frequency], 'allowance_total': _r(allow),
+                'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'withholding': _r(row[2] + (net - row[0]) * row[1])}
     if rule['method'] == 'il_formula':
         allowance_total = allowances * rule['line1_allowance'] + extra_allowances * rule['line2_allowance']
         per_period = allowance_total / periods

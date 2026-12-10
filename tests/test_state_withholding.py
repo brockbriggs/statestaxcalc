@@ -96,7 +96,7 @@ def test_user_inputs_change_state_withholding():
 
 
 def test_income_tax_state_without_rule_has_no_paycheck_page():
-    assert client.get('/paycheck-calculator/new-jersey').status_code == 404
+    assert client.get('/paycheck-calculator/michigan').status_code == 404
 
 
 NC = taxcalc.RULES['state_withholding']['north-carolina']
@@ -415,3 +415,44 @@ def test_new_york_paycheck_page():
     assert 'name="extra_allowances"' not in html and 'name="allowances"' in html
     assert '/paycheck-calculator/new-york' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/new-york<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_nj_percentage_method_hand_checked():
+    import taxcalc
+    sw = taxcalc.state_withholding
+    # Biweekly single $60,000/26 = 2,307.69; 1 allowance $38.40 -> 2,269.29;
+    # Rate A row over $1,538: $31.00 + 6.1% x 731.29 = 31.00 + 44.61 = 75.61.
+    r = sw('new-jersey', 60000 / 26, 'biweekly', 'single', 1)
+    assert r['table'] == 'A' and r['net'] == 2269.29 and r['withholding'] == 75.61
+    # Monthly married, 2 allowances: 4,000 - 166.60 = 3,833.40; Rate B row over
+    # $1,667: $25.00 + 2% x 2,166.40 = 68.33.
+    r = sw('new-jersey', 4000, 'monthly', 'married', 2)
+    assert r['table'] == 'B' and r['withholding'] == 68.33
+    # Head of household uses Rate B (NJ-W4 box 4).
+    assert sw('new-jersey', 1000, 'weekly', 'hoh', 0)['table'] == 'B'
+    # Weekly single $300, 0 allowances: first row 1.5% = 4.50.
+    assert sw('new-jersey', 300, 'weekly', 'single', 0)['withholding'] == 4.50
+
+
+def test_nj_payroll_lines_and_caps():
+    import taxcalc, app
+    items = app.state_payroll_items('new-jersey')
+    p = taxcalc.paycheck('biweekly', 'single', salary=60000, state_items=items,
+                         state_wh={'slug': 'new-jersey', 'allowances': 1})
+    a = {l['key']: l for l in p['state_lines']}
+    assert a['nj_ui']['amount'] == 9.81 and a['nj_tdi']['amount'] == 4.38 and a['nj_fli']['amount'] == 5.31
+    assert a['nj_ui']['annual'] == 190.40               # 0.425% x $44,800
+    big = taxcalc.paycheck('biweekly', 'single', salary=250000, state_items=items)
+    b = {l['key']: l['annual'] for l in big['state_lines']}
+    assert b['nj_tdi'] == 325.09 and b['nj_fli'] == 393.53   # x $171,100
+    assert p['net'] == 1842.96
+
+
+def test_new_jersey_paycheck_page():
+    html = client.get('/paycheck-calculator/new-jersey').get_data(as_text=True)
+    assert '$75.61' in html and '$1,842.96' in html and 'Rate A' in html
+    assert 'withholdingtables.pdf' in html and 'October 1, 2020' in html
+    assert '$171,100' in html and '$44,800' in html
+    assert 'name="extra_allowances"' not in html
+    assert '/paycheck-calculator/new-jersey' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/new-jersey<' in client.get('/sitemap.xml').get_data(as_text=True)
