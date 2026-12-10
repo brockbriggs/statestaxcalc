@@ -67,7 +67,10 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="ot-big" id="se_total">{{ usd(c.total, True) }}</div>
                 <div class="text-light mt-3">You deduct half of it ({{ usd(c.line13, True) }}) from your income.</div>
 
-                <h2 class="h5 fw-bold text-white mt-4">Your Schedule SE, line by line</h2>
+            </div>
+            {% set ns = next_steps("gig") %}{% include "_next_steps.html" %}
+            <div class="ot-card mt-3">
+                <h2 class="h5 fw-bold text-white mt-0">Your Schedule SE, line by line</h2>
                 <table class="table ot-table">
                     <tbody>
                         <tr><td>Line 3. Net profit</td><td class="text-end">{{ usd(c.line3) }}</td></tr>

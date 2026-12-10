@@ -78,6 +78,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         {% for l in p.state_lines if l.hits_cap %}<p class="small mb-1">Your yearly pay is over the {{ usd(l.wage_cap, False) }} wage cap for the {{ l.name }}, so it stops once your 2026 pay reaches it: {{ usd(l.annual) }} for the year, not {{ usd(l.amount * p.periods) }}.</p>{% endfor %}
         {% if p.over_additional_medicare %}<p class="small mb-1">Once your 2026 pay passes {{ usd(pd.additional_medicare_withholding_threshold, False) }}, your employer also withholds 0.9% Additional Medicare Tax: about {{ usd(p.annual.additional_medicare) }} for the year, not shown in the per-check table.</p>{% endif %}
     </div>
+    {% set ns = next_steps("paycheck", state) %}<div class="mb-4">{% include "_next_steps.html" %}</div>
 
     <form class="pc-card mb-4" method="get" action="/paycheck-calculator/{{ state.slug }}">
         <h2 class="h5 fw-bold text-white mb-3">Your pay</h2>

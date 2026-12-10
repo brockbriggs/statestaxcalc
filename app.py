@@ -97,6 +97,10 @@ CALCULATORS = [
      'blurb': 'IRS penalty for paying quarterly taxes late or short, quarter by quarter.'},
     {'url': '/schedule-1-a', 'name': 'Schedule 1-A Guide (2026)',
      'blurb': 'Line-by-line walk-through of the new deductions form.'},
+    {'url': '/gift-tax-calculator', 'name': 'Gift Tax Calculator (2026)',
+     'blurb': 'Whether a gift needs Form 709, how much of the $15 million lifetime amount it uses, and any tax.'},
+    {'url': '/roth-conversion-tax-calculator', 'name': 'Roth Conversion Tax Calculator (2026)',
+     'blurb': 'Extra federal tax from converting an IRA to a Roth, including Social Security and the senior deduction.'},
     {'url': '/2027-tax-brackets', 'name': '2027 Tax Brackets vs. 2026',
      'blurb': 'IRS 2027 brackets and standard deduction, and how much your tax changes.'},
 ]
@@ -125,7 +129,8 @@ def new_law_cards():
 def next_steps(page, state=None):
     """'What to do with this number' links shown right after a result
     (design 2026-12-10 c). Links only; caps read from rules_2026.json, no new
-    tax numbers. page: 'deduction' (overtime/tips/senior/car loan) or 'state'."""
+    tax numbers. page: 'deduction' (overtime/tips/senior/car loan), 'state',
+    'gig' (1099/SE/DoorDash/Uber), 'estimated' or 'paycheck' (state paycheck pages)."""
     r = taxcalc.RULES
     money = lambda n: f"${n:,.0f}"
     if page == 'deduction':
@@ -136,6 +141,39 @@ def next_steps(page, state=None):
             {'title': 'Or get it in your paychecks',
              'text': 'Withholding leaves it out unless you list deductions on your W-4 (Step 4(b)).',
              'url': '/paycheck-calculator', 'link': 'See your take-home per check'},
+        ]
+    penalty = {'title': 'Missed a quarterly payment?',
+               'text': 'The IRS can charge a penalty on payments that are late or too small.',
+               'url': '/underpayment-penalty-calculator', 'link': 'Underpayment penalty calculator'}
+    w4_extra = {'title': 'Also have a W-2 job?',
+                'text': 'You can cover this tax with extra withholding from each paycheck instead (W-4 Step 4(c)).',
+                'url': '/paycheck-calculator', 'link': 'See your take-home per check'}
+    if page == 'gig':  # 1099, self-employment, DoorDash, Uber (design 2026-12-10 g)
+        return [
+            {'title': 'Pay it during the year',
+             'text': 'Usually no tax is taken out of 1099 pay, so it is paid in four quarterly estimated payments.',
+             'url': '/quarterly-estimated-tax-calculator', 'link': 'Your quarterly payment amounts'},
+            penalty, w4_extra,
+        ]
+    if page == 'estimated':
+        return [
+            {'title': 'Make a payment',
+             'text': 'Pay from your bank account with IRS Direct Pay (no fee, no sign-in); choose "Estimated tax" as the reason.',
+             'url': 'https://www.irs.gov/payments/pay-personal-taxes-from-your-bank-account', 'link': 'IRS Direct Pay'},
+            penalty, w4_extra,
+        ]
+    if page == 'paycheck':
+        return [
+            {'title': 'Check your whole-year tax',
+             'text': 'Withholding is a guess at your tax. See what you may owe or get back for 2026.',
+             'url': f"/tax-calculator/{state['slug']}", 'link': f"{state['name']} income tax calculator"},
+            {'title': 'Paid overtime or tips?',
+             'text': 'If you qualify for the new deductions, list them on your W-4 (Step 4(b)) so less is withheld.',
+             'url': '/no-tax-on-overtime-calculator', 'link': 'Overtime',
+             'url2': '/no-tax-on-tips-calculator', 'link2': 'Tips'},
+            {'title': 'Side gig (1099)?',
+             'text': 'No tax is taken out of most 1099 pay. Pay it quarterly or add extra withholding here.',
+             'url': '/quarterly-estimated-tax-calculator', 'link': 'Quarterly payment calculator'},
         ]
     pay_url = f"/paycheck-calculator/{state['slug']}" if paycheck_page_ok(state) else '/paycheck-calculator'
     pay_link = f"{state['name']} paycheck calculator" if paycheck_page_ok(state) else 'Paycheck calculator'
@@ -496,6 +534,55 @@ def salt_calculator():
     ladder = [taxcalc.salt_deduction('married', m, 10**7) for m in
               (505000, 550000, 600000, 606334, 1000000)]
     return render_template('salt_calculator.html', r=r, inp=inp, s=s, ladder=ladder,
+                           is_example=is_example, rules=taxcalc.RULES)
+
+
+# Roth conversion. Fictional married couple, both 66: $40,000 Social Security,
+# $50,000 pension and IRA withdrawals, converting $80,000 in 2026.
+ROTH_EXAMPLE = {'filing': 'married', 'conversion': 80000.0, 'wages': 0.0,
+                'other': 50000.0, 'ss': 40000.0, 'seniors': 2}
+
+
+@app.route('/roth-conversion-tax-calculator')
+def roth_conversion_calculator():
+    a = request.args
+    is_example = 'conversion' not in a
+    inp = dict(ROTH_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'married')
+        f = f if f in taxcalc.FILING_STATUSES else 'married'
+        inp = {'filing': f, 'conversion': _num(a, 'conversion', 0.0),
+               'wages': _num(a, 'wages', 0.0), 'other': _num(a, 'other', 0.0),
+               'ss': _num(a, 'ss', 0.0),
+               'seniors': max(0, min(int(_num(a, 'seniors', 0.0)), 2 if f == 'married' else 1))}
+    r = taxcalc.roth_conversion(inp['conversion'], inp['filing'], inp['wages'], inp['other'],
+                                inp['ss'], inp['seniors'])
+    ladder = [taxcalc.roth_conversion(x, inp['filing'], inp['wages'], inp['other'], inp['ss'], inp['seniors'])
+              for x in (10000, 25000, 50000, 100000, 200000)]
+    return render_template('roth_conversion_calculator.html', r=r, inp=inp, ladder=ladder,
+                           rc=taxcalc.RULES['roth_conversion'], sd=taxcalc.RULES['senior_deduction'],
+                           is_example=is_example, rules=taxcalc.RULES)
+
+
+# Gift tax. Fictional parent: $50,000 to one adult child in 2026, no gift
+# splitting, no earlier taxable gifts.
+GIFT_EXAMPLE = {'amount': 50000.0, 'recipients': 1, 'split': False, 'prior': 0.0}
+
+
+@app.route('/gift-tax-calculator')
+def gift_tax_calculator():
+    a = request.args
+    is_example = 'amount' not in a
+    inp = dict(GIFT_EXAMPLE)
+    if not is_example:
+        inp = {'amount': _num(a, 'amount', 0.0, hi=100_000_000.0),
+               'recipients': max(1, min(100, int(_num(a, 'recipients', 1.0) or 1))),
+               'split': a.get('split') == '1',
+               'prior': _num(a, 'prior', 0.0, hi=100_000_000.0)}
+    r = taxcalc.gift_tax(inp['amount'], inp['recipients'], inp['split'], inp['prior'])
+    g = taxcalc.RULES['gift_tax']
+    ladder = [taxcalc.gift_tax(x) for x in (19000, 25000, 50000, 100000, 1000000)]
+    return render_template('gift_tax_calculator.html', r=r, inp=inp, g=g, ladder=ladder,
                            is_example=is_example, rules=taxcalc.RULES)
 
 

@@ -238,3 +238,30 @@ def test_next_steps_block_right_after_result():
     html = client.get('/tax-calculator/idaho').get_data(as_text=True)
     ns = html[html.index('class="next-steps'):]
     assert 'href="/paycheck-calculator"' in ns and '/paycheck-calculator/idaho' not in ns
+
+
+def test_next_steps_on_gig_estimated_and_paycheck_pages():
+    # Design 2026-12-10 g: the "What to do with this number" box follows the
+    # result on the 1099/SE/DoorDash/Uber/quarterly pages and every paycheck page.
+    for url in ['/1099-tax-calculator', '/self-employment-tax-calculator',
+                '/doordash-tax-calculator', '/uber-tax-calculator']:
+        html = client.get(url).get_data(as_text=True)
+        assert html.count('What to do with this number') == 1, url
+        i_res, i_ns = html.index('id="results"'), html.index('class="next-steps')
+        assert i_res < i_ns < html.index('class="table ot-table'), url  # before the math
+        ns = html[i_ns:i_ns + 3000]
+        for href in ['/quarterly-estimated-tax-calculator', '/underpayment-penalty-calculator', '/paycheck-calculator']:
+            assert f'href="{href}"' in ns, (url, href)
+    html = client.get('/quarterly-estimated-tax-calculator').get_data(as_text=True)
+    ns = html[html.index('class="next-steps'):][:3000]
+    assert html.index('id="results"') < html.index('class="next-steps')
+    assert 'href="https://www.irs.gov/payments/pay-personal-taxes-from-your-bank-account"' in ns
+    assert 'href="/underpayment-penalty-calculator"' in ns
+    assert 'href="/quarterly-estimated-tax-calculator"' not in ns  # no link to itself
+    import app as appmod
+    for st in [s for s in appmod.STATES if appmod.paycheck_page_ok(s)]:
+        html = client.get(f"/paycheck-calculator/{st['slug']}").get_data(as_text=True)
+        assert html.count('What to do with this number') == 1, st['slug']
+        i_res, i_ns = html.index('id="result"'), html.index('class="next-steps')
+        assert i_res < i_ns < html.index('method="get" action="/paycheck-calculator/'), st['slug']
+        assert f'href="/tax-calculator/{st["slug"]}"' in html[i_ns:i_ns + 3000]

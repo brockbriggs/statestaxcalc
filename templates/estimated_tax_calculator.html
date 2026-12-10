@@ -91,7 +91,10 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="text-light mt-2">{% if p.current_tax - p.withholding < e.minimum_owed %}You expect to owe less than {{ usd(e.minimum_owed) }} after withholding.{% else %}Your withholding already covers the safe-harbor amount.{% endif %}</div>
                 {% endif %}
 
-                <h2 class="h5 fw-bold text-white mt-4">How we got this</h2>
+            </div>
+            {% set ns = next_steps("estimated") %}{% include "_next_steps.html" %}
+            <div class="ot-card mt-3">
+                <h2 class="h5 fw-bold text-white mt-0">How we got this</h2>
                 <table class="table ot-table">
                     <tbody>
                         {% if use_override %}
