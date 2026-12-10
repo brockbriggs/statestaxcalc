@@ -125,7 +125,8 @@ def new_law_cards():
 def next_steps(page, state=None):
     """'What to do with this number' links shown right after a result
     (design 2026-12-10 c). Links only; caps read from rules_2026.json, no new
-    tax numbers. page: 'deduction' (overtime/tips/senior/car loan) or 'state'."""
+    tax numbers. page: 'deduction' (overtime/tips/senior/car loan), 'state',
+    'gig' (1099/SE/DoorDash/Uber), 'estimated' or 'paycheck' (state paycheck pages)."""
     r = taxcalc.RULES
     money = lambda n: f"${n:,.0f}"
     if page == 'deduction':
@@ -136,6 +137,39 @@ def next_steps(page, state=None):
             {'title': 'Or get it in your paychecks',
              'text': 'Withholding leaves it out unless you list deductions on your W-4 (Step 4(b)).',
              'url': '/paycheck-calculator', 'link': 'See your take-home per check'},
+        ]
+    penalty = {'title': 'Missed a quarterly payment?',
+               'text': 'The IRS can charge a penalty on payments that are late or too small.',
+               'url': '/underpayment-penalty-calculator', 'link': 'Underpayment penalty calculator'}
+    w4_extra = {'title': 'Also have a W-2 job?',
+                'text': 'You can cover this tax with extra withholding from each paycheck instead (W-4 Step 4(c)).',
+                'url': '/paycheck-calculator', 'link': 'See your take-home per check'}
+    if page == 'gig':  # 1099, self-employment, DoorDash, Uber (design 2026-12-10 g)
+        return [
+            {'title': 'Pay it during the year',
+             'text': 'Usually no tax is taken out of 1099 pay, so it is paid in four quarterly estimated payments.',
+             'url': '/quarterly-estimated-tax-calculator', 'link': 'Your quarterly payment amounts'},
+            penalty, w4_extra,
+        ]
+    if page == 'estimated':
+        return [
+            {'title': 'Make a payment',
+             'text': 'Pay from your bank account with IRS Direct Pay (no fee, no sign-in); choose "Estimated tax" as the reason.',
+             'url': 'https://www.irs.gov/payments/pay-personal-taxes-from-your-bank-account', 'link': 'IRS Direct Pay'},
+            penalty, w4_extra,
+        ]
+    if page == 'paycheck':
+        return [
+            {'title': 'Check your whole-year tax',
+             'text': 'Withholding is a guess at your tax. See what you may owe or get back for 2026.',
+             'url': f"/tax-calculator/{state['slug']}", 'link': f"{state['name']} income tax calculator"},
+            {'title': 'Paid overtime or tips?',
+             'text': 'If you qualify for the new deductions, list them on your W-4 (Step 4(b)) so less is withheld.',
+             'url': '/no-tax-on-overtime-calculator', 'link': 'Overtime',
+             'url2': '/no-tax-on-tips-calculator', 'link2': 'Tips'},
+            {'title': 'Side gig (1099)?',
+             'text': 'No tax is taken out of most 1099 pay. Pay it quarterly or add extra withholding here.',
+             'url': '/quarterly-estimated-tax-calculator', 'link': 'Quarterly payment calculator'},
         ]
     pay_url = f"/paycheck-calculator/{state['slug']}" if paycheck_page_ok(state) else '/paycheck-calculator'
     pay_link = f"{state['name']} paycheck calculator" if paycheck_page_ok(state) else 'Paycheck calculator'

@@ -75,7 +75,10 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="text-light mt-3">Set aside about this share of each payout</div>
                 <div class="ot-big">{{ s.set_aside_pct }}%</div>
 
-                <h2 class="h5 fw-bold text-white mt-4">How we got these numbers</h2>
+            </div>
+            {% set ns = next_steps("gig") %}{% include "_next_steps.html" %}
+            <div class="ot-card mt-3">
+                <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
                 <table class="table ot-table">
                     <tbody>
                         <tr><td>1. Gross earnings (1099-K + 1099-NEC)</td><td class="text-end">{{ usd(inp.earnings) }}</td></tr>
