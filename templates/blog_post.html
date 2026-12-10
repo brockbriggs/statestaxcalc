@@ -12,6 +12,12 @@
         position: relative;
         overflow: hidden;
     }
+    @media (max-width: 575.98px) {
+        .blog-hero { padding: 24px 0 20px; }
+        .blog-hero h1 { font-size: 1.75rem; letter-spacing: -0.5px !important; margin-bottom: .5rem !important; }
+        .blog-hero .byline { font-size: 1rem !important; margin-bottom: 0; }
+        .blog-body { padding-top: 1.25rem !important; }
+    }
     .map-bg {
         position: absolute;
         inset: 0;
@@ -60,13 +66,13 @@
         <div class="row">
             <div class="col-lg-12">
                 <h1 class="display-4 fw-bold mb-3" style="letter-spacing: -1.5px;">{{ post.title }}</h1>
-                <p class="text-muted fs-5">By StatesTaxCalc Team • {{ post.date }}</p>
+                <p class="byline text-muted fs-5">By StatesTaxCalc Team • {{ post.date }}</p>
             </div>
         </div>
     </div>
 </div>
 
-<div class="container py-5">
+<div class="container py-5 blog-body">
     <div class="row g-5"> <div class="col-lg-8">
             <div class="blog-content">
                 <div class="table-responsive">
