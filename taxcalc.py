@@ -812,7 +812,8 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     California: EDD 2026 Method B. Illinois: IL-700-T 2026 formula.
     North Carolina: NC-30 2026 percentage method. Georgia: 2026 Employer's
     Tax Guide percentage method (allowances = dependents; both_working picks
-    Table E column 3 for married filing jointly)."""
+    Table E column 3 for married filing jointly). Virginia: withholding guide
+    formula (allowances = VA-4 exemptions E1, extra_allowances = 65/blind E2)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -846,6 +847,22 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'column': col, 'standard_deduction': std, 'dependent_each': rule['dependent'][frequency],
                 'dependent_total': _r(dep), 'net': _r(net), 'rate': rule['rate'],
                 'withholding': _r(net * rule['rate'])}
+    if rule['method'] == 'va_formula':
+        # VA withholding guide p.22: T = G x P - (8,750 + E1 x 930 + E2 x 800);
+        # yearly tax W from the 2/3/5/5.75% table (rounded to the dollar, as the
+        # guide's own example does); W / P per check. T below zero -> $0.
+        annual = wages * periods
+        ex = allowances * rule['exemption'] + extra_allowances * rule['exemption_65_blind']
+        taxable = max(0.0, annual - rule['standard_deduction'] - ex)
+        row = [b for b in rule['brackets'] if taxable > b[0] or b[0] == 0][-1]
+        exact = row[2] + (taxable - row[0]) * row[1]
+        annual_tax = float(math.floor(exact + 0.5)) if rule.get('round_annual_to_dollar') else exact
+        return {'method': 'va_formula', 'wages': _r(wages), 'periods': periods,
+                'annual_wages': _r(annual), 'standard_deduction': rule['standard_deduction'],
+                'exemption_each': rule['exemption'], 'exemption_65_each': rule['exemption_65_blind'],
+                'exemption_total': _r(ex), 'taxable': _r(taxable), 'row_over': row[0],
+                'row_rate': row[1], 'row_plus': row[2], 'annual_exact': _r(exact),
+                'annual_tax': _r(annual_tax), 'withholding': _r(annual_tax / periods)}
     if rule['method'] == 'il_formula':
         allowance_total = allowances * rule['line1_allowance'] + extra_allowances * rule['line2_allowance']
         per_period = allowance_total / periods

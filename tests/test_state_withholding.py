@@ -178,3 +178,40 @@ def test_georgia_paycheck_page():
 def test_nc_example_sentence_reads_cleanly():
     html = client.get('/paycheck-calculator/north-carolina').get_data(as_text=True)
     assert 'number of allowance.' not in html and 'Form NC-4 with 1 allowance.' in html
+
+
+VA = taxcalc.RULES['state_withholding']['virginia']
+
+
+def test_va_formula_matches_guide_example():
+    # VA withholding guide p.23: semimonthly $2,649, 5 exemptions:
+    # 63,576 - 13,400 = 50,176; 720 + 5.75% x 33,176 = 2,627.62 -> 2,628; / 24 = 109.50
+    r = taxcalc.state_withholding('virginia', 2649, 'semimonthly', 'married', 5)
+    assert r['taxable'] == 50176.0 and r['annual_tax'] == 2628.0 and r['withholding'] == 109.50
+    # Lower brackets: weekly $250, 0 exemptions: 13,000 - 8,750 = 4,250; 60 + 3% x 1,250 = 97.50 -> 98; / 52 = 1.88
+    assert taxcalc.state_withholding('virginia', 250, 'weekly', 'single', 0)['withholding'] == 1.88
+    # 65/blind exemptions are $800 each: monthly $1,000, 1 + 1: 12,000 - 8,750 - 930 - 800 = 1,520 x 2% = 30.40 -> 30; / 12 = 2.50
+    assert taxcalc.state_withholding('virginia', 1000, 'monthly', 'single', 1, 1)['withholding'] == 2.50
+    # Below the deductions: nothing withheld.
+    assert taxcalc.state_withholding('virginia', 100, 'weekly', 'single', 1)['withholding'] == 0.0
+
+
+def test_va_rules_match_state_page():
+    import json
+    va_state = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'virginia')
+    assert VA['standard_deduction'] == va_state['std_deduction']['single'] == 8750
+    assert VA['exemption'] == va_state['exemption_per_person'] == 930
+
+
+def test_virginia_paycheck_page():
+    html = client.get('/paycheck-calculator/virginia').get_data(as_text=True)
+    # 2,115.38 - 50 health = 2,065.38 x 26 = 53,699.88 - 8,750 - 930 = 44,019.88;
+    # 720 + 5.75% x 27,019.88 = 2,273.64 -> 2,274 / 26 = 87.46
+    assert '$87.46' in html and '$44,019.88' in html and '$1,655.92' in html
+    assert 'tax.virginia.gov/sites/default/files/vatax-pdf/employer-withholding-instructions.pdf' in html
+    assert 'Form VA-4 with 1 exemption.' in html and 'extra_allowances' in html
+    senior = client.get('/paycheck-calculator/virginia?pay_type=salary&salary=55000&frequency=biweekly'
+                        '&filing=single&allowances=1&extra_allowances=1').get_data(as_text=True)
+    assert '1 × $800' in senior
+    assert '/paycheck-calculator/virginia' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/virginia<' in client.get('/sitemap.xml').get_data(as_text=True)

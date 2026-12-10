@@ -1890,6 +1890,63 @@
         }
       ],
       "table_note": "Table E (page 51) gives the per-period standard deduction: married filing jointly with one spouse working weekly $576.92, biweekly $1,153.85, semimonthly $1,250.00, monthly $2,500.00 ($30,000 a year); single, head of household, married filing separately, and married couples who both work: weekly $288.46, biweekly $576.92, semimonthly $625.00, monthly $1,250.00 ($15,000 a year). Each dependent is weekly $96.15, biweekly $192.31, semimonthly $208.33, monthly $416.67 ($5,000 a year). The guide's own example: married, semimonthly $2,000.00, one dependent: $2,000 − $1,250 − $208.33 = $541.67 × 4.99% = $27.03. The 4.99% rate applies from May 11, 2026; checks paid earlier in 2026 were withheld at 5.19%. Page 28 says 401(k), profit-sharing and deferred-compensation contributions come out of wages first ('Georgia follows the federal guidelines governing such plans')."
+    },
+    "virginia": {
+      "method": "va_formula",
+      "name": "Virginia income tax withholding (Employer Withholding Instructions, computation formula)",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/employer-withholding-instructions.pdf",
+      "source_name": "Virginia Department of Taxation, Income Tax Withholding Guide for Employers (Form 2614086, Rev. 10/26), withholding formula, pages 22–23",
+      "page": "https://www.tax.virginia.gov/withholding-tax",
+      "verified": "2026-12-09",
+      "standard_deduction": 8750,
+      "exemption": 930,
+      "exemption_65_blind": 800,
+      "brackets": [
+        [
+          0,
+          0.02,
+          0
+        ],
+        [
+          3000,
+          0.03,
+          60
+        ],
+        [
+          5000,
+          0.05,
+          120
+        ],
+        [
+          17000,
+          0.0575,
+          720
+        ]
+      ],
+      "round_annual_to_dollar": true,
+      "quotes": [
+        {
+          "url": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/employer-withholding-instructions.pdf",
+          "text": "Effective for wages paid after July 1, 2025 (for Taxable Year 2025 and after filers)"
+        },
+        {
+          "url": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/employer-withholding-instructions.pdf",
+          "text": "(G)P - [$8,750 + (E1 X $930) + (E2 X 800)] = T"
+        },
+        {
+          "url": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/employer-withholding-instructions.pdf",
+          "text": "Over $17,000: W = $720 + (5.75% of excess over $17,000)"
+        },
+        {
+          "url": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/employer-withholding-instructions.pdf",
+          "text": "W ÷ P = W/H"
+        },
+        {
+          "url": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/employer-withholding-instructions.pdf",
+          "text": "The tax to be withheld for the current period is $109.50."
+        }
+      ],
+      "table_note": "The guide's formula: G = gross pay this period, P = pay periods a year, E1 = personal and dependent exemptions, E2 = age 65 and over and blind exemptions. Yearly taxable wages T = G × P − ($8,750 + E1 × $930 + E2 × $800). Yearly tax W: 2% of T up to $3,000; $60 + 3% over $3,000 up to $5,000; $120 + 5% over $5,000 up to $17,000; $720 + 5.75% over $17,000. Tax per check = W ÷ P. The guide's own example: semimonthly $2,649, 5 exemptions: $63,576 − $13,400 = $50,176; $720 + 5.75% × $33,176 = $2,628 (the guide rounds the yearly tax to the dollar, and so do we); $2,628 ÷ 24 = $109.50. The guide (page 5) says the $8,750 standard deduction is set to end after tax year 2026, when it drops back to $3,000. The formula gives no rule for taxable wages below zero; we withhold $0."
     }
   },
   "gambling": {
