@@ -341,3 +341,29 @@ def test_utah_paycheck_page():
     assert 'name="allowances"' not in html and 'name="extra_allowances"' not in html
     assert '/paycheck-calculator/utah' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/utah<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_pa_flat_rate_keeps_401k_in_wages():
+    import taxcalc
+    # $55,000 / 26 = 2,115.38 gross; $100 401(k) is NOT subtracted for PA.
+    p = taxcalc.paycheck('biweekly', 'single', salary=55000, pretax_401k=100,
+                         state_wh={'slug': 'pennsylvania'})
+    assert p['gross'] == 2115.38 and p['income_tax_wages'] == 2015.38
+    assert p['state_withholding']['wages'] == 2115.38
+    assert p['state_income_tax'] == 64.94          # 2,115.38 x 3.07% = 64.942
+    # Section 125 health is still left out: 2,115.38 - 200 = 1,915.38 x 3.07% = 58.80
+    p2 = taxcalc.paycheck('biweekly', 'single', salary=55000, pretax_health=200,
+                          state_wh={'slug': 'pennsylvania'})
+    assert p2['state_income_tax'] == 58.80
+    # Weekly, no allowances: 1,000 x 3.07% = 30.70
+    assert taxcalc.state_withholding('pennsylvania', 1000, 'weekly', 'married', 5)['withholding'] == 30.70
+
+
+def test_pennsylvania_paycheck_page():
+    html = client.get('/paycheck-calculator/pennsylvania').get_data(as_text=True)
+    assert '$64.94' in html and '3.07%' in html
+    assert 'Employee contributions to any retirement plan are always taxable as compensation.' in html
+    assert '61-Pa-Code-SS-113-3' in html and 'local earned income tax' in html
+    assert 'name="allowances"' not in html and 'name="extra_allowances"' not in html
+    assert '/paycheck-calculator/pennsylvania' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/pennsylvania<' in client.get('/sitemap.xml').get_data(as_text=True)

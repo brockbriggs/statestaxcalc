@@ -926,6 +926,11 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'phaseout_start': start, 'phaseout_rate': rule['phaseout_rate'],
                 'line4': _r(line4), 'line5': _r(line5), 'line6': _r(line6), 'exact': _r(exact),
                 'withholding': float(math.floor(exact + 0.5))}
+    if rule['method'] == 'pa_flat':
+        # 61 Pa. Code 113.3(a)(1)(i): compensation x 3.07%, no allowances.
+        # Caller passes wages with 401(k) deferrals added back (taxes_401k).
+        return {'method': 'pa_flat', 'wages': _r(wages), 'periods': periods,
+                'rate': rule['rate'], 'withholding': _r(wages * rule['rate'])}
     if rule['method'] == 'il_formula':
         allowance_total = allowances * rule['line1_allowance'] + extra_allowances * rule['line2_allowance']
         per_period = allowance_total / periods
@@ -1004,7 +1009,9 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
     state_total = _r(sum(s['amount'] for s in state_lines))
     swh = None
     if state_wh:
-        swh = state_withholding(state_wh['slug'], income_tax_wages, frequency, filing,
+        st_rule = RULES.get('state_withholding', {}).get(state_wh['slug'], {})
+        st_wages = income_tax_wages + (k401 if st_rule.get('taxes_401k') else 0.0)
+        swh = state_withholding(state_wh['slug'], st_wages, frequency, filing,
                                 state_wh.get('allowances', 0), state_wh.get('extra_allowances', 0),
                                 state_wh.get('both_working', False))
     state_income_tax = swh['withholding'] if swh else 0.0

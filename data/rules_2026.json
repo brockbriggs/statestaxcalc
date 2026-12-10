@@ -2193,6 +2193,35 @@
         }
       ],
       "table_note": "How the schedule works: wages this check × 4.45%, minus a base allowance (single $19, married $37 every two weeks), and that allowance shrinks by 1.3% of wages over a set amount (single $360, married $719 every two weeks). The other pay periods use the same yearly amounts ($485 / $9,348 single, $970 / $18,696 married) split by the number of checks. We round the result to the whole dollar: that gives the guide's own example ($2,600 every two weeks, single: $116) and the four cells of its 2026 tables we checked. Utah uses the federal Form W-4 filing status; married filing jointly uses the married schedule, everything else the single one (Publication 14 says to use single for head of household). These schedules apply to pay periods starting June 1, 2026 or later, and use the 4.45% rate Utah law sets for 2026."
+    },
+    "pennsylvania": {
+      "method": "pa_flat",
+      "name": "Pennsylvania income tax withholding (flat rate on compensation)",
+      "source": "https://www.law.cornell.edu/regulations/pennsylvania/61-Pa-Code-SS-113-3",
+      "source_name": "61 Pa. Code § 113.3, Computing withholding of Pennsylvania Personal Income Tax",
+      "page": "https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide/gross-compensation",
+      "verified": "2026-12-10",
+      "rate": 0.0307,
+      "taxes_401k": true,
+      "table_note": "Pennsylvania withholding has no allowances, standard deduction or exemptions: every check is withheld at the same 3.07%. Unlike federal withholding, employee 401(k) deferrals stay in Pennsylvania wages, so the state line is figured on gross pay minus only pre-tax health premiums. Health premiums are left out on the assumption that they are paid through a section 125 cafeteria plan with no cash option, the conditions the regulation sets (113.3(d)); if your plan lets you take cash instead, Pennsylvania taxes that amount too.",
+      "quotes": [
+        {
+          "url": "https://www.law.cornell.edu/regulations/pennsylvania/61-Pa-Code-SS-113-3",
+          "text": "the tax to be withheld from the compensation of an employee by multiplying the compensation by the rate prescribed in Article III of the TRC"
+        },
+        {
+          "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax.html",
+          "text": "is levied at the rate of 3.07 percent"
+        },
+        {
+          "url": "https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide/gross-compensation",
+          "text": "Employee contributions to any retirement plan are always taxable as compensation."
+        },
+        {
+          "url": "https://www.law.cornell.edu/regulations/pennsylvania/61-Pa-Code-SS-113-3",
+          "text": "The benefits selected or purchased are nontaxable under the IRC when offered under a cafeteria plan described in section 125 of the IRC."
+        }
+      ]
     }
   },
   "gambling": {
