@@ -45,6 +45,8 @@ CALCULATORS = [
      'blurb': 'New deduction for tips, up to $25,000.'},
     {'url': '/senior-tax-deduction-calculator', 'name': 'Senior Tax Deduction Calculator (65+)',
      'blurb': 'The new $6,000 deduction for people 65 and older.'},
+    {'url': '/social-security-tax-calculator', 'name': 'Social Security Tax Calculator',
+     'blurb': 'How much of your Social Security is taxed, and the tax on it.'},
     {'url': '/doordash-tax-calculator', 'name': 'DoorDash Tax Calculator (1099)',
      'blurb': 'Self-employment and income tax for Dashers.'},
     {'url': '/uber-tax-calculator', 'name': 'Uber & Lyft Tax Calculator (1099)',
@@ -609,6 +611,61 @@ def senior_calculator():
                            zero=zero, fq=fq)
 
 
+# Fictional retiree, age 67, single: $28,000 Social Security, $40,000 from a
+# pension and IRA, $1,000 of municipal bond interest.
+SS_TAX_EXAMPLE = {'filing': 'single', 'seniors': 1, 'ss': 28000.0, 'other': 40000.0,
+                  'exempt': 1000.0, 'wages': 0.0}
+
+
+def ss_worksheet(benefits, other, exempt, filing):
+    """IRS Pub. 915 (2026) Worksheet 1, lines 1-19 (no Schedule 1 adjustments,
+    no exclusions, not married filing separately). Every amount from rules."""
+    ssr = taxcalc.RULES['social_security_benefits']
+    L = {1: benefits, 2: benefits * ssr['tier1_rate'], 3: other, 4: exempt, 5: 0.0}
+    L[6] = L[2] + L[3] + L[4] + L[5]
+    L[7] = 0.0
+    L[8] = max(0.0, L[6] - L[7])
+    L[9] = ssr['base_amount'][filing]
+    stop = None
+    if L[8] <= L[9]:
+        stop = 10
+    L[10] = max(0.0, L[8] - L[9])
+    L[11] = ssr['adjusted_base_amount'][filing] - ssr['base_amount'][filing]
+    L[12] = max(0.0, L[10] - L[11])
+    L[13] = min(L[10], L[11])
+    L[14] = L[13] * ssr['tier1_rate']
+    L[15] = min(L[2], L[14])
+    L[16] = L[12] * ssr['tier2_rate']
+    L[17] = L[15] + L[16]
+    L[18] = L[1] * ssr['tier2_rate']
+    L[19] = 0.0 if stop else min(L[17], L[18])
+    return {k: round(v, 2) for k, v in L.items()}, stop
+
+
+@app.route('/social-security-tax-calculator')
+def social_security_tax_calculator():
+    a = request.args
+    is_example = not any(k in a for k in ('ss', 'other', 'exempt', 'wages'))
+    inp = dict(SS_TAX_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        f = f if f in taxcalc.FILING_STATUSES else 'single'
+        inp = {'filing': f,
+               'seniors': int(_num(a, 'seniors', 0.0, hi=2.0 if f == 'married' else 1.0)),
+               'ss': _num(a, 'ss', 0.0), 'other': _num(a, 'other', 0.0),
+               'exempt': _num(a, 'exempt', 0.0), 'wages': _num(a, 'wages', 0.0)}
+    f = inp['filing']
+    r = taxcalc.calculate(inp['wages'], f, seniors=inp['seniors'], other_income=inp['other'],
+                          ss_benefits=inp['ss'], tax_exempt_interest=inp['exempt'])
+    without = taxcalc.calculate(inp['wages'], f, seniors=inp['seniors'], other_income=inp['other'])
+    ws, stop = ss_worksheet(inp['ss'], inp['other'] + inp['wages'], inp['exempt'], f)
+    tax_from_ss = round(r['federal_income_tax'] - without['federal_income_tax'], 2)
+    pct = round(r['taxable_ss'] / inp['ss'] * 100, 1) if inp['ss'] else 0.0
+    return render_template('social_security_tax_calculator.html', r=r, w=without, inp=inp,
+                           ws=ws, stop=stop, tax_from_ss=tax_from_ss, pct=pct,
+                           rules=taxcalc.RULES, is_example=is_example)
+
+
 def _gig_estimate(inp):
     """Shared 1099 gig math: pay - platform fees - mileage - other costs = profit,
     then self-employment tax + federal income tax (taxcalc, QBI included)."""
@@ -995,6 +1052,17 @@ PAYCHECK_EXAMPLES = {
                 'salary': 48000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
                 'k401': 100.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                 'allowances': 0, 'extra_allowances': 0, 'both_working': False},
+    # allowances = VA-4 personal and dependent exemptions (E1);
+    # extra_allowances = age 65 and over / blind exemptions (E2).
+    'virginia': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                 'salary': 55000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                 'k401': 0.0, 'health': 50.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                 'allowances': 1, 'extra_allowances': 0, 'both_working': False},
+    # Missouri: no MO W-4 allowances; both_working = married, spouse works.
+    'missouri': {'frequency': 'weekly', 'filing': 'married', 'pay_type': 'hourly',
+                 'salary': 0.0, 'rate': 24.0, 'hours': 40.0, 'overtime': 4.0,
+                 'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                 'allowances': 0, 'extra_allowances': 0, 'both_working': False},
 }
 
 

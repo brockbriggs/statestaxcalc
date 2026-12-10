@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% set ssr = rules.social_security_benefits %}
+{% set pub = ssr.pub915 %}
+{% set sd = rules.senior_deduction %}
+{% set fs = rules.filing_status_keys %}
+
+{% block title %}Social Security Tax Calculator (2026): How Much of Your Benefits Is Taxable | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 Social Security tax calculator: how much of your benefits is taxable (0%, up to 50% or up to 85%) and the federal income tax on it. Example: {{ usd(r.taxable_ss) }} of {{ usd(inp.ss) }} taxable. IRS Pub. 915 worksheet shown line by line.">
+<link rel="canonical" href="https://statestaxcalc.com/social-security-tax-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">Social Security Tax Calculator (2026)</h1>
+    <p>How much of your Social Security is taxable, and how much federal income tax it adds. Uses the IRS Publication 915 worksheet, shown line by line.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" method="get" action="/social-security-tax-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="ss" class="form-label">Social Security benefits for the year ($)</label>
+                    <input id="ss" name="ss" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.ss }}">
+                    <div class="form-text">Box 5 of Form SSA-1099. Both spouses together if filing jointly.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="other" class="form-label">Pensions, IRA/401(k) withdrawals and other taxable income ($)</label>
+                    <input id="other" name="other" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.other }}">
+                    <div class="form-text">Taxable amounts only, such as Form 1099-R box 2a, taxable interest and dividends.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="exempt" class="form-label">Tax-exempt interest ($)</label>
+                    <input id="exempt" name="exempt" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.exempt }}">
+                    <div class="form-text">Such as municipal bond interest (Form 1040 line 2a). It is not taxed, but it counts in this test.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="wages" class="form-label">Wages from a job, if any ($)</label>
+                    <input id="wages" name="wages" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.wages }}">
+                </div>
+                <div class="mb-4">
+                    <label for="seniors" class="form-label">How many of you are 65 or older by Dec. 31, {{ rules.tax_year }}?</label>
+                    <select id="seniors" name="seniors" class="form-select form-select-lg">
+                        <option value="0" {% if inp.seniors == 0 %}selected{% endif %}>0</option>
+                        <option value="1" {% if inp.seniors == 1 %}selected{% endif %}>1</option>
+                        <option value="2" {% if inp.seniors == 2 %}selected{% endif %}>2 (married filing jointly only)</option>
+                    </select>
+                    <div class="form-text">Used for the 65+ deductions in the tax step. It does not change how much Social Security is taxable.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Update</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Worked example</strong> (a fictional retiree, age 67): single, {{ usd(inp.ss) }} Social Security, {{ usd(inp.other) }} from a pension and IRA, {{ usd(inp.exempt) }} of tax-exempt interest.</p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, {{ usd(inp.ss) }} Social Security)</p>
+                {% endif %}
+                <div class="text-light">Taxable Social Security</div>
+                <div class="ot-big">{{ usd(r.taxable_ss) }}</div>
+                <p class="mb-3 text-light">{{ pct }}% of your benefits{% if r.taxable_ss == 0 %}: none is taxed{% endif %}</p>
+                <div class="text-light">Federal income tax added by your Social Security</div>
+                <div class="ot-big">{{ usd(tax_from_ss) }}</div>
+                <p class="mb-0 text-light">Total federal income tax {{ usd(r.federal_income_tax) }}, vs. {{ usd(w.federal_income_tax) }} if none of your benefits were taxed.</p>
+            </div>
+        </div>
+
+        <div class="calc-steps">
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">Worksheet 1, line by line</h2>
+                <p class="small text-light">IRS Publication 915 (2026), Worksheet 1, {{ fs[inp.filing]|lower }}.</p>
+                <table class="table ot-table" id="ss-worksheet">
+                    <tbody>
+                        <tr><td>1. Social Security benefits</td><td class="text-end">{{ usd(ws[1], True) }}</td></tr>
+                        <tr><td>2. Half of line 1</td><td class="text-end">{{ usd(ws[2], True) }}</td></tr>
+                        <tr><td>3. Other taxable income{% if inp.wages %} (including {{ usd(inp.wages) }} wages){% endif %}</td><td class="text-end">{{ usd(ws[3], True) }}</td></tr>
+                        <tr><td>4. Tax-exempt interest</td><td class="text-end">{{ usd(ws[4], True) }}</td></tr>
+                        <tr><td>5. Foreign and other exclusions (not modeled)</td><td class="text-end">{{ usd(ws[5], True) }}</td></tr>
+                        <tr><td>6. Lines 2 + 3 + 4 + 5</td><td class="text-end">{{ usd(ws[6], True) }}</td></tr>
+                        <tr><td>7. Schedule 1 adjustments (not modeled)</td><td class="text-end">{{ usd(ws[7], True) }}</td></tr>
+                        <tr><td>8. Line 6 − line 7</td><td class="text-end">{{ usd(ws[8], True) }}</td></tr>
+                        <tr><td>9. Base amount for {{ fs[inp.filing]|lower }}</td><td class="text-end">{{ usd(ws[9], True) }}</td></tr>
+                        {% if stop %}
+                        <tr><td colspan="2"><strong>Line 9 is not less than line 8, so none of your benefits is taxable.</strong></td></tr>
+                        {% else %}
+                        <tr><td>10. Line 8 − line 9</td><td class="text-end">{{ usd(ws[10], True) }}</td></tr>
+                        <tr><td>11. {{ usd(ws[11]) }} for {{ fs[inp.filing]|lower }}</td><td class="text-end">{{ usd(ws[11], True) }}</td></tr>
+                        <tr><td>12. Line 10 − line 11 (not below 0)</td><td class="text-end">{{ usd(ws[12], True) }}</td></tr>
+                        <tr><td>13. Smaller of line 10 or line 11</td><td class="text-end">{{ usd(ws[13], True) }}</td></tr>
+                        <tr><td>14. Half of line 13</td><td class="text-end">{{ usd(ws[14], True) }}</td></tr>
+                        <tr><td>15. Smaller of line 2 or line 14</td><td class="text-end">{{ usd(ws[15], True) }}</td></tr>
+                        <tr><td>16. 85% of line 12</td><td class="text-end">{{ usd(ws[16], True) }}</td></tr>
+                        <tr><td>17. Lines 15 + 16</td><td class="text-end">{{ usd(ws[17], True) }}</td></tr>
+                        <tr><td>18. 85% of line 1 (the most that can be taxed)</td><td class="text-end">{{ usd(ws[18], True) }}</td></tr>
+                        <tr><td><strong>19. Taxable benefits: smaller of line 17 or line 18</strong></td><td class="text-end"><strong>{{ usd(ws[19], True) }}</strong></td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+                <h2 class="h5 fw-bold text-white">The tax on it</h2>
+                <table class="table ot-table" id="ss-tax">
+                    <tbody>
+                        <tr><td>Adjusted gross income: {{ usd(inp.other + inp.wages) }} + {{ usd(r.taxable_ss) }} taxable benefits</td><td class="text-end">{{ usd(r.agi) }}</td></tr>
+                        <tr><td>Standard deduction{% if r.additional_standard_deduction %} + extra for 65+{% endif %}{% if r.senior_deduction %} + senior deduction{% endif %}</td><td class="text-end">−{{ usd(r.standard_deduction + r.additional_standard_deduction + r.senior_deduction) }}</td></tr>
+                        <tr><td>Taxable income → federal income tax</td><td class="text-end">{{ usd(r.taxable_income) }} → {{ usd(r.federal_income_tax, True) }}</td></tr>
+                        <tr><td>Same return with $0 of benefits taxed</td><td class="text-end">{{ usd(w.taxable_income) }} → {{ usd(w.federal_income_tax, True) }}</td></tr>
+                        <tr><td><strong>Tax added by your Social Security</strong></td><td class="text-end"><strong>{{ usd(tax_from_ss, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Estimate only, not tax advice. Federal income tax only; state tax not included.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Taxable Social Security' %}{% set mb_value = usd(r.taxable_ss) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+
+    <h2 class="fw-bold text-white mt-5">When is Social Security taxable?</h2>
+    <p>The IRS test: &ldquo;{{ pub.quotes[5].text }}&rdquo; (<a href="{{ pub.faq_url }}" rel="nofollow">IRS FAQ</a>). &ldquo;{{ pub.quotes[0].text }}&rdquo; (<a href="{{ pub.source }}" rel="nofollow">Pub. 915</a>).</p>
+    <table class="table ot-table mt-3" id="ss-tiers">
+        <thead><tr><th>Half of benefits + other income</th><th>Single / Head of household</th><th>Married filing jointly</th></tr></thead>
+        <tbody>
+            <tr><td>None taxable</td><td>{{ usd(ssr.base_amount.single) }} or less</td><td>{{ usd(ssr.base_amount.married) }} or less</td></tr>
+            <tr><td>Up to 50% taxable</td><td>{{ usd(ssr.base_amount.single) }} to {{ usd(ssr.adjusted_base_amount.single) }}</td><td>{{ usd(ssr.base_amount.married) }} to {{ usd(ssr.adjusted_base_amount.married) }}</td></tr>
+            <tr><td>Up to 85% taxable</td><td>Over {{ usd(ssr.adjusted_base_amount.single) }}</td><td>Over {{ usd(ssr.adjusted_base_amount.married) }}</td></tr>
+        </tbody>
+    </table>
+    <p>These amounts are set in the law and do not rise with inflation. No one pays tax on more than 85% of their benefits. Married filing separately and living together at any time in the year has a $0 base amount; this calculator does not cover that case.</p>
+
+    <h2 class="fw-bold text-white mt-5">Did the new law end tax on Social Security?</h2>
+    <p>No. The 2025 law did not change the rules above. It added a separate senior deduction of up to {{ usd(sd.amount_per_person) }} per person 65 or older for {{ sd.years[0] }}&ndash;{{ sd.years[1] }}. That deduction lowers taxable income after this worksheet; it does not change how much of your benefits is taxable. This calculator includes it when you enter people age 65+. See the <a href="/senior-tax-deduction-calculator">senior tax deduction calculator</a> for that deduction alone.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>Schedule 1 adjustments (such as deductible IRA contributions or student loan interest), foreign income exclusions, married filing separately, lump-sum payments for earlier years, capital gains rates, credits, itemized deductions and state tax. Your actual tax depends on your whole return.</p>
+    <p class="ot-src">Sources: <a href="{{ pub.source }}" rel="nofollow">{{ pub.source_name }}</a> ({{ pub.worksheet_note }}); <a href="{{ ssr.source }}" rel="nofollow">{{ ssr.source_name }}</a>; <a href="{{ pub.faq_url }}" rel="nofollow">IRS FAQ: Social Security income</a>. Brackets: <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>. Checked {{ pub.verified }}.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

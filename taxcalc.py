@@ -372,14 +372,16 @@ def qbi_deduction(qbi, taxable_before, filing, w2_wages=0.0):
 
 def calculate(income, filing='single', is_1099=False, state=None,
               overtime_premium=0.0, tips=0.0, seniors=0,
-              other_income=0.0, ss_benefits=0.0, car_loan_interest=0.0):
+              other_income=0.0, ss_benefits=0.0, car_loan_interest=0.0,
+              tax_exempt_interest=0.0):
     """Return a full breakdown. income = gross W-2 wages or 1099 net profit,
     including any overtime and tips. overtime_premium = only the 'half' of
     time-and-a-half. seniors = number of filers age 65+ (0-2).
     other_income = fully taxable income with no payroll tax (pensions, IRA
     withdrawals, taxable interest). ss_benefits = Social Security benefits
     received (taxed under 26 U.S.C. 86). car_loan_interest = interest paid on
-    a qualifying new-vehicle loan (26 U.S.C. 163(h)(4))."""
+    a qualifying new-vehicle loan (26 U.S.C. 163(h)(4)). tax_exempt_interest
+    counts only in the Social Security test (86(b)(2)(B)); it is not taxed."""
     if filing not in FILING_STATUSES:
         filing = 'single'
     income = max(0.0, float(income or 0))
@@ -392,7 +394,8 @@ def calculate(income, filing='single', is_1099=False, state=None,
 
     pay = payroll_tax(income, filing, is_1099)
     agi_before_ss = income + other_income - pay['se_deduction']
-    taxable_ss, provisional = taxable_social_security(ss_benefits, agi_before_ss, filing)
+    tax_exempt_interest = max(0.0, float(tax_exempt_interest or 0))
+    taxable_ss, provisional = taxable_social_security(ss_benefits, agi_before_ss + tax_exempt_interest, filing)
     agi = agi_before_ss + taxable_ss
     magi = agi
 
@@ -812,7 +815,9 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     California: EDD 2026 Method B. Illinois: IL-700-T 2026 formula.
     North Carolina: NC-30 2026 percentage method. Georgia: 2026 Employer's
     Tax Guide percentage method (allowances = dependents; both_working picks
-    Table E column 3 for married filing jointly)."""
+    Table E column 3 for married filing jointly). Virginia: withholding guide
+    formula (allowances = VA-4 exemptions E1, extra_allowances = 65/blind E2).
+    Missouri: Form 4282 formula (no allowances; both_working = spouse works)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -846,6 +851,46 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'column': col, 'standard_deduction': std, 'dependent_each': rule['dependent'][frequency],
                 'dependent_total': _r(dep), 'net': _r(net), 'rate': rule['rate'],
                 'withholding': _r(net * rule['rate'])}
+    if rule['method'] == 'va_formula':
+        # VA withholding guide p.22: T = G x P - (8,750 + E1 x 930 + E2 x 800);
+        # yearly tax W from the 2/3/5/5.75% table (rounded to the dollar, as the
+        # guide's own example does); W / P per check. T below zero -> $0.
+        annual = wages * periods
+        ex = allowances * rule['exemption'] + extra_allowances * rule['exemption_65_blind']
+        taxable = max(0.0, annual - rule['standard_deduction'] - ex)
+        row = [b for b in rule['brackets'] if taxable > b[0] or b[0] == 0][-1]
+        exact = row[2] + (taxable - row[0]) * row[1]
+        annual_tax = float(math.floor(exact + 0.5)) if rule.get('round_annual_to_dollar') else exact
+        return {'method': 'va_formula', 'wages': _r(wages), 'periods': periods,
+                'annual_wages': _r(annual), 'standard_deduction': rule['standard_deduction'],
+                'exemption_each': rule['exemption'], 'exemption_65_each': rule['exemption_65_blind'],
+                'exemption_total': _r(ex), 'taxable': _r(taxable), 'row_over': row[0],
+                'row_rate': row[1], 'row_plus': row[2], 'annual_exact': _r(exact),
+                'annual_tax': _r(annual_tax), 'withholding': _r(annual_tax / periods)}
+    if rule['method'] == 'mo_formula':
+        # MO Form 4282 (2026) formula: yearly wages - standard deduction for the
+        # MO W-4 status, 2026 rate table, / periods, rounded to the dollar.
+        if filing == 'married':
+            col = 'spouse_works' if both_working else 'spouse_not_working'
+        else:
+            col = 'hoh' if filing == 'hoh' else 'single'
+        annual = wages * periods
+        std = rule['standard_deduction'][col]
+        taxable = max(0.0, annual - std)
+        bands, annual_tax = [], 0.0
+        br = rule['brackets']
+        for i, (lo, rate) in enumerate(br):
+            hi = br[i + 1][0] if i + 1 < len(br) else None
+            if taxable <= lo:
+                break
+            amt = (min(taxable, hi) if hi is not None else taxable) - lo
+            bands.append({'over': lo, 'upto': hi, 'rate': rate, 'amount': _r(amt), 'tax': _r(amt * rate)})
+            annual_tax += amt * rate
+        exact = annual_tax / periods
+        return {'method': 'mo_formula', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'annual_wages': _r(annual), 'standard_deduction': std, 'taxable': _r(taxable),
+                'bands': bands, 'annual_tax': _r(annual_tax), 'exact': _r(exact),
+                'withholding': float(math.floor(exact + 0.5))}
     if rule['method'] == 'il_formula':
         allowance_total = allowances * rule['line1_allowance'] + extra_allowances * rule['line2_allowance']
         per_period = allowance_total / periods
