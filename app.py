@@ -1168,13 +1168,75 @@ def all_calculators():
     sorted_states = sorted(STATES, key=lambda x: x['name'])
     return render_template('all_calculators.html', states=sorted_states)
 
+BLOG_FS = {'single': 'single', 'married': 'married filing jointly', 'hoh': 'head of household'}
+
+
+def blog_helpers():
+    """Numbers for blog posts marked live=True (blog audit 2026-12-10 c). Every
+    number comes from the engine or rules_2026.json at request time, so posts
+    can't drift from the calculators. Unverified states raise: no unsourced
+    state numbers in posts."""
+    by_slug = {s['slug']: s for s in STATES}
+    money = lambda n: f"${n:,.0f}"
+
+    def st(slug):
+        s = by_slug[slug]
+        if not state_is_verified(s):
+            raise ValueError(f'{slug} is not verified; no blog numbers for it')
+        return s
+
+    def calc(slug, income, filing, is_1099=False, **kw):
+        return taxcalc.calculate(income, filing, is_1099=is_1099, state=st(slug), **kw)
+
+    def verified(income_tax=None):
+        return [s['slug'] for s in STATES if state_is_verified(s)
+                and (income_tax is None or s['has_income_tax'] == income_tax)]
+
+    def state_table(slugs, income, filing='married', is_1099=False, sort=None, limit=None):
+        rows = [(slug, calc(slug, income, filing, is_1099)) for slug in slugs]
+        if sort == 'take_home':
+            rows.sort(key=lambda x: (-x[1]['take_home'], by_slug[x[0]]['name']))
+        elif sort == 'state_tax':
+            rows.sort(key=lambda x: (-x[1]['state_tax'], by_slug[x[0]]['name']))
+        rows = rows[:limit] if limit else rows
+        lines = ['| State | State income tax | Total tax | Take-home |', '|---|---|---|---|']
+        for slug, r in rows:
+            lines.append(f"| [{by_slug[slug]['name']}](/tax-calculator/{slug}) | {money(r['state_tax'])} "
+                         f"| {money(r['total_tax'])} | {money(r['take_home'])} |")
+        return '\n'.join(lines)
+
+    def pair_table(a, b, incomes, filing='married', is_1099=False):
+        na, nb = by_slug[a]['name'], by_slug[b]['name']
+        lines = [f'| Income | {na} state tax | {nb} state tax | {na} take-home | {nb} take-home | Difference |',
+                 '|---|---|---|---|---|---|']
+        for inc in incomes:
+            ra, rb = calc(a, inc, filing, is_1099), calc(b, inc, filing, is_1099)
+            lines.append(f"| {money(inc)} | {money(ra['state_tax'])} | {money(rb['state_tax'])} "
+                         f"| {money(ra['take_home'])} | {money(rb['take_home'])} "
+                         f"| {money(abs(ra['take_home'] - rb['take_home']))} |")
+        return '\n'.join(lines)
+
+    def rule(slug):
+        s = st(slug)
+        if not s['has_income_tax']:
+            return f"{s['name']} has no state income tax on wages in 2026 ([source]({s['source']}))."
+        return f"{s['description']} ([source]({s['source']}))"
+
+    return dict(state_table=state_table, pair_table=pair_table, rule=rule, calc=calc, verified=verified,
+                usd=money, R=taxcalc.RULES, FS=BLOG_FS,
+                name=lambda slug: by_slug[slug]['name'])
+
+
 @app.route('/blog/<slug>')
 def blog_post(slug):
     post = next((p for p in blogs if p['slug'] == slug), None)
     if not post:
         abort(404)
     
-    html_content = markdown.markdown(post['content'], extensions=['tables', 'fenced_code'])
+    content = post['content']
+    if post.get('live'):
+        content = app.jinja_env.from_string(content).render(**blog_helpers())
+    html_content = markdown.markdown(content, extensions=['tables', 'fenced_code'])
     
     try:
         nice_date = datetime.strptime(post['date'], '%Y-%m-%d').strftime('%B %d, %Y')

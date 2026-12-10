@@ -841,3 +841,27 @@ def test_illinois_blog_post_is_a_guide_not_a_calculator():
         cells = html[html.index(row):].split('</tr>')[0]
         assert f"${single:,.0f}" in cells and f"${joint:,.0f}" in cells, inc
     assert round((120000 - 2 * 2925) * 0.0495) == 5650
+
+
+def test_blog_posts_1_to_10_numbers_come_from_the_engine():
+    # Blog audit 2026-12-10 c: posts 1-10 are rendered with live numbers
+    # (app.blog_helpers); unverified states raise, so a post can't show one.
+    import app as _app, taxcalc as _tc
+    from data.blog_posts import blogs
+    for post in blogs[:10]:
+        assert post.get('live') is True, post['slug']
+        html = client.get('/blog/' + post['slug']).get_data(as_text=True)
+        assert '{{' not in html and '{%' not in html, post['slug']
+        for fake in ('Real Family', 'Real Stories', 'Case Study', 'Real Retiree', 'Real Escape'):
+            assert fake not in html, (post['slug'], fake)
+    by = {s['slug']: s for s in _app.STATES}
+    ca = _tc.calculate(150000, 'married', state=by['california'])
+    html = client.get('/blog/california-vs-texas-taxes-2026').get_data(as_text=True)
+    assert f"<td>$150,000</td>\n<td>${ca['state_tax']:,.0f}</td>\n<td>$0</td>" in html
+    ex = _tc.calculate(0, 'married', state=by['florida'], seniors=2, other_income=50000, ss_benefits=40000)
+    assert round(ex['federal_income_tax']) == 3176  # hand-checked: (78,100 - 35,500 - 12,000) -> 2,480 + 696
+    html = client.get('/blog/best-states-for-retirees-2026').get_data(as_text=True)
+    assert '<td>$3,176</td>' in html and '<td>$28,100</td>' in html
+    import pytest as _pt
+    with _pt.raises(ValueError):
+        _app.blog_helpers()['calc']('new-york', 100000, 'single')
