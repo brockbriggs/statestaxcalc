@@ -865,3 +865,25 @@ def test_blog_posts_1_to_10_numbers_come_from_the_engine():
     import pytest as _pt
     with _pt.raises(ValueError):
         _app.blog_helpers()['calc']('new-york', 100000, 'single')
+
+
+def test_blog_posts_11_to_20_numbers_come_from_the_engine():
+    # Blog audit posts 11-20 (2026-12-10 c). Illinois (post 12) has its own test.
+    import app as _app
+    from data.blog_posts import blogs
+    by = {s['slug']: s for s in _app.STATES}
+    for post in blogs[10:20]:
+        if post['slug'] == 'illinois-tax-calculator-2026':
+            continue
+        assert post.get('live') is True, post['slug']
+        html = client.get('/blog/' + post['slug']).get_data(as_text=True)
+        assert '{{' not in html and '{%' not in html, post['slug']
+        for fake in ('Real Family', 'Real Stories', 'Case Study', 'Real Washington', 'Real Family Timeline', 'Real Retiree'):
+            assert fake not in html, (post['slug'], fake)
+    # PA flat 3.07%, no deduction: $140,000 x 3.07% = $4,298 (hand-checked).
+    html = client.get('/blog/florida-vs-pennsylvania-taxes-2026').get_data(as_text=True)
+    assert '<td>$140,000</td>\n<td>$4,298</td>\n<td>$0</td>' in html
+    # New York stays unverified: the post must not show a New York tax figure.
+    assert not _app.state_is_verified(by['new-york'])
+    html = client.get('/blog/new-york-taxes-2026').get_data(as_text=True)
+    assert 'gives no New York tax figure' in html
