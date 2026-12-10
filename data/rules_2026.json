@@ -268,6 +268,39 @@
     "note": "Per person age 65+ by year end. Blindness (a second amount) is not modeled."
   },
   "social_security_benefits": {
+    "pub915": {
+        "source": "https://www.irs.gov/publications/p915",
+        "source_name": "IRS Publication 915 (2026), Social Security and Equivalent Railroad Retirement Benefits, Worksheet 1",
+        "verified": "2026-12-09",
+        "faq_url": "https://irs.gov/faqs/social-security-income",
+        "quotes": [
+          {
+            "url": "https://www.irs.gov/publications/p915",
+            "text": "If the total is more than your base amount, part of your benefits may be taxable."
+          },
+          {
+            "url": "https://www.irs.gov/publications/p915",
+            "text": "$25,000 if you are single, head of household, or qualifying surviving spouse;"
+          },
+          {
+            "url": "https://www.irs.gov/publications/p915",
+            "text": "$32,000 if you are married filing jointly; or"
+          },
+          {
+            "url": "https://www.irs.gov/publications/p915",
+            "text": "Enter $12,000 if married filing jointly"
+          },
+          {
+            "url": "https://www.irs.gov/publications/p915",
+            "text": "Taxable benefits. Enter the smaller of line 17 or line 18."
+          },
+          {
+            "url": "https://irs.gov/faqs/social-security-income",
+            "text": "Your benefits may be taxable if the total of (1) one-half of your benefits, plus (2) all of your other income, including tax-exempt interest, is greater than the base amount for your filing status."
+          }
+        ],
+        "worksheet_note": "Worksheet 1 lines: 1 benefits (SSA-1099 box 5); 2 = 50% of line 1; 3-5 other income, tax-exempt interest (Form 1040 line 2a) and exclusions; 6 = lines 2-5; 7 = certain Schedule 1 adjustments; 8 = line 6 - line 7; 9 base amount; 10 = line 8 - line 9; 11 = $9,000 ($12,000 joint); 12 = line 10 - line 11 (not below 0); 13 = smaller of line 10 or 11; 14 = 50% of line 13; 15 = smaller of line 2 or 14; 16 = 85% of line 12; 17 = 15 + 16; 18 = 85% of line 1; 19 = smaller of 17 or 18 (taxable benefits, Form 1040 line 6b)."
+    },
     "source": "https://www.law.cornell.edu/uscode/text/26/86",
     "source_name": "26 U.S.C. 86",
     "verified": "2026-12-04",

@@ -372,14 +372,16 @@ def qbi_deduction(qbi, taxable_before, filing, w2_wages=0.0):
 
 def calculate(income, filing='single', is_1099=False, state=None,
               overtime_premium=0.0, tips=0.0, seniors=0,
-              other_income=0.0, ss_benefits=0.0, car_loan_interest=0.0):
+              other_income=0.0, ss_benefits=0.0, car_loan_interest=0.0,
+              tax_exempt_interest=0.0):
     """Return a full breakdown. income = gross W-2 wages or 1099 net profit,
     including any overtime and tips. overtime_premium = only the 'half' of
     time-and-a-half. seniors = number of filers age 65+ (0-2).
     other_income = fully taxable income with no payroll tax (pensions, IRA
     withdrawals, taxable interest). ss_benefits = Social Security benefits
     received (taxed under 26 U.S.C. 86). car_loan_interest = interest paid on
-    a qualifying new-vehicle loan (26 U.S.C. 163(h)(4))."""
+    a qualifying new-vehicle loan (26 U.S.C. 163(h)(4)). tax_exempt_interest
+    counts only in the Social Security test (86(b)(2)(B)); it is not taxed."""
     if filing not in FILING_STATUSES:
         filing = 'single'
     income = max(0.0, float(income or 0))
@@ -392,7 +394,8 @@ def calculate(income, filing='single', is_1099=False, state=None,
 
     pay = payroll_tax(income, filing, is_1099)
     agi_before_ss = income + other_income - pay['se_deduction']
-    taxable_ss, provisional = taxable_social_security(ss_benefits, agi_before_ss, filing)
+    tax_exempt_interest = max(0.0, float(tax_exempt_interest or 0))
+    taxable_ss, provisional = taxable_social_security(ss_benefits, agi_before_ss + tax_exempt_interest, filing)
     agi = agi_before_ss + taxable_ss
     magi = agi
 
