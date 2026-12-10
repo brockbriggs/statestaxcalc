@@ -215,3 +215,54 @@ def test_virginia_paycheck_page():
     assert '1 × $800' in senior
     assert '/paycheck-calculator/virginia' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/virginia<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+MO = taxcalc.RULES['state_withholding']['missouri']
+
+# Verbatim rows of the DOR's 2026 Missouri Income Tax Withholding Table
+# (Withholding Table - ALL_2026.pdf): (periods, at least, less than,
+# single/spouse works/MFS, head of household, spouse doesn't work).
+MO_TABLE_ROWS = [
+    ('biweekly', 700, 715, (1, 0, 0)), ('biweekly', 1000, 1015, (11, 1, 0)),
+    ('biweekly', 1495, 1510, (35, 20, 6)), ('biweekly', 1510, 1525, (35, 21, 6)),
+    ('biweekly', 1990, 2005, (58, 43, 29)), ('biweekly', 2005, 2020, (59, 44, 29)),
+    ('biweekly', 2500, 2515, (82, 67, 53)),
+    ('monthly', 1470, 1500, (1, 0, 0)), ('monthly', 1500, 1530, (1, 0, 0)),
+    ('monthly', 1980, 2010, (16, 0, 0)), ('monthly', 2490, 2520, (40, 10, 0)),
+    ('monthly', 3000, 3030, (64, 32, 5)),
+]
+
+
+def test_mo_formula_matches_dor_2026_table():
+    for freq, lo, hi, expected in MO_TABLE_ROWS:
+        mid = (lo + hi) / 2
+        got = (taxcalc.state_withholding('missouri', mid, freq, 'single')['withholding'],
+               taxcalc.state_withholding('missouri', mid, freq, 'hoh')['withholding'],
+               taxcalc.state_withholding('missouri', mid, freq, 'married')['withholding'])
+        assert got == tuple(float(x) for x in expected), (freq, lo, got, expected)
+    # Married, spouse works = the single column.
+    assert taxcalc.state_withholding('missouri', 2507.5, 'biweekly', 'married', both_working=True)['withholding'] == 82.0
+    # Monthly "4,890 AND OVER" row starts at 152 for single: 4,890 x 12 = 58,680 - 16,100 = 42,580 -> 151.73 -> 152
+    assert taxcalc.state_withholding('missouri', 4890, 'monthly', 'single')['withholding'] == 152.0
+
+
+def test_mo_rules_match_state_page():
+    import json
+    mo = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'missouri')
+    assert [[lo, r] for lo, hi, r in mo['brackets']['single']] == MO['brackets']
+    assert MO['standard_deduction']['single'] == mo['std_deduction']['single']
+    assert MO['standard_deduction']['hoh'] == mo['std_deduction']['hoh']
+    assert MO['standard_deduction']['spouse_not_working'] == mo['std_deduction']['married']
+
+
+def test_missouri_paycheck_page():
+    html = client.get('/paycheck-calculator/missouri').get_data(as_text=True)
+    # $24 x 40 + 4 x $36 = 1,104 x 52 = 57,408 - 32,200 = 25,208; yearly tax 1,004.14 / 52 = 19.31 -> $19
+    assert '$57,408.00' in html and '$1,004.14' in html and '$19.00' in html
+    assert 'dor.mo.gov/forms/4282_2026.pdf' in html and 'Form MO W-4' in html
+    assert 'name="allowances"' not in html and 'both_working' in html
+    works = client.get('/paycheck-calculator/missouri?pay_type=hourly&rate=24&hours=40&overtime=4&frequency=weekly'
+                       '&filing=married&both_working=1').get_data(as_text=True)
+    assert 'married, spouse works' in works and '−$16,100' in works
+    assert '/paycheck-calculator/missouri' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/missouri<' in client.get('/sitemap.xml').get_data(as_text=True)

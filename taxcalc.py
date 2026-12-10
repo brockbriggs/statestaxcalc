@@ -813,7 +813,8 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     North Carolina: NC-30 2026 percentage method. Georgia: 2026 Employer's
     Tax Guide percentage method (allowances = dependents; both_working picks
     Table E column 3 for married filing jointly). Virginia: withholding guide
-    formula (allowances = VA-4 exemptions E1, extra_allowances = 65/blind E2)."""
+    formula (allowances = VA-4 exemptions E1, extra_allowances = 65/blind E2).
+    Missouri: Form 4282 formula (no allowances; both_working = spouse works)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -863,6 +864,30 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'exemption_total': _r(ex), 'taxable': _r(taxable), 'row_over': row[0],
                 'row_rate': row[1], 'row_plus': row[2], 'annual_exact': _r(exact),
                 'annual_tax': _r(annual_tax), 'withholding': _r(annual_tax / periods)}
+    if rule['method'] == 'mo_formula':
+        # MO Form 4282 (2026) formula: yearly wages - standard deduction for the
+        # MO W-4 status, 2026 rate table, / periods, rounded to the dollar.
+        if filing == 'married':
+            col = 'spouse_works' if both_working else 'spouse_not_working'
+        else:
+            col = 'hoh' if filing == 'hoh' else 'single'
+        annual = wages * periods
+        std = rule['standard_deduction'][col]
+        taxable = max(0.0, annual - std)
+        bands, annual_tax = [], 0.0
+        br = rule['brackets']
+        for i, (lo, rate) in enumerate(br):
+            hi = br[i + 1][0] if i + 1 < len(br) else None
+            if taxable <= lo:
+                break
+            amt = (min(taxable, hi) if hi is not None else taxable) - lo
+            bands.append({'over': lo, 'upto': hi, 'rate': rate, 'amount': _r(amt), 'tax': _r(amt * rate)})
+            annual_tax += amt * rate
+        exact = annual_tax / periods
+        return {'method': 'mo_formula', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'annual_wages': _r(annual), 'standard_deduction': std, 'taxable': _r(taxable),
+                'bands': bands, 'annual_tax': _r(annual_tax), 'exact': _r(exact),
+                'withholding': float(math.floor(exact + 0.5))}
     if rule['method'] == 'il_formula':
         allowance_total = allowances * rule['line1_allowance'] + extra_allowances * rule['line2_allowance']
         per_period = allowance_total / periods

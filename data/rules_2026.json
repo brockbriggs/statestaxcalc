@@ -1947,6 +1947,49 @@
         }
       ],
       "table_note": "The guide's formula: G = gross pay this period, P = pay periods a year, E1 = personal and dependent exemptions, E2 = age 65 and over and blind exemptions. Yearly taxable wages T = G × P − ($8,750 + E1 × $930 + E2 × $800). Yearly tax W: 2% of T up to $3,000; $60 + 3% over $3,000 up to $5,000; $120 + 5% over $5,000 up to $17,000; $720 + 5.75% over $17,000. Tax per check = W ÷ P. The guide's own example: semimonthly $2,649, 5 exemptions: $63,576 − $13,400 = $50,176; $720 + 5.75% × $33,176 = $2,628 (the guide rounds the yearly tax to the dollar, and so do we); $2,628 ÷ 24 = $109.50. The guide (page 5) says the $8,750 standard deduction is set to end after tax year 2026, when it drops back to $3,000. The formula gives no rule for taxable wages below zero; we withhold $0."
+    },
+    "missouri": {
+      "method": "mo_formula",
+      "name": "Missouri income tax withholding (2026 Employer's Tax Guide formula)",
+      "source": "https://dor.mo.gov/forms/4282_2026.pdf",
+      "source_name": "Missouri Department of Revenue, Employer's Tax Guide, Form 4282 (Revised 03-2026), withholding formula; checked against the 2026 Missouri Income Tax Withholding Table",
+      "page": "https://dor.mo.gov/taxation/business/tax-types/withholding/",
+      "verified": "2026-12-09",
+      "standard_deduction": {
+        "single": 16100,
+        "spouse_works": 16100,
+        "hoh": 24150,
+        "spouse_not_working": 32200
+      },
+      "brackets": [[0, 0.0], [1348, 0.02], [2696, 0.025], [4044, 0.03], [5392, 0.035], [6740, 0.04], [8088, 0.045], [9436, 0.047]],
+      "brackets_note": "Each entry is [taxable income over, rate]; same 2026 rate table as the Missouri state page (MO-1040ES 2026, https://dor.mo.gov/forms/MO-1040ES_2026.pdf).",
+      "quotes": [
+        {
+          "url": "https://dor.mo.gov/forms/4282_2026.pdf",
+          "text": "The formula on page 12 may be used on electronic data processing equipment for withholding Missouri income tax."
+        },
+        {
+          "url": "https://dor.mo.gov/forms/4282_2026.pdf",
+          "text": "Use the gross taxable wages to determine the amount of withholding."
+        },
+        {
+          "url": "https://dor.mo.gov/forms/4282_2026.pdf",
+          "text": "The term 'wages' for Missouri income tax withholding purposes has the same meaning as it has for federal withholding"
+        },
+        {
+          "url": "https://dor.mo.gov/forms/4282_2026.pdf",
+          "text": "You must round the amounts that you withhold from your employees to the nearest whole dollar."
+        },
+        {
+          "url": "https://dor.mo.gov/forms/4282_2026.pdf",
+          "text": "standard withholding calculations that are based on the standard deduction for the filing status indicated on the Form MO W-4"
+        },
+        {
+          "url": "https://dor.mo.gov/forms/Withholding%20Table%20-%20ALL_2026.pdf",
+          "text": "2026 MISSOURI INCOME TAX WITHHOLDING TABLE ... 2,530 AND OVER 83 68 54 ... 4.70 PERCENT OF THE EXCESS OVER 2,530 PLUS"
+        }
+      ],
+      "table_note": "How the formula works: yearly wages (pay this check × pay periods) minus the 2026 standard deduction for your Form MO W-4 status (single, married with a working spouse, or married filing separately $16,100; head of household $24,150; married with a spouse who does not work $32,200), then Missouri's 2026 rates (0% on the first $1,348, then 2% up to 4.7% over $9,436), divided by the pay periods and rounded to the whole dollar. We checked this against Missouri's own 2026 withholding table: at the middle of each wage row it gives the table's amount in all 36 cells we compared (12 rows of the biweekly and monthly tables, all three columns). Form MO W-4 has no allowances; extra withholding you ask for is not included here."
     }
   },
   "gambling": {
