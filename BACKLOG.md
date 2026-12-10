@@ -48,7 +48,8 @@ Design tasks. Process: docs/DESIGN_LOOP.md (one Design item per nightly run, don
 - [ ] P3 Design: Re-audit (docs/DESIGN_LOOP.md stage 1) after the items above ship.
 
 ## Agent
-- [ ] P1 — Overtime/tips/senior page copy: add sourced FAQ answers for 'when does no tax on overtime start' (4.2K), 'who qualifies' (1.4K), 'income limit' (1.2K), 'senior deduction phase out' (1.4K), 'senior deduction expiration date' (3.3K). Every figure to data/rules_2026.json with source. Evidence: data/raw/ahrefs_ui_tax_gaps_2026-12-10.md
+- [x] P1 — Overtime/tips/senior page copy: add sourced FAQ answers for 'when does no tax on overtime start' (4.2K), 'who qualifies' (1.4K), 'income limit' (1.2K), 'senior deduction phase out' (1.4K), 'senior deduction expiration date' (3.3K). Every figure to data/rules_2026.json with source. Evidence: data/raw/ahrefs_ui_tax_gaps_2026-12-10.md
+  Done 2026-12-10 h (already shipped 2026-12-09 h; verified, no code change): all five questions have a sourced section in the page HTML. /no-tax-on-overtime-calculator: #when-does-it-start (statute quote, 26 U.S.C. 225 link, tax years 2025-2028), #who-qualifies, #income-limit ($150,000 / $300,000 MAGI, gone at $275,000 / $550,000 at the full cap; quotes from rules_2026.json no_tax_on_overtime.faq). /senior-tax-deduction-calculator: #phase-out (6% over $75,000 / $150,000), #expiration (tax years 2025-2028). Rendered check 2026-12-10: all five ids present, status 200.
 - [ ] P2 — 1099 calculator: add 'with deductions' (1.3K, KD7) section; state variants (california 200, florida 200) only after T8 state data is verified.
 
 - [x] T2 — Primary-source rules for overtime, tips, senior deductions, SE tax. Evidence: data/rules_2026.json + taxcalc.py + 13 passing tests (5aec93a).
