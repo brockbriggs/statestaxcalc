@@ -179,6 +179,10 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0,
     for tier in state.get('tax_addbacks') or []:
         addbacks += min(_steps_over(agi, tier['start'][filing], tier['step'][filing])
                         * tier['per_step'][filing], tier['max'][filing])
+    rule = state.get('ny_recapture')
+    if rule:  # New York: Tax Law 601(d-5) tax computation worksheets (IT-2105-I 2026)
+        recaptured = ny_recapture_tax(agi, taxable, filing, before, rule)
+        addbacks += recaptured - before
     before += addbacks
     credit = min(before, float((state.get('personal_credit') or {}).get(filing, 0)))
     pct_rows = (state.get('personal_credit_pct') or {}).get(filing)
@@ -196,6 +200,27 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0,
             'federal_tax_deduction': fed_ded, 'exclusion': exclusion,
             'taxable': taxable, 'addbacks': addbacks, 'tax_before_credits': before,
             'credits': credit, 'tax': before - credit}
+
+
+def ny_recapture_tax(agi, taxable, filing, table_tax, rule):
+    """New York tax for NYAGI over $107,650 (Tax Law 601(d-5); 2026 IT-2105-I
+    tax computation worksheets). Over $25,000,000 NYAGI: taxable x 10.9%.
+    Taxable income above a band start: table tax + recapture base +
+    incremental benefit x (lesser of NYAGI - band start or $50,000) / $50,000.
+    Otherwise: table tax + (taxable x first-band rate - table tax) x
+    (NYAGI - $107,650) / $50,000, the fraction capped at 1. Fractions are
+    rounded to four decimals, as the worksheets say."""
+    if agi <= rule['agi_start']:
+        return table_tax
+    if agi > rule['flat_over_agi']:
+        return taxable * rule['flat_rate']
+    window = rule['window']
+    for start, base, incremental in reversed(rule['bands'][filing]):
+        if taxable > start:
+            frac = round(min(agi - start, window) / window, 4)
+            return table_tax + base + incremental * frac
+    frac = min(1.0, round((agi - rule['agi_start']) / window, 4))
+    return table_tax + (taxable * rule['first_rate'][filing] - table_tax) * frac
 
 
 def _phaseout_per_1000(amount, magi, start, per_1000):

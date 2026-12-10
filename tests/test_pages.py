@@ -864,7 +864,7 @@ def test_blog_posts_1_to_10_numbers_come_from_the_engine():
     assert '<td>$3,176</td>' in html and '<td>$28,100</td>' in html
     import pytest as _pt
     with _pt.raises(ValueError):
-        _app.blog_helpers()['calc']('new-york', 100000, 'single')
+        _app.blog_helpers()['calc']('idaho', 100000, 'single')
 
 
 def test_blog_posts_11_to_20_numbers_come_from_the_engine():
@@ -883,7 +883,9 @@ def test_blog_posts_11_to_20_numbers_come_from_the_engine():
     # PA flat 3.07%, no deduction: $140,000 x 3.07% = $4,298 (hand-checked).
     html = client.get('/blog/florida-vs-pennsylvania-taxes-2026').get_data(as_text=True)
     assert '<td>$140,000</td>\n<td>$4,298</td>\n<td>$0</td>' in html
-    # New York stays unverified: the post must not show a New York tax figure.
-    assert not _app.state_is_verified(by['new-york'])
+    # New York verified 2026-12-10 d: the NY post shows engine numbers.
+    import taxcalc as _tc
     html = client.get('/blog/new-york-taxes-2026').get_data(as_text=True)
-    assert 'gives no New York tax figure' in html
+    ny = _tc.calculate(150000, 'single', state=by['new-york'])['state_tax']
+    assert round(ny, 2) == 8291.2  # hand-checked in tests/test_state_tax.py
+    assert '<td>$150,000</td>\n<td>$8,291</td>' in html

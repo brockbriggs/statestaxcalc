@@ -105,9 +105,18 @@ def test_stat_row_on_overtime_and_tips():
 def test_home_state_cards_show_rate_only_for_verified_states():
     html = client.get('/').get_data(as_text=True)
     cards = html[html.index('Instant 2026 Tax Calculators'):]
+    # All 6 home cards are verified since New York verified (2026-12-10 d);
+    # the unverified branch is still checked on a rendered card for Oregon.
     ny = cards[cards.index('>New York<'):]
     ny = ny[:ny.index('</a>')]
-    assert '10.9%' not in ny and 'data-unverified-badge' in ny
+    assert 'data-rate-badge' in ny and '10.9%' in ny
+    import app as _app
+    ore = next(s for s in _app.STATES if s['slug'] == 'oregon')
+    assert not _app.state_is_verified(ore)
+    for s in _app.STATES:
+        if s['name'] in cards and f'>{s["name"]}<' in cards and not _app.state_is_verified(s):
+            card = cards[cards.index(f'>{s["name"]}<'):]
+            assert 'data-unverified-badge' in card[:card.index('</a>')]
     ca = cards[cards.index('>California<'):]
     ca = ca[:ca.index('</a>')]
     assert 'data-rate-badge' in ca and '13.3%' in ca

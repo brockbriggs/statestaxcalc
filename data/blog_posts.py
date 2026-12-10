@@ -132,12 +132,12 @@ To see what these mean for you, start with your [state's tax calculator](/).
     {
         "title": "Florida vs New York Taxes for Retirees 2026",
         "slug": "florida-vs-new-york-taxes-retirees-2026",
-        "meta_description": "Florida vs New York taxes for retirees in 2026: what is verified, the federal tax on a sample retired couple, and links to calculators that show the math.",
+        "meta_description": "Florida vs New York taxes for retirees in 2026: each state's 2026 rules, the federal tax on a sample retired couple, and links to calculators that show the math.",
         "date": "2026-12-10",
         "live": True,
         "content": """**Florida:** {{ rule('florida') }}
 
-**New York:** we have not yet verified New York's 2026 income tax rules against the state's own sources, so this page gives no New York tax figure. New York has its own rules for pensions and Social Security; see the [New York State Department of Taxation and Finance](https://www.tax.ny.gov/).
+**New York:** {{ rule('new-york') }} New York also has its own exclusions for pensions and Social Security, which our calculators don't model yet, so this page gives no New York tax figure for retirement income.
 
 {% set ex = calc('florida', 0, 'married', seniors=2, other_income=50000, ss_benefits=40000) %}
 ## Federal tax for a retired couple (2026)
@@ -248,7 +248,7 @@ Use the [California calculator](/tax-calculator/california) or the [Nevada calcu
 
 State income tax uses each state's verified 2026 rules. Federal income tax uses the 2026 brackets and standard deduction; Social Security and Medicare (or self-employment) tax is included. Not included: property, sales and local taxes, state payroll deductions such as California SDI, credits, and itemized deductions.
 
-Some states with high income taxes, such as New York and Oregon, are not in this list yet because we have not verified their 2026 rules. Local income taxes (for example in New York City) are not included either.
+Some states with high income taxes, such as Oregon, are not in this list yet because we have not verified their 2026 rules. Local income taxes (for example in New York City) are not included either.
 
 For the same income in a state with no income tax, see the [Texas calculator](/tax-calculator/texas).
 
@@ -292,7 +292,7 @@ Tennessee's sales tax and local taxes are not in this table. Use the [Tennessee 
 
 State income tax uses each state's verified 2026 rules. Federal income tax uses the 2026 brackets and standard deduction; Social Security and Medicare (or self-employment) tax is included. Not included: property, sales and local taxes, state payroll deductions such as California SDI, credits, and itemized deductions.
 
-At these incomes, the [SALT deduction calculator](/salt-deduction-calculator) and the [capital gains tax calculator](/capital-gains-tax-calculator) may matter too. Some high-tax states, such as New York and Oregon, are not listed because we have not verified their 2026 rules.
+At these incomes, the [SALT deduction calculator](/salt-deduction-calculator) and the [capital gains tax calculator](/capital-gains-tax-calculator) may matter too. Some high-tax states, such as Oregon, are not listed because we have not verified their 2026 rules.
 
 *Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
@@ -463,26 +463,33 @@ States with no income tax on wages in 2026: {% for s in verified(False) %}[{{ na
 *Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
     {
-        "title": "New York Taxes 2026: What We Have Verified So Far",
+        "title": "New York Income Tax 2026: Rates, Standard Deduction and Examples",
         "slug": "new-york-taxes-2026",
-        "meta_description": "New York 2026 income tax: what our calculators include today, what is not verified yet, and how New York's new tips deduction works.",
+        "meta_description": "New York State income tax for 2026: the 3.9% to 10.9% rates, the standard deduction, how the phase-out above $107,650 works, and take-home pay compared with Florida.",
         "date": "2026-12-10",
         "live": True,
-        "content": """We have not yet verified New York's 2026 income tax rules against the state's own sources, so this page gives no New York tax figure. Our [New York calculator](/tax-calculator/new-york) shows federal tax and leaves New York tax out until it is verified. New York City has its own income tax, which is also not included.
+        "content": """**New York:** {{ rule('new-york') }}
 
-## What is verified for New York
+## New York vs Florida, married filing jointly (2026)
 
-- **Tips:** New York lets workers deduct tips up to $25,000 from 2026, and still taxes overtime. See "Does my state tax tips?" on the [no tax on tips calculator](/no-tax-on-tips-calculator#state), which quotes the state's source.
+{{ pair_table('new-york', 'florida', [80000, 120000, 250000, 450000, 750000], 'married') }}
 
-## Federal tax is the same in every state
+## Single (2026)
 
-These calculators work the same for New York residents:
+{{ pair_table('new-york', 'florida', [60000, 100000, 150000, 250000], 'single') }}
 
-- [No tax on overtime calculator](/no-tax-on-overtime-calculator)
-- [Senior deduction calculator](/senior-tax-deduction-calculator)
-- [Social Security tax calculator](/social-security-tax-calculator)
+The difference is New York State income tax. Federal tax and Social Security and Medicare tax are the same in both states. New York City and Yonkers income tax are not included.
 
-For New York's own rules, see the [New York State Department of Taxation and Finance](https://www.tax.ny.gov/).
+## Why higher earners pay more than the brackets suggest
+
+Above $107,650 of New York adjusted gross income, New York takes back the benefit of its lower brackets over the next $50,000 of income ("recapture"). Past that point you pay your top rate on all of your taxable income. The [New York calculator](/tax-calculator/new-york) shows the recapture as its own step in the math.
+
+{% set ex = calc('new-york', 150000, 'single') %}Example: single, $150,000 of wages. Taxable income is $150,000 − $8,000 = {{ usd(ex.state_detail.taxable) }}. The rate schedule gives {{ usd(ex.state_detail.tax_before_credits - ex.state_detail.addbacks) }}, and the recapture adds {{ usd(ex.state_detail.addbacks) }}, for {{ usd(ex.state_tax) }} of New York tax.
+
+## Also on this site
+
+- New York lets workers deduct tips up to $25,000 from 2026 and still taxes overtime; see "Does my state tax tips?" on the [no tax on tips calculator](/no-tax-on-tips-calculator#state). That deduction is not in the state calculator yet.
+- [New York income tax calculator](/tax-calculator/new-york)
 
 *Updated December 10, 2026. Numbers come from our 2026 calculators when this page loads. Estimates, not tax advice.*"""
     },
