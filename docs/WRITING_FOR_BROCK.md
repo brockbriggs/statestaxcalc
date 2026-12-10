@@ -50,3 +50,12 @@ Starts with "## Brock: what you need to do": either "Nothing." (plus "This merge
 
 ## DECISIONS.md layout
 "Decided (FYI)" (one line each: date, what, how to reverse), then "Closed" (one line each: date, issue title, outcome). No questions or to-dos in this file.
+
+## Single inbox (overrides "Create" and "Title" above)
+Brock reads ONE issue per site: title `Inbox: <site>`, label `brock`. Find it first (`gh api "repos/brockbriggs/<repo>/issues?labels=brock&state=open"`, title starts with `Inbox:`); create it only if missing.
+- **Never open a second `brock` issue.** Add the item to the Inbox body instead (edit in place with `gh api -X PATCH repos/brockbriggs/<repo>/issues/<n> -f body=...`). Only exception: a standing batch issue a doc names (disposalatlas browser batch).
+- **Body layout:** first line "Updated <date> · N need you". Sections: Do (shortest first), Decide, Waiting, Done (last 14 days). Number items; never reuse a number. Each item is a checkbox line with a plain title, then the full Decide or To do body (formats below) inside `<details>`. Waiting items have no checkbox.
+- **Brock answers** by ticking a box or commenting on the Inbox with the item number and answer (`2: B`, `1: done`, `3: do it but skip X`). Read the Inbox and its new comments first on every run and handle each item as "Read what kind of comment it is" says. Then move the item to Done with one 🤖 line (what you did, PR link) and drop Done items older than 14 days.
+- **Open items never stop a run.** Mark the BACKLOG item `blocked: Inbox #<item>` and take the next unblocked item.
+- Legacy open `brock` issues without an Inbox move: copy into the Inbox, comment "🤖 Moved to Inbox", close as not planned. A close made that way is not an answer.
+- The PR body links the Inbox under "## Brock: what you need to do" and lists only items added or changed this run.

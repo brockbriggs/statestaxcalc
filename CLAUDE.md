@@ -33,7 +33,7 @@ Make reasonable decisions yourself. Never stop to ask. Anything that truly needs
 Never: push to main, force-push, merge PRs, deploy, touch DNS/Cloudflare/PythonAnywhere/Stripe/paid accounts or production env vars, delete content without a redirect plan. Merging to main IS a deploy here; only Brock merges.
 
 ## Run protocol
-Files: STATE.md (current truth, <= 60 lines, overwrite each run), BACKLOG.md (tasks; Agent section is yours), DECISIONS.md (Decided FYI + Closed log). Brock's inbox: GitHub issues labeled `brock`.
+Files: STATE.md (current truth, <= 60 lines, overwrite each run), BACKLOG.md (tasks; Agent section is yours), DECISIONS.md (Decided FYI + Closed log). Brock's inbox: ONE issue per site titled `Inbox: <site>` (label `brock`), edited in place; see docs/WRITING_FOR_BROCK.md "Single inbox".
 Brock merges PRs here by hand. GitHub runs the same checks on every PR (.github/workflows/checks.yml).
 1. Push access: if a push 403s, call add_repo(owner=brockbriggs, repo=statestaxcalc, access=push), then retry once.
 2. Branch: at most one open agent PR to main. If an open PR has a head branch starting with `agent/`, check it out and continue it. If not, create `agent/<YYYY-MM-DD>` from origin/main (add -b, -c if that name exists).
@@ -42,7 +42,7 @@ Brock merges PRs here by hand. GitHub runs the same checks on every PR (.github/
 4a. Design: take ONE unblocked `## Design` item in BACKLOG.md first, following docs/DESIGN_LOOP.md stage 5 (before/after screenshots with scripts/shots.py, shots in the PR body). It counts toward the run's task limit.
 5. Verify with this repo's checks before committing. A task is done only with evidence: passing check, file path, or URL.
 6. One commit per task. Check the item off in BACKLOG.md in that same commit, with evidence.
-7. Stop when: the run's task count is reached or no unblocked Agent items remain (never invent work), or the open PR already holds 6+ unreviewed tasks.
+7. Stop when: the run's task count is reached or no unblocked Agent items remain (never invent work), or the open PR already holds 40+ unreviewed tasks (open Inbox items and a large PR never stop a run).
 8. End: overwrite STATE.md, push the branch, create or update the PR (`gh api repos/brockbriggs/statestaxcalc/pulls -f head=<branch> -f base=main ...`; update with `-X PATCH .../pulls/<n> -f body=...`). PR body = "## Brock: what you need to do" first (links to open `brock` issues, or "Nothing."), then per task: what changed, why, how to verify; then "Brock issues opened/closed"; then "Ahrefs units used".
 
 ## Quality + cost rules
