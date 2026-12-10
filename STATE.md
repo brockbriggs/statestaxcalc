@@ -16,8 +16,8 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Ahrefs units: 2026-12-10 surge r1 0; nightly b 0; 2026-12-10 nightly 0; 2026-12-09 runs 0. Workspace 156,133/200,000 used before 12-07 refill (resets 2026-12-29).
 
 ## Code state (2026-12-10)
-- main @ PR #30 merged 2026-12-10 (single inbox rule). Hourly PA task deploys main within the hour of a merge. Brock merges by hand.
-- Open agent PR #31 (agent/2026-12-10): 12 tasks: live results (design), WI, UT paycheck, 1099 threshold; nightly b: shorter intros (design), PA paycheck, dependent care FSA, SALT; surge r1: /about + footer (design), underpayment penalty, DoorDash withholding section, state titles with postal code. 264 tests pass.
+- main @ PR #31 merged 2026-12-10. Hourly PA task deploys main within the hour of a merge. Brock merges by hand.
+- PR #31 (8 tasks: live results, WI/UT/PA paycheck, 1099 threshold, shorter intros, dependent care FSA, SALT) merged by Brock 2026-12-10 01:38 UTC. Open agent PR #32 (agent/2026-12-10-b): 4 tasks: /about + footer (design), underpayment penalty, DoorDash withholding section, state titles with postal code. 264 tests pass.
 - 24 standalone calculators/guides + /about + paycheck hub + 17 state paycheck pages (TX FL NV TN NH WY WA AK + CA IL NC GA VA MO WI UT PA); 35 of 51 state tax pages verified.
 - Live results: static/js/live.js fetches the same GET URL and swaps #results, [data-live-steps] and the mini-bar; server stays the only place math runs. Used on overtime, tips, senior, car-loan, Trump account, Social Security, 1099 threshold.
 - Page weight: base.html loads static/vendor/bootstrap.purged.css (36 KB; scripts/purgecss.config.cjs, PurgeCSS 6.0.0) and no Bootstrap JS; tests/test_page_weight.py guards missing classes. static/vendor/bootstrap.min.css stays as the purge source; bootstrap.bundle.min.js and chart.umd.js are unused files.
@@ -53,7 +53,7 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - 2026-11-30: All tax numbers live in data/rules_2026.json / data/states.json with a primary-source URL.
 
 ## Waiting on Brock
-1. Review/merge PR #31 (12 tasks; live within the hour after merge).
+1. Review/merge PR #32 (4 tasks; live within the hour after merge).
 2. TaxAct approval email from CJ (Inbox #29 item 1); optional TurboTax application.
 
 ## Links
