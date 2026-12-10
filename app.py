@@ -1084,7 +1084,15 @@ TEN99_EXAMPLE = {'filing': 'single', 'earnings': 60000.0, 'miles_h1': 0.0,
 def ten99_calculator():
     inp, is_example = _gig_inputs(request.args, TEN99_EXAMPLE)
     r, steps = _gig_estimate(inp)
-    return render_template('1099_calculator.html', r=r, inp=inp, s=steps,
+    # Fixed fictional comparison for the "with deductions" section: the example
+    # freelancer with and without business expenses (same engine, same rules).
+    ex = _split_miles(dict(TEN99_EXAMPLE))
+    ded_with, ded_with_s = _gig_estimate(ex)
+    ded_without, ded_without_s = _gig_estimate(dict(ex, expenses=0.0, miles_h1=0.0, miles_h2=0.0))
+    ded = {'inp': ex, 'with': ded_with_s, 'without': ded_without_s,
+           'with_r': ded_with, 'without_r': ded_without,
+           'saved': round(ded_without_s['total'] - ded_with_s['total'], 2)}
+    return render_template('1099_calculator.html', r=r, inp=inp, s=steps, ded=ded,
                            rules=taxcalc.RULES, is_example=is_example)
 
 

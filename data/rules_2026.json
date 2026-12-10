@@ -358,6 +358,17 @@
     ],
     "model_note": "Applied to 1099 net profit as one non-service business with no W-2 wages or property, so above the threshold the deduction phases out to $0 across the phase-in range (199A(b)(2)(B) wage limit = $0). QBI = net profit minus the deductible half of SE tax; health insurance and retirement contributions not modeled."
   },
+  "business_expenses": {
+    "source": "https://www.irs.gov/publications/p334",
+    "source_name": "IRS Publication 334 (2025), Tax Guide for Small Business",
+    "verified": "2026-12-10",
+    "quotes": [
+      {"what": "ordinary", "where": "Chapter 8, Business Expenses, Introduction", "text": "An ordinary expense is one that is common and accepted in your field of business."},
+      {"what": "necessary", "where": "Chapter 8, Business Expenses, Introduction", "text": "A necessary expense is one that is helpful and appropriate for your business."},
+      {"what": "half of SE tax", "where": "Chapter 1, Self-Employment (SE) Tax", "text": "Deduct one-half of your SE tax as an adjustment to income on line 15 of Schedule 1 (Form 1040)."},
+      {"what": "personal", "where": "Chapter 8, Expenses You Cannot Deduct (list item)", "text": "Personal, living, and family expenses."}
+    ]
+  },
   "standard_mileage_rate": {
     "source": "https://www.irs.gov/tax-professionals/standard-mileage-rates",
     "source_name": "IRS Standard Mileage Rates (2026: Jan. 1–June 30 and July 1–Dec. 31)",
