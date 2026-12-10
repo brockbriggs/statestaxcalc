@@ -1395,3 +1395,39 @@ def brackets_2027_compare(income, filing='single'):
         out['rate_' + yr] = next(r for up, r in br if up is None or taxable <= up)
     out['difference'] = _r(out['tax_2026'] - out['tax_2027'])
     return out
+
+
+def home_office(net_profit, office_sqft, home_sqft, home_expenses, filing='single'):
+    """Home office deduction for a self-employed person (rules_2026.json
+    home_office). net_profit = Schedule C profit before the home office
+    (gross income minus other business expenses: the income limit).
+    Simplified: $5 x office sq ft (max 300), capped at net profit, no carryover.
+    Regular (Form 8829): office / home area x yearly home expenses, capped at
+    net profit; the excess carries over. Tax saved is figured through the
+    engine (income tax + self-employment tax, 1099 mode)."""
+    h = RULES['home_office']
+    net_profit = max(0.0, float(net_profit or 0))
+    office = max(0.0, float(office_sqft or 0))
+    home = max(0.0, float(home_sqft or 0))
+    office = min(office, home) if home else 0.0
+    expenses = max(0.0, float(home_expenses or 0))
+    simple_area = min(office, h['simplified_max_sqft'])
+    simple_full = simple_area * h['simplified_rate']
+    simple = min(simple_full, net_profit)
+    pct = office / home if home else 0.0
+    regular_full = expenses * pct
+    regular = min(regular_full, net_profit)
+    carryover = regular_full - regular
+    best = 'regular' if regular > simple else 'simplified'
+    deduction = max(regular, simple)
+    base = calculate(net_profit, filing, is_1099=True)
+    after = calculate(net_profit - deduction, filing, is_1099=True)
+    saved_income = base['federal_income_tax'] - after['federal_income_tax']
+    saved_se = base['payroll']['total'] - after['payroll']['total']
+    return {'net_profit': _r(net_profit), 'office_sqft': office, 'home_sqft': home,
+            'simple_area': simple_area, 'simple_full': _r(simple_full), 'simple': _r(simple),
+            'pct': pct, 'expenses': _r(expenses), 'regular_full': _r(regular_full),
+            'regular': _r(regular), 'carryover': _r(carryover), 'best': best,
+            'deduction': _r(deduction), 'saved_income_tax': _r(saved_income),
+            'saved_se_tax': _r(saved_se), 'saved_total': _r(saved_income + saved_se),
+            'tax_before': base, 'tax_after': after}

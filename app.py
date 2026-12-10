@@ -61,6 +61,8 @@ CALCULATORS = [
      'blurb': 'Will you get a 1099-NEC, 1099-MISC or 1099-K? New $2,000 rule.'},
     {'url': '/self-employment-tax-calculator', 'name': 'Self-Employment Tax Calculator',
      'blurb': 'Schedule SE line by line, with a W-2 job too.'},
+    {'url': '/home-office-deduction-calculator', 'name': 'Home Office Deduction Calculator',
+     'blurb': 'Simplified ($5/sq ft) vs. regular method, and the tax it saves.'},
     {'url': '/capital-gains-tax-calculator', 'name': 'Capital Gains Tax Calculator',
      'blurb': 'Tax on selling stock, crypto or property at 0%, 15% or 20%.'},
     {'url': '/car-loan-interest-deduction-calculator', 'name': 'Car Loan Interest Deduction Calculator',
@@ -982,6 +984,28 @@ def se_tax_calculator():
     c = taxcalc.schedule_se(inp['profit'], inp['w2'], inp['filing'])
     return render_template('se_tax_calculator.html', c=c, inp=inp,
                            rules=taxcalc.RULES, is_example=is_example)
+
+
+# Fictional freelancer: $60,000 Schedule C profit, a 200 sq ft office in a
+# 1,500 sq ft apartment, $27,000 a year of rent, utilities and renters insurance.
+HOME_OFFICE_EXAMPLE = {'filing': 'single', 'profit': 60000.0, 'office': 200.0,
+                       'home': 1500.0, 'expenses': 27000.0}
+
+
+@app.route('/home-office-deduction-calculator')
+def home_office_calculator():
+    a = request.args
+    is_example = 'profit' not in a
+    inp = dict(HOME_OFFICE_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'profit': _num(a, 'profit', 0.0), 'office': _num(a, 'office', 0.0, hi=100_000.0),
+               'home': _num(a, 'home', 0.0, hi=1_000_000.0), 'expenses': _num(a, 'expenses', 0.0)}
+    h = taxcalc.home_office(inp['profit'], inp['office'], inp['home'], inp['expenses'], inp['filing'])
+    return render_template('home_office_calculator.html', h=h, inp=inp, is_example=is_example,
+                           rules=taxcalc.RULES, ho=taxcalc.RULES['home_office'],
+                           q={x['key']: x for x in taxcalc.RULES['home_office']['quotes']})
 
 
 # Fictional freelancer: $60,000 of 1099 profit in 2026; 2025 return showed

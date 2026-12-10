@@ -2876,5 +2876,65 @@
         "text": "For taxpayers other than corporations, the overpayment and underpayment rate is the federal short-term rate plus 3 percentage points."
       }
     ]
+  },
+  "home_office": {
+    "source": "https://www.irs.gov/Businesses/Small-Businesses-&-Self-Employed/Simplified-Option-for-Home-Office-Deduction",
+    "source_name": "IRS Simplified Option for Home Office Deduction; FAQs (Rev. Proc. 2013-13); Pub. 587; Form 8829 instructions",
+    "verified": "2026-12-10",
+    "simplified_rate": 5.0,
+    "simplified_max_sqft": 300,
+    "note": "The $1,500 simplified maximum is derived: 300 sq ft x $5.",
+    "quotes": [
+      {
+        "key": "rate",
+        "url": "https://www.irs.gov/Businesses/Small-Businesses-&-Self-Employed/Simplified-Option-for-Home-Office-Deduction",
+        "text": "Standard deduction of $5 per square foot of home used for business (maximum 300 square feet)."
+      },
+      {
+        "key": "revproc",
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/faqs-simplified-method-for-home-office-deduction",
+        "text": "announced in Revenue Procedure 2013-13"
+      },
+      {
+        "key": "simple_limit",
+        "url": "https://www.irs.gov/Businesses/Small-Businesses-&-Self-Employed/Simplified-Option-for-Home-Office-Deduction",
+        "text": "Deduction cannot exceed gross income from business use of home less business expenses."
+      },
+      {
+        "key": "simple_no_carry",
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/faqs-simplified-method-for-home-office-deduction",
+        "text": "Any amount in excess of the gross income limitation may not be carried over"
+      },
+      {
+        "key": "pct",
+        "url": "https://www.irs.gov/publications/p587",
+        "text": "Divide the area (length multiplied by the width) used for business by the total area of your home."
+      },
+      {
+        "key": "regular_limit",
+        "url": "https://www.irs.gov/publications/p587",
+        "text": "is limited to the gross income from the business use of your home."
+      },
+      {
+        "key": "carry",
+        "url": "https://www.irs.gov/publications/p587",
+        "text": "you can carry over the excess to the next year in which you use actual expenses."
+      },
+      {
+        "key": "line8",
+        "url": "https://www.irs.gov/instructions/i8829",
+        "text": "subtract from that amount the total expenses shown on Schedule C, line 28."
+      },
+      {
+        "key": "employee",
+        "url": "https://www.irs.gov/Businesses/Small-Businesses-&-Self-Employed/Simplified-Option-for-Home-Office-Deduction",
+        "text": "taxpayers can no longer claim a deduction for use of a home office as an employee"
+      },
+      {
+        "key": "67h",
+        "url": "https://uscode.house.gov/us/usc/t26/s67/",
+        "text": "no miscellaneous itemized deduction shall be allowed for any taxable year beginning after December 31, 2017."
+      }
+    ]
   }
 }

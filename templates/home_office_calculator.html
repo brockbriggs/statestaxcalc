@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% set fs = rules.filing_status_keys %}
+
+{% block title %}Home Office Deduction Calculator (2026): Simplified vs. Regular | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 home office deduction calculator for the self-employed: the simplified method ($5 a square foot, up to 300) vs. the regular method (your business share of home costs), and how much income and self-employment tax it saves. IRS sources shown.">
+<link rel="canonical" href="https://statestaxcalc.com/home-office-deduction-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 2.4rem; font-weight: 800; color: #10b981; line-height: 1.15; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+    @media (max-width: 576px) { .ot-card { padding: 1.25rem; } .ot-big { font-size: 2rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">Home Office Deduction Calculator (2026)</h1>
+    <p>For the self-employed: the simplified vs. regular method, and the tax each saves (IRS rules, math shown).</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/home-office-deduction-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="profit" class="form-label">Business profit before the home office ($)</label>
+                    <input id="profit" name="profit" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.profit }}" required>
+                    <div class="form-text">1099 / Schedule C income minus your other business expenses.</div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label for="office" class="form-label">Office (sq ft)</label>
+                        <input id="office" name="office" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.office }}">
+                    </div>
+                    <div class="col-6">
+                        <label for="home" class="form-label">Whole home (sq ft)</label>
+                        <input id="home" name="home" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.home }}">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="expenses" class="form-label">Yearly home costs ($)</label>
+                    <input id="expenses" name="expenses" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.expenses }}">
+                    <div class="form-text">Rent (or mortgage interest and property tax), utilities, insurance, general repairs. Used only by the regular method.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Example:</strong> a freelancer, single, {{ usd(inp.profit) }} profit, {{ '%.0f' % inp.office }} sq ft office in a {{ '{:,.0f}'.format(inp.home) }} sq ft rental <span class="text-secondary">(fictional)</span></p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, {{ usd(h.net_profit) }} profit)</p>
+                {% endif %}
+                <div class="text-light">Best deduction: {{ 'regular method' if h.best == 'regular' else 'simplified method' }}</div>
+                <div class="ot-big">{{ usd(h.deduction) }}</div>
+                <div class="text-light mt-3">Federal tax it saves (income + self-employment tax)</div>
+                <div class="ot-big">{{ usd(h.saved_total) }}</div>
+                <table class="table ot-table mt-3 mb-0">
+                    <tbody>
+                        <tr><td>Simplified method</td><td class="text-end">{{ usd(h.simple) }}</td></tr>
+                        <tr><td>Regular method</td><td class="text-end">{{ usd(h.regular) }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="ot-card mt-3" data-live-steps>
+                <h2 class="h5 fw-bold text-white">How we got these numbers</h2>
+                <table class="table ot-table mb-2">
+                    <tbody>
+                        <tr><td>1. Simplified: {{ '%.0f' % h.simple_area }} sq ft{% if h.office_sqft > h.simple_area %} (capped at {{ ho.simplified_max_sqft }}){% endif %} × ${{ '%.0f' % ho.simplified_rate }}</td><td class="text-end">{{ usd(h.simple_full) }}</td></tr>
+                        {% if h.simple < h.simple_full %}<tr><td>Limited to your profit (no carryover)</td><td class="text-end">{{ usd(h.simple) }}</td></tr>{% endif %}
+                        <tr><td>2. Business share of home: {{ '%.0f' % h.office_sqft }} ÷ {{ '{:,.0f}'.format(h.home_sqft) }} sq ft</td><td class="text-end">{{ '%.2f' % (h.pct * 100) }}%</td></tr>
+                        <tr><td>3. Regular: {{ '%.2f' % (h.pct * 100) }}% × {{ usd(h.expenses) }} home costs</td><td class="text-end">{{ usd(h.regular_full) }}</td></tr>
+                        {% if h.carryover > 0 %}<tr><td>Limited to your profit; carried to next year</td><td class="text-end">{{ usd(h.regular) }} (+{{ usd(h.carryover) }} carryover)</td></tr>{% endif %}
+                        <tr><td>4. Profit after the {{ usd(h.deduction) }} deduction</td><td class="text-end">{{ usd(h.net_profit - h.deduction) }}</td></tr>
+                        <tr><td>5. Self-employment tax: {{ usd(h.tax_before.payroll.total, True) }} → {{ usd(h.tax_after.payroll.total, True) }}</td><td class="text-end">−{{ usd(h.saved_se_tax, True) }}</td></tr>
+                        <tr><td>6. Federal income tax: {{ usd(h.tax_before.federal_income_tax, True) }} → {{ usd(h.tax_after.federal_income_tax, True) }}</td><td class="text-end">−{{ usd(h.saved_income_tax, True) }}</td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Income tax uses the 2026 brackets and standard deduction, the deduction for half of self-employment tax and the 20% QBI deduction, as on our <a href="/1099-tax-calculator">1099 tax calculator</a>. Estimate only, not tax advice.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Home office deduction' %}{% set mb_value = usd(h.deduction) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">The two methods</h2>
+    <table class="table ot-table mt-3">
+        <thead><tr><th>Rule</th><th>Simplified</th><th>Regular (Form 8829)</th></tr></thead>
+        <tbody>
+            <tr><td>Amount</td><td>${{ '%.0f' % ho.simplified_rate }} × office sq ft, up to {{ ho.simplified_max_sqft }} sq ft ({{ usd(ho.simplified_rate * ho.simplified_max_sqft) }} max)</td><td>Business share of rent or mortgage interest, utilities, insurance, repairs (and depreciation for owners)</td></tr>
+            <tr><td>Limit</td><td>Your business profit; extra is lost</td><td>Your business profit; extra carries to a later year</td></tr>
+            <tr><td>Paperwork</td><td>One line on Schedule C</td><td>Form 8829 and records of each cost</td></tr>
+        </tbody>
+    </table>
+    <p class="ot-src">IRS: &ldquo;{{ q.rate.text }}&rdquo; and &ldquo;{{ q.simple_limit.text }}&rdquo; (<a href="{{ q.rate.url }}" rel="nofollow">Simplified option for home office deduction</a>; method {{ q.revproc.text }}, <a href="{{ q.revproc.url }}" rel="nofollow">FAQ</a>). &ldquo;{{ q.simple_no_carry.text }}.&rdquo; Regular method, <a href="{{ q.pct.url }}" rel="nofollow">IRS Pub. 587</a>: &ldquo;{{ q.pct.text }}&rdquo; The deduction &ldquo;{{ q.regular_limit.text }}&rdquo; If it is more, &ldquo;{{ q.carry.text }}&rdquo; The {{ usd(ho.simplified_rate * ho.simplified_max_sqft) }} maximum is 300 × $5.</p>
+
+    <h2 class="fw-bold text-white mt-5">Who can take it</h2>
+    <p>Only the self-employed (1099, Schedule C) for a space used regularly and only for the business. W-2 employees can't: the IRS says &ldquo;{{ q.employee.text }}&rdquo; (<a href="{{ q.employee.url }}" rel="nofollow">IRS</a>), and the law that ended employee deductions is now permanent (<a href="{{ q['67h'].url }}" rel="nofollow">26 U.S.C. 67(h)</a>: &ldquo;{{ q['67h'].text }}&rdquo;).</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>Depreciation of a home you own, the rule that the mortgage-interest and property-tax share is deductible even above the income limit, the order Form 8829 applies costs in, daycare and storage-space rules, carryovers from earlier years, state tax and credits. For a renter with no direct expenses or carryovers, the result should match Form 8829.</p>
+
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}
