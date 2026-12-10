@@ -2936,5 +2936,87 @@
         "text": "no miscellaneous itemized deduction shall be allowed for any taxable year beginning after December 31, 2017."
       }
     ]
+  },
+  "eitc": {
+    "source": "https://www.irs.gov/irb/2025-45_IRB",
+    "source_name": "IRS Rev. Proc. 2025-32 sec. 4.06 (IRB 2025-45); 26 U.S.C. 32",
+    "verified": "2026-12-10",
+    "by_children": {
+      "0": {
+        "earned_income_amount": 8680,
+        "max_credit": 664,
+        "credit_pct": 0.0765,
+        "phaseout_pct": 0.0765,
+        "phaseout_start": {
+          "other": 10860,
+          "married": 18140
+        },
+        "phaseout_end": {
+          "other": 19540,
+          "married": 26820
+        }
+      },
+      "1": {
+        "earned_income_amount": 13020,
+        "max_credit": 4427,
+        "credit_pct": 0.34,
+        "phaseout_pct": 0.1598,
+        "phaseout_start": {
+          "other": 23890,
+          "married": 31160
+        },
+        "phaseout_end": {
+          "other": 51593,
+          "married": 58863
+        }
+      },
+      "2": {
+        "earned_income_amount": 18290,
+        "max_credit": 7316,
+        "credit_pct": 0.4,
+        "phaseout_pct": 0.2106,
+        "phaseout_start": {
+          "other": 23890,
+          "married": 31160
+        },
+        "phaseout_end": {
+          "other": 58629,
+          "married": 65899
+        }
+      },
+      "3": {
+        "earned_income_amount": 18290,
+        "max_credit": 8231,
+        "credit_pct": 0.45,
+        "phaseout_pct": 0.2106,
+        "phaseout_start": {
+          "other": 23890,
+          "married": 31160
+        },
+        "phaseout_end": {
+          "other": 62974,
+          "married": 70244
+        }
+      }
+    },
+    "investment_income_limit": 12200,
+    "note": "Table restated from Rev. Proc. 2025-32 sec. 4.06(1) (IRB 2025-45); every cell checked against the 26 USC 32(b) percentages (tests/test_eitc.py). 'other' = all filing statuses other than married filing jointly.",
+    "quotes": [
+      {
+        "key": "max3",
+        "url": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
+        "text": "The tax year 2026 maximum Earned Income Tax Credit (EITC) amount is $8,231 for qualifying taxpayers who have three or more qualifying children, up from $8,046 for tax year 2025."
+      },
+      {
+        "key": "invest",
+        "url": "https://www.irs.gov/irb/2025-45_IRB",
+        "text": "is not allowed under \u00a7 32(i) if the aggregate amount of certain investment income exceeds $12,200"
+      },
+      {
+        "key": "pcts",
+        "url": "https://www.law.cornell.edu/uscode/text/26/32",
+        "text": "1 qualifying child: 34 / 15.98; 2 qualifying children: 40 / 21.06; 3 or more qualifying children: 45 / 21.06; No qualifying children: 7.65 / 7.65 (credit percentage / phaseout percentage, 26 U.S.C. 32(b)(1))"
+      }
+    ]
   }
 }

@@ -63,6 +63,8 @@ CALCULATORS = [
      'blurb': 'Schedule SE line by line, with a W-2 job too.'},
     {'url': '/home-office-deduction-calculator', 'name': 'Home Office Deduction Calculator',
      'blurb': 'Simplified ($5/sq ft) vs. regular method, and the tax it saves.'},
+    {'url': '/earned-income-credit-calculator', 'name': 'Earned Income Credit Calculator (2026)',
+     'blurb': 'Your 2026 EITC by number of children, with the phase-out math.'},
     {'url': '/capital-gains-tax-calculator', 'name': 'Capital Gains Tax Calculator',
      'blurb': 'Tax on selling stock, crypto or property at 0%, 15% or 20%.'},
     {'url': '/car-loan-interest-deduction-calculator', 'name': 'Car Loan Interest Deduction Calculator',
@@ -984,6 +986,28 @@ def se_tax_calculator():
     c = taxcalc.schedule_se(inp['profit'], inp['w2'], inp['filing'])
     return render_template('se_tax_calculator.html', c=c, inp=inp,
                            rules=taxcalc.RULES, is_example=is_example)
+
+
+# Fictional worker: head of household, two children, $40,000 of wages.
+EITC_EXAMPLE = {'filing': 'hoh', 'children': 2, 'earned': 40000.0, 'other': 0.0,
+                'investment': 0.0}
+
+
+@app.route('/earned-income-credit-calculator')
+def eitc_calculator():
+    a = request.args
+    is_example = 'earned' not in a
+    inp = dict(EITC_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'children': int(_num(a, 'children', 0.0, hi=3.0)),
+               'earned': _num(a, 'earned', 0.0), 'other': _num(a, 'other', 0.0),
+               'investment': _num(a, 'investment', 0.0)}
+    c = taxcalc.eitc(inp['earned'], inp['filing'], inp['children'], inp['other'], inp['investment'])
+    e = taxcalc.RULES['eitc']
+    return render_template('eitc_calculator.html', c=c, inp=inp, is_example=is_example,
+                           rules=taxcalc.RULES, e=e, q={x['key']: x for x in e['quotes']})
 
 
 # Fictional freelancer: $60,000 Schedule C profit, a 200 sq ft office in a

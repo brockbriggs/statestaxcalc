@@ -1431,3 +1431,34 @@ def home_office(net_profit, office_sqft, home_sqft, home_expenses, filing='singl
             'deduction': _r(deduction), 'saved_income_tax': _r(saved_income),
             'saved_se_tax': _r(saved_se), 'saved_total': _r(saved_income + saved_se),
             'tax_before': base, 'tax_after': after}
+
+
+def eitc(earned, filing='single', children=0, other_income=0.0, investment_income=0.0):
+    """2026 earned income credit (26 USC 32; Rev. Proc. 2025-32 sec. 4.06).
+    Credit = credit % x earned income up to the earned income amount (= the
+    maximum credit), minus phaseout % x (the larger of AGI and earned income
+    over the phaseout start). None if investment income is over the limit.
+    Exact formula; the IRS EIC table uses $50 income bands, so a return can
+    differ by a few dollars."""
+    e = RULES['eitc']
+    k = str(max(0, min(3, int(children or 0))))
+    row = e['by_children'][k]
+    col = 'married' if filing == 'married' else 'other'
+    earned = max(0.0, float(earned or 0))
+    other_income = max(0.0, float(other_income or 0))
+    investment_income = max(0.0, float(investment_income or 0))
+    agi = earned + other_income
+    phase_income = max(agi, earned)
+    start = row['phaseout_start'][col]
+    tentative = min(row['credit_pct'] * earned, row['max_credit'])
+    reduction = max(0.0, phase_income - start) * row['phaseout_pct']
+    blocked = investment_income > e['investment_income_limit']
+    credit = 0.0 if blocked else max(0.0, tentative - reduction)
+    if phase_income >= row['phaseout_end'][col]:
+        credit = 0.0
+    stage = ('phase-in' if row['credit_pct'] * earned < row['max_credit'] and phase_income <= start
+             else 'plateau' if phase_income <= start else 'phase-out')
+    return {'children': int(k), 'filing': filing, 'col': col, 'earned': _r(earned), 'agi': _r(agi),
+            'phase_income': _r(phase_income), 'tentative': _r(tentative), 'reduction': _r(reduction),
+            'credit': _r(credit), 'blocked': blocked, 'stage': stage, 'row': row,
+            'start': start, 'end': row['phaseout_end'][col]}

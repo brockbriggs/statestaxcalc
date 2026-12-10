@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% macro pct(r) -%}{{ "%g" % (r * 100) }}%{%- endmacro %}
+{% set fs = rules.filing_status_keys %}
+{% set row = c.row %}
+
+{% block title %}Earned Income Credit Calculator 2026 (EITC) | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 earned income credit (EITC) calculator: your credit by number of children (up to {{ usd(e.by_children['3'].max_credit) }}), the phase-in and phase-out math, and the {{ usd(e.investment_income_limit) }} investment income limit, from IRS Rev. Proc. 2025-32.">
+<link rel="canonical" href="https://statestaxcalc.com/earned-income-credit-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 2.4rem; font-weight: 800; color: #10b981; line-height: 1.15; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+    @media (max-width: 576px) { .ot-card { padding: 1.25rem; } .ot-big { font-size: 2rem; } .ot-table { font-size: .9rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">Earned Income Credit Calculator (2026)</h1>
+    <p>Your 2026 EITC by number of children, with the IRS amounts and the math shown.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/earned-income-credit-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="children" class="form-label">Qualifying children</label>
+                    <select id="children" name="children" class="form-select form-select-lg">
+                        {% for n in range(4) %}
+                        <option value="{{ n }}" {% if inp.children == n %}selected{% endif %}>{{ n }}{% if n == 3 %} or more{% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="earned" class="form-label">Earned income for 2026 ($)</label>
+                    <input id="earned" name="earned" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.earned }}" required>
+                    <div class="form-text">Wages, tips and self-employment profit. Both spouses if married.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="other" class="form-label">Other income in AGI ($)</label>
+                    <input id="other" name="other" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.other }}">
+                    <div class="form-text">Taxable interest, pensions, unemployment and so on.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="investment" class="form-label">Investment income ($)</label>
+                    <input id="investment" name="investment" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.investment }}">
+                    <div class="form-text">Interest, dividends, capital gains, rents. Over {{ usd(e.investment_income_limit) }} means no credit.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Example:</strong> head of household, 2 children, {{ usd(inp.earned) }} of wages <span class="text-secondary">(fictional)</span></p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, {{ c.children }}{% if c.children == 3 %}+{% endif %} children, {{ usd(c.earned) }} earned)</p>
+                {% endif %}
+                <div class="text-light">2026 earned income credit</div>
+                <div class="ot-big">{{ usd(c.credit, True) }}</div>
+                <div class="text-light mt-2">{% if c.blocked %}No credit: investment income is over {{ usd(e.investment_income_limit) }}.{% elif c.stage == 'phase-in' %}Phase-in: the credit grows with each dollar you earn, up to {{ usd(row.max_credit) }}.{% elif c.stage == 'plateau' %}The full credit for {{ c.children }}{% if c.children == 3 %}+{% endif %} children: {{ usd(row.max_credit) }}.{% else %}Phase-out: the credit shrinks {{ pct(row.phaseout_pct) }} of income over {{ usd(c.start) }} and ends at {{ usd(c.end) }}.{% endif %} It is refundable: you get it even if you owe no tax.</div>
+            </div>
+            <div class="ot-card mt-3" data-live-steps>
+                <h2 class="h5 fw-bold text-white">How we got these numbers</h2>
+                <table class="table ot-table mb-2">
+                    <tbody>
+                        <tr><td>1. {{ pct(row.credit_pct) }} × {{ usd(c.earned) }} earned income, up to {{ usd(row.max_credit) }}</td><td class="text-end">{{ usd(c.tentative, True) }}</td></tr>
+                        <tr><td>2. Income for the phase-out (larger of AGI {{ usd(c.agi) }} and earned income)</td><td class="text-end">{{ usd(c.phase_income) }}</td></tr>
+                        <tr><td>3. {{ pct(row.phaseout_pct) }} × amount over {{ usd(c.start) }}</td><td class="text-end">−{{ usd(c.reduction, True) }}</td></tr>
+                        <tr><td><strong>Credit</strong>{% if c.blocked %} (investment income over the limit){% endif %}</td><td class="text-end"><strong>{{ usd(c.credit, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">The IRS table on the return works in $50 income steps, so your return can differ by a few dollars. Estimate only, not tax advice.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Earned income credit' %}{% set mb_value = usd(c.credit) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">2026 EITC amounts</h2>
+    <table class="table ot-table mt-3">
+        <thead><tr><th>Children</th><th class="text-end">Max credit</th><th class="text-end">Full credit at earnings of</th><th class="text-end">Ends at (single, HOH)</th><th class="text-end">Ends at (married)</th></tr></thead>
+        <tbody>
+            {% for k in ['0', '1', '2', '3'] %}{% set r = e.by_children[k] %}
+            <tr><td>{{ k }}{% if k == '3' %} or more{% endif %}</td><td class="text-end">{{ usd(r.max_credit) }}</td><td class="text-end">{{ usd(r.earned_income_amount) }}</td><td class="text-end">{{ usd(r.phaseout_end.other) }}</td><td class="text-end">{{ usd(r.phaseout_end.married) }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p>The phase-out starts at {{ usd(e.by_children['1'].phaseout_start.other) }} of income ({{ usd(e.by_children['1'].phaseout_start.married) }} married) with children, and at {{ usd(e.by_children['0'].phaseout_start.other) }} ({{ usd(e.by_children['0'].phaseout_start.married) }} married) without.</p>
+    <p class="ot-src">Amounts: <a href="{{ e.source }}" rel="nofollow">IRS Rev. Proc. 2025-32, sec. 4.06 (IRB 2025-45)</a>. IRS: &ldquo;{{ q.max3.text }}&rdquo; (<a href="{{ q.max3.url }}" rel="nofollow">IR-2025-103</a>). The credit is &ldquo;{{ q.invest.text }}&rdquo;. Percentages by children, <a href="{{ q.pcts.url }}" rel="nofollow">26 U.S.C. 32(b)(1)</a>: {{ q.pcts.text }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>Who counts as a qualifying child (age, relationship, living with you over half the year), the age rules for workers with no children, valid Social Security numbers, married filing separately, and state earned income credits. The IRS <a href="https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit-eitc" rel="nofollow">EITC page</a> has the rules and its own Assistant.</p>
+
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}
