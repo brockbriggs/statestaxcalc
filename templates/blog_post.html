@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 
 {% block title %}{{ post.title }}{% endblock %}
-{% block meta_description %}{{ post.meta_description }}{% endblock %}
 
 {% block head_extra %}
+<meta name="description" content="{{ post.meta_description }}">
+<link rel="canonical" href="https://statestaxcalc.com/blog/{{ post.slug }}">
 <style>
     .blog-hero {
         background: linear-gradient(135deg, rgba(10, 19, 33, 0.95) 0%, rgba(30, 41, 55, 0.95) 100%);
