@@ -367,3 +367,51 @@ def test_pennsylvania_paycheck_page():
     assert 'name="allowances"' not in html and 'name="extra_allowances"' not in html
     assert '/paycheck-calculator/pennsylvania' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/pennsylvania<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_ny_method_ii_matches_nys50_examples():
+    import taxcalc
+    sw = taxcalc.state_withholding
+    # NYS-50-T-NYS (1/26) pp. 16 and 18, worked examples (to the cent).
+    assert sw('new-york', 400, 'weekly', 'single', 3)['withholding'] == 8.01        # Table A 200.05
+    assert sw('new-york', 50000, 'monthly', 'single', 3)['withholding'] == 3576.63  # line 10
+    assert sw('new-york', 400, 'weekly', 'married', 4)['withholding'] == 6.69       # Table A 229.90
+    assert sw('new-york', 50000, 'monthly', 'married', 3)['withholding'] == 3622.09 # line 11
+    # Single semimonthly $5,000, 1 allowance: the guide prints $258.51 but its own
+    # step 4 (165.00 x 0.0753 = 12.4245) rounds to 12.42, so 258.50.
+    r = sw('new-york', 5000, 'semimonthly', 'single', 1)
+    assert r['table_a'] == 350.00 and r['net'] == 4650.00 and r['withholding'] == 258.50
+    # Head of household uses the single tables (IT-2104 'Single or Head of household').
+    assert sw('new-york', 400, 'weekly', 'hoh', 3)['withholding'] == 8.01
+    # More than 10 allowances: Table B + n x Table C. Biweekly single, 12: 284.60 + 12 x 38.50 = 746.60.
+    assert sw('new-york', 3000, 'biweekly', 'single', 12)['table_a'] == 746.60
+    assert sw('new-york', 100, 'biweekly', 'single', 0)['withholding'] == 0.0
+
+
+def test_ny_pfl_and_dbl_lines():
+    import taxcalc, app
+    items = app.state_payroll_items('new-york')
+    p = taxcalc.paycheck('biweekly', 'single', salary=65000, state_items=items,
+                         state_wh={'slug': 'new-york', 'allowances': 1})
+    lines = {l['key']: l for l in p['state_lines']}
+    assert lines['ny_pfl']['amount'] == 10.80            # 2,500 x 0.432%
+    assert lines['ny_dbl']['amount'] == 1.20             # 12.50 capped at 0.60 x 2 weeks
+    assert lines['ny_dbl']['annual'] == 31.20            # 0.60 x 52
+    assert p['state_income_tax'] == 111.20               # (2,176.90 - 535) x 5.4% + 22.54
+    # Weekly $100: DBL 0.50 is under the 60-cent cap.
+    q = taxcalc.paycheck('weekly', 'single', salary=5200, state_items=items)
+    assert {l['key']: l['amount'] for l in q['state_lines']}['ny_dbl'] == 0.50
+    # PFL yearly maximum: $411.91 at the $95,348.76 cap.
+    big = taxcalc.paycheck('biweekly', 'single', salary=200000, state_items=items)
+    assert {l['key']: l['annual'] for l in big['state_lines']}['ny_pfl'] == 411.91
+
+
+def test_new_york_paycheck_page():
+    html = client.get('/paycheck-calculator/new-york').get_data(as_text=True)
+    assert '$111.20' in html and '$10.80' in html and '$1.20' in html and '$1,969.40' in html
+    assert 'nys50_t_nys.pdf' in html and 'mark the Single or Head of household box on Form IT-2104.' in html
+    assert '$411.91' in html and 'no more than sixty cents a week.' in html
+    assert 'New York City' in html
+    assert 'name="extra_allowances"' not in html and 'name="allowances"' in html
+    assert '/paycheck-calculator/new-york' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/new-york<' in client.get('/sitemap.xml').get_data(as_text=True)

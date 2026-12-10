@@ -852,7 +852,8 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     Tax Guide percentage method (allowances = dependents; both_working picks
     Table E column 3 for married filing jointly). Virginia: withholding guide
     formula (allowances = VA-4 exemptions E1, extra_allowances = 65/blind E2).
-    Missouri: Form 4282 formula (no allowances; both_working = spouse works)."""
+    Missouri: Form 4282 formula (no allowances; both_working = spouse works).
+    New York: NYS-50-T-NYS Method II (allowances = IT-2104 line 1)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -966,6 +967,25 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
         # Caller passes wages with 401(k) deferrals added back (taxes_401k).
         return {'method': 'pa_flat', 'wages': _r(wages), 'periods': periods,
                 'rate': rule['rate'], 'withholding': _r(wages * rule['rate'])}
+    if rule['method'] == 'ny_exact':
+        # NYS-50-T-NYS (1/26) Method II: wages - Table A (deduction + IT-2104
+        # line 1 allowances; over 10 adds Table C per allowance) = net wages;
+        # row of the pay-period table: (net - over) x rate + plus, to the cent.
+        col = 'married' if filing == 'married' else 'single'
+        ta = rule['table_a'][frequency][col]
+        if allowances <= 10:
+            allow = ta[allowances]
+        else:
+            allow = ta[0] + allowances * rule['exemption_value'][frequency]
+        net = max(0.0, wages - allow)
+        rows = rule['rate_tables'][col][frequency]
+        row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+        return {'method': 'ny_exact', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'table_a': _r(allow), 'net': _r(net), 'row_over': row[0], 'row_rate': row[1],
+                'row_plus': row[2], 'step3': _r(net - row[0]),
+                'step4': _r((net - row[0]) * row[1]),
+                'method_iii': net >= rule['method_iii_start'][col][frequency],
+                'withholding': _r((net - row[0]) * row[1] + row[2])}
     if rule['method'] == 'il_formula':
         allowance_total = allowances * rule['line1_allowance'] + extra_allowances * rule['line2_allowance']
         per_period = allowance_total / periods
@@ -1034,11 +1054,18 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
         eff = it['rate'] * it['employee_share']
         cap = it.get('wage_cap')
         yearly_wages = annual_fica_wages if cap is None else min(annual_fica_wages, cap)
+        amount, annual = fica_wages * eff, yearly_wages * eff
+        # NY DBL: capped per week (52 weeks spread over the year's checks).
+        wk = it.get('weekly_max')
+        check_max = wk * 52 / periods if wk is not None else None
+        if wk is not None:
+            amount, annual = min(amount, check_max), min(annual, wk * 52)
         state_lines.append({
             'key': it['key'], 'name': it['name'], 'rate': it['rate'],
             'employee_share': it['employee_share'], 'effective_rate': eff,
-            'wage_cap': cap, 'amount': _r(fica_wages * eff),
-            'annual': _r(yearly_wages * eff),
+            'wage_cap': cap, 'amount': _r(amount), 'annual': _r(annual),
+            'weekly_max': wk, 'check_max': _r(check_max) if check_max is not None else None,
+            'hits_weekly_max': wk is not None and fica_wages * eff > check_max,
             'hits_cap': cap is not None and annual_fica_wages > cap,
         })
     state_total = _r(sum(s['amount'] for s in state_lines))
