@@ -2421,5 +2421,112 @@
         "text": "a mutual fund or an exchange traded fund (ETF) that tracks an index of primarily U.S. companies"
       }
     ]
+  },
+  "form_1099_thresholds": {
+    "verified": "2026-12-10",
+    "statute": "26 U.S.C. 6041(a), 6041A(a), 6050W(e) as amended by Pub. L. 119-21 (One Big Beautiful Bill Act) sections 70432 and 70433",
+    "nec_misc": {
+      "threshold": 2000,
+      "old_threshold": 600,
+      "compare": ">=",
+      "applies": "payments made after December 31, 2025",
+      "indexed_from": 2027,
+      "quotes": [
+        {
+          "url": "https://uscode.house.gov/us/usc/119-118/t26/s6041/",
+          "text": "of $2,000 or more in any calendar year",
+          "note": "26 U.S.C. 6041(a)"
+        },
+        {
+          "url": "https://uscode.house.gov/us/usc/119-118/t26/s6041/",
+          "text": "Amendment by section 70433(a), (b), (e) of Pub. L. 119-21 applicable with respect to payments made after Dec. 31, 2025",
+          "note": "Effective date note"
+        },
+        {
+          "url": "https://uscode.house.gov/us/usc/119-118/t26/s6041/",
+          "text": "In the case of any calendar year after 2026, the dollar amount in subsection (a) shall be increased by an amount equal to",
+          "note": "26 U.S.C. 6041(h), inflation adjustment, rounded to the nearest $100"
+        },
+        {
+          "url": "https://www.law.cornell.edu/uscode/text/26/6041A",
+          "text": "equals or exceeds the dollar amount in effect for such calendar year under section 6041(a)",
+          "note": "26 U.S.C. 6041A(a)(2): payments for services"
+        },
+        {
+          "url": "https://www.irs.gov/instructions/i1099mec",
+          "text": "nonemployee compensation (NEC) of $2,000 or more.",
+          "note": "2026 Instructions for Forms 1099-MISC and 1099-NEC, box 1 of Form 1099-NEC"
+        },
+        {
+          "url": "https://www.irs.gov/instructions/i1099mec",
+          "text": "may be adjusted for inflation beginning in calendar year 2027.",
+          "note": "2026 Instructions, What's New"
+        }
+      ]
+    },
+    "royalties": {
+      "threshold": 10,
+      "quotes": [
+        {
+          "url": "https://www.irs.gov/instructions/i1099mec",
+          "text": "At least $10 in royalties",
+          "note": "2026 Instructions for Forms 1099-MISC and 1099-NEC"
+        }
+      ]
+    },
+    "direct_sales": {
+      "threshold": 5000,
+      "quotes": [
+        {
+          "url": "https://www.law.cornell.edu/uscode/text/26/6041A",
+          "text": "$5,000 or more",
+          "note": "26 U.S.C. 6041A(b): sales of consumer products for resale (Form 1099-NEC box 2); not indexed"
+        }
+      ]
+    },
+    "k_tpso": {
+      "amount": 20000,
+      "transactions": 200,
+      "compare": ">",
+      "applies": "calendar years after 2021 (retroactive)",
+      "quotes": [
+        {
+          "url": "https://uscode.house.gov/us/usc/119-118/t26/s6050W/",
+          "text": "exceeds $20,000, and (2) the aggregate number of such transactions exceeds 200.",
+          "note": "26 U.S.C. 6050W(e)"
+        },
+        {
+          "url": "https://irs.gov/newsroom/irs-issues-faqs-on-form-1099-k-threshold-under-the-one-big-beautiful-bill-dollar-limit-reverts-to-20000",
+          "text": "retroactively reinstated the reporting threshold in effect prior to the passage of the American Rescue Plan Act of 2021.",
+          "note": "IRS IR-2025-107, Oct. 23, 2025"
+        },
+        {
+          "url": "https://www.irs.gov/newsroom/form-1099-k-faqs-general-information",
+          "text": "total gross payments for goods or services exceed $20,000 and there are more than 200 transactions",
+          "note": "IRS Form 1099-K FAQs, A2 (payment apps and online marketplaces)"
+        }
+      ]
+    },
+    "k_card": {
+      "quotes": [
+        {
+          "url": "https://www.irs.gov/newsroom/form-1099-k-faqs-general-information",
+          "text": "There is no threshold amount that must be met to receive a Form 1099-K",
+          "note": "IRS Form 1099-K FAQs, A2 (payment card transactions)"
+        }
+      ]
+    },
+    "still_taxable": [
+      {
+        "url": "https://www.irs.gov/newsroom/form-1099-k-faqs-general-information",
+        "text": "All income, no matter the amount, is taxable unless the tax law says it isn't",
+        "note": "IRS Form 1099-K FAQs, A7"
+      },
+      {
+        "url": "https://www.irs.gov/businesses/gig-economy-tax-center",
+        "text": "Not reported on an information return form — like a Form 1099-K, 1099-MISC, 1099-NEC, W-2 or other income statement",
+        "note": "IRS Gig Economy Tax Center: you must report gig income even if it is..."
+      }
+    ]
   }
 }

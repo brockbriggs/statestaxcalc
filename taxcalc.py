@@ -1118,3 +1118,38 @@ def trump_account(birth_year, family=0.0, employer=0.0, rate_pct=0.0):
             'total_pilot': tot['pilot'], 'total_family': _r(tot['family']),
             'total_employer': _r(tot['employer']), 'total_in': _r(put_in),
             'growth': _r(bal - put_in), 'basis': _r(tot['family'])}
+
+
+FORM_1099_KINDS = ('services', 'rent_other', 'royalties', 'app', 'card')
+
+
+def form_1099_check(kind, amount, transactions=0):
+    """Will one payer have to send a 2026 Form 1099 for this money?
+    rules_2026.json form_1099_thresholds. 1099-NEC/-MISC: $2,000 or more
+    (26 USC 6041(a), 6041A(a)); royalties $10 or more; 1099-K from a payment
+    app or marketplace: more than $20,000 AND more than 200 transactions
+    (26 USC 6050W(e)); card payments: no threshold."""
+    t = RULES['form_1099_thresholds']
+    amount = max(0.0, float(amount))
+    transactions = max(0, int(transactions))
+    if kind not in FORM_1099_KINDS:
+        kind = 'services'
+    if kind in ('services', 'rent_other'):
+        thr = t['nec_misc']['threshold']
+        return {'kind': kind, 'form': '1099-NEC' if kind == 'services' else '1099-MISC',
+                'amount': _r(amount), 'threshold': thr, 'expected': amount >= thr,
+                'short_by': _r(max(0.0, thr - amount))}
+    if kind == 'royalties':
+        thr = t['royalties']['threshold']
+        return {'kind': kind, 'form': '1099-MISC', 'amount': _r(amount), 'threshold': thr,
+                'expected': amount >= thr, 'short_by': _r(max(0.0, thr - amount))}
+    if kind == 'app':
+        k = t['k_tpso']
+        over_amount = amount > k['amount']
+        over_count = transactions > k['transactions']
+        return {'kind': kind, 'form': '1099-K', 'amount': _r(amount), 'threshold': k['amount'],
+                'transactions': transactions, 'count_threshold': k['transactions'],
+                'over_amount': over_amount, 'over_count': over_count,
+                'expected': over_amount and over_count}
+    return {'kind': kind, 'form': '1099-K', 'amount': _r(amount), 'threshold': 0,
+            'expected': amount > 0}

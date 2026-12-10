@@ -57,6 +57,8 @@ CALCULATORS = [
      'blurb': 'Sole proprietor vs S corp: what you would save.'},
     {'url': '/1099-tax-calculator', 'name': '1099 Tax Calculator',
      'blurb': 'Self-employment and income tax for any 1099 income.'},
+    {'url': '/1099-threshold-2026', 'name': '1099 Threshold 2026 Checker',
+     'blurb': 'Will you get a 1099-NEC, 1099-MISC or 1099-K? New $2,000 rule.'},
     {'url': '/self-employment-tax-calculator', 'name': 'Self-Employment Tax Calculator',
      'blurb': 'Schedule SE line by line, with a W-2 job too.'},
     {'url': '/capital-gains-tax-calculator', 'name': 'Capital Gains Tax Calculator',
@@ -892,6 +894,33 @@ def capital_gains_calculator():
                                   inp['filing'])
     return render_template('capital_gains_calculator.html', c=c, inp=inp,
                            rules=taxcalc.RULES, is_example=is_example)
+
+
+# Fictional freelancer: one client paid $1,800 for design work in 2026.
+THRESHOLD_1099_EXAMPLE = {'kind': 'services', 'amount': 1800.0, 'transactions': 0}
+KIND_NAMES_1099 = {
+    'services': 'Pay for work or services from a business (contractor, freelance)',
+    'rent_other': 'Rent, prizes or other income from a business',
+    'royalties': 'Royalties',
+    'app': 'Sales or payments through a payment app or online marketplace',
+    'card': 'Credit or debit card payments to your business (card processor)',
+}
+
+
+@app.route('/1099-threshold-2026')
+def threshold_1099():
+    a = request.args
+    is_example = 'amount' not in a
+    inp = dict(THRESHOLD_1099_EXAMPLE)
+    if not is_example:
+        k = a.get('kind', 'services')
+        inp = {'kind': k if k in taxcalc.FORM_1099_KINDS else 'services',
+               'amount': _num(a, 'amount', 0.0),
+               'transactions': int(_num(a, 'transactions', 0.0, hi=10_000_000.0))}
+    c = taxcalc.form_1099_check(inp['kind'], inp['amount'], inp['transactions'])
+    t = taxcalc.RULES['form_1099_thresholds']
+    return render_template('threshold_1099.html', c=c, inp=inp, is_example=is_example,
+                           t=t, kinds=KIND_NAMES_1099, rules=taxcalc.RULES)
 
 
 # Fictional bettor: single, $60,000 pay, $10,000 won and $10,000 lost on
