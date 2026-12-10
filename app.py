@@ -1031,6 +1031,13 @@ def blog_index():
     return render_template('blog_index.html', blogs=blogs)
 
 
+@app.route('/about')
+def about():
+    verified = sum(1 for s in STATES if state_is_verified(s))
+    return render_template('about.html', verified=verified, total=len(STATES),
+                           rules=taxcalc.RULES)
+
+
 @app.route('/all-calculators')
 def all_calculators():
     # Sort states alphabetically for the directory page
@@ -1249,6 +1256,7 @@ def sitemap():
     
     # 2. Add All-Calculators Directory
     xml += f'  <url><loc>{domain}/all-calculators</loc><priority>0.9</priority></url>\n'
+    xml += f'  <url><loc>{domain}/about</loc><priority>0.5</priority></url>\n'
     
     # 3. Add Blog Index
     xml += f'  <url><loc>{domain}/blog</loc><priority>0.9</priority></url>\n'

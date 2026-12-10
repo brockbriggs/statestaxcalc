@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}About StatesTaxCalc: How We Source and Check Every Number{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="Who runs StatesTaxCalc, where every tax number comes from (IRS, U.S. Code, Social Security, state revenue departments), how we check it, and what the calculators leave out. Estimates, not tax advice.">
+<link rel="canonical" href="https://statestaxcalc.com/about">
+<style>
+    .ab-wrap { max-width: 820px; }
+    .ab-body p, .ab-body li { color: #e2e8f0; font-size: 1.1rem; }
+    .ab-body a { color: #22d3ee; }
+    .ab-body h2 { color: #fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ab-wrap py-4 ab-body">
+    <h1 class="fw-bold text-white">About StatesTaxCalc</h1>
+    <p>StatesTaxCalc is a small, independent website of free tax calculators for 2026. It is not a tax firm, and it is not part of the IRS or any state government.</p>
+
+    <h2 class="h3 fw-bold mt-5">Where every number comes from</h2>
+    <ul>
+        <li>Each tax rate, limit and dollar amount the calculators use is stored once, together with a link to a primary source: the IRS, the U.S. Code, the Social Security Administration, or the state's own revenue department.</li>
+        <li>Each calculator page lists those sources and quotes the exact words it relies on, next to the math.</li>
+        <li>If we can't find a primary source for a number, we don't publish it.</li>
+    </ul>
+
+    <h2 class="h3 fw-bold mt-5">How we check it</h2>
+    <ul>
+        <li>The calculations are checked by automated tests against cases worked out by hand, and against the government's own worked examples where one exists (for example, state withholding guides).</li>
+        <li>Each source shows the date we last read it.</li>
+        <li>A state's income tax is shown as checked only when every number for it has a quoted state source. Today that is {{ verified }} of {{ total }} states (with D.C.). Other state pages say plainly that state tax is not included yet.</li>
+        <li>Where a rule is still in draft (such as a form the IRS has not finalized), the page says so.</li>
+    </ul>
+
+    <h2 class="h3 fw-bold mt-5">What the numbers are, and are not</h2>
+    <p>They are estimates for planning, not tax advice. Each calculator lists what it leaves out (for example, some credits or local taxes). Your actual tax depends on your whole return; for a decision that matters, check with the IRS, your state, or a tax professional.</p>
+
+    <h2 class="h3 fw-bold mt-5">Money</h2>
+    <p>The site has no ads and no paid links today. If that changes, paid links will be labeled, and they will never change a calculator's result.</p>
+
+    <p class="mt-5"><a href="/all-calculators">See all calculators</a></p>
+</div>
+{% endblock %}
