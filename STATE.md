@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-10 (nightly g) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-10 (run h, interactive) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Thesis
@@ -17,7 +17,7 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 
 ## Code state (2026-12-10)
 - main @ PR #34 merged 2026-12-10 (8 tasks). Hourly PA task deploys main within the hour of a merge. Brock merges by hand.
-- Open agent PR (agent/2026-12-10-e, nightly g): next-step box on gig/quarterly/paycheck pages (design), gift tax calculator, Roth conversion calculator, OH/CO recheck. 302 tests pass.
+- main @ PR #36 (2026-12-10). Open agent PR: agent/2026-12-10-design (run h): /all-calculators grouped, underpayment 3-row table, 1099 'with deductions' section, 1099/DoorDash/Uber/SE result-first + live update, re-audit 13/16. 308 tests pass. No Design items left except the affiliate button (blocked on TaxAct); unblocked Agent items: 1099 California variant (P3).
 - Blog: app.blog_helpers renders posts marked live=True through Jinja (numbers from taxcalc/rules at request time; unverified states raise). 19 of 20 posts live; Illinois post has an engine-checked static table.
 - 29 standalone calculators/guides (+ /gift-tax-calculator, /roth-conversion-tax-calculator 12-10 g) + /about + paycheck hub + 20 state paycheck pages (TX FL NV TN NH WY WA AK + CA IL NC GA VA MO WI UT PA NY NJ MI); 37 of 51 state tax pages verified.
 - Live results: static/js/live.js fetches the same GET URL and swaps #results, [data-live-steps] and the mini-bar; server stays the only place math runs. Used on overtime, tips, senior, car-loan, Trump account, Social Security, 1099 threshold.
