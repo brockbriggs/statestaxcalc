@@ -32,14 +32,19 @@
 </section>
 
 <div class="container py-5">
-    <h2 class="h4 fw-bold text-white mb-3">New-law and self-employed calculators</h2>
-    <div class="row row-cols-1 row-cols-md-3 g-3 mb-5">
-        {% for c in calculators %}
+    {% for g in groups %}
+    <h2 class="h4 fw-bold text-white mb-3">{{ g.title }}</h2>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-5">
+        {% for c in g['items'] %}
         <div class="col">
-            <a href="{{ c.url }}" class="btn btn-outline-light w-100 text-start py-3 border-secondary hover-lift">{{ c.name }}</a>
+            <a href="{{ c.url }}" class="btn btn-outline-light w-100 text-start py-3 border-secondary hover-lift">
+                <span class="d-block fw-semibold">{{ c.name }}</span>
+                <span class="d-block small text-light mt-1">{{ c.blurb }}</span>
+            </a>
         </div>
         {% endfor %}
     </div>
+    {% endfor %}
     <h2 class="h4 fw-bold text-white mb-3">State income tax calculators</h2>
     <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
         {% for state in states %}

@@ -265,3 +265,17 @@ def test_next_steps_on_gig_estimated_and_paycheck_pages():
         i_res, i_ns = html.index('id="result"'), html.index('class="next-steps')
         assert i_res < i_ns < html.index('method="get" action="/paycheck-calculator/'), st['slug']
         assert f'href="/tax-calculator/{st["slug"]}"' in html[i_ns:i_ns + 3000]
+
+
+def test_all_calculators_grouped_each_listed_once():
+    import re
+    import app as appmod
+    html = appmod.app.test_client().get('/all-calculators').get_data(as_text=True)
+    for title in ('New deductions 2025–2028', 'Self-employed and gig', 'Paycheck and state',
+                  'Retirement, investing and other'):
+        assert title in html
+    for c in appmod.CALCULATORS:
+        assert len(re.findall(r'href="%s"' % re.escape(c['url']), html)) == 1, c['url']
+        assert c['blurb'] in html
+    groups = appmod.grouped_calculators()
+    assert sum(len(g['items']) for g in groups) == len(appmod.CALCULATORS)

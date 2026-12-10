@@ -106,6 +106,37 @@ CALCULATORS = [
 ]
 
 
+# /all-calculators headings: URL -> group. Any calculator not listed here lands in the last group,
+# so a new CALCULATORS entry is never dropped from the page.
+CALC_GROUPS = [
+    ('New deductions 2025–2028', [
+        '/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator', '/senior-tax-deduction-calculator',
+        '/car-loan-interest-deduction-calculator', '/schedule-1-a', '/overtime-calculator']),
+    ('Self-employed and gig', [
+        '/1099-tax-calculator', '/1099-threshold-2026', '/self-employment-tax-calculator',
+        '/quarterly-estimated-tax-calculator', '/underpayment-penalty-calculator', '/doordash-tax-calculator',
+        '/uber-tax-calculator', '/s-corp-tax-calculator', '/w2-vs-1099-calculator',
+        '/home-office-deduction-calculator']),
+    ('Paycheck and state', [
+        '/paycheck-calculator', '/paycheck-calculator/texas', '/paycheck-calculator/florida',
+        '/paycheck-calculator/california']),
+    ('Retirement, investing and other', []),
+]
+
+
+def grouped_calculators():
+    """CALCULATORS split under CALC_GROUPS headings; every entry appears exactly once."""
+    placed = {u for _, urls in CALC_GROUPS for u in urls}
+    by_url = {c['url']: c for c in CALCULATORS}
+    out = []
+    for i, (title, urls) in enumerate(CALC_GROUPS):
+        items = [by_url[u] for u in urls if u in by_url]
+        if i == len(CALC_GROUPS) - 1:
+            items += [c for c in CALCULATORS if c['url'] not in placed]
+        out.append({'title': title, 'items': items})
+    return out
+
+
 @app.context_processor
 def inject_calculators():
     return {'calculators': CALCULATORS}
@@ -1341,7 +1372,7 @@ def about():
 def all_calculators():
     # Sort states alphabetically for the directory page
     sorted_states = sorted(STATES, key=lambda x: x['name'])
-    return render_template('all_calculators.html', states=sorted_states)
+    return render_template('all_calculators.html', states=sorted_states, groups=grouped_calculators())
 
 BLOG_FS = {'single': 'single', 'married': 'married filing jointly', 'hoh': 'head of household'}
 
