@@ -3363,6 +3363,31 @@
           "text": "Applicable to Wages, Salaries, and Commissions Paid on and after October 1, 2020"
         }
       ]
+    },
+    "michigan": {
+      "method": "mi_flat",
+      "name": "Michigan income tax withholding (4.25% after exemptions)",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf?rev=21866d1f17d94a40b31cf2210221c2c6&hash=E76ACF8B9E1CDBD2B6767226386E9122",
+      "source_name": "Form 446 (Rev. 02-26), 2026 Michigan Income Tax Withholding Guide",
+      "page": "https://www.michigan.gov/taxes/biz-forms/withholding/2026-withholding-tax-forms",
+      "verified": "2026-12-10",
+      "rate": 0.0425,
+      "exemption": 5900,
+      "table_note": "How it works: Michigan withholds 4.25% of pay after subtracting $5,900 for each personal and dependency exemption on your MI-W4. The guide gives the $5,900 as one amount and says to use a direct percentage computation or Treasury's calculator; we split the $5,900 evenly across the year's checks (our math). Wages follow the federal taxable-wage rules in IRS Publication 15, which the guide points to, so pre-tax 401(k) and cafeteria-plan health premiums are left out as they are for federal withholding. Not included: city income tax (Detroit and some other Michigan cities tax wages), and the MI-W4 'exempt' claim.",
+      "quotes": [
+        {
+          "url": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf?rev=21866d1f17d94a40b31cf2210221c2c6&hash=E76ACF8B9E1CDBD2B6767226386E9122",
+          "text": "The withholding rate is 4.25 percent of compensation after deducting the personal and dependency exemption allowance."
+        },
+        {
+          "url": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf?rev=21866d1f17d94a40b31cf2210221c2c6&hash=E76ACF8B9E1CDBD2B6767226386E9122",
+          "text": "Personal Exemption Amount: $5,900"
+        },
+        {
+          "url": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf?rev=21866d1f17d94a40b31cf2210221c2c6&hash=E76ACF8B9E1CDBD2B6767226386E9122",
+          "text": "An employee may not claim more exemptions on the MI-W4 than can be claimed on the employee's Michigan income tax return."
+        }
+      ]
     }
   },
   "gambling": {

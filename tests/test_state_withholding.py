@@ -96,7 +96,7 @@ def test_user_inputs_change_state_withholding():
 
 
 def test_income_tax_state_without_rule_has_no_paycheck_page():
-    assert client.get('/paycheck-calculator/michigan').status_code == 404
+    assert client.get('/paycheck-calculator/ohio').status_code == 404
 
 
 NC = taxcalc.RULES['state_withholding']['north-carolina']
@@ -456,3 +456,27 @@ def test_new_jersey_paycheck_page():
     assert 'name="extra_allowances"' not in html
     assert '/paycheck-calculator/new-jersey' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/new-jersey<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_mi_flat_rate_after_exemptions():
+    import taxcalc
+    sw = taxcalc.state_withholding
+    # Weekly $1,000, 3 exemptions: 3 x 5,900 / 52 = 340.38; 659.62 x 4.25% = 28.03.
+    r = sw('michigan', 1000, 'weekly', 'married', 3)
+    assert r['exemption_total'] == 340.38 and r['withholding'] == 28.03
+    # Biweekly $2,000, 1 exemption: 5,900 / 26 = 226.92; 1,773.08 x 4.25% = 75.36.
+    assert sw('michigan', 2000, 'biweekly', 'single', 1)['withholding'] == 75.36
+    # Exemptions larger than pay: $0.
+    assert sw('michigan', 100, 'monthly', 'single', 2)['withholding'] == 0.0
+    # 0 exemptions: flat 4.25%.
+    assert sw('michigan', 3000, 'monthly', 'hoh', 0)['withholding'] == 127.50
+
+
+def test_michigan_paycheck_page():
+    html = client.get('/paycheck-calculator/michigan').get_data(as_text=True)
+    assert '$28.03' in html and '$857.39' in html and '4.25%' in html
+    assert 'after deducting the personal and dependency exemption allowance.' in html
+    assert '446_Withholding-Guide_2026.pdf' in html and 'Detroit' in html
+    assert 'name="extra_allowances"' not in html and 'name="allowances"' in html
+    assert '/paycheck-calculator/michigan' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/michigan<' in client.get('/sitemap.xml').get_data(as_text=True)

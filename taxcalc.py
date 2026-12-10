@@ -854,7 +854,8 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     formula (allowances = VA-4 exemptions E1, extra_allowances = 65/blind E2).
     Missouri: Form 4282 formula (no allowances; both_working = spouse works).
     New York: NYS-50-T-NYS Method II (allowances = IT-2104 line 1).
-    New Jersey: NJ-WT percentage method, Rate A/B (allowances = NJ-W4 allowances)."""
+    New Jersey: NJ-WT percentage method, Rate A/B (allowances = NJ-W4 allowances).
+    Michigan: Form 446 4.25% after MI-W4 exemptions (allowances)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -987,6 +988,15 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'step4': _r((net - row[0]) * row[1]),
                 'method_iii': net >= rule['method_iii_start'][col][frequency],
                 'withholding': _r((net - row[0]) * row[1] + row[2])}
+    if rule['method'] == 'mi_flat':
+        # Form 446 (2026): 4.25% of compensation after the personal and
+        # dependency exemption allowance ($5,900 each, split over the year's checks).
+        ex_each = rule['exemption'] / periods
+        ex = allowances * ex_each
+        net = max(0.0, wages - ex)
+        return {'method': 'mi_flat', 'wages': _r(wages), 'periods': periods,
+                'exemption_each': _r(ex_each), 'exemption_total': _r(ex), 'net': _r(net),
+                'rate': rule['rate'], 'withholding': _r(net * rule['rate'])}
     if rule['method'] == 'nj_percentage':
         # NJ-WT: wages - NJ-W4 allowances x per-period value; Rate A (single)
         # or Rate B (married/civil union joint, head of household); row fixed
