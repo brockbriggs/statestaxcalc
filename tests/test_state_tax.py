@@ -553,3 +553,27 @@ def test_new_york_page_shows_state_tax_and_recapture():
     html = client.get('/tax-calculator/new-york').get_data(as_text=True)
     assert 'data-row="state"' in html
     assert 'New York recapture' in html
+
+
+def test_indiana_state_plus_county_tax():
+    # IN DOR: 2.95% for 2026; $1,000 per exemption; county rate (DN #1) on the
+    # same amount (Schedule CT-40 line 1 = IT-40 line 7), county of Jan. 1 residence.
+    ind = STATES['indiana']
+    assert state_is_verified(ind) and len(ind['county_tax']['rates']) == 92
+    # MFJ $150,000, Marion (default) 2.02%: taxable 148,000; 4,366 + 2,989.60.
+    assert round(state_income_tax(150000, 'married', ind)['tax'], 2) == 7355.60
+    # Porter 0.5%: 4,366 + 740 = 5,106.
+    assert round(state_income_tax(150000, 'married', dict(ind, county='porter'))['tax'], 2) == 5106.00
+    # Single $50,000, Randolph 3% (highest): 49,000 x (2.95% + 3%) = 2,915.50.
+    assert round(state_income_tax(50000, 'single', dict(ind, county='randolph'))['tax'], 2) == 2915.50
+    # Unknown county falls back to the default, never to zero.
+    assert round(state_income_tax(150000, 'married', dict(ind, county='nowhere'))['tax'], 2) == 7355.60
+    # Rate spot checks against DN #1 (R47 / 10-26) as printed.
+    r = ind['county_tax']['rates']
+    assert (r['brown']['rate'], r['whitley']['rate'], r['jasper']['rate'], r['boone']['rate']) == (0.025234, 0.016829, 0.02864, 0.017)
+    # Page: county picker, math line, and the live endpoint honors the county.
+    html = client.get('/tax-calculator/indiana').get_data(as_text=True)
+    assert 'id="county"' in html and 'Marion County, 2.02%' in html
+    data = client.post('/calculate', json={'income': 150000, 'filing_status': 'married',
+                                           'state_slug': 'indiana', 'county': 'porter'}).get_json()
+    assert data['state_tax'] == 5106.0 and data['state_detail']['county']['name'] == 'Porter'

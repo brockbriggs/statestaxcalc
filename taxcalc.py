@@ -128,7 +128,8 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0,
     above exemption_agi_limit when a state sets one (e.g. Illinois)."""
     zero = {'agi': agi, 'deduction': 0.0, 'exemptions': 0.0,
             'federal_tax_deduction': 0.0, 'exclusion': 0.0, 'taxable': 0.0,
-            'addbacks': 0.0, 'tax_before_credits': 0.0, 'credits': 0.0, 'tax': 0.0}
+            'addbacks': 0.0, 'tax_before_credits': 0.0, 'credits': 0.0, 'tax': 0.0,
+            'county': None}
     if not state or not state.get('has_income_tax'):
         return zero
     if state.get('starting_point') == 'federal_taxable_income':
@@ -179,6 +180,13 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0,
     for tier in state.get('tax_addbacks') or []:
         addbacks += min(_steps_over(agi, tier['start'][filing], tier['step'][filing])
                         * tier['per_step'][filing], tier['max'][filing])
+    county = None
+    rule = state.get('county_tax')
+    if rule:  # Indiana: county rate x the same taxable amount as the state rate (CT-40 line 1 = IT-40 line 7)
+        slug = state.get('county') if state.get('county') in rule['rates'] else rule['default']
+        c = rule['rates'][slug]
+        county = {'slug': slug, 'name': c['name'], 'rate': c['rate'], 'tax': taxable * c['rate']}
+        addbacks += county['tax']
     rule = state.get('ny_recapture')
     if rule:  # New York: Tax Law 601(d-5) tax computation worksheets (IT-2105-I 2026)
         recaptured = ny_recapture_tax(agi, taxable, filing, before, rule)
@@ -199,7 +207,7 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0,
     return {'agi': agi, 'deduction': deduction, 'exemptions': exemptions,
             'federal_tax_deduction': fed_ded, 'exclusion': exclusion,
             'taxable': taxable, 'addbacks': addbacks, 'tax_before_credits': before,
-            'credits': credit, 'tax': before - credit}
+            'credits': credit, 'tax': before - credit, 'county': county}
 
 
 def ny_recapture_tax(agi, taxable, filing, table_tax, rule):
@@ -481,7 +489,7 @@ def calculate(income, filing='single', is_1099=False, state=None,
         'federal_income_tax': _r(income_tax),
         'new_law_savings': _r(new_law_savings),
         'state_tax': _r(state_tax),
-        'state_detail': {k: _r(v) for k, v in st.items()},
+        'state_detail': {k: (_r(v) if isinstance(v, (int, float)) else v) for k, v in st.items()},
         'federal_total': _r(federal_total),
         'total_tax': _r(total),
         'effective_rate': _r(total / gross * 100) if gross else 0.0,

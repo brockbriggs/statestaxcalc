@@ -99,6 +99,15 @@
                             </div>
                         </div>
 
+                        {% if state.county_tax and state_verified %}
+                        <div class="mb-4">
+                            <label for="county" class="form-label fw-semibold text-light">{{ state.county_tax.label }}</label>
+                            <select id="county" class="form-select form-select-lg bg-dark text-white border-secondary">
+                                {% for slug, c in state.county_tax.rates|dictsort %}<option value="{{ slug }}"{% if slug == state.county_tax.default %} selected{% endif %}>{{ c.name }} ({{ pct_str(c.rate) }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% endif %}
                         <details class="mb-4 more-options">
                             <summary class="fw-semibold text-light py-2">More options</summary>
                         <div class="form-check form-switch mt-2 mb-0">

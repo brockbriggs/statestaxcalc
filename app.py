@@ -174,6 +174,14 @@ def state_is_verified(state):
 
 app.jinja_env.globals['state_is_verified'] = state_is_verified
 
+
+def pct_str(rate):
+    """0.0202 -> '2.02%', 0.025234 -> '2.5234%' (no rounding of the state's rate)."""
+    return f"{rate * 100:.4f}".rstrip('0').rstrip('.') + '%'
+
+
+app.jinja_env.globals['pct_str'] = pct_str
+
 # USPS postal abbreviations, for short-form searches ("pa tax calculator").
 STATE_ABBR = {
     'alabama': 'AL',
@@ -284,6 +292,8 @@ def calculate():
     # Only apply state tax for states whose data has a source + verified date
     # (data/states.json is being re-sourced, backlog T8). Others: federal + FICA.
     verified = bool(state) and state_is_verified(state)
+    if verified and state.get('county_tax'):  # Indiana: county picked on the page
+        state = dict(state, county=data.get('county'))
     r = taxcalc.calculate(
         income,
         filing=data.get('filing_status', 'single'),
@@ -356,7 +366,8 @@ def tax_table(r, state=None, state_verified=False):
                 r['payroll']['total'], nxt['payroll']['total'])]
     state_name = state['name'] if state else 'State'
     if state_verified:
-        rows.append(row('state', f'{state_name} state tax', r['state_tax'], nxt['state_tax']))
+        rows.append(row('state', f'{state_name} state + county tax' if state.get('county_tax') else f'{state_name} state tax',
+                        r['state_tax'], nxt['state_tax']))
     total_now = r['federal_income_tax'] + r['payroll']['total'] + (r['state_tax'] if state_verified else 0.0)
     total_next = nxt['federal_income_tax'] + nxt['payroll']['total'] + (nxt['state_tax'] if state_verified else 0.0)
     total = row('total', 'Total tax', total_now, total_next)
