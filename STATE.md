@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-10 (surge round 2) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-10 (nightly e) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Thesis
@@ -13,13 +13,13 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - 2026-11-30 GSC (6 mo): 10.4k impressions, 6 clicks. DR 0.
 - 2026-12-06/07 Ahrefs US (data/raw/): capital gains calc 15k/KD5; no tax on overtime calc 13k/KD2; overtime calculator 17k/KD2; SE tax calc 8.4k; 1099 calc 7.3k; schedule 1-a 6.3k/KD3; social security tax calc 2.4k/KD8.
 - 2026-12-08 Ahrefs (data/raw/ahrefs_paycheck_us_2026-12-08.csv): state paycheck calculators 157 kw, 579K/mo at KD<=20; missouri 7.8k, virginia 7.4k, wisconsin 6.8k, utah 5.9k.
-- Ahrefs units: 2026-12-10 surge r2 0; nightly c 0; surge r1 0; nightly b 0; 2026-12-10 nightly 0; 2026-12-09 runs 0. Workspace 156,133/200,000 used before 12-07 refill (resets 2026-12-29).
+- Ahrefs units: 2026-12-10 nightly e 0; surge r2 0; nightly c 0; surge r1 0; nightly b 0; 2026-12-10 nightly 0; 2026-12-09 runs 0. Workspace 156,133/200,000 used before 12-07 refill (resets 2026-12-29).
 
 ## Code state (2026-12-10)
-- main @ PR #32 merged 2026-12-10 (4 tasks). Hourly PA task deploys main within the hour of a merge. Brock merges by hand.
-- Open agent PR #33 (agent/2026-12-10-c): 8 tasks: next-step box (design), Illinois post, blog audit 1–10 + 11–20 (nightly c); design re-audit 13/16, SEO tests, New York, Indiana (surge r2). 274 tests pass.
-- Blog: app.blog_helpers renders posts marked live=True through Jinja (numbers from taxcalc/rules at request time; unverified states raise). 19 of 20 posts live; Illinois post has an engine-checked static table. blog_post.html still has no meta description and repeats the title as a 2nd H1 in old content (SEO-tests task).
-- 24 standalone calculators/guides + /about + paycheck hub + 17 state paycheck pages (TX FL NV TN NH WY WA AK + CA IL NC GA VA MO WI UT PA); 37 of 51 state tax pages verified (NY, IN added 2026-12-10).
+- main @ PR #33 merged 2026-12-10 02:51 UTC (8 tasks incl. NY, IN, SEO tests). Hourly PA task deploys main within the hour of a merge. Brock merges by hand.
+- Open agent PR (agent/2026-12-10-d): 4 tasks: tips/senior intros (design), 2027 tax brackets page, home office calculator, EITC calculator. 285 tests pass.
+- Blog: app.blog_helpers renders posts marked live=True through Jinja (numbers from taxcalc/rules at request time; unverified states raise). 19 of 20 posts live; Illinois post has an engine-checked static table.
+- 27 standalone calculators/guides (+ /2027-tax-brackets, /home-office-deduction-calculator, /earned-income-credit-calculator 12-10 e) + /about + paycheck hub + 17 state paycheck pages (TX FL NV TN NH WY WA AK + CA IL NC GA VA MO WI UT PA); 37 of 51 state tax pages verified (NY, IN added 2026-12-10).
 - Live results: static/js/live.js fetches the same GET URL and swaps #results, [data-live-steps] and the mini-bar; server stays the only place math runs. Used on overtime, tips, senior, car-loan, Trump account, Social Security, 1099 threshold.
 - Page weight: base.html loads static/vendor/bootstrap.purged.css (36 KB; scripts/purgecss.config.cjs, PurgeCSS 6.0.0) and no Bootstrap JS; tests/test_page_weight.py guards missing classes. static/vendor/bootstrap.min.css stays as the purge source; bootstrap.bundle.min.js and chart.umd.js are unused files.
 - Paycheck engine: taxcalc.paycheck / withholding_per_period (W-4 2020+); state_items= adds WA PFML, WA Cares, AK UI, CA SDI. taxcalc.state_withholding: CA EDD Method B, IL IL-700-T, NC NC-30 (4.09%), GA Table E (4.99%), VA guide formula (Rev. 10/26), MO Form 4282 formula (36 DOR table cells), WI W-166 (1/26) alternate formula (3 guide examples + 6 table cells; WT-4 exemptions $400), UT Pub. 14 Rev. 4/26 schedules (for pay periods from 2026-06-01; rounded to dollar; Example 2 + 4 table cells), PA flat 3.07% on pay minus section 125 health only (taxes_401k; 61 Pa. Code 113.3).
@@ -29,16 +29,18 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Dependent care: taxcalc.care_credit_rate / dependent_care (21(a)(2) 50%→35%→20%, $3k/$6k minus FSA, FSA $7,500, credit capped at income tax per 26(a)). SALT: taxcalc.salt_deduction ($40,400 − 30% over $505k, floor $10k; itemize vs standard; 37%-bracket §68 trim not modeled).
 - Child tax credit: taxcalc.child_tax_credit; 3+ children SS method not modeled. Schedule 1-A: taxcalc.schedule_1a (draft form). Trump account: taxcalc.trump_account.
 - Held states (14, docs/state_research.md): waiting on 2026 forms — ID, AZ, LA, MD, ME, NE, VT, OR, AR, AL, CO (final 2026 rate); need engine work — OH, MA, IA. NY: taxcalc.ny_recapture_tax (601(d-5)). IN: county_tax (92 counties, picker).
-- Not modeled: most credits (EITC, CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
+- 2027: data/rules_2027.json (Rev. Proc. 2026-35 brackets/std deduction/65+ extra, gift $20k, 401(k) $25.5k); taxcalc.brackets_2027_compare. 2027 EITC + SS wage base not stored yet. Home office: taxcalc.home_office (simplified vs Form 8829, tax via 1099 engine). EITC: taxcalc.eitc (Rev. Proc. 2025-32 via IRB 2025-45; not wired into calculate()).
+- Not modeled: most credits (EITC outside its own page, CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
 ## Backlog
-~13 unchecked Agent items: paycheck pages (MI, NJ, OH held; NY now possible — next), T8 re-source (waits on forms), CO (final 2026 form ~Jan 15), home office, 2027 brackets, EITC, gift tax, Roth conversion, dated items. Design: 5 tasks from the 12-10 re-audit (tips/senior intros, blog template, next-step box on remaining calculators, /all-calculators groups, penalty mini table) + affiliate button (blocked). Recheck Schedule 1-A line numbers on the final 2026 form. VA std deduction drops to $3,000 after 2026. Utah: recheck Pub. 14 for 2027.
+~10 unchecked Agent items: paycheck pages (MI, NJ, OH held; NY now possible — next), T8 re-source (waits on forms), CO (final 2026 form ~Jan 15), gift tax, Roth conversion, dated items. Design: 4 tasks left from the 12-10 re-audit (blog template, next-step box on remaining calculators, /all-calculators groups, penalty mini table) + affiliate button (blocked). Recheck Schedule 1-A line numbers on the final 2026 form. VA std deduction drops to $3,000 after 2026. Utah: recheck Pub. 14 for 2027.
 
 ## Blocked
 - Affiliate links: FreeTaxUSA declined 2026-12-09; TaxAct pending (Inbox #29 item 1; old issue #10 closed into it). Reapply FreeTaxUSA after 2027-02-15 with traffic numbers.
 - Noindex of still-unverified state pages: not before 2027-02-15.
 
 ## Decisions (newest first, keep)
+- 2026-12-10 e: 2027 page compares on gross income with the standard deduction only; tips/overtime/senior shown as fixed by statute (224/225/151). EITC uses the exact formula (IRS $50-band table may differ by a few dollars) and cites IRB 2025-45. Home office: regular method = area share × home costs, capped at profit (depreciation and mortgage-interest exception not modeled, stated).
 - 2026-12-10 r2: NY verified from 2026 IT-2105-I (printed schedule + recapture; pairs re-derived in tests). IN verified with county picker (default Marion; Boone at Jan 1 rate). CO held: 2026 rate only on a draft form. Every sitemap page needs title/meta/canonical/one H1 (tests/test_seo.py).
 - 2026-12-10 c: Next-step box after results links Schedule 1-A / paycheck (W-4 Step 4(b)) / quarterly payments. Blog posts compute numbers live from the engine; no numbers for unverified states; invented stories, property/sales tax figures removed. Illinois post retitled as a guide (URL kept).
 - 2026-12-10 surge r1: penalty counted through 2027-03-31 until the Q2 2027 rate is out. State <title> carries USPS code; H1 unchanged. /about names no person (independent site).
@@ -52,7 +54,7 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - 2026-12-05: A state is verified only when every number has a quoted primary source and the engine models its rules. 2026-11-30: All tax numbers live in data/rules_2026.json / data/states.json with a primary-source URL.
 
 ## Waiting on Brock
-1. Review/merge PR #33 (8 tasks; live within the hour after merge).
+1. Review/merge the agent/2026-12-10-d PR (4 tasks; live within the hour after merge).
 2. TaxAct approval email from CJ (Inbox #29 item 1); optional TurboTax application.
 
 ## Links
