@@ -1264,3 +1264,79 @@ def salt_deduction(filing, magi, salt_paid, other_itemized=0.0):
             'deduction': _r(max(itemized, std)), 'tax_standard': _r(tax_std),
             'tax_itemized': _r(tax_item), 'tax_saved': _r(max(0.0, tax_std - tax_item)),
             'marginal': marginal_rate(max(0.0, magi - max(itemized, std)), filing)}
+
+
+def underpayment_penalty(current_tax, prior_tax=None, prior_agi=0.0, withholding=0.0,
+                         payments=(0.0, 0.0, 0.0, 0.0)):
+    """Form 2210-style regular method for 2026 (26 U.S.C. 6654). Required
+    installment = 25% of the required annual payment (estimated_tax_plan).
+    Withholding counts in equal parts on each due date (6654(g)(1)); each
+    estimated payment is taken as paid on its due date. Payments go to the
+    oldest unpaid installment first (6654(b)(3)); an underpayment runs from its
+    due date until paid or the end of the known-rate period. Simple interest
+    (6622(b)) at each quarter's IRS rate, days/365. Rates are known through
+    March 31, 2027; the April 1-15, 2027 days are not counted yet."""
+    from datetime import date
+    e = RULES['estimated_tax']
+    u = RULES['underpayment_penalty']
+    plan = estimated_tax_plan(current_tax, prior_tax, prior_agi, 0.0)
+    withholding = max(0.0, float(withholding or 0))
+    pays = [max(0.0, float(p or 0)) for p in (list(payments) + [0, 0, 0, 0])[:4]]
+    small = max(0.0, float(current_tax or 0)) - withholding < e['minimum_owed']
+    req = plan['required_annual'] * e['installment_share']
+    dues = [date.fromisoformat(d) for d in e['due_dates_2026']]
+    stop = date.fromisoformat(u['rates'][-1]['end'])   # day after known_through
+    rates = [(date.fromisoformat(r['start']), date.fromisoformat(r['end']), r['rate']) for r in u['rates']]
+
+    def interest(amount, start, end):
+        total, parts = 0.0, []
+        for a, b, rate in rates:
+            lo, hi = max(a, start), min(b, end)
+            days = (hi - lo).days
+            if days > 0:
+                amt = amount * rate * days / u['day_basis']
+                parts.append({'from': lo.isoformat(), 'days': days, 'rate': rate, 'amount': _r(amt)})
+                total += amt
+        return total, parts
+
+    open_chunks, credit, rows, chunks = [], 0.0, [], []
+    for i, due in enumerate(dues):
+        paid_now = pays[i] + withholding / 4 + credit
+        credit = 0.0
+        # Pay off older underpayments first (6654(b)(3)); their period ends today.
+        for ch in open_chunks:
+            if paid_now <= 0:
+                break
+            take = min(ch['left'], paid_now)
+            if take > 0:
+                chunks.append({'installment': ch['installment'], 'amount': take,
+                               'start': ch['start'], 'end': due})
+                ch['left'] -= take
+                paid_now -= take
+        open_chunks = [c for c in open_chunks if c['left'] > 0.005]
+        short = max(0.0, req - paid_now)
+        credit = max(0.0, paid_now - req)
+        if short > 0.005:
+            open_chunks.append({'installment': i + 1, 'left': short, 'start': due})
+        rows.append({'n': i + 1, 'due': due.isoformat(), 'required': _r(req),
+                     'paid': _r(pays[i] + withholding / 4), 'short': _r(short)})
+    for ch in open_chunks:
+        chunks.append({'installment': ch['installment'], 'amount': ch['left'],
+                       'start': ch['start'], 'end': stop})
+    total = 0.0
+    out_chunks = []
+    for ch in chunks:
+        amt, parts = interest(ch['amount'], ch['start'], ch['end'])
+        total += amt
+        out_chunks.append({'installment': ch['installment'], 'amount': _r(ch['amount']),
+                           'start': ch['start'].isoformat(), 'end': ch['end'].isoformat(),
+                           'open': ch['end'] == stop, 'days': (ch['end'] - ch['start']).days,
+                           'parts': parts, 'penalty': _r(amt)})
+    for r in rows:
+        r['penalty'] = _r(sum(c['penalty'] for c in out_chunks if c['installment'] == r['n']))
+    if small:
+        total = 0.0
+    return {'plan': plan, 'installment': _r(req), 'withholding': _r(withholding),
+            'payments': [_r(p) for p in pays], 'rows': rows, 'chunks': out_chunks,
+            'small': small, 'penalty': 0.0 if small else _r(total),
+            'still_open': _r(sum(c['amount'] for c in out_chunks if c['open']))}

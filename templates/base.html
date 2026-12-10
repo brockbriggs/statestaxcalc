@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}StateTaxCalc - 2026 Tax Calculators{% endblock %}</title>
+    <title>{% block title %}StatesTaxCalc - 2026 Tax Calculators{% endblock %}</title>
     <link href="{{ url_for('static', filename='vendor/bootstrap.purged.css') }}" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block head_extra %}{% endblock %}
@@ -20,7 +20,7 @@
                 <ul class="navbar-nav ms-auto align-items-center">
                     <li class="nav-item"><a class="nav-link" href="/all-calculators">Calculators</a></li>
                     <li class="nav-item"><a class="nav-link" href="/blog">Blog</a></li>
-                    <li class="nav-item">
+                    <li class="nav-item" id="compareItem" hidden>
                         <a href="#" id="compareLink" class="nav-link text-success fw-bold" onclick="goToCompare()">
                             Compare States (<span id="compareCount">0</span>)
                         </a>
@@ -33,7 +33,7 @@
     {% block content %}{% endblock %}
 
     <footer class="py-5 text-center text-muted small">
-        © 2026 StateTaxCalc • Not tax advice • Updated for 2026 laws
+        © 2026 StatesTaxCalc · <a href="/about" class="text-muted">About us and how we check numbers</a> · Estimates, not tax advice
     </footer>
 
     {% block scripts %}{% endblock %}
@@ -41,14 +41,19 @@
 
 <script>
 // Load saved states on page load
-let compareList = JSON.parse(localStorage.getItem('compareStates') || '[]');
-document.getElementById('compareCount').innerText = compareList.length;
+let compareList = [];
+try { compareList = JSON.parse(localStorage.getItem('compareStates') || '[]'); } catch (e) { compareList = []; }
+function showCompareCount() {
+    document.getElementById('compareCount').innerText = compareList.length;
+    document.getElementById('compareItem').hidden = compareList.length === 0;
+}
+showCompareCount();
 
 function addToCompare(slug) {
     if (!compareList.includes(slug) && compareList.length < 4) {
         compareList.push(slug);
-        localStorage.setItem('compareStates', JSON.stringify(compareList));
-        document.getElementById('compareCount').innerText = compareList.length;
+        try { localStorage.setItem('compareStates', JSON.stringify(compareList)); } catch (e) {}
+        showCompareCount();
         alert("Added to comparison!");
     } else {
         alert("State already added or limit (4) reached.");

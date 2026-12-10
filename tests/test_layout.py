@@ -194,3 +194,16 @@ def test_get_calculators_are_live_with_server_fallback():
         assert 'id="results"' in html and '$' in html.split('id="results"')[1][:3000], r
     js = open('static/js/live.js').read()
     assert "swap(doc, '#results')" in js and 'replaceState' in js
+
+
+def test_about_page_footer_and_compare_link():
+    from app import app as flask_app
+    c = flask_app.test_client()
+    html = c.get('/about').get_data(as_text=True)
+    assert '<h1' in html and 'primary source' in html and 'not tax advice' in html
+    assert 'of 51 states' in html
+    home = c.get('/').get_data(as_text=True)
+    assert 'href="/about"' in home and 'StateTaxCalc ' not in home
+    assert 'id="compareItem" hidden' in home          # shown by JS only once a state is added
+    assert 'precise' not in c.get('/all-calculators').get_data(as_text=True)
+    assert '/about</loc>' in c.get('/sitemap.xml').get_data(as_text=True)
