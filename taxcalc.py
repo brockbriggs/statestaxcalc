@@ -1513,3 +1513,46 @@ def eitc(earned, filing='single', children=0, other_income=0.0, investment_incom
             'phase_income': _r(phase_income), 'tentative': _r(tentative), 'reduction': _r(reduction),
             'credit': _r(credit), 'blocked': blocked, 'stage': stage, 'row': row,
             'start': start, 'end': row['phaseout_end'][col]}
+
+
+def transfer_tax(amount):
+    """26 U.S.C. 2001(c) rate schedule (estate and gift tax), rows from rules_2026.json."""
+    amount = max(0.0, float(amount or 0))
+    row = [r for r in RULES['gift_tax']['rate_table'] if amount > r[0] or r[0] == 0][-1]
+    return row[1] + (amount - row[0]) * row[2]
+
+
+def gift_tax(amount, recipients=1, split=False, prior_used=0.0):
+    """2026 federal gift tax on gifts of `amount` (present interest, not to a
+    spouse) to each of `recipients` people. split: gift splitting with a spouse
+    (2513), each spouse treated as giving half, so each gets an annual
+    exclusion per recipient. prior_used: taxable gifts you made in earlier
+    years (lifetime exclusion already used). Tax per 2502(a): 2001(c) tax on
+    all taxable gifts to date minus the same on prior gifts, less the 2505
+    credit left (tax on the $15,000,000 basic exclusion minus credit used)."""
+    g = RULES['gift_tax']
+    amount = max(0.0, float(amount or 0))
+    recipients = max(1, int(recipients or 1))
+    prior = max(0.0, float(prior_used or 0))
+    ex = g['annual_exclusion']
+    excl_each = ex * (2 if split else 1)
+    taxable_each = max(0.0, amount - excl_each)
+    total_given = amount * recipients
+    taxable_total = taxable_each * recipients
+    yours = taxable_total / 2 if split else taxable_total
+    bea = g['basic_exclusion']
+    cumulative = prior + yours
+    credit_total = transfer_tax(bea)
+    credit_left = max(0.0, credit_total - transfer_tax(min(prior, bea)))
+    tentative = transfer_tax(cumulative) - transfer_tax(prior)
+    tax = max(0.0, tentative - credit_left)
+    return {'amount': _r(amount), 'recipients': recipients, 'split': bool(split), 'prior': _r(prior),
+            'total_given': _r(total_given), 'exclusion_each': excl_each,
+            'excluded_total': _r(min(amount, excl_each) * recipients),
+            'taxable_each': _r(taxable_each), 'taxable_total': _r(taxable_total),
+            'yours': _r(yours), 'spouse_share': _r(taxable_total / 2) if split else 0.0,
+            'file_709': bool(split) or amount > ex,
+            'cumulative': _r(cumulative), 'lifetime_left': _r(max(0.0, bea - cumulative)),
+            'credit_total': _r(credit_total), 'credit_left': _r(credit_left),
+            'tentative': _r(tentative), 'tax': _r(tax), 'basic_exclusion': bea,
+            'annual_exclusion': ex}

@@ -4135,5 +4135,81 @@
         "text": "1 qualifying child: 34 / 15.98; 2 qualifying children: 40 / 21.06; 3 or more qualifying children: 45 / 21.06; No qualifying children: 7.65 / 7.65 (credit percentage / phaseout percentage, 26 U.S.C. 32(b)(1))"
       }
     ]
+  },
+  "gift_tax": {
+    "verified": "2026-12-10",
+    "annual_exclusion": 19000,
+    "basic_exclusion": 15000000,
+    "noncitizen_spouse_exclusion": 194000,
+    "top_rate": 0.4,
+    "rate_table_note": "26 U.S.C. 2001(c) rows as [over, base tax, rate]. 26 U.S.C. 2502(a) computes gift tax with this table on all taxable gifts to date, minus the same on gifts before this year; 2505 gives a credit equal to the tax on the basic exclusion amount.",
+    "statute_gift": "https://www.law.cornell.edu/uscode/text/26/2502",
+    "rate_table": [
+      [0, 0, 0.18],
+      [10000, 1800, 0.2],
+      [20000, 3800, 0.22],
+      [40000, 8200, 0.24],
+      [60000, 13000, 0.26],
+      [80000, 18200, 0.28],
+      [100000, 23800, 0.3],
+      [150000, 38800, 0.32],
+      [250000, 70800, 0.34],
+      [500000, 155800, 0.37],
+      [750000, 248300, 0.39],
+      [1000000, 345800, 0.4]
+    ],
+    "source": "https://www.irs.gov/businesses/small-businesses-self-employed/whats-new-estate-and-gift-tax",
+    "source_name": "IRS, What's new — Estate and gift tax",
+    "release": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
+    "release_name": "IRS IR-2025-103, 2026 inflation adjustments (Rev. Proc. 2025-32)",
+    "statute": "https://www.law.cornell.edu/uscode/text/26/2001",
+    "statute_name": "26 U.S.C. 2001(c) rate schedule",
+    "instructions": "https://www.irs.gov/instructions/i709",
+    "instructions_name": "Instructions for Form 709 (2025); 2026 edition not out yet",
+    "faq": "https://www.irs.gov/businesses/small-businesses-self-employed/frequently-asked-questions-on-gift-taxes",
+    "faq_name": "IRS, Frequently asked questions on gift taxes",
+    "quotes": [
+      {
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/whats-new-estate-and-gift-tax",
+        "text": "increasing the basic exclusion amount to $15,000,000 for calendar year 2026"
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
+        "text": "For tax year 2026, the annual exclusion for gifts remains at $19,000."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
+        "text": "the annual exclusion for gifts to a spouse who is not a citizen of the United States increases to $194,000 for calendar year 2026"
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/2001",
+        "text": "Over $1,000,000 | $345,800, plus 40 percent of the excess of such amount over $1,000,000."
+      },
+      {
+        "url": "https://www.irs.gov/instructions/i709",
+        "text": "You must file a gift tax return to split gifts with your spouse (regardless of their amount)"
+      },
+      {
+        "url": "https://www.irs.gov/instructions/i709",
+        "text": "The donor is responsible for paying the gift tax."
+      },
+      {
+        "url": "https://www.irs.gov/instructions/i709",
+        "text": "Generally, you must file Form 709 no earlier than January 1, but not later than April 15, of the year after the gift was made."
+      },
+      {
+        "url": "https://www.irs.gov/instructions/i709",
+        "text": "The basic credit amount for 2025 is $5,541,800."
+      },
+      {
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/frequently-asked-questions-on-gift-taxes",
+        "text": "Gifts that are not more than the annual exclusion for the calendar year."
+      },
+      {
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/frequently-asked-questions-on-gift-taxes",
+        "text": "Tuition or medical expenses you pay for someone"
+      }
+    ],
+    "not_included": "Gifts to a spouse, future-interest gifts (for example most gifts to a trust), generation-skipping transfer tax, estate tax at death, state gift, estate or inheritance taxes, and gifts in prior years that already went over the lifetime amount."
   }
 }

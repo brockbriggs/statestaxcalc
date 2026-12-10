@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
+
+{% block title %}Gift Tax Calculator (2026): $19,000 Exclusion, $15 Million Lifetime | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 gift tax calculator: whether your gift needs Form 709, how much of the $15,000,000 lifetime exclusion it uses, and whether any tax is due. $19,000 annual exclusion per person; IRS and law quoted, math shown.">
+<link rel="canonical" href="https://statestaxcalc.com/gift-tax-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+    @media (max-width: 576px) { .ot-big { font-size: 2.4rem; } .ot-card { padding: 1.1rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-4 ot-body">
+    <h1 class="fw-bold text-white">Gift Tax Calculator (2026)</h1>
+    <p>Whether a 2026 gift needs a gift tax return (Form 709), how much of your {{ usd(g.basic_exclusion) }} lifetime amount it uses, and whether any tax is due.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/gift-tax-calculator">
+                <div class="mb-3">
+                    <label for="amount" class="form-label">Gift to each person in 2026 ($)</label>
+                    <input id="amount" name="amount" type="number" min="0" step="1000" class="form-control form-control-lg" value="{{ '%.0f' % inp.amount }}">
+                    <div class="form-text">Everything you give that one person this year: cash, a check, stock or property at its value. Leave out tuition or medical bills you pay straight to the school or provider.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="recipients" class="form-label">Number of people getting this amount</label>
+                    <input id="recipients" name="recipients" type="number" min="1" max="100" step="1" class="form-control form-control-lg" value="{{ inp.recipients }}">
+                    <div class="form-text">For example, 3 if each of your 3 children gets the amount above.</div>
+                </div>
+                <div class="mb-3 form-check">
+                    <input class="form-check-input" type="checkbox" id="split" name="split" value="1" {% if inp.split %}checked{% endif %}>
+                    <label class="form-check-label" for="split">Married, and splitting the gifts with my spouse</label>
+                    <div class="form-text">Each of you is treated as giving half, so each person can get {{ usd(g.annual_exclusion * 2) }} before anything counts. Both of you must agree and each files Form 709.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="prior" class="form-label">Taxable gifts you made in earlier years ($)</label>
+                    <input id="prior" name="prior" type="number" min="0" step="1000" class="form-control form-control-lg" value="{{ '%.0f' % inp.prior }}">
+                    <div class="form-text">Total of the taxable gifts on your past Forms 709. Most people: 0.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Example:</strong> a parent gives {{ usd(inp.amount) }} to one adult child in 2026, no gift splitting <span class="text-secondary">(fictional)</span></p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate:</strong> {{ usd(r.amount) }} to each of {{ r.recipients }} {{ 'person' if r.recipients == 1 else 'people' }}{% if r.split %}, split with your spouse{% endif %}</p>
+                {% endif %}
+                <div class="text-light">Federal gift tax due</div>
+                <div class="ot-big" id="gift_tax">{{ usd(r.tax) }}</div>
+                <div class="text-light mt-3">Form 709 gift tax return</div>
+                <div class="fw-bold text-white fs-4">{% if r.file_709 %}Required, due April 15, 2027{% else %}Not required{% endif %}</div>
+                <div class="text-light mt-3">Lifetime amount used by this gift{% if r.split %} (your half){% endif %}</div>
+                <div class="fw-bold text-white fs-4">{{ usd(r.yours) }}</div>
+                <div class="text-light">{{ usd(r.lifetime_left) }} of {{ usd(r.basic_exclusion) }} left</div>
+            </div>
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>1. Total given: {{ usd(r.amount) }} × {{ r.recipients }}</td><td class="text-end">{{ usd(r.total_given) }}</td></tr>
+                        <tr><td>2. Annual exclusion: {{ usd(r.exclusion_each) }} per person{% if r.split %} ({{ usd(r.annual_exclusion) }} for you + {{ usd(r.annual_exclusion) }} for your spouse){% endif %}</td><td class="text-end">−{{ usd(r.excluded_total) }}</td></tr>
+                        <tr><td>3. Taxable gifts this year{% if r.split %} (both of you){% endif %}</td><td class="text-end">{{ usd(r.taxable_total) }}</td></tr>
+                        {% if r.split %}<tr><td>4. Your half (your spouse reports the other {{ usd(r.spouse_share) }})</td><td class="text-end">{{ usd(r.yours) }}</td></tr>{% endif %}
+                        <tr><td>{{ 5 if r.split else 4 }}. + Taxable gifts in earlier years</td><td class="text-end">{{ usd(r.prior) }}</td></tr>
+                        <tr><td>{{ 6 if r.split else 5 }}. Taxable gifts to date</td><td class="text-end">{{ usd(r.cumulative) }}</td></tr>
+                        <tr><td>{{ 7 if r.split else 6 }}. Tax on this year's gifts from the rate table (tax on line {{ 6 if r.split else 5 }} minus tax on earlier gifts)</td><td class="text-end">{{ usd(r.tentative) }}</td></tr>
+                        <tr><td>{{ 8 if r.split else 7 }}. Credit left: tax on the {{ usd(r.basic_exclusion) }} lifetime amount ({{ usd(r.credit_total) }}) minus credit used by earlier gifts</td><td class="text-end">−{{ usd(r.credit_left) }}</td></tr>
+                        <tr><td><strong>Gift tax due (not below $0)</strong></td><td class="text-end"><strong>{{ usd(r.tax) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Estimate only, not tax advice. The giver usually owes any gift tax, not the person who gets the gift. Assumes gifts the person can use now (not most gifts to a trust), not to your spouse, and that your earlier gifts did not already go over the lifetime amount.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Gift tax due' %}{% set mb_value = usd(r.tax) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">Common 2026 gifts to one person</h2>
+    <p>One giver, no gift splitting, no earlier taxable gifts:</p>
+    <div class="table-responsive">
+    <table class="table ot-table" id="gift_ladder">
+        <thead><tr><th>Gift</th><th class="text-end">Counts against lifetime amount</th><th class="text-end">Form 709?</th><th class="text-end">Tax</th></tr></thead>
+        <tbody>
+            {% for x in ladder %}<tr><td>{{ usd(x.amount) }}</td><td class="text-end">{{ usd(x.yours) }}</td><td class="text-end">{{ 'Yes' if x.file_709 else 'No' }}</td><td class="text-end">{{ usd(x.tax) }}</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <p>Tax starts only after your taxable gifts over your lifetime (plus your estate at death) pass {{ usd(g.basic_exclusion) }}. Above that, the rate is {{ "%g" % (g.top_rate * 100) }}%.</p>
+
+    <h2 class="fw-bold text-white mt-5">The 2026 gift tax rules, from the law and the IRS</h2>
+    <table class="table ot-table mt-3">
+        <tbody>
+            <tr><td>Annual exclusion</td><td>{{ usd(g.annual_exclusion) }} per person you give to ({{ usd(g.annual_exclusion * 2) }} if you and your spouse split gifts). Gifts at or under it are not taxable and need no return.</td></tr>
+            <tr><td>Lifetime amount (basic exclusion)</td><td>{{ usd(g.basic_exclusion) }} for 2026, shared by gifts during life and your estate at death.</td></tr>
+            <tr><td>Rate</td><td>The 26 U.S.C. 2001(c) table: 18% on the first $10,000 rising to 40% over $1,000,000. Because the credit covers the tax on the first {{ usd(g.basic_exclusion) }}, any tax actually due is at 40%.</td></tr>
+            <tr><td>Not counted</td><td>Tuition paid straight to the school, medical bills paid straight to the provider, and gifts to a spouse who is a U.S. citizen. Gifts to a spouse who is not a U.S. citizen: {{ usd(g.noncitizen_spouse_exclusion) }} a year.</td></tr>
+            <tr><td>Form 709</td><td>Required when you give one person more than {{ usd(g.annual_exclusion) }} in a year, or whenever you split gifts with your spouse. Due April 15 of the next year (April 15, 2027 for 2026 gifts).</td></tr>
+            <tr><td>Who pays</td><td>The giver, as a rule. The IRS notes the person getting the gift may agree to pay it instead, under special arrangements.</td></tr>
+        </tbody>
+    </table>
+    <ul class="ot-src">
+        {% for x in g.quotes %}<li>“{{ x.text }}” (<a href="{{ x.url }}" rel="nofollow">source</a>)</li>{% endfor %}
+    </ul>
+    <p class="ot-src">Sources: <a href="{{ g.source }}" rel="nofollow">{{ g.source_name }}</a>; <a href="{{ g.release }}" rel="nofollow">{{ g.release_name }}</a>; <a href="{{ g.statute }}" rel="nofollow">{{ g.statute_name }}</a> and <a href="{{ g.statute_gift }}" rel="nofollow">26 U.S.C. 2502</a>; <a href="{{ g.instructions }}" rel="nofollow">{{ g.instructions_name }}</a>; <a href="{{ g.faq }}" rel="nofollow">{{ g.faq_name }}</a>. Checked {{ g.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>{{ g.not_included }} Some states tax estates or inheritances; none of that is included here.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

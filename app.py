@@ -97,6 +97,8 @@ CALCULATORS = [
      'blurb': 'IRS penalty for paying quarterly taxes late or short, quarter by quarter.'},
     {'url': '/schedule-1-a', 'name': 'Schedule 1-A Guide (2026)',
      'blurb': 'Line-by-line walk-through of the new deductions form.'},
+    {'url': '/gift-tax-calculator', 'name': 'Gift Tax Calculator (2026)',
+     'blurb': 'Whether a gift needs Form 709, how much of the $15 million lifetime amount it uses, and any tax.'},
     {'url': '/2027-tax-brackets', 'name': '2027 Tax Brackets vs. 2026',
      'blurb': 'IRS 2027 brackets and standard deduction, and how much your tax changes.'},
 ]
@@ -530,6 +532,28 @@ def salt_calculator():
     ladder = [taxcalc.salt_deduction('married', m, 10**7) for m in
               (505000, 550000, 600000, 606334, 1000000)]
     return render_template('salt_calculator.html', r=r, inp=inp, s=s, ladder=ladder,
+                           is_example=is_example, rules=taxcalc.RULES)
+
+
+# Gift tax. Fictional parent: $50,000 to one adult child in 2026, no gift
+# splitting, no earlier taxable gifts.
+GIFT_EXAMPLE = {'amount': 50000.0, 'recipients': 1, 'split': False, 'prior': 0.0}
+
+
+@app.route('/gift-tax-calculator')
+def gift_tax_calculator():
+    a = request.args
+    is_example = 'amount' not in a
+    inp = dict(GIFT_EXAMPLE)
+    if not is_example:
+        inp = {'amount': _num(a, 'amount', 0.0, hi=100_000_000.0),
+               'recipients': max(1, min(100, int(_num(a, 'recipients', 1.0) or 1))),
+               'split': a.get('split') == '1',
+               'prior': _num(a, 'prior', 0.0, hi=100_000_000.0)}
+    r = taxcalc.gift_tax(inp['amount'], inp['recipients'], inp['split'], inp['prior'])
+    g = taxcalc.RULES['gift_tax']
+    ladder = [taxcalc.gift_tax(x) for x in (19000, 25000, 50000, 100000, 1000000)]
+    return render_template('gift_tax_calculator.html', r=r, inp=inp, g=g, ladder=ladder,
                            is_example=is_example, rules=taxcalc.RULES)
 
 
