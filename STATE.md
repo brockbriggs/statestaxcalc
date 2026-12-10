@@ -50,8 +50,7 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - 2026-12-09 e: State paycheck pages use each state's official 2026 withholding method. Gambling page uses 90% and flags pending H.R. 10357.
 - 2026-12-09 d/g: State conformity lists only states with an official state source. GA paycheck uses 4.99% (from May 11, 2026). Design re-audit 11/16.
 - 2026-12-09 b: Phone layout = result first, then inputs, then math. WA/AK premiums use pay minus section 125 health (stated as assumption). 2026-12-09: 401(k) cuts income-tax withholding only; health premiums treated as section 125 (no FICA).
-- 2026-12-08: 2026 mileage = 72.5¢ Jan–Jun + 76¢ Jul–Dec; car loan phase-out rounds UP. 2026-12-07: One calculator list (app.CALCULATORS) drives home/directory/state/sitemap/related links.
-- 2026-12-05: A state is verified only when every number has a quoted primary source and the engine models its rules. 2026-11-30: All tax numbers live in data/rules_2026.json / data/states.json with a primary-source URL.
+- 2026-12-08: 2026 mileage = 72.5¢ Jan–Jun + 76¢ Jul–Dec; car loan phase-out rounds UP. 2026-12-07: One calculator list (app.CALCULATORS) drives home/directory/state/sitemap/related links. 2026-12-05: A state is verified only when every number has a quoted primary source and the engine models its rules. 2026-11-30: All tax numbers live in data/rules_2026.json / data/states.json with a primary-source URL.
 
 ## Waiting on Brock
 1. Review/merge PR #34 (agent/2026-12-10-d, 8 tasks; live within the hour after merge).
