@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% macro usd(x, cents=False) -%}
+${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% macro pct(r) -%}{{ "%g" % (r * 100) }}%{%- endmacro %}
+{% set b27 = r27.federal_brackets %}
+{% set sd27 = r27.standard_deduction %}
+{% set sd26 = r26.standard_deduction %}
+
+{% block title %}2027 Tax Brackets and Standard Deduction vs. 2026 (IRS) | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2027 federal tax brackets and standard deduction ({{ usd(sd27.single) }} single, {{ usd(sd27.married) }} married) from IRS Rev. Proc. 2026-35, next to 2026, with a quick check of how much your federal tax changes.">
+<link rel="canonical" href="https://statestaxcalc.com/2027-tax-brackets">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 2.4rem; font-weight: 800; color: #10b981; line-height: 1.15; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+    @media (max-width: 576px) { .ot-card { padding: 1.25rem; } .ot-big { font-size: 2rem; } .ot-table { font-size: .9rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">2027 Tax Brackets and Standard Deduction</h1>
+    <p>The IRS's 2027 numbers (<a href="{{ r27.source }}" rel="nofollow">Rev. Proc. 2026-35</a>) next to 2026, and what they change for you.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/2027-tax-brackets">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="income" class="form-label">Yearly income ($)</label>
+                    <input id="income" name="income" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.income }}" required>
+                    <div class="form-text">Wages and other ordinary income, before the standard deduction. Same income in both years.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Compare</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Example:</strong> single, {{ usd(inp.income) }} of wages <span class="text-secondary">(fictional)</span></p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[c.filing] }}, {{ usd(c.income) }} income)</p>
+                {% endif %}
+                <div class="text-light">Lower federal income tax in 2027</div>
+                <div class="ot-big">{{ usd(c.difference, True) }}</div>
+                <div class="text-light mt-2">2027 tax {{ usd(c.tax_2027, True) }} vs. 2026 tax {{ usd(c.tax_2026, True) }} on the same income. Your top bracket in 2027: {{ pct(c.rate_2027) }}.</div>
+            </div>
+            <div class="ot-card mt-3" data-live-steps>
+                <h2 class="h5 fw-bold text-white">How we got these numbers</h2>
+                <table class="table ot-table mb-2">
+                    <thead><tr><th></th><th class="text-end">2026</th><th class="text-end">2027</th></tr></thead>
+                    <tbody>
+                        <tr><td>Income</td><td class="text-end">{{ usd(c.income) }}</td><td class="text-end">{{ usd(c.income) }}</td></tr>
+                        <tr><td>− Standard deduction</td><td class="text-end">{{ usd(c.std_2026) }}</td><td class="text-end">{{ usd(c.std_2027) }}</td></tr>
+                        <tr><td>= Taxable income</td><td class="text-end">{{ usd(c.taxable_2026) }}</td><td class="text-end">{{ usd(c.taxable_2027) }}</td></tr>
+                        <tr><td>Federal income tax (brackets below)</td><td class="text-end">{{ usd(c.tax_2026, True) }}</td><td class="text-end">{{ usd(c.tax_2027, True) }}</td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Federal income tax only. Leaves out the tips, overtime, senior and other deductions, all credits, Social Security and Medicare tax, and state tax. Estimate only, not tax advice.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Lower tax in 2027' %}{% set mb_value = usd(c.difference) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">2027 standard deduction</h2>
+    <table class="table ot-table mt-3">
+        <thead><tr><th>Filing status</th><th class="text-end">2026</th><th class="text-end">2027</th></tr></thead>
+        <tbody>
+            {% for k, v in fs.items() %}
+            <tr><td>{{ v }}</td><td class="text-end">{{ usd(sd26[k]) }}</td><td class="text-end">{{ usd(sd27[k]) }}</td></tr>
+            {% endfor %}
+            <tr><td>Extra amount at 65+ or blind, unmarried</td><td class="text-end">{{ usd(r26.additional_standard_deduction_65.per_person.single) }}</td><td class="text-end">{{ usd(r27.additional_standard_deduction_65.unmarried) }}</td></tr>
+            <tr><td>Extra amount at 65+ or blind, married (each)</td><td class="text-end">{{ usd(r26.additional_standard_deduction_65.per_person.married) }}</td><td class="text-end">{{ usd(r27.additional_standard_deduction_65.married) }}</td></tr>
+        </tbody>
+    </table>
+    <p class="ot-src">IRS: &ldquo;{{ sd27.quote }}&rdquo; (<a href="{{ sd27.source }}" rel="nofollow">IR-2026-133</a>). &ldquo;{{ r27.additional_standard_deduction_65.quote }}&rdquo; (<a href="{{ r27.additional_standard_deduction_65.source }}" rel="nofollow">Rev. Proc. 2026-35 sec. 3.15(3)</a>).</p>
+
+    {% for k, v in fs.items() %}
+    <h2 class="fw-bold text-white mt-5">2027 tax brackets: {{ v|lower }}</h2>
+    <table class="table ot-table mt-3">
+        <thead><tr><th>Rate</th><th class="text-end">2026 taxable income</th><th class="text-end">2027 taxable income</th></tr></thead>
+        <tbody>
+            {% for row in rows[k] %}
+            <tr><td>{{ pct(row.rate) }}</td>
+                <td class="text-end">{% if row.hi26 is none %}over {{ usd(row.lo26) }}{% else %}{{ usd(row.lo26) }} – {{ usd(row.hi26) }}{% endif %}</td>
+                <td class="text-end">{% if row.hi27 is none %}over {{ usd(row.lo27) }}{% else %}{{ usd(row.lo27) }} – {{ usd(row.hi27) }}{% endif %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endfor %}
+    <p class="ot-src">2027: <a href="{{ b27.source }}" rel="nofollow">IRS Rev. Proc. 2026-35</a>, sec. 3.01, Tables 1–3. For example: &ldquo;{{ b27.quotes[0] }}&rdquo;. 2026: <a href="{{ r26.federal_brackets.source }}" rel="nofollow">{{ r26.federal_brackets.source_name }}</a>. Each rate applies only to the part of taxable income inside its range.</p>
+
+    <h2 class="fw-bold text-white mt-5">Other 2027 amounts</h2>
+    <table class="table ot-table mt-3">
+        <thead><tr><th>Item</th><th class="text-end">2026</th><th class="text-end">2027</th></tr></thead>
+        <tbody>
+            <tr><td>401(k) employee contribution limit</td><td class="text-end">{{ usd(r27.elective_deferral_401k.amount_2026) }}</td><td class="text-end">{{ usd(r27.elective_deferral_401k.amount) }}</td></tr>
+            <tr><td>Gift tax annual exclusion (per person you give to)</td><td class="text-end">{{ usd(r27.gift_annual_exclusion.amount_2026) }}</td><td class="text-end">{{ usd(r27.gift_annual_exclusion.amount) }}</td></tr>
+            <tr><td>No tax on tips: deduction limit</td><td class="text-end">{{ usd(r26.no_tax_on_tips.cap) }}</td><td class="text-end">{{ usd(r26.no_tax_on_tips.cap) }}</td></tr>
+            <tr><td>No tax on overtime: limit (single / joint)</td><td class="text-end">{{ usd(r26.no_tax_on_overtime.cap.single) }} / {{ usd(r26.no_tax_on_overtime.cap.married) }}</td><td class="text-end">{{ usd(r26.no_tax_on_overtime.cap.single) }} / {{ usd(r26.no_tax_on_overtime.cap.married) }}</td></tr>
+            <tr><td>Senior deduction (65+, per person)</td><td class="text-end">{{ usd(r26.senior_deduction.amount_per_person) }}</td><td class="text-end">{{ usd(r26.senior_deduction.amount_per_person) }}</td></tr>
+        </tbody>
+    </table>
+    <p class="ot-src">IRS: &ldquo;{{ r27.elective_deferral_401k.quote }}&rdquo; (<a href="{{ r27.elective_deferral_401k.source }}" rel="nofollow">IR-2026-136</a>). &ldquo;{{ r27.gift_annual_exclusion.quote }}&rdquo; (<a href="{{ r27.gift_annual_exclusion.source }}" rel="nofollow">IR-2026-133</a>). The tips, overtime and senior amounts are written into the law as fixed dollar amounts for {{ r26.no_tax_on_tips.years[0] }} through {{ r26.no_tax_on_tips.years[1] }}, with no inflation adjustment (<a href="{{ r26.no_tax_on_tips.source }}" rel="nofollow">26 U.S.C. 224</a>, <a href="{{ r26.no_tax_on_overtime.source }}" rel="nofollow">225</a>, <a href="{{ r26.senior_deduction.source }}" rel="nofollow">151(d)(5)</a>).</p>
+
+    <h2 class="fw-bold text-white mt-5">When these numbers apply</h2>
+    <p>The 2027 brackets are for income you earn in 2027, on the return you file in early 2028. Your 2026 return, filed in 2026–early 2027, uses the 2026 numbers: see the <a href="/no-tax-on-overtime-calculator">overtime</a>, <a href="/no-tax-on-tips-calculator">tips</a> and <a href="/senior-tax-deduction-calculator">senior</a> calculators. Paying quarterly? The <a href="/quarterly-estimated-tax-calculator">quarterly estimated tax calculator</a> has a 2027 payment plan.</p>
+
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

@@ -132,6 +132,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     <p>You can skip the January payment if you file your 2026 return by {{ dates.skip }} and pay everything you owe with it.</p>
 
     <h2 class="fw-bold text-white mt-5">Planning 2027</h2>
+    <p>The 2027 brackets and standard deduction are out: see <a href="/2027-tax-brackets">2027 tax brackets vs. 2026</a>.</p>
     {% if ny.agi_known %}
     <p>The simplest safe harbor for 2027 is last year's tax. Pay {{ "%d" % (ny.rate * 100) }}% of your 2026 tax ({{ usd(p.current_tax, True) }}{% if ny.rate > 1 %}, 110% because your 2026 AGI of {{ usd(r.agi) }} is over {{ usd(e.high_agi_threshold) }}{% endif %}) in four equal parts and there is no penalty, even if you earn more in 2027:</p>
     <div class="ot-card my-3"><div class="text-light">Each 2027 payment</div><div class="ot-big">{{ usd(ny.installment, True) }}</div><div class="text-light mt-2">{{ usd(ny.annual, True) }} for the year</div></div>

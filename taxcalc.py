@@ -11,6 +11,8 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 
 with open(os.path.join(_HERE, 'data', 'rules_2026.json')) as f:
     RULES = json.load(f)
+with open(os.path.join(_HERE, 'data', 'rules_2027.json')) as f:
+    RULES_2027 = json.load(f)
 
 FILING_STATUSES = ('single', 'married', 'hoh')
 
@@ -1373,3 +1375,23 @@ def underpayment_penalty(current_tax, prior_tax=None, prior_agi=0.0, withholding
             'payments': [_r(p) for p in pays], 'rows': rows, 'chunks': out_chunks,
             'small': small, 'penalty': 0.0 if small else _r(total),
             'still_open': _r(sum(c['amount'] for c in out_chunks if c['open']))}
+
+
+def brackets_2027_compare(income, filing='single'):
+    """Federal income tax on the same gross income (wages and other ordinary
+    income, standard deduction, no other deductions or credits) under 2026
+    rules (Rev. Proc. 2025-32) and 2027 rules (Rev. Proc. 2026-35)."""
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    income = max(0.0, float(income or 0))
+    out = {'filing': filing, 'income': _r(income)}
+    for yr, rules in (('2026', RULES), ('2027', RULES_2027)):
+        std = rules['standard_deduction'][filing]
+        taxable = max(0.0, income - std)
+        br = rules['federal_brackets'][filing]
+        out['std_' + yr] = std
+        out['taxable_' + yr] = _r(taxable)
+        out['tax_' + yr] = _r(bracket_tax(taxable, br))
+        out['rate_' + yr] = next(r for up, r in br if up is None or taxable <= up)
+    out['difference'] = _r(out['tax_2026'] - out['tax_2027'])
+    return out

@@ -93,6 +93,8 @@ CALCULATORS = [
      'blurb': 'IRS penalty for paying quarterly taxes late or short, quarter by quarter.'},
     {'url': '/schedule-1-a', 'name': 'Schedule 1-A Guide (2026)',
      'blurb': 'Line-by-line walk-through of the new deductions form.'},
+    {'url': '/2027-tax-brackets', 'name': '2027 Tax Brackets vs. 2026',
+     'blurb': 'IRS 2027 brackets and standard deduction, and how much your tax changes.'},
 ]
 
 
@@ -1116,6 +1118,33 @@ def threshold_1099():
 # sports bets in 2026, $20,000 of other itemized deductions.
 GAMBLING_EXAMPLE = {'filing': 'single', 'wages': 60000.0, 'winnings': 10000.0,
                     'losses': 10000.0, 'other_itemized': 20000.0, 'withheld': 0.0}
+
+
+# Fictional worker for the 2027 brackets page: single, $75,000 of wages.
+BRACKETS_2027_EXAMPLE = {'filing': 'single', 'income': 75000.0}
+
+
+@app.route('/2027-tax-brackets')
+def brackets_2027():
+    a = request.args
+    is_example = 'income' not in a
+    inp = dict(BRACKETS_2027_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'income': _num(a, 'income', 0.0)}
+    c = taxcalc.brackets_2027_compare(inp['income'], inp['filing'])
+    r26, r27 = taxcalc.RULES, taxcalc.RULES_2027
+    rows = {}
+    for f in taxcalc.FILING_STATUSES:
+        b26, b27 = r26['federal_brackets'][f], r27['federal_brackets'][f]
+        out, lo26, lo27 = [], 0, 0
+        for (u26, rate), (u27, _) in zip(b26, b27):
+            out.append({'rate': rate, 'lo26': lo26, 'hi26': u26, 'lo27': lo27, 'hi27': u27})
+            lo26, lo27 = u26, u27
+        rows[f] = out
+    return render_template('brackets_2027.html', c=c, inp=inp, is_example=is_example,
+                           rows=rows, r26=r26, r27=r27, fs=r26["filing_status_keys"])
 
 
 @app.route('/gambling-winnings-tax-calculator')
