@@ -577,52 +577,49 @@ If you earn over $200k, the math almost always favors one of the top 8 no-tax st
 *Last updated: February 17, 2026 | Not tax advice.*"""
     },
     {
-        "title": "Illinois Tax Calculator 2026: Flat Rate but Hidden Costs",
+        "title": "Illinois Income Tax 2026: Flat 4.95% Rate, Exemptions and Examples",
         "slug": "illinois-tax-calculator-2026",
-        "meta_description": "Illinois tax calculator 2026 guide with flat 4.95% rate breakdown. See why many high earners are leaving and compare take-home pay to no-tax states at multiple income levels.",
-        "date": "2026-02-17",
-        "content": """# Illinois Tax Calculator 2026: Flat Rate but Hidden Costs
+        "meta_description": "Illinois income tax for 2026: the flat 4.95% rate, the $2,925 personal exemption, the income limit, and the tax at five income levels with the math shown.",
+        "date": "2026-12-10",
+        "content": """Illinois taxes income at one flat rate. For 2026 that rate is **4.95%**. Each person on the return first subtracts a personal exemption, unless income is too high.
 
-Illinois advertises a “low” flat 4.95% income tax, but when you add high property taxes, local taxes, and cost of living, it ranks near the bottom for most families and high earners.
+To get your own number, use the **[Illinois income tax calculator](/tax-calculator/illinois)**. For what comes out of each paycheck, use the **[Illinois paycheck calculator](/paycheck-calculator/illinois)**.
 
-## Illinois vs No-Tax States – Real 2026 Numbers (Married Filing Jointly)
+## The 2026 Illinois rules
 
-| Income     | IL State Tax | IL Take-Home | Texas Take-Home | Annual Savings Moving to TX |
-|------------|--------------|--------------|-----------------|-----------------------------|
-| $120,000   | $5,940       | $99,300      | $104,200        | $4,900                      |
-| $200,000   | $9,900       | $163,200     | $168,200        | $5,000                      |
-| $350,000   | $17,325      | $278,900     | $293,100        | $14,200                     |
-| $500,000   | $24,750      | $392,300     | $418,000        | $25,700                     |
-| $750,000   | $37,125      | $582,400     | $627,000        | $44,600                     |
+| Rule | 2026 amount | Source |
+|------|-------------|--------|
+| Tax rate | 4.95% of Illinois income | [IDOR IL-700-T](https://tax.illinois.gov/forms/withholding/currentyear/il-700-t-withholding-guide-tables.html): "Effective January 1, 2026, Tax Rate 4.95%" |
+| Personal exemption | $2,925 per person ($5,850 for a married couple filing jointly) | [IDOR Bulletin FY 2026-15](https://tax.illinois.gov/research/publications/bulletins/fy-2026-15.html): "The personal exemption amount for tax year 2026 will increase to $2,925." |
+| No exemption at high income | Over $250,000 of income ($500,000 joint) | [35 ILCS 5/204](https://ilga.gov/legislation/ilcs/documents/003500050K204.htm) |
+| Standard deduction | None | Illinois has no standard deduction. |
 
-**All numbers from our live 2026 calculators.**
+## Illinois tax at different incomes (2026)
 
-**[Illinois Tax Calculator 2026](/tax-calculator/illinois)**  
-**[Compare to Texas](/tax-calculator/texas)**
+Wage income only, with the personal exemption for each filer and no dependents. Federal tax is not in this table.
 
-## The Real Illinois Burden (Chicago Suburbs Example)
-- Flat 4.95% state tax
-- Cook County + local taxes push effective rate to 7–9%
-- Property taxes on a $550k home: often $12,000–$15,000/year
-- Total effective burden for $250k household: 11.8%
+| Income | Single | Married filing jointly |
+|--------|--------|------------------------|
+| $60,000 | $2,825 | $2,680 |
+| $120,000 | $5,795 | $5,650 |
+| $200,000 | $9,755 | $9,610 |
+| $350,000 | $17,325 | $17,035 |
+| $600,000 | $29,700 | $29,700 |
 
-## Real Stories of People Who Left Illinois in 2025–2026
-- Family of 4 from Naperville to Tennessee: Saved **$18,400** in the first year
-- High-earner couple ($380k) from Chicago to Florida: Saved **$41,200** + lower overall costs
+How the $120,000 married row works: $120,000 − $5,850 exemptions = $114,150 × 4.95% = $5,650.
 
-## Why People Are Still Leaving Illinois in 2026
-- Pension crisis = future tax hikes likely
-- High crime + high property taxes in major areas
-- Better weather + zero income tax just a few states away
+At $350,000 single the exemption is gone (income is over $250,000), so the tax is the full $350,000 × 4.95% = $17,325.
 
-Run your Illinois numbers on the calculator above, then compare to any no-tax state. The difference is usually shocking.
+## What these numbers leave out
 
-## Action Checklist if You Still Live in Illinois
-1. Run your exact numbers on our Illinois calculator
-2. Model a move to one of the top 9 no-tax states
-3. Talk to a CPA about domicile rules before moving
+- Illinois subtractions, such as retirement income and Social Security
+- Exemptions for dependents
+- Illinois credits
+- Local taxes and property taxes
 
-*Last updated: February 17, 2026 | Not tax advice.*"""
+The [Illinois calculator](/tax-calculator/illinois) adds federal income tax and Social Security and Medicare tax, and shows each step of the math.
+
+*Updated December 10, 2026. Estimates, not tax advice.*"""
     },
     {
         "title": "How Much Do You Actually Save Moving to a No-Tax State in 2026?",

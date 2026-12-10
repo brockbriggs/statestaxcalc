@@ -820,3 +820,24 @@ def test_state_title_has_postal_code_and_meta_example():
     assert len(STATE_ABBR) == len(STATES)
     titles = {re.search(r'<title>\s*(.*?)\s*</title>', client.get(f"/tax-calculator/{s['slug']}").get_data(as_text=True), re.S).group(1) for s in STATES}
     assert len(titles) == len(STATES)
+
+
+def test_illinois_blog_post_is_a_guide_not_a_calculator():
+    # Backlog: Illinois cannibalization. The post keeps its URL, drops "calculator"
+    # from its title, links the state page, and every number matches the engine.
+    import app as _app, taxcalc as _tc
+    html = client.get('/blog/illinois-tax-calculator-2026').get_data(as_text=True)
+    title = html[html.index('<title>') + 7:html.index('</title>')]
+    assert 'calculator' not in title.lower()
+    h1 = html[html.index('<h1'):html.index('</h1>')]
+    assert 'calculator' not in h1.lower()
+    assert 'href="/tax-calculator/illinois"' in html
+    il = next(s for s in _app.STATES if s['slug'] == 'illinois')
+    for inc in (60000, 120000, 200000, 350000, 600000):
+        row = f"<td>${inc:,}</td>"
+        assert row in html
+        single = _tc.calculate(inc, 'single', state=il)['state_tax']
+        joint = _tc.calculate(inc, 'married', state=il)['state_tax']
+        cells = html[html.index(row):].split('</tr>')[0]
+        assert f"${single:,.0f}" in cells and f"${joint:,.0f}" in cells, inc
+    assert round((120000 - 2 * 2925) * 0.0495) == 5650
