@@ -801,3 +801,54 @@ def test_connecticut_paycheck_page():
     assert '$2,825.00' in html and '$2,875.00' in html and '$110.58' in html and 'Code F' in html
     assert '/paycheck-calculator/connecticut' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/connecticut<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_mt_matches_guide_examples_wage_brackets_and_2026_law():
+    sw = taxcalc.state_withholding
+    # Guide (V4 Nov 2025) examples: semimonthly 1a $1,375 -> $33; biweekly
+    # line 2 $2,950 -> $86 + 5.65% x $504 = $114.48 -> $114; weekly 1a $475 ->
+    # $8; semimonthly 1b $1,375 -> $2; biweekly 1b $5,950 -> $232.
+    r = sw('montana', 1375, 'semimonthly', 'single')
+    assert r['exact'] == 33.09 and r['withholding'] == 33.0
+    r = sw('montana', 2950, 'biweekly', 'married', both_working=True)
+    assert r['column'] == 'single' and r['exact'] == 114.48 and r['withholding'] == 114.0
+    assert sw('montana', 475, 'weekly', 'single')['withholding'] == 8.0
+    assert sw('montana', 1375, 'semimonthly', 'married')['withholding'] == 2.0
+    assert sw('montana', 5950, 'biweekly', 'married')['withholding'] == 232.0
+    assert sw('montana', 300, 'weekly', 'single')['withholding'] == 0.0
+    assert sw('montana', 2000, 'monthly', 'hoh')['column'] == 'hoh'
+    # Wage-bracket cells (top of range; the guide's tables round up): our
+    # nearest-dollar formula is within $1 of every printed cell.
+    mt = taxcalc.RULES['state_withholding']['montana']
+    cells = [('monthly', 1400, 3, 0, 0), ('monthly', 2100, 36, 0, 5), ('monthly', 5250, 184, 121, 153),
+             ('monthly', 5500, 199, 133, 164), ('semimonthly', 1100, 21, 0, 5),
+             ('biweekly', 2500, 90, 60, 74), ('biweekly', 2600, 95, 64, 79),
+             ('weekly', 320, 1, 0, 0), ('weekly', 1100, 38, 23, 30)]
+    for freq, top, s, m, h in cells:
+        for col, want in (('single', s), ('married', m), ('hoh', h)):
+            got = sw('montana', top, freq, col)['withholding']
+            assert abs(got - want) <= 1, (freq, top, col, got, want)
+    # Annual tables = 2026 law: federal standard deduction (rules_2026.json)
+    # + Montana's 4.7% band ($47,500 / $95,000 / $71,250, data/states.json).
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'montana')
+    std = taxcalc.RULES['standard_deduction']
+    for col in ('single', 'married', 'hoh'):
+        ann = mt['annual_tables'][col]
+        band = st['brackets'][col][0][1]
+        assert ann[1][0] == std[col] and ann[2][0] == std[col] + band
+        assert abs(ann[2][2] - band * 0.047) <= 0.5 and ann[2][1] == st['brackets'][col][1][2]
+        # per-period thresholds = annual / periods, to the dollar
+        for freq, n in taxcalc.RULES['withholding_pub15t']['pay_periods'].items():
+            rows = mt['rate_tables'][col][freq]
+            assert abs(rows[1][0] - ann[1][0] / n) <= 1 and abs(rows[2][0] - ann[2][0] / n) <= 1
+            assert abs(rows[2][2] - ann[2][2] / n) <= 1
+
+
+def test_montana_paycheck_page():
+    html = client.get('/paycheck-calculator/montana').get_data(as_text=True)
+    assert 'Montana_Employer_and_Information_Agent_Guide_with_Tax_Tables.pdf' in html
+    assert 'Form MW-4' in html and 'name="allowances"' not in html and 'name="both_working"' in html
+    # Example: $52,000 biweekly single: 4.7% x ($2,000 - $619) = $64.91 -> $65.
+    assert '$64.91' in html and '$65.00' in html
+    assert '/paycheck-calculator/montana' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/montana<' in client.get('/sitemap.xml').get_data(as_text=True)

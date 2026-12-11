@@ -1126,6 +1126,122 @@
   },
   "state_withholding": {
     "note": "State income tax withheld per paycheck, from each state's 2026 employer withholding publication. Wages = pay minus pre-tax 401(k) and section 125 health (same as federal income tax wages; our assumption).",
+    "montana": {
+      "method": "mt_percentage",
+      "name": "Montana income tax withholding (2026 percentage method)",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana_Employer_and_Information_Agent_Guide_with_Tax_Tables.pdf",
+      "source_name": "Montana Department of Revenue, Montana Employer and Information Agent Guide with Tax Tables (V4, November 2025), 2026 percentage method tables",
+      "page": "https://revenue.mt.gov/news/recent-news/2026-withholding-updates",
+      "verified": "2026-12-10",
+      "rate_tables": {
+        "single": {
+          "monthly": [
+            [0, 0, 0],
+            [1342, 0.047, 0],
+            [5300, 0.0565, 187]
+          ],
+          "semimonthly": [
+            [0, 0, 0],
+            [671, 0.047, 0],
+            [2650, 0.0565, 94]
+          ],
+          "biweekly": [
+            [0, 0, 0],
+            [619, 0.047, 0],
+            [2446, 0.0565, 86]
+          ],
+          "weekly": [
+            [0, 0, 0],
+            [310, 0.047, 0],
+            [1223, 0.0565, 43]
+          ]
+        },
+        "married": {
+          "monthly": [
+            [0, 0, 0],
+            [2683, 0.047, 0],
+            [10600, 0.0565, 372]
+          ],
+          "semimonthly": [
+            [0, 0, 0],
+            [1342, 0.047, 0],
+            [5300, 0.0565, 187]
+          ],
+          "biweekly": [
+            [0, 0, 0],
+            [1238, 0.047, 0],
+            [4892, 0.0565, 172]
+          ],
+          "weekly": [
+            [0, 0, 0],
+            [619, 0.047, 0],
+            [2446, 0.0565, 86]
+          ]
+        },
+        "hoh": {
+          "monthly": [
+            [0, 0, 0],
+            [2013, 0.047, 0],
+            [7950, 0.0565, 280]
+          ],
+          "semimonthly": [
+            [0, 0, 0],
+            [1006, 0.047, 0],
+            [3975, 0.0565, 140]
+          ],
+          "biweekly": [
+            [0, 0, 0],
+            [929, 0.047, 0],
+            [3669, 0.0565, 129]
+          ],
+          "weekly": [
+            [0, 0, 0],
+            [464, 0.047, 0],
+            [1835, 0.0565, 65]
+          ]
+        }
+      },
+      "annual_tables": {
+        "single": [
+          [0, 0, 0],
+          [16100, 0.047, 0],
+          [63600, 0.0565, 2233]
+        ],
+        "married": [
+          [0, 0, 0],
+          [32200, 0.047, 0],
+          [127200, 0.0565, 4465]
+        ],
+        "hoh": [
+          [0, 0, 0],
+          [24150, 0.047, 0],
+          [95400, 0.0565, 3349]
+        ]
+      },
+      "table_note": "How it works: from 2026, Montana has no withholding allowances. Each pay-period table leaves your share of the federal standard deduction untaxed ($16,100 a year single, $32,200 married, $24,150 head of household), then takes 4.7%, and 5.65% on pay above the top line. The MW-4 status picks the table: single, married filing separately, and married with both spouses working all use the single table. We round to the nearest dollar, as both of the guide's worked examples do ($33.09 → $33, $114.48 → $114); the guide also says amounts must be rounded up, and its wage-bracket tables follow that, so your employer's number can be $1 higher. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out (the guide does not say; our assumption). Not included: extra withholding you ask for on Form MW-4, and bonuses and other supplemental pay.",
+      "quotes": [
+        {
+          "url": "https://revenue.mt.gov/news/recent-news/2026-withholding-updates",
+          "text": "no longer use Montana personal and dependent exemptions or Montana standard or itemized deductions"
+        },
+        {
+          "url": "https://revenue.mt.gov/news/recent-news/2026-withholding-updates",
+          "text": "relies on the federal standard deduction for the employee's federal filing status"
+        },
+        {
+          "url": "https://revenue.mt.gov/news/recent-news/2026-withholding-updates",
+          "text": "up to $95,000 for joint filers, $71,250 for Head of Household, and $47,500 for all other statuses"
+        },
+        {
+          "url": "https://revenuefiles.mt.gov/files/Forms/Montana_Employer_and_Information_Agent_Guide_with_Tax_Tables.pdf",
+          "text": "$86 + (0.0565 * ($2,950 - $2,446)) = $114 rounded to the nearest dollar"
+        },
+        {
+          "url": "https://revenuefiles.mt.gov/files/Forms/Montana_Employer_and_Information_Agent_Guide_with_Tax_Tables.pdf",
+          "text": "$0 + (0.047 * ($1,375 - $671)) = $33 of withholding rounded to the nearest dollar"
+        }
+      ]
+    },
     "california": {
       "method": "ca_method_b",
       "name": "California personal income tax withholding (EDD Method B, Exact Calculation)",

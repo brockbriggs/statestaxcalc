@@ -1051,6 +1051,23 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'allowance_each': rule['allowance'][frequency], 'allowance_total': allow,
                 'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
+    if rule['method'] == 'mt_percentage':
+        # MT Employer Guide (V4 Nov 2025) 2026 percentage method, per pay
+        # period: W = A + B x (G - C) from the MW-4 status table; no allowances
+        # (the federal standard deduction is built into C). Single table also
+        # for married filing separately and married with both spouses working.
+        # Rounded to the nearest dollar, as the guide's two examples are.
+        if filing == 'married' and not both_working:
+            col = 'married'
+        else:
+            col = 'hoh' if filing == 'hoh' else 'single'
+        rows = rule['rate_tables'][col][frequency]
+        row = [r for r in rows if wages >= r[0] or r[0] == 0][-1]
+        exact = row[2] + (wages - row[0]) * row[1] if wages > row[0] else 0.0
+        return {'method': 'mt_percentage', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'zero_up_to': rows[1][0], 'exact': _r(exact),
+                'withholding': float(math.floor(_r(exact) + 0.5))}
     if rule['method'] == 'ks_percentage':
         # KW-100 percentage method: wages - (single/joint exemption + $2,320
         # head of household + $2,320 x dependents) / periods (guide's per-period
