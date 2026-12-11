@@ -3561,6 +3561,49 @@
           "text": "Round to the nearest whole dollar by dropping any amount under 50 cents and increasing amounts from 50 to 99 cents to the next higher dollar."
         }
       ]
+    },
+    "minnesota": {
+      "method": "mn_formula",
+      "name": "Minnesota income tax withholding (computer formula)",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-12/wh-inst-26.pdf",
+      "source_name": "Minnesota Department of Revenue, 2026 Minnesota Income Tax Withholding Instructions and Tables (start using Jan. 1, 2026), computer formula p. 34",
+      "verified": "2026-12-10",
+      "allowance": 5300,
+      "annual_tables": {
+        "single": [
+          [0, 0, 0],
+          [4700, 0.0535, 0],
+          [38010, 0.068, 1782.09],
+          [114130, 0.0785, 6958.25],
+          [207850, 0.0985, 14315.27]
+        ],
+        "married": [
+          [0, 0, 0],
+          [14700, 0.0535, 0],
+          [63400, 0.068, 2605.45],
+          [208180, 0.0785, 12450.49],
+          [352630, 0.0985, 23789.82]
+        ]
+      },
+      "table_note": "How it works: Minnesota's formula multiplies your check by the number of pay periods, subtracts $5,300 for each allowance on your W-4MN, applies the 2026 single or married chart, divides by the pay periods and rounds to the whole dollar (the booklet's wage tables round; the formula says you may). Allowances come from Form W-4MN, not the federal W-4; with no W-4MN, the employer uses single with zero allowances. The booklet has only single and married charts; we use single for head of household. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: bonus and other supplemental pay (withheld at 6.25%), and W-4MN extra withholding.",
+      "quotes": [
+        {
+          "url": "https://www.revenue.state.mn.us/sites/default/files/2025-12/wh-inst-26.pdf",
+          "text": "Multiply the number of the employee's withholding allowances by $5,300."
+        },
+        {
+          "url": "https://www.revenue.state.mn.us/sites/default/files/2025-12/wh-inst-26.pdf",
+          "text": "Subtract the result in step 3 from the result in step 2. If zero or less, stop here. There is no tax to withhold."
+        },
+        {
+          "url": "https://www.revenue.state.mn.us/sites/default/files/2025-12/wh-inst-26.pdf",
+          "text": "Divide the result in step 5 by the number of payroll periods that you used in step 2. You may round the amount to the nearest dollar."
+        },
+        {
+          "url": "https://www.revenue.state.mn.us/sites/default/files/2025-12/wh-inst-26.pdf",
+          "text": "Federal Form W-4 does not compute allowances previously used to determine Minnesota withholding tax."
+        }
+      ]
     }
   },
   "gambling": {

@@ -596,3 +596,36 @@ def test_oklahoma_paycheck_page():
     assert 'name="extra_allowances"' not in html and 'Form OK-W-4' in html
     assert '/paycheck-calculator/oklahoma' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/oklahoma<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_mn_formula_matches_booklet_wage_tables():
+    sw = taxcalc.state_withholding
+    # 2026 booklet rows (verbatim), checked at each row's midpoint, 0/1/2 allowances.
+    rows = (('weekly', 'single', 990, 1000, (52, 45, 38)),
+            ('weekly', 'single', 1000, 1010, (53, 46, 39)),
+            ('weekly', 'single', 1010, 1020, (54, 47, 40)),
+            ('weekly', 'single', 1020, 1030, (54, 47, 40)),
+            ('biweekly', 'single', 1000, 1020, (44, 33, 23)),
+            ('monthly', 'married', 4600, 4640, (182, 158, 134)),
+            ('monthly', 'married', 4640, 4680, (184, 160, 137)),
+            ('monthly', 'married', 4680, 4720, (186, 162, 139)))
+    for freq, col, lo, hi, cells in rows:
+        for allow, cell in enumerate(cells):
+            got = sw('minnesota', (lo + hi) / 2, freq, col, allow)['withholding']
+            assert got == cell, (freq, col, lo, allow, got, cell)
+    # The chart's 'add' amounts are the tax at each row start.
+    for col in ('single', 'married'):
+        t = taxcalc.RULES['state_withholding']['minnesota']['annual_tables'][col]
+        for a, b in zip(t[1:], t[2:]):
+            assert abs(a[2] + (b[0] - a[0]) * a[1] - b[2]) < 0.01
+    assert sw('minnesota', 3000, 'biweekly', 'hoh', 0)['column'] == 'single'
+    assert sw('minnesota', 80, 'weekly', 'single', 0)['withholding'] == 0.0
+
+
+def test_minnesota_paycheck_page():
+    html = client.get('/paycheck-calculator/minnesota').get_data(as_text=True)
+    assert '$92.00' in html and '$2,238.97' in html and 'wh-inst-26.pdf' in html
+    assert 'by $5,300.' in html and 'Form W-4MN' in html and 'name="allowances"' in html
+    assert 'name="extra_allowances"' not in html
+    assert '/paycheck-calculator/minnesota' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/minnesota<' in client.get('/sitemap.xml').get_data(as_text=True)
