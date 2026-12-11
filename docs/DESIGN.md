@@ -11,6 +11,31 @@ CSS/JS are self-hosted in static/vendor/ since 2026-12-08, so no --route flags a
 
 ## Audit log
 
+### 2026-12-11 b — 14/16 (weekly refill; local build of main @ 7ee7a6a)
+Pages: the 7 audit pages + /tax-calculator/illinois (top GSC page) + /doordash-tax-calculator, /self-employment-tax-calculator, /states-that-tax-overtime-and-tips, /paycheck-calculator/texas (12 routes; no sideways scroll, H1 on every first screen, largest HTML 78 KB on the tracker).
+Run because the Design section had 0 unblocked items (DESIGN_LOOP.md stage 4: plan had fewer than 6 tasks left), not because of the 28-day trigger.
+
+| # | Line | Score |
+|---|---|---|
+| 1 | Answer first | 2 |
+| 2 | Next step | 1 |
+| 3 | Fewest steps | 2 |
+| 4 | Show, don't tell | 1 |
+| 5 | Scannable | 2 |
+| 6 | Trust | 2 |
+| 7 | One look | 2 |
+| 8 | Fast and self-contained | 2 |
+
+Score rose 13 → 14: line 1 back to 2 (gig pages now show the number on the first phone screen; checked DoorDash and self-employment, problem 2 of 12-10 h closed).
+Top problems:
+1. No money step and no button after the result (line 2): the next-step box is text links; the affiliate is still waiting on TaxAct (Inbox #29 item 1). Shot: doordash-tax-calculator-audit-phone-top.jpg.
+2. Paycheck pages (36 of them) have no breakdown bar; only state and compare pages do (line 4). Shot: paycheck-calculator-texas-audit-phone-top.jpg.
+3. /compare/idaho-vs-utah H1 is the generic "Compare Tax Burdens"; first screen is the salary box, and Idaho shows "not included" twice (lines 1, 5). Shot: compare-idaho-vs-utah-audit-phone-top.jpg.
+4. Tracker page opens with a 7-line intro before the summary table (line 5). Shot: states-that-tax-overtime-and-tips-audit-phone-top.jpg.
+5. Overtime page still shows a grey second heading "Overtime Tax Calculator" under the H1 (line 5). Shot: no-tax-on-overtime-calculator-audit-phone-top.jpg.
+Did not improve after its task shipped: line 2 (next-step box shipped 12-10 g; needs the affiliate). Line 4 had no task last cycle.
+Shots: docs/design/shots/2026-12-11b/*-audit-{phone-top,desktop-top}.jpg. Research (stage 2) skipped: Ahrefs workspace at 88% of the monthly plan (serp-overview off under the 80% rule) and the 12-08 benchmarks are 3 days old. Plan unchanged except rule 4 now names paycheck and gig pages.
+
 ### 2026-12-10 h — 13/16 (re-audit, local build of agent/2026-12-10-design)
 Pages: the 7 audit pages + /tax-calculator/illinois, /about, /underpayment-penalty-calculator, /paycheck-calculator/new-jersey, /1099-tax-calculator, /blog/california-vs-texas-taxes-2026 (13 routes, no sideways scroll, H1 on every first screen).
 | 1 Answer first | 2 Next step | 3 Fewest steps | 4 Show | 5 Scannable | 6 Trust | 7 One look | 8 Fast |
@@ -89,7 +114,7 @@ Visual check 2026-12-08 (phone, Chrome): jupid (#2 "no tax on overtime calculato
 1. Result first on phone: a result card directly under the H1, filled with the worked example, updating as inputs change.
 2. No Calculate buttons: recalculate on input; the server-rendered default result is complete (every line has a number).
 3. Two hero numbers per calculator (what you keep, what the new law saves), then 3 summary stats, then the step table.
-4. A breakdown bar (take-home / federal / state / FICA) on state and paycheck-style pages.
+4. A breakdown bar (take-home / federal / state / FICA) on state, compare, paycheck and gig pages.
 5. Keep the dark look and green accent; remove claims the site can't support.
 
 ### Calculator page, top to bottom
