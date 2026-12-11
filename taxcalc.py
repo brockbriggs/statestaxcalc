@@ -1068,6 +1068,19 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'zero_up_to': rows[1][0], 'exact': _r(exact),
                 'withholding': float(math.floor(_r(exact) + 0.5))}
+    if rule['method'] == 'nm_percentage':
+        # FYI-104 (Rev. 11/2025, wages paid on/after Jan 1, 2026): per-period
+        # tables = annual Table 7 / periods (row starts to the dollar, base
+        # amounts to the cent; this reproduces printed Table 1); base + rate x
+        # (wages - row start), to the cent. Status from the federal W-4.
+        col = filing if filing in ('single', 'married', 'hoh') else 'single'
+        rows = [[int(math.floor(o / periods + 0.5)), rate, _r(base / periods)]
+                for o, rate, base in rule['annual_tables'][col]]
+        row = [r for r in rows if wages > r[0] or r[0] == 0][-1]
+        exact = row[2] + (wages - row[0]) * row[1] if wages > row[0] else 0.0
+        return {'method': 'nm_percentage', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'zero_up_to': rows[1][0], 'withholding': _r(exact)}
     if rule['method'] == 'ks_percentage':
         # KW-100 percentage method: wages - (single/joint exemption + $2,320
         # head of household + $2,320 x dependents) / periods (guide's per-period

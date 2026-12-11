@@ -852,3 +852,49 @@ def test_montana_paycheck_page():
     assert '$64.91' in html and '$65.00' in html
     assert '/paycheck-calculator/montana' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/montana<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_nm_fyi104_example_printed_weekly_table_and_2026_law():
+    sw = taxcalc.state_withholding
+    nm = taxcalc.RULES['state_withholding']['new-mexico']
+    # FYI-104 (Rev. 11/2025) example: $1,000 weekly, married: $12.77 + 4.3% x
+    # ($1,000 - $790) = $21.80.
+    r = sw('new-mexico', 1000, 'weekly', 'married')
+    assert (r['row_over'], r['row_plus'], r['withholding']) == (790, 12.77, 21.80)
+    assert sw('new-mexico', 500, 'weekly', 'married')['withholding'] == 3.49
+    assert sw('new-mexico', 300, 'weekly', 'married')['withholding'] == 0.0
+    # Printed Table 1 weekly married (over, base) rows = annual Table 7 / 52.
+    printed = [(310, 0), (463, 2.31), (617, 7.23), (790, 12.77), (1098, 26.00), (1271, 33.44),
+               (1963, 65.98), (2233, 78.63), (6367, 281.23)]
+    n = 52
+    got = [(int(math.floor(o / n + 0.5)), round(b / n, 2)) for o, _, b in nm['annual_tables']['married'][1:]]
+    assert got == printed
+    # Weekly zero brackets single $155, HOH $232; monthly single $671.
+    assert sw('new-mexico', 1, 'weekly', 'single')['zero_up_to'] == 155
+    assert sw('new-mexico', 1, 'weekly', 'hoh')['zero_up_to'] == 232
+    assert sw('new-mexico', 1, 'monthly', 'single')['zero_up_to'] == 671
+    # Annual table: each base = previous base + rate x width; zero bracket =
+    # half the 2026 federal standard deduction; rate bands = NM 2026 brackets
+    # (HB 252, data/states.json; head of household uses the joint widths).
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'new-mexico')
+    std = taxcalc.RULES['standard_deduction']
+    for col in ('single', 'married', 'hoh'):
+        rows = nm['annual_tables'][col]
+        assert rows[1][0] == std[col] / 2
+        for a, b in zip(rows[1:], rows[2:]):
+            assert abs(a[2] + a[1] * (b[0] - a[0]) - b[2]) < 0.01
+        starts = {}
+        for o, rate, _ in rows[1:]:
+            starts.setdefault(rate, o - rows[1][0])
+        law = {rate: lo for lo, hi, rate in st['brackets'][col]}
+        assert starts == law, col
+
+
+def test_new_mexico_paycheck_page():
+    html = client.get('/paycheck-calculator/new-mexico').get_data(as_text=True)
+    assert 'FYI-104' in html and 'name="allowances"' not in html
+    assert 'New Mexico uses the same form' in html
+    # Example: $48,000 biweekly single: $44.83 + 4.7% x ($1,846.15 - $1,598) = $56.49.
+    assert '$1,598' in html and '$44.83' in html and '$56.49' in html
+    assert '/paycheck-calculator/new-mexico' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/new-mexico<' in client.get('/sitemap.xml').get_data(as_text=True)

@@ -1126,6 +1126,77 @@
   },
   "state_withholding": {
     "note": "State income tax withheld per paycheck, from each state's 2026 employer withholding publication. Wages = pay minus pre-tax 401(k) and section 125 health (same as federal income tax wages; our assumption).",
+    "new-mexico": {
+      "method": "nm_percentage",
+      "name": "New Mexico income tax withholding (FYI-104 percentage method, 2026)",
+      "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/99f34f8c-568d-42ab-8569-659e31586239/FYI-104%202026.pdf",
+      "source_name": "New Mexico Taxation and Revenue Department, FYI-104 New Mexico Withholding Tax (Rev. 11/2025), tables for wages paid on or after January 1, 2026 (copy found via web search; same publication series as the 2025 edition on tax.newmexico.gov)",
+      "page": "https://tax.newmexico.gov/businesses/wp-content/uploads/sites/4/2022/12/FYI-104_2025.pdf",
+      "confirmations": [
+        {
+          "url": "https://help.nfc.usda.gov/bulletins/2026/1776874663.htm",
+          "text": "USDA National Finance Center bulletin on New Mexico 2026 withholding: top brackets $218,050 single, $331,100 married, $327,075 head of household (same as FYI-104 Table 7)"
+        },
+        {
+          "url": "https://news.bloombergtax.com/payroll/new-mexico-releases-2026-withholding-formula",
+          "text": "Bloomberg Tax, Nov. 21, 2025: rates unchanged at 1.5% to 5.9%; zero brackets $8,050 single, $12,075 head of household, $16,100 married"
+        }
+      ],
+      "verified": "2026-12-10",
+      "annual_tables": {
+        "single": [
+          [0, 0, 0],
+          [8050, 0.015, 0],
+          [13550, 0.032, 82.5],
+          [20550, 0.032, 306.5],
+          [24550, 0.043, 434.5],
+          [33550, 0.043, 821.5],
+          [41550, 0.047, 1165.5],
+          [58550, 0.047, 1964.5],
+          [74550, 0.049, 2716.5],
+          [218050, 0.059, 9748]
+        ],
+        "married": [
+          [0, 0, 0],
+          [16100, 0.015, 0],
+          [24100, 0.032, 120],
+          [32100, 0.032, 376],
+          [41100, 0.043, 664],
+          [57100, 0.043, 1352],
+          [66100, 0.047, 1739],
+          [102100, 0.047, 3431],
+          [116100, 0.049, 4089],
+          [331100, 0.059, 14624]
+        ],
+        "hoh": [
+          [0, 0, 0],
+          [12075, 0.015, 0],
+          [20075, 0.032, 120],
+          [28075, 0.032, 376],
+          [37075, 0.043, 664],
+          [53075, 0.043, 1352],
+          [62075, 0.047, 1739],
+          [98075, 0.047, 3431],
+          [112075, 0.049, 4089],
+          [327075, 0.059, 14624]
+        ]
+      },
+      "table_note": "How it works: New Mexico uses the federal Form W-4 (marked \"For New Mexico State Withholding Only\" if you want a different status) and has no allowances. Each pay-period table in FYI-104 is the yearly table divided by the number of paychecks, so we build it the same way (row starts to the dollar, base amounts to the cent; this reproduces the printed weekly table) and take the base amount plus the row's rate on pay above the row start, to the cent. The untaxed first part of pay is half the federal standard deduction ($8,050 a year single, $16,100 married, $12,075 head of household), so a full year of withholding can run a little above the tax you owe on your return, which allows the full deduction. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out (FYI-104 does not say; our assumption). Not included: extra withholding you request, the $2 per quarter workers' compensation fee New Mexico employers take from pay (NMSA 52-5-19), and bonuses and other supplemental pay.",
+      "quotes": [
+        {
+          "url": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/99f34f8c-568d-42ab-8569-659e31586239/FYI-104%202026.pdf",
+          "text": "The withholding tables in this publication have been updated to reflect the standard deduction for the year"
+        },
+        {
+          "url": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/99f34f8c-568d-42ab-8569-659e31586239/FYI-104%202026.pdf",
+          "text": "For New Mexico State Withholding Only"
+        },
+        {
+          "url": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/99f34f8c-568d-42ab-8569-659e31586239/FYI-104%202026.pdf",
+          "text": "Determine the withholding based on the taxable wage payment of $1,000.00"
+        }
+      ]
+    },
     "montana": {
       "method": "mt_percentage",
       "name": "Montana income tax withholding (2026 percentage method)",
