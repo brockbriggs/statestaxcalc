@@ -874,7 +874,7 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     exemptions, extra_allowances = lines 6-7 dependent exemptions; county =
     data/states.json county_tax slug). Kentucky: 2026 Withholding Formula
     (no allowances). Kansas: KW-100 percentage method (allowances = K-4
-    dependents)."""
+    dependents). Hawaii: Booklet A annualized method (allowances = HW-4)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -1067,6 +1067,23 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'dependent_each': _r(ex['dependent'] / periods), 'dependent_total': dependent,
                 'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
+    if rule['method'] == 'hi_annual':
+        # Booklet A (2026) annualized method p. 20: wages x periods - HW-4
+        # allowances x $1,144 - $4,350 extra lump sum; single (also unmarried
+        # head of household) or married annual table; / periods, to the cent
+        # (the booklet's example: $497.99 / 52 = $9.58).
+        col = 'married' if filing == 'married' else 'single'
+        annual = wages * periods
+        allow = allowances * rule['allowance']
+        net = max(0.0, annual - allow - rule['extra_lump_sum'])
+        rows = rule['annual_tables'][col]
+        row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+        annual_tax = row[2] + (net - row[0]) * row[1] if net > 0 else 0.0
+        return {'method': 'hi_annual', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'annual_wages': _r(annual), 'allowance_each': rule['allowance'],
+                'allowance_total': _r(allow), 'extra_lump_sum': rule['extra_lump_sum'],
+                'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'annual_tax': _r(annual_tax), 'withholding': _r(annual_tax / periods)}
     if rule['method'] == 'ky_formula':
         # KY 2026 Withholding Formula: wages x periods - $3,360 standard
         # deduction, x 3.5%, / periods (to the cent, as the monthly example).

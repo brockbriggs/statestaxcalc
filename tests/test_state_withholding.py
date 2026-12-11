@@ -692,3 +692,32 @@ def test_kansas_paycheck_page():
     assert '$1,570.77' in html and '$76.57' in html and '$77.00' in html
     assert '/paycheck-calculator/kansas' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/kansas<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_hi_matches_booklet_a_example_and_wage_brackets():
+    sw = taxcalc.state_withholding
+    # Booklet A p. 20: $500 weekly, single, 3 allowances: $26,000 - $3,432 -
+    # $4,350 = $18,218; $288 + 5.5% x $3,818 = $497.99; / 52 = $9.58.
+    r = sw('hawaii', 500, 'weekly', 'single', 3)
+    assert r['net'] == 18218.0 and r['annual_tax'] == 497.99 and r['withholding'] == 9.58
+    # Part 3 biweekly wage-bracket cells (row midpoint, table rounds to the dollar).
+    for wages, col, allow, cell in ((2010, 'single', 0, 97), (2010, 'single', 3, 88),
+                                    (2090, 'single', 0, 103), (1010, 'married', 0, 14)):
+        got = sw('hawaii', wages, 'biweekly', col, allow)['withholding']
+        assert math.floor(got + 0.5) == cell, (wages, col, allow, got, cell)
+    # Each printed base = tax on the brackets below it (printed to the dollar).
+    hi = taxcalc.RULES['state_withholding']['hawaii']
+    for col in ('single', 'married'):
+        t = hi['annual_tables'][col]
+        for a, b in zip(t, t[1:]):
+            assert abs(a[2] + (b[0] - a[0]) * a[1] - b[2]) < 1, (col, b)
+    assert sw('hawaii', 3000, 'biweekly', 'hoh', 0)['column'] == 'single'
+    assert sw('hawaii', 80, 'weekly', 'single', 0)['withholding'] == 0.0
+
+
+def test_hawaii_paycheck_page():
+    html = client.get('/paycheck-calculator/hawaii').get_data(as_text=True)
+    assert '25BkltA.pdf' in html and 'Form HW-4' in html and 'name="allowances"' in html
+    assert 'name="extra_allowances"' not in html and '$4,350' in html and '7.9%' in html
+    assert '/paycheck-calculator/hawaii' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/hawaii<' in client.get('/sitemap.xml').get_data(as_text=True)

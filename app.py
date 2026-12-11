@@ -1600,6 +1600,11 @@ PAYCHECK_EXAMPLES = {
                   'salary': 70000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
                   'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                   'allowances': 2, 'extra_allowances': 0, 'both_working': False},
+    # Hawaii: allowances = HW-4 allowances; head of household uses single.
+    'hawaii': {'frequency': 'semimonthly', 'filing': 'single', 'pay_type': 'salary',
+               'salary': 55000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+               'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+               'allowances': 1, 'extra_allowances': 0, 'both_working': False},
     # Kansas: allowances = K-4 dependents; married = spouse has no income.
     'kansas': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
                'salary': 50000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,

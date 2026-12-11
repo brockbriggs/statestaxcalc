@@ -3773,6 +3773,121 @@
         }
       ]
     },
+    "hawaii": {
+      "method": "hi_annual",
+      "name": "Hawaii income tax withholding (annualized method)",
+      "source": "https://files.hawaii.gov/tax/news/pubs/25BkltA.pdf",
+      "source_name": "Hawaii Department of Taxation, Booklet A Employer's Tax Guide (Rev. 2025), for withholding January 1, 2026 and after; annualized method p. 20",
+      "rule": "https://files.hawaii.gov/tax/news/announce/ann25-07.pdf",
+      "verified": "2026-12-10",
+      "allowance": 1144,
+      "extra_lump_sum": 4350,
+      "annual_tables": {
+        "single": [
+          [
+            0,
+            0.014,
+            0
+          ],
+          [
+            9600,
+            0.032,
+            134.0
+          ],
+          [
+            14400,
+            0.055,
+            288.0
+          ],
+          [
+            19200,
+            0.064,
+            552.0
+          ],
+          [
+            24000,
+            0.068,
+            859.0
+          ],
+          [
+            36000,
+            0.072,
+            1675.0
+          ],
+          [
+            48000,
+            0.076,
+            2539.0
+          ],
+          [
+            125000,
+            0.079,
+            8391.0
+          ]
+        ],
+        "married": [
+          [
+            0,
+            0.014,
+            0
+          ],
+          [
+            19200,
+            0.032,
+            269.0
+          ],
+          [
+            28800,
+            0.055,
+            576.0
+          ],
+          [
+            38400,
+            0.064,
+            1104.0
+          ],
+          [
+            48000,
+            0.068,
+            1718.0
+          ],
+          [
+            72000,
+            0.072,
+            3350.0
+          ],
+          [
+            96000,
+            0.076,
+            5078.0
+          ],
+          [
+            250000,
+            0.079,
+            16782.0
+          ]
+        ]
+      },
+      "table_note": "How it works: Booklet A's annualized method multiplies your check by the number of pay periods, subtracts $1,144 for each HW-4 allowance and a $4,350 extra amount everyone gets, applies the single or married annual table, and divides by the pay periods. We keep cents, as the booklet's example does ($497.99 / 52 = $9.58); the booklet's wage-bracket tables round to the dollar. Single includes unmarried heads of household. Hawaii's withholding tables top out at 7.9%, lower than the 11% top tax rate, so high earners may owe more at filing. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: bonuses and other supplemental pay, extra withholding on Form HW-4, and the exemption for people certified as blind, deaf or totally disabled.",
+      "quotes": [
+        {
+          "url": "https://files.hawaii.gov/tax/news/pubs/25BkltA.pdf",
+          "text": "Effective as of December 5, 2025 for withholding January 1, 2026 and thereafter."
+        },
+        {
+          "url": "https://files.hawaii.gov/tax/news/pubs/25BkltA.pdf",
+          "text": "Value of each regular withholding allowance ... $1,144"
+        },
+        {
+          "url": "https://files.hawaii.gov/tax/news/pubs/25BkltA.pdf",
+          "text": "Extra lump sum withholding allowance amount $4,350"
+        },
+        {
+          "url": "https://files.hawaii.gov/tax/news/pubs/25BkltA.pdf",
+          "text": "If employee is single — unmarried head of household, A applies; if employee is married, B applies."
+        }
+      ]
+    },
     "minnesota": {
       "method": "mn_formula",
       "name": "Minnesota income tax withholding (computer formula)",
