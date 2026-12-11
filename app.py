@@ -1793,6 +1793,16 @@ PAYCHECK_EXAMPLES = {
                    'salary': 48000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
                    'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                    'allowances': 0, 'extra_allowances': 0, 'both_working': False},
+    # North Dakota: federal W-4 status, no allowances (2026 booklet Section 2).
+    'north-dakota': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                     'salary': 75000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                     'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                     'allowances': 0, 'extra_allowances': 0, 'both_working': False},
+    # Rhode Island: allowances = RI W-4 exemptions; one table for all statuses.
+    'rhode-island': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                     'salary': 52000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                     'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                     'allowances': 1, 'extra_allowances': 0, 'both_working': False},
     # West Virginia: allowances = IT-104 line 4 exemptions; both_working here
     # means IT-104 line 5 checked (optional one earner/one job table).
     'west-virginia': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',

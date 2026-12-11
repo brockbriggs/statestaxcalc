@@ -989,3 +989,88 @@ def test_west_virginia_paycheck_page():
     assert '$1,923.08' in html and '$65.07' in html and '$65.00' in html
     assert '/paycheck-calculator/west-virginia' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/west-virginia<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_nd_annual_method_matches_booklet_wage_brackets_and_2026_law():
+    sw = taxcalc.state_withholding
+    nd = taxcalc.RULES['state_withholding']['north-dakota']
+    # Hand-worked: $1,800 weekly single: 93,600 - 57,625 = 35,975 x 1.95% =
+    # 701.51 / 52 = 13.49 -> $13 (the booklet's printed example says $14; its
+    # table math and wage-bracket table give $13; see table_note).
+    r = sw('north-dakota', 1800, 'weekly', 'single')
+    assert r['annual_tax'] == 701.51 and r['exact'] == 13.49 and r['withholding'] == 13.0
+    # 2026 booklet Section 2 wage-bracket cells (formula at the row midpoint).
+    cells = [('weekly', 'married', 1775, 1800, 13), ('weekly', 'hoh', 1775, 1800, 5),
+             ('weekly', 'single', 1775, 1800, 13), ('weekly', 'single', 1800, 1825, 14),
+             ('weekly', 'hoh', 2000, 2025, 10), ('biweekly', 'single', 4225, 4250, 39),
+             ('monthly', 'hoh', 8750, 8800, 44)]
+    for freq, f, lo, hi, want in cells:
+        assert sw('north-dakota', (lo + hi) / 2, freq, f)['withholding'] == want, (freq, f, lo)
+    # Base amounts are cumulative; 0% part = 2026 0% bracket + half the federal
+    # standard deduction; single/HOH 1.95% band = the 2026 tax brackets
+    # (data/states.json); married band = half the joint band.
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'north-dakota')
+    std = taxcalc.RULES['standard_deduction']
+    for col, rows in nd['annual_tables'].items():
+        assert abs(rows[1][1] * (rows[2][0] - rows[1][0]) - rows[2][2]) < 0.01
+        b = st['brackets'][col]
+        if col == 'married':
+            assert rows[1][0] == b[1][0] / 2 + std['married'] / 2
+            assert rows[2][0] - rows[1][0] == (b[2][0] - b[1][0]) / 2
+        else:
+            assert rows[1][0] == b[1][0] + std[col] / 2
+            assert rows[2][0] - rows[1][0] == b[2][0] - b[1][0]
+    assert sw('north-dakota', 1000, 'biweekly', 'single')['withholding'] == 0.0
+
+
+def test_ri_percentage_method_matches_booklet_example_and_wage_brackets():
+    sw = taxcalc.state_withholding
+    ri = taxcalc.RULES['state_withholding']['rhode-island']
+    # Booklet example: $2,195 weekly, 1 exemption: $2,175.77; $59.18 + 4.75% x
+    # $597.77 = $87.57.
+    r = sw('rhode-island', 2195, 'weekly', 'single', 1)
+    assert r['net'] == 2175.77 and r['withholding'] == 87.57
+    # Wage-bracket cells (row midpoint), 0/1/2 exemptions.
+    cells = [('weekly', 600, 610, (22.69, 21.97, 21.25)), ('biweekly', 1200, 1220, (45.38, 43.93, 42.49)),
+             ('monthly', 2400, 2440, (90.75, 87.63))]
+    for freq, lo, hi, want in cells:
+        for ex, amt in enumerate(want):
+            assert sw('rhode-island', (lo + hi) / 2, freq, 'married', ex)['withholding'] == amt
+    # Exemptions vanish over $290,800 a year.
+    r = sw('rhode-island', 12000, 'biweekly', 'single', 2)
+    assert r['phased_out'] and r['exemption_total'] == 0
+    # Annual table = 2026 RI tax schedule (data/states.json); per-period rows =
+    # annual / periods (starts to the dollar, bases within 1 cent); exemption =
+    # $1,000 / periods.
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'rhode-island')
+    assert [(r[0], r[1]) for r in ri['annual_table']] == [(lo, rate) for lo, hi, rate in st['brackets']['single']]
+    periods = taxcalc.RULES['withholding_pub15t']['pay_periods']
+    for freq, rows in ri['rate_tables'].items():
+        n = periods[freq]
+        assert abs(ri['exemption'][freq] - 1000 / n) < 0.01
+        for a, b in zip(ri['annual_table'], rows):
+            assert abs(a[0] / n - b[0]) <= 0.5 and a[1] == b[1]
+        # base amounts are cumulative over the printed (rounded) row starts
+        for a, b in zip(rows, rows[1:]):
+            assert abs(a[2] + a[1] * (b[0] - a[0]) - b[2]) <= 0.01
+
+
+def test_north_dakota_paycheck_page():
+    html = client.get('/paycheck-calculator/north-dakota').get_data(as_text=True)
+    assert '2026-income-tax-withholding-rates-booklet.pdf' in html
+    assert 'name="allowances"' not in html and 'no allowances' in html
+    # Example: $75,000 biweekly single: $75,000.12 a year; $338.81; $13.03 -> $13.
+    assert '$75,000.12' in html and '$338.81' in html and '$13.03' in html and '$13.00' in html
+    assert '/paycheck-calculator/north-dakota' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/north-dakota<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_rhode_island_paycheck_page():
+    html = client.get('/paycheck-calculator/rhode-island').get_data(as_text=True)
+    assert '2026%20Withholding%20Tax%20Booklet.pdf' in html and 'Form RI W-4' in html
+    assert 'name="allowances"' in html and 'name="extra_allowances"' not in html
+    # Example: $52,000 biweekly, 1 exemption: $2,000 - $38.46 = $1,961.54 x 3.75% = $73.56.
+    assert '$1,961.54' in html and '$73.56' in html
+    # TDI 1.1% of $2,000 = $22.00
+    assert 'Temporary Disability Insurance' in html and '$22.00' in html
+    assert '/paycheck-calculator/rhode-island<' in client.get('/sitemap.xml').get_data(as_text=True)
