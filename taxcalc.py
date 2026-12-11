@@ -873,7 +873,12 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     Indiana: Departmental Notice #1 (allowances = WH-4 line 5 personal
     exemptions, extra_allowances = lines 6-7 dependent exemptions; county =
     data/states.json county_tax slug). Kentucky: 2026 Withholding Formula
-    (no allowances)."""
+    (no allowances). Kansas: KW-100 percentage method (allowances = K-4
+    dependents). Hawaii: Booklet A annualized method (allowances = HW-4).
+    Connecticut: TPG-211 2026 tables (CT-W4 code from filing status;
+    both_working = married with a working spouse, Code A).
+    Mississippi: DOR 2026 computer payroll formula (allowances = 89-350
+    dependents, extra_allowances = age 65/blind boxes, both_working)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -1046,6 +1051,157 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'allowance_each': rule['allowance'][frequency], 'allowance_total': allow,
                 'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
+    if rule['method'] == 'mt_percentage':
+        # MT Employer Guide (V4 Nov 2025) 2026 percentage method, per pay
+        # period: W = A + B x (G - C) from the MW-4 status table; no allowances
+        # (the federal standard deduction is built into C). Single table also
+        # for married filing separately and married with both spouses working.
+        # Rounded to the nearest dollar, as the guide's two examples are.
+        if filing == 'married' and not both_working:
+            col = 'married'
+        else:
+            col = 'hoh' if filing == 'hoh' else 'single'
+        rows = rule['rate_tables'][col][frequency]
+        row = [r for r in rows if wages >= r[0] or r[0] == 0][-1]
+        exact = row[2] + (wages - row[0]) * row[1] if wages > row[0] else 0.0
+        return {'method': 'mt_percentage', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'zero_up_to': rows[1][0], 'exact': _r(exact),
+                'withholding': float(math.floor(_r(exact) + 0.5))}
+    if rule['method'] == 'nm_percentage':
+        # FYI-104 (Rev. 11/2025, wages paid on/after Jan 1, 2026): per-period
+        # tables = annual Table 7 / periods (row starts to the dollar, base
+        # amounts to the cent; this reproduces printed Table 1); base + rate x
+        # (wages - row start), to the cent. Status from the federal W-4.
+        col = filing if filing in ('single', 'married', 'hoh') else 'single'
+        rows = [[int(math.floor(o / periods + 0.5)), rate, _r(base / periods)]
+                for o, rate, base in rule['annual_tables'][col]]
+        row = [r for r in rows if wages > r[0] or r[0] == 0][-1]
+        exact = row[2] + (wages - row[0]) * row[1] if wages > row[0] else 0.0
+        return {'method': 'nm_percentage', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'zero_up_to': rows[1][0], 'withholding': _r(exact)}
+    if rule['method'] == 'wv_percentage':
+        # IT-100.2A (March 2026, SB 392 rates): wages - $2,000/yr per IT-104
+        # exemption (per-period amounts as printed); two earner/two jobs table
+        # by default, optional one earner/one job table when IT-104 line 5 is
+        # checked (passed as both_working=True here); base + rate x excess;
+        # rounded to the nearest dollar (Tax Division help page, Method II).
+        col = 'one_earner' if both_working else 'two_earner'
+        ex = _r(allowances * rule['exemption'][frequency])
+        net = max(0.0, wages - ex)
+        rows = rule['rate_tables'][col][frequency]
+        row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+        exact = row[2] + (net - row[0]) * row[1]
+        return {'method': 'wv_percentage', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'exemption_each': rule['exemption'][frequency], 'exemption_total': ex,
+                'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
+    if rule['method'] == 'de_formula':
+        # DE Employer's Guide sec. 17 (annualized wages): wages x periods -
+        # standard deduction ($6,500 married filing jointly, else $3,250);
+        # tax table; - $110 x allowances (not below $0); / periods, to the cent.
+        col = 'married' if filing == 'married' else 'single'
+        annual = wages * periods
+        std = rule['standard_deduction'][col]
+        taxable = max(0.0, annual - std)
+        row = [b for b in rule['brackets'] if taxable > b[0] or b[0] == 0][-1]
+        tax = row[2] + (taxable - row[0]) * row[1]
+        credit = allowances * rule['personal_credit']
+        annual_tax = max(0.0, tax - credit)
+        return {'method': 'de_formula', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'annual_wages': _r(annual), 'standard_deduction': std, 'taxable': _r(taxable),
+                'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2], 'tax': _r(tax),
+                'credit_each': rule['personal_credit'], 'credit': _r(credit),
+                'annual_tax': _r(annual_tax),
+                'withholding': math.floor(_r(annual_tax) / periods * 100 + 0.5) / 100}
+    if rule['method'] == 'ks_percentage':
+        # KW-100 percentage method: wages - (single/joint exemption + $2,320
+        # head of household + $2,320 x dependents) / periods (guide's per-period
+        # amounts, to the cent); single (also HOH) or married table; rounded to
+        # the dollar (as the guide's example: $41.44 -> $41).
+        col = 'married' if filing == 'married' else 'single'
+        ex = rule['exemption']
+        base = ex['married'] if col == 'married' else ex['single']
+        hoh = ex['hoh_extra'] if filing == 'hoh' else 0
+        personal = _r((base + hoh) / periods)
+        dependent = _r(allowances * ex['dependent'] / periods)
+        net = max(0.0, wages - personal - dependent)
+        rows = rule['rate_tables'][col][frequency]
+        row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+        exact = row[2] + (net - row[0]) * row[1]
+        return {'method': 'ks_percentage', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'personal_total': personal, 'hoh': filing == 'hoh',
+                'dependent_each': _r(ex['dependent'] / periods), 'dependent_total': dependent,
+                'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
+    if rule['method'] == 'ct_tpg211':
+        # TPG-211 (Rev. 12/25) steps 1-13: annualize; Table A exemption by
+        # CT-W4 code; Table B tax on the rest; + Table C add-back + Table D
+        # recapture (both by annualized salary); x (1 - Table E credit);
+        # / periods (no rounding step; we keep cents). Codes: single F, HOH B,
+        # married C, married with a working spouse A.
+        key = 'married_both_working' if filing == 'married' and both_working else filing
+        code = rule['codes'].get(key, 'F')
+
+        def look(rows, x):
+            return next(v for up, v in rows if up is None or x <= up)
+        annual = wages * periods
+        exemption = look(rule['table_a_exemption'][code], annual)
+        taxable = max(0.0, annual - exemption)
+        group_b = 'ADF' if code in ('A', 'D', 'F') else code
+        group_c = 'AD' if code in ('A', 'D') else code
+        initial = addback = recapture = credit = 0.0
+        if taxable > 0:
+            row = [r for r in rule['table_b_initial_tax'][group_b] if taxable > r[0] or r[0] == 0][-1]
+            initial = row[1] + (taxable - row[0]) * row[2]
+            addback = look(rule['table_c_phaseout_addback'][group_c], annual)
+            recapture = look(rule['table_d_recapture'][group_b], annual)
+            credit = look(rule['table_e_credit'][code], annual)
+        total = initial + addback + recapture
+        annual_tax = total * (1 - credit)
+        return {'method': 'ct_tpg211', 'wages': _r(wages), 'periods': periods, 'code': code,
+                'annual_wages': _r(annual), 'exemption': exemption, 'taxable': _r(taxable),
+                'initial_tax': _r(initial), 'addback': addback, 'recapture': recapture,
+                'total': _r(total), 'credit': credit, 'annual_tax': _r(annual_tax),
+                'withholding': _r(annual_tax / periods)}
+    if rule['method'] == 'ms_formula':
+        # MS DOR computer payroll formula (periods in 2026): wages x periods -
+        # (Form 89-350 exemptions + standard deduction); 4% over $10,000;
+        # / periods, rounded to whole dollars. both_working = married, spouse
+        # employed ($2,300 deduction; we assume a $6,000 exemption split).
+        if filing == 'married':
+            col = 'married_both_working' if both_working else 'married'
+        else:
+            col = filing if filing in ('single', 'hoh') else 'single'
+        annual = wages * periods
+        std = rule['standard_deduction'][col]
+        ex = rule['exemption'][col] + allowances * rule['dependent'] + extra_allowances * rule['age_blind']
+        ti = max(0.0, annual - ex - std)
+        annual_tax = max(0.0, ti - rule['zero_band']) * rule['rate']
+        exact = annual_tax / periods
+        return {'method': 'ms_formula', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'annual_wages': _r(annual), 'standard_deduction': std,
+                'base_exemption': rule['exemption'][col], 'exemption_total': ex, 'taxable': _r(ti),
+                'zero_band': rule['zero_band'], 'rate': rule['rate'], 'annual_tax': _r(annual_tax),
+                'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
+    if rule['method'] == 'hi_annual':
+        # Booklet A (2026) annualized method p. 20: wages x periods - HW-4
+        # allowances x $1,144 - $4,350 extra lump sum; single (also unmarried
+        # head of household) or married annual table; / periods, to the cent
+        # (the booklet's example: $497.99 / 52 = $9.58).
+        col = 'married' if filing == 'married' else 'single'
+        annual = wages * periods
+        allow = allowances * rule['allowance']
+        net = max(0.0, annual - allow - rule['extra_lump_sum'])
+        rows = rule['annual_tables'][col]
+        row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+        annual_tax = row[2] + (net - row[0]) * row[1] if net > 0 else 0.0
+        return {'method': 'hi_annual', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'annual_wages': _r(annual), 'allowance_each': rule['allowance'],
+                'allowance_total': _r(allow), 'extra_lump_sum': rule['extra_lump_sum'],
+                'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'annual_tax': _r(annual_tax), 'withholding': _r(annual_tax / periods)}
     if rule['method'] == 'ky_formula':
         # KY 2026 Withholding Formula: wages x periods - $3,360 standard
         # deduction, x 3.5%, / periods (to the cent, as the monthly example).

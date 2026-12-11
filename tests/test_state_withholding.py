@@ -1,5 +1,7 @@
 """State income tax withholding on paycheck pages: California (EDD 2026
 Method B) and Illinois (IL-700-T 2026 formula). Hand-checked."""
+import json
+import math
 import os
 import sys
 
@@ -629,3 +631,361 @@ def test_minnesota_paycheck_page():
     assert 'name="extra_allowances"' not in html
     assert '/paycheck-calculator/minnesota' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/minnesota<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_ks_matches_kw100_example_and_wage_brackets():
+    sw = taxcalc.state_withholding
+    # KW-100 example: $2,000 semimonthly, married (spouse no income), 1 dependent:
+    # $763.33 + $96.67 = $860; $1,140 - $343 = $797 x 5.2% = $41.44 -> $41.
+    r = sw('kansas', 2000, 'semimonthly', 'married', 1)
+    assert r['personal_total'] == 763.33 and r['dependent_total'] == 96.67
+    assert r['net'] == 1140.0 and r['exact'] == 41.44 and r['withholding'] == 41.0
+    # Guide's per-period exemption amounts (KW-100 allowance table).
+    for freq, single, joint, dep in (('weekly', 176.15, 352.31, 44.62),
+                                     ('biweekly', 352.31, 704.62, 89.23),
+                                     ('semimonthly', 381.67, 763.33, 96.67),
+                                     ('monthly', 763.33, 1526.67, 193.33)):
+        assert sw('kansas', 5000, freq, 'single', 0)['personal_total'] == single
+        assert sw('kansas', 5000, freq, 'married', 0)['personal_total'] == joint
+        assert sw('kansas', 5000, freq, 'single', 1)['dependent_each'] == dep
+    # Wage-bracket cells (row midpoint): weekly single $985-$995, 0 exemptions = 50
+    # (single table, no exemption subtracted); semimonthly married $1,970-$2,010 = 86.
+    ks = taxcalc.RULES['state_withholding']['kansas']
+    def cell(wages, freq, col, sub):
+        rows = ks['rate_tables'][col][freq]
+        net = max(0.0, wages - sub)
+        row = [x for x in rows if net > x[0] or x[0] == 0][-1]
+        return float(math.floor(row[2] + (net - row[0]) * row[1] + 0.5))
+    assert cell(990, 'weekly', 'single', 0) == 50 and cell(990, 'weekly', 'single', 176.15) == 40
+    assert cell(1990, 'semimonthly', 'married', 0) == 86
+    assert cell(1990, 'semimonthly', 'married', 381.67) == 66
+    assert cell(1990, 'semimonthly', 'married', 763.33) == 46
+    assert cell(1950, 'semimonthly', 'married', 860) == 39
+    # Every per-period table's base = annual table base / periods (rounded), and
+    # bracket starts = annual starts / periods (to the dollar).
+    periods = taxcalc.RULES['withholding_pub15t']['pay_periods']
+    for col in ('single', 'married'):
+        ann = ks['annual_tables'][col]
+        for freq, rows in ks['rate_tables'][col].items():
+            n = periods[freq]
+            for a, b in zip(ann[1:], rows[1:]):
+                assert abs(a[0] / n - b[0]) <= 1 and abs(a[2] / n - b[2]) < 0.01, (col, freq)
+    # Annual tables match Kansas law: $3,605 / $8,240 standard deduction, 5.2% to
+    # $23,000 / $46,000 of taxable income (data/states.json, verified 2026-12-05).
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'kansas')
+    assert ks['annual_tables']['single'][1][0] == st['std_deduction']['single']
+    assert ks['annual_tables']['married'][1][0] == st['std_deduction']['married']
+    assert ks['annual_tables']['single'][2][0] - ks['annual_tables']['single'][1][0] == st['brackets']['single'][0][1]
+    assert ks['annual_tables']['married'][2][0] - ks['annual_tables']['married'][1][0] == st['brackets']['married'][0][1]
+    # Head of household: single table plus $2,320.
+    h = sw('kansas', 2000, 'biweekly', 'hoh', 0)
+    assert h['column'] == 'single' and h['personal_total'] == round((9160 + 2320) / 26, 2)
+    assert sw('kansas', 100, 'weekly', 'single', 0)['withholding'] == 0.0
+
+
+def test_kansas_paycheck_page():
+    html = client.get('/paycheck-calculator/kansas').get_data(as_text=True)
+    assert 'kw100.pdf' in html and 'Form K-4' in html and 'name="allowances"' in html
+    assert 'name="extra_allowances"' not in html and 'by $2,320 a year' in html
+    # Example: $50,000 biweekly single: $1,923.08 - $352.31 = $1,570.77;
+    # $46 + 5.58% x $547.77 = $76.57 -> $77.
+    assert '$1,570.77' in html and '$76.57' in html and '$77.00' in html
+    assert '/paycheck-calculator/kansas' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/kansas<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_hi_matches_booklet_a_example_and_wage_brackets():
+    sw = taxcalc.state_withholding
+    # Booklet A p. 20: $500 weekly, single, 3 allowances: $26,000 - $3,432 -
+    # $4,350 = $18,218; $288 + 5.5% x $3,818 = $497.99; / 52 = $9.58.
+    r = sw('hawaii', 500, 'weekly', 'single', 3)
+    assert r['net'] == 18218.0 and r['annual_tax'] == 497.99 and r['withholding'] == 9.58
+    # Part 3 biweekly wage-bracket cells (row midpoint, table rounds to the dollar).
+    for wages, col, allow, cell in ((2010, 'single', 0, 97), (2010, 'single', 3, 88),
+                                    (2090, 'single', 0, 103), (1010, 'married', 0, 14)):
+        got = sw('hawaii', wages, 'biweekly', col, allow)['withholding']
+        assert math.floor(got + 0.5) == cell, (wages, col, allow, got, cell)
+    # Each printed base = tax on the brackets below it (printed to the dollar).
+    hi = taxcalc.RULES['state_withholding']['hawaii']
+    for col in ('single', 'married'):
+        t = hi['annual_tables'][col]
+        for a, b in zip(t, t[1:]):
+            assert abs(a[2] + (b[0] - a[0]) * a[1] - b[2]) < 1, (col, b)
+    assert sw('hawaii', 3000, 'biweekly', 'hoh', 0)['column'] == 'single'
+    assert sw('hawaii', 80, 'weekly', 'single', 0)['withholding'] == 0.0
+
+
+def test_hawaii_paycheck_page():
+    html = client.get('/paycheck-calculator/hawaii').get_data(as_text=True)
+    assert '25BkltA.pdf' in html and 'Form HW-4' in html and 'name="allowances"' in html
+    assert 'name="extra_allowances"' not in html and '$4,350' in html and '7.9%' in html
+    assert '/paycheck-calculator/hawaii' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/hawaii<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_ms_formula_hand_checked_and_matches_state_tax():
+    sw = taxcalc.state_withholding
+    # $2,000 biweekly single: $52,000 - $6,000 - $2,300 = $43,700; ($43,700 -
+    # $10,000) x 4% = $1,348; / 26 = $51.85 -> $52.
+    r = sw('mississippi', 2000, 'biweekly', 'single')
+    assert r['taxable'] == 43700.0 and r['annual_tax'] == 1348.0 and r['withholding'] == 52.0
+    # Married, spouse not working, 2 dependents, monthly $5,000: $60,000 -
+    # ($12,000 + $3,000) - $4,600 = $40,400; x 4% over $10,000 = $1,216; / 12 = $101.33 -> $101.
+    r = sw('mississippi', 5000, 'monthly', 'married', 2)
+    assert r['exemption_total'] == 15000 and r['annual_tax'] == 1216.0 and r['withholding'] == 101.0
+    # Both spouses working: $2,300 deduction, $6,000 exemption (even split assumed).
+    r = sw('mississippi', 1000, 'weekly', 'married', 0, both_working=True)
+    assert r['standard_deduction'] == 2300 and r['base_exemption'] == 6000
+    # Head of family $9,500 + one age-65 box: weekly $900 -> $46,800 - $11,000 - $3,400.
+    r = sw('mississippi', 900, 'weekly', 'hoh', 0, extra_allowances=1)
+    assert r['exemption_total'] == 11000 and r['taxable'] == 32400.0
+    assert sw('mississippi', 300, 'weekly', 'single')['withholding'] == 0.0
+    # A full year of wages withheld = the verified 2026 Mississippi tax on the same
+    # income (data/states.json: same deduction, exemption, 4% over $10,000).
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'mississippi')
+    for wages, filing in ((2000, 'single'), (3500, 'married'), (900, 'single'), (6000, 'married')):
+        annual = sw('mississippi', wages, 'biweekly', filing)['annual_tax']
+        assert abs(annual - taxcalc.state_income_tax(wages * 26, filing, st)['tax']) < 0.01, (wages, filing)
+
+
+def test_mississippi_paycheck_page():
+    html = client.get('/paycheck-calculator/mississippi').get_data(as_text=True)
+    assert 'Computer%20Payroll%20Flowchart' in html and 'Form 89-350' in html
+    assert 'name="allowances"' in html and 'name="extra_allowances"' in html and 'name="both_working"' in html
+    # Example: $20/hour x 40 x 2 = $1,600 biweekly single: $41,600 - $8,300 =
+    # $33,300; $23,300 x 4% = $932; / 26 = $35.85 -> $36.
+    assert '$33,300.00' in html and '$932.00' in html and '$35.85' in html and '$36.00' in html
+    assert '/paycheck-calculator/mississippi' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/mississippi<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_ct_tpg211_hand_checked_and_matches_state_tax():
+    sw = taxcalc.state_withholding
+    # $2,500 biweekly single (Code F): $65,000; Table A $0; Table B $2,000 + 5.5% x
+    # $15,000 = $2,825; Table C (61,500-66,500] $50; Table D $0; Table E 0 -> $2,875 / 26.
+    r = sw('connecticut', 2500, 'biweekly', 'single')
+    assert r['code'] == 'F' and r['initial_tax'] == 2825.0 and r['addback'] == 50
+    assert r['annual_tax'] == 2875.0 and r['withholding'] == 110.58
+    # $1,500 monthly single: $18,000 - $15,000 = $3,000 x 2% = $60; Table E
+    # (15,000-18,800] .75 -> $15 a year.
+    r = sw('connecticut', 1500, 'monthly', 'single')
+    assert r['exemption'] == 15000 and r['credit'] == 0.75 and r['annual_tax'] == 15.0
+    # Table boundaries are "more than / up to or equal": $24,000 code A keeps $12,000.
+    assert sw('connecticut', 1000, 'semimonthly', 'married', both_working=True)['exemption'] == 12000
+    assert sw('connecticut', 1000, 'semimonthly', 'married', both_working=True)['code'] == 'A'
+    assert sw('connecticut', 1000, 'semimonthly', 'married')['code'] == 'C'
+    assert sw('connecticut', 1000, 'semimonthly', 'hoh')['code'] == 'B'
+    # Spot cells copied from TPG-211 (Rev. 12/25).
+    ct = taxcalc.RULES['state_withholding']['connecticut']
+    assert [56000, 1000] in ct['table_a_exemption']['B'] and [71000, 1000] in ct['table_a_exemption']['C']
+    assert [345000, 2860] in ct['table_d_recapture']['ADF'] and [500000, 2950] in ct['table_d_recapture']['ADF']
+    assert [552000, 4460] in ct['table_d_recapture']['B'] and [1000000, 5900] in ct['table_d_recapture']['C']
+    assert ct['table_d_recapture']['C'][-1] == [None, 6800] and ct['table_c_phaseout_addback']['F'][-1] == [None, 250]
+    assert [64500, 0.01] in ct['table_e_credit']['F'] and [100500, 0.01] in ct['table_e_credit']['C']
+    # A year of withholding = the verified 2026 Connecticut tax on the same wages
+    # (data/states.json, built from the statute): F = single, C = joint, B = HOH.
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'connecticut')
+    for filing, weekly in (('single', (400, 800, 1500, 2500, 4000, 9000, 25000)),
+                           ('married', (600, 1500, 3000, 6000, 9000, 30000)),
+                           ('hoh', (700, 1500, 2500, 5000, 12000))):
+        for w in weekly:
+            got = sw('connecticut', w, 'weekly', filing)['annual_tax']
+            assert abs(got - taxcalc.state_income_tax(w * 52, filing, st)['tax']) < 0.01, (filing, w)
+    assert sw('connecticut', 200, 'weekly', 'single')['withholding'] == 0.0
+
+
+def test_connecticut_paycheck_page():
+    html = client.get('/paycheck-calculator/connecticut').get_data(as_text=True)
+    assert 'tpg-211_1225.pdf' in html and 'Form CT-W4' in html and 'name="both_working"' in html
+    assert 'name="allowances"' not in html and 'name="extra_allowances"' not in html
+    assert '$2,825.00' in html and '$2,875.00' in html and '$110.58' in html and 'Code F' in html
+    assert '/paycheck-calculator/connecticut' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/connecticut<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_mt_matches_guide_examples_wage_brackets_and_2026_law():
+    sw = taxcalc.state_withholding
+    # Guide (V4 Nov 2025) examples: semimonthly 1a $1,375 -> $33; biweekly
+    # line 2 $2,950 -> $86 + 5.65% x $504 = $114.48 -> $114; weekly 1a $475 ->
+    # $8; semimonthly 1b $1,375 -> $2; biweekly 1b $5,950 -> $232.
+    r = sw('montana', 1375, 'semimonthly', 'single')
+    assert r['exact'] == 33.09 and r['withholding'] == 33.0
+    r = sw('montana', 2950, 'biweekly', 'married', both_working=True)
+    assert r['column'] == 'single' and r['exact'] == 114.48 and r['withholding'] == 114.0
+    assert sw('montana', 475, 'weekly', 'single')['withholding'] == 8.0
+    assert sw('montana', 1375, 'semimonthly', 'married')['withholding'] == 2.0
+    assert sw('montana', 5950, 'biweekly', 'married')['withholding'] == 232.0
+    assert sw('montana', 300, 'weekly', 'single')['withholding'] == 0.0
+    assert sw('montana', 2000, 'monthly', 'hoh')['column'] == 'hoh'
+    # Wage-bracket cells (top of range; the guide's tables round up): our
+    # nearest-dollar formula is within $1 of every printed cell.
+    mt = taxcalc.RULES['state_withholding']['montana']
+    cells = [('monthly', 1400, 3, 0, 0), ('monthly', 2100, 36, 0, 5), ('monthly', 5250, 184, 121, 153),
+             ('monthly', 5500, 199, 133, 164), ('semimonthly', 1100, 21, 0, 5),
+             ('biweekly', 2500, 90, 60, 74), ('biweekly', 2600, 95, 64, 79),
+             ('weekly', 320, 1, 0, 0), ('weekly', 1100, 38, 23, 30)]
+    for freq, top, s, m, h in cells:
+        for col, want in (('single', s), ('married', m), ('hoh', h)):
+            got = sw('montana', top, freq, col)['withholding']
+            assert abs(got - want) <= 1, (freq, top, col, got, want)
+    # Annual tables = 2026 law: federal standard deduction (rules_2026.json)
+    # + Montana's 4.7% band ($47,500 / $95,000 / $71,250, data/states.json).
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'montana')
+    std = taxcalc.RULES['standard_deduction']
+    for col in ('single', 'married', 'hoh'):
+        ann = mt['annual_tables'][col]
+        band = st['brackets'][col][0][1]
+        assert ann[1][0] == std[col] and ann[2][0] == std[col] + band
+        assert abs(ann[2][2] - band * 0.047) <= 0.5 and ann[2][1] == st['brackets'][col][1][2]
+        # per-period thresholds = annual / periods, to the dollar
+        for freq, n in taxcalc.RULES['withholding_pub15t']['pay_periods'].items():
+            rows = mt['rate_tables'][col][freq]
+            assert abs(rows[1][0] - ann[1][0] / n) <= 1 and abs(rows[2][0] - ann[2][0] / n) <= 1
+            assert abs(rows[2][2] - ann[2][2] / n) <= 1
+
+
+def test_montana_paycheck_page():
+    html = client.get('/paycheck-calculator/montana').get_data(as_text=True)
+    assert 'Montana_Employer_and_Information_Agent_Guide_with_Tax_Tables.pdf' in html
+    assert 'Form MW-4' in html and 'name="allowances"' not in html and 'name="both_working"' in html
+    # Example: $52,000 biweekly single: 4.7% x ($2,000 - $619) = $64.91 -> $65.
+    assert '$64.91' in html and '$65.00' in html
+    assert '/paycheck-calculator/montana' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/montana<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_nm_fyi104_example_printed_weekly_table_and_2026_law():
+    sw = taxcalc.state_withholding
+    nm = taxcalc.RULES['state_withholding']['new-mexico']
+    # FYI-104 (Rev. 11/2025) example: $1,000 weekly, married: $12.77 + 4.3% x
+    # ($1,000 - $790) = $21.80.
+    r = sw('new-mexico', 1000, 'weekly', 'married')
+    assert (r['row_over'], r['row_plus'], r['withholding']) == (790, 12.77, 21.80)
+    assert sw('new-mexico', 500, 'weekly', 'married')['withholding'] == 3.49
+    assert sw('new-mexico', 300, 'weekly', 'married')['withholding'] == 0.0
+    # Printed Table 1 weekly married (over, base) rows = annual Table 7 / 52.
+    printed = [(310, 0), (463, 2.31), (617, 7.23), (790, 12.77), (1098, 26.00), (1271, 33.44),
+               (1963, 65.98), (2233, 78.63), (6367, 281.23)]
+    n = 52
+    got = [(int(math.floor(o / n + 0.5)), round(b / n, 2)) for o, _, b in nm['annual_tables']['married'][1:]]
+    assert got == printed
+    # Weekly zero brackets single $155, HOH $232; monthly single $671.
+    assert sw('new-mexico', 1, 'weekly', 'single')['zero_up_to'] == 155
+    assert sw('new-mexico', 1, 'weekly', 'hoh')['zero_up_to'] == 232
+    assert sw('new-mexico', 1, 'monthly', 'single')['zero_up_to'] == 671
+    # Annual table: each base = previous base + rate x width; zero bracket =
+    # half the 2026 federal standard deduction; rate bands = NM 2026 brackets
+    # (HB 252, data/states.json; head of household uses the joint widths).
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'new-mexico')
+    std = taxcalc.RULES['standard_deduction']
+    for col in ('single', 'married', 'hoh'):
+        rows = nm['annual_tables'][col]
+        assert rows[1][0] == std[col] / 2
+        for a, b in zip(rows[1:], rows[2:]):
+            assert abs(a[2] + a[1] * (b[0] - a[0]) - b[2]) < 0.01
+        starts = {}
+        for o, rate, _ in rows[1:]:
+            starts.setdefault(rate, o - rows[1][0])
+        law = {rate: lo for lo, hi, rate in st['brackets'][col]}
+        assert starts == law, col
+
+
+def test_new_mexico_paycheck_page():
+    html = client.get('/paycheck-calculator/new-mexico').get_data(as_text=True)
+    assert 'FYI-104' in html and 'name="allowances"' not in html
+    assert 'New Mexico uses the same form' in html
+    # Example: $48,000 biweekly single: $44.83 + 4.7% x ($1,846.15 - $1,598) = $56.49.
+    assert '$1,598' in html and '$44.83' in html and '$56.49' in html
+    assert '/paycheck-calculator/new-mexico' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/new-mexico<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_de_matches_guide_examples_and_statute_table():
+    sw = taxcalc.state_withholding
+    periods = taxcalc.RULES['withholding_pub15t']['pay_periods']
+    # Employer's Guide sec. 17 examples, $25,000 a year: single 1 allowance
+    # $722; married joint 3 allowances $339; married separate ($3,250) 2
+    # allowances $612; per-period amounts as printed.
+    want = {('single', 1): (722, {'weekly': 13.88, 'biweekly': 27.77, 'semimonthly': 30.08, 'monthly': 60.17}),
+            ('married', 3): (339, {'weekly': 6.52, 'biweekly': 13.04, 'semimonthly': 14.13, 'monthly': 28.25}),
+            ('single', 2): (612, {'weekly': 11.77, 'biweekly': 23.54, 'semimonthly': 25.50, 'monthly': 51.00})}
+    for (filing, allow), (annual, per) in want.items():
+        for freq, amt in per.items():
+            r = sw('delaware', 25000 / periods[freq], freq, filing, allow)
+            assert r['annual_tax'] == annual and r['withholding'] == amt, (filing, allow, freq, r)
+    r = sw('delaware', 25000 / 52, 'weekly', 'single', 1)
+    assert r['taxable'] == 21750 and r['tax'] == 832.0
+    assert sw('delaware', 25000 / 52, 'weekly', 'married', 3)['tax'] == 669.0
+    assert sw('delaware', 100, 'weekly', 'single', 5)['withholding'] == 0.0
+    assert sw('delaware', 1000, 'weekly', 'hoh', 1)['standard_deduction'] == 3250
+    # Table = Delaware law as stored for the state tax engine (data/states.json,
+    # 30 Del. C. 1102(a)(14), 1108, 1110): starts, rates, cumulative bases.
+    de = taxcalc.RULES['state_withholding']['delaware']
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'delaware')
+    assert [(b[0], b[1]) for b in de['brackets']] == [(lo, rate) for lo, hi, rate in st['brackets']['single']]
+    for a, b in zip(de['brackets'], de['brackets'][1:]):
+        assert abs(a[2] + a[1] * (b[0] - a[0]) - b[2]) < 0.01
+    assert de['standard_deduction'] == {'single': st['std_deduction']['single'], 'married': st['std_deduction']['married']}
+    assert de['personal_credit'] == st['personal_credit']['single']
+
+
+def test_delaware_paycheck_page():
+    html = client.get('/paycheck-calculator/delaware').get_data(as_text=True)
+    assert 'section1.shtml' in html and 'Delaware W-4' in html and 'name="allowances"' in html
+    assert 'name="extra_allowances"' not in html and 'Wilmington' in html
+    # Example: $55,000 biweekly single, 1 allowance: $2,115.38 x 26 = $54,999.88;
+    # - $3,250 = $51,749.88; $1,001 + 5.55% x $26,749.88 = $2,485.62; - $110 =
+    # $2,375.62; / 26 = $91.37.
+    assert '$51,749.88' in html and '$2,375.62' in html and '$91.37' in html
+    assert '/paycheck-calculator/delaware' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/delaware<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_wv_it100_tables_match_wage_brackets_and_sb392():
+    sw = taxcalc.state_withholding
+    wv = taxcalc.RULES['state_withholding']['west-virginia']
+    # Hand-worked: $2,000 biweekly, 1 exemption: $1,923.08 taxable. One earner:
+    # $42.54 + 4.22% x $385.08 = $58.79 -> $59. Two earner: $56.27 + 4.58% x
+    # $192.08 = $65.07 -> $65.
+    r = sw('west-virginia', 2000, 'biweekly', 'single', 1, both_working=True)
+    assert r['net'] == 1923.08 and r['exact'] == 58.79 and r['withholding'] == 59.0
+    r = sw('west-virginia', 2000, 'biweekly', 'single', 1)
+    assert r['column'] == 'two_earner' and r['exact'] == 65.07 and r['withholding'] == 65.0
+    # IT-100.2B (March 2026) wage-bracket cells (0/1/2 exemptions), formula at
+    # the row midpoint within $1.
+    cells = [('weekly', True, 500, 510, (13, 12, 11)), ('weekly', True, 600, 610, (16, 15, 14)),
+             ('biweekly', True, 1520, 1620, (44, 41, 39)), ('biweekly', True, 2420, 2520, (82, 79, 75)),
+             ('biweekly', False, 1520, 1620, (49, 46, 43)), ('biweekly', False, 2020, 2120, (72, 68, 65)),
+             ('biweekly', False, 2420, 2520, (90, 87, 83)), ('semimonthly', True, 1480, 1580, (42, 39, 37)),
+             ('semimonthly', False, 1480, 1580, (46, 43, 39)), ('monthly', True, 2100, 2140, (54, 49, 44)),
+             ('monthly', False, 2020, 2060, (55, 49, 44)), ('monthly', False, 2100, 2140, (57, 52, 47))]
+    for freq, one, lo, hi, want in cells:
+        for ex, amt in enumerate(want):
+            got = sw('west-virginia', (lo + hi) / 2, freq, 'single', ex, both_working=one)['withholding']
+            assert abs(got - amt) <= 1, (freq, one, lo, ex, got, amt)
+    # Tables follow SB 392: one-earner annual starts = 2026 brackets
+    # (data/states.json); two-earner = 75% of them; same rates; bases
+    # cumulative; per-period rows = annual / periods within $1.
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'west-virginia')
+    law = st['brackets']['single']
+    one, two = wv['annual_tables']['one_earner'], wv['annual_tables']['two_earner']
+    assert [(r[0], r[1]) for r in one] == [(lo, rate) for lo, hi, rate in law]
+    assert [r[0] for r in two] == [lo * 0.75 for lo, hi, rate in law]
+    periods = taxcalc.RULES['withholding_pub15t']['pay_periods']
+    for col, ann in (('one_earner', one), ('two_earner', two)):
+        for a, b in zip(ann, ann[1:]):
+            assert abs(a[2] + a[1] * (b[0] - a[0]) - b[2]) < 0.01
+        for freq, n in periods.items():
+            for a, b in zip(ann, wv['rate_tables'][col][freq]):
+                assert abs(a[0] / n - b[0]) <= 1 and abs(a[2] / n - b[2]) <= 0.02 and a[1] == b[1]
+            assert abs(wv['exemption'][freq] - 2000 / n) < 0.01
+
+
+def test_west_virginia_paycheck_page():
+    html = client.get('/paycheck-calculator/west-virginia').get_data(as_text=True)
+    assert 'it100.2a.pdf' in html and 'WV/IT-104' in html and 'name="allowances"' in html
+    assert 'name="both_working"' in html and 'name="extra_allowances"' not in html
+    # Example: $52,000 biweekly single, 1 exemption, two earner table: $65.07 -> $65.
+    assert '$1,923.08' in html and '$65.07' in html and '$65.00' in html
+    assert '/paycheck-calculator/west-virginia' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/west-virginia<' in client.get('/sitemap.xml').get_data(as_text=True)

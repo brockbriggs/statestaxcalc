@@ -1093,7 +1093,35 @@ def ten99_calculator():
            'with_r': ded_with, 'without_r': ded_without,
            'saved': round(ded_without_s['total'] - ded_with_s['total'], 2)}
     return render_template('1099_calculator.html', r=r, inp=inp, s=steps, ded=ded,
-                           rules=taxcalc.RULES, is_example=is_example)
+                           rules=taxcalc.RULES, is_example=is_example, state=None, stx=None)
+
+
+# 1099 pages with state income tax added: only verified states with their own
+# income tax numbers (no-tax states would duplicate the main page).
+TEN99_STATES = ('california',)
+
+
+@app.route('/1099-tax-calculator/<slug>')
+def ten99_state_calculator(slug):
+    state = next((s for s in STATES if s['slug'] == slug), None)
+    if slug not in TEN99_STATES or not state or not state_is_verified(state):
+        abort(404)
+    inp, is_example = _gig_inputs(request.args, TEN99_EXAMPLE)
+    r, steps = _gig_estimate(inp)
+    stx = taxcalc.state_income_tax(r['agi'], inp['filing'], state)
+    st_tax = round(stx['tax'], 2)
+    payout = inp['earnings']
+    both = round(steps['total'] + st_tax, 2)
+    stx = dict(stx, tax=st_tax, total=both,
+               set_aside_pct=round(both / payout * 100, 1) if payout > 0 else 0.0)
+    ex = _split_miles(dict(TEN99_EXAMPLE))
+    ded_with, ded_with_s = _gig_estimate(ex)
+    ded_without, ded_without_s = _gig_estimate(dict(ex, expenses=0.0, miles_h1=0.0, miles_h2=0.0))
+    ded = {'inp': ex, 'with': ded_with_s, 'without': ded_without_s,
+           'with_r': ded_with, 'without_r': ded_without,
+           'saved': round(ded_without_s['total'] - ded_with_s['total'], 2)}
+    return render_template('1099_calculator.html', r=r, inp=inp, s=steps, ded=ded,
+                           rules=taxcalc.RULES, is_example=is_example, state=state, stx=stx)
 
 
 # Fictional contractor: single, $80,000 Schedule C profit, no W-2 job.
@@ -1600,6 +1628,49 @@ PAYCHECK_EXAMPLES = {
                   'salary': 70000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
                   'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                   'allowances': 2, 'extra_allowances': 0, 'both_working': False},
+    # Connecticut: no allowances; CT-W4 code from filing status (both_working
+    # = married with a working spouse, Code A).
+    'connecticut': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                    'salary': 65000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                    'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                    'allowances': 0, 'extra_allowances': 0, 'both_working': False},
+    # Mississippi: allowances = 89-350 dependents; extra = age 65/blind boxes.
+    'mississippi': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'hourly',
+                    'salary': 0.0, 'rate': 20.0, 'hours': 40.0, 'overtime': 0.0,
+                    'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                    'allowances': 0, 'extra_allowances': 0, 'both_working': False},
+    # Hawaii: allowances = HW-4 allowances; head of household uses single.
+    'hawaii': {'frequency': 'semimonthly', 'filing': 'single', 'pay_type': 'salary',
+               'salary': 55000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+               'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+               'allowances': 1, 'extra_allowances': 0, 'both_working': False},
+    # Montana: no allowances (2026); MW-4 status picks the table; both_working
+    # = married, both spouses working (single table).
+    'montana': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                'salary': 52000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                'allowances': 0, 'extra_allowances': 0, 'both_working': False},
+    # New Mexico: federal W-4 status, no allowances (FYI-104).
+    'new-mexico': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                   'salary': 48000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                   'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                   'allowances': 0, 'extra_allowances': 0, 'both_working': False},
+    # West Virginia: allowances = IT-104 line 4 exemptions; both_working here
+    # means IT-104 line 5 checked (optional one earner/one job table).
+    'west-virginia': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                      'salary': 52000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                      'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                      'allowances': 1, 'extra_allowances': 0, 'both_working': False},
+    # Delaware: allowances = Delaware W-4 total allowances ($110 credit each).
+    'delaware': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                 'salary': 55000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                 'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                 'allowances': 1, 'extra_allowances': 0, 'both_working': False},
+    # Kansas: allowances = K-4 dependents; married = spouse has no income.
+    'kansas': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+               'salary': 50000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+               'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+               'allowances': 0, 'extra_allowances': 0, 'both_working': False},
     # Utah: no state form; the federal W-4 filing status picks the schedule.
     'utah': {'frequency': 'biweekly', 'filing': 'married', 'pay_type': 'hourly',
              'salary': 0.0, 'rate': 26.0, 'hours': 40.0, 'overtime': 0.0,
@@ -1713,6 +1784,10 @@ def sitemap():
     for slug in PAYCHECK_EXAMPLES:
         if f'/paycheck-calculator/{slug}' not in {c['url'] for c in CALCULATORS}:
             xml += f'  <url><loc>{domain}/paycheck-calculator/{slug}</loc><priority>0.8</priority></url>\n'
+    for slug in TEN99_STATES:
+        st = next((s for s in STATES if s['slug'] == slug), None)
+        if st and state_is_verified(st):
+            xml += f'  <url><loc>{domain}/1099-tax-calculator/{slug}</loc><priority>0.7</priority></url>\n'
 
     # 4. Add State Calculator Pages
     for s in STATES:

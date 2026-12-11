@@ -7,11 +7,12 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% set se = rules.self_employment %}
 {% set fs = rules.filing_status_keys %}
 
-{% block title %}1099 Tax Calculator (2026): How Much to Set Aside | StatesTaxCalc{% endblock %}
+{% block title %}{% if state %}{{ state.name }} 1099 Tax Calculator (2026): Federal + State | StatesTaxCalc{% else %}1099 Tax Calculator (2026): How Much to Set Aside | StatesTaxCalc{% endif %}{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="Free 2026 1099 tax calculator for freelancers and contractors. Enter your 1099 income and business expenses to estimate self-employment tax, federal income tax, how much to set aside and your quarterly payments, with every step and IRS source shown.">
-<link rel="canonical" href="https://statestaxcalc.com/1099-tax-calculator">
+{% if state %}<meta name="description" content="2026 {{ state.name }} 1099 tax calculator: self-employment tax, federal income tax and {{ state.name }} income tax on freelance and contract income, and how much to set aside. Example: {{ usd(inp.earnings) }} of 1099 pay → {{ usd(stx.total) }} total tax. Every step and source shown.">
+<link rel="canonical" href="https://statestaxcalc.com/1099-tax-calculator/{{ state.slug }}">{% else %}<meta name="description" content="Free 2026 1099 tax calculator for freelancers and contractors. Enter your 1099 income and business expenses to estimate self-employment tax, federal income tax, how much to set aside and your quarterly payments, with every step and IRS source shown.">
+<link rel="canonical" href="https://statestaxcalc.com/1099-tax-calculator">{% endif %}
 <style>
     .ot-wrap { max-width: 980px; }
     .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
@@ -27,12 +28,13 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
-    <h1 class="fw-bold text-white">1099 Tax Calculator (2026)</h1>
-    <p>Your 2026 self-employment tax and federal income tax on 1099 income, and how much to set aside (IRS 2026 rules, math shown).</p>
+    {% if state %}<h1 class="fw-bold text-white">{{ state.name }} 1099 Tax Calculator (2026)</h1>
+    <p>Your 2026 self-employment tax, federal income tax and {{ state.name }} income tax on 1099 income, and how much to set aside (IRS and {{ state.name }} 2026 rules, math shown).</p>{% else %}<h1 class="fw-bold text-white">1099 Tax Calculator (2026)</h1>
+    <p>Your 2026 self-employment tax and federal income tax on 1099 income, and how much to set aside (IRS 2026 rules, math shown).</p>{% endif %}
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
-            <form class="ot-card" id="calcForm" data-live method="get" action="/1099-tax-calculator">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/1099-tax-calculator{% if state %}/{{ state.slug }}{% endif %}">
                 <div class="mb-3">
                     <label for="filing" class="form-label">Filing status</label>
                     <select id="filing" name="filing" class="form-select form-select-lg">
@@ -63,10 +65,14 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 {% else %}
                 <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, {{ usd(inp.earnings) }} 1099 income, {{ usd(inp.expenses) }} expenses, {{ "{:,.0f}".format(inp.miles) }} miles)</p>
                 {% endif %}
-                <div class="text-light">Total federal tax on your 1099 income</div>
+                {% if state %}<div class="text-light">Total federal + {{ state.name }} tax on your 1099 income</div>
+                <div class="ot-big" id="t99_total">{{ usd(stx.total) }}</div>
+                <div class="text-light mt-2">Federal {{ usd(s.total) }} + {{ state.name }} {{ usd(stx.tax) }}</div>
+                <div class="text-light mt-3">Set aside about this share of each payment</div>
+                <div class="ot-big">{{ stx.set_aside_pct }}%</div>{% else %}<div class="text-light">Total federal tax on your 1099 income</div>
                 <div class="ot-big" id="t99_total">{{ usd(s.total) }}</div>
                 <div class="text-light mt-3">Set aside about this share of each payment</div>
-                <div class="ot-big">{{ s.set_aside_pct }}%</div>
+                <div class="ot-big">{{ s.set_aside_pct }}%</div>{% endif %}
 
             </div>
             {% set ns = next_steps("gig") %}{% include "_next_steps.html" %}
@@ -87,18 +93,31 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                         <tr><td>7. − qualified business income (QBI) deduction: 20% of {{ usd(r.qbi) }}, at most 20% of line 6{% if r.qbi >= q.minimum_qbi %}, at least {{ usd(q.minimum_deduction) }}{% endif %}</td><td class="text-end">−{{ usd(r.qbi_deduction) }}</td></tr>
                         <tr><td>8. Taxable income → federal income tax at 2026 brackets</td><td class="text-end">{{ usd(r.taxable_income) }} → {{ usd(r.federal_income_tax, True) }}</td></tr>
                         <tr><td><strong>Total: self-employment tax + income tax</strong></td><td class="text-end"><strong>{{ usd(s.total, True) }}</strong></td></tr>
-                        <tr><td>Paid in four quarterly payments</td><td class="text-end">{{ usd(s.quarterly, True) }} each</td></tr>
+                        <tr><td>Federal paid in four quarterly payments</td><td class="text-end">{{ usd(s.quarterly, True) }} each</td></tr>
+                        {% if state %}
+                        <tr><td>9. {{ state.name }}: federal adjusted gross income (line 5)</td><td class="text-end">{{ usd(stx.agi, True) }}</td></tr>
+                        <tr><td>10. − {{ usd(stx.deduction) }} {{ state.name }} standard deduction</td><td class="text-end">{{ usd(stx.taxable, True) }}</td></tr>
+                        <tr><td>11. Tax at {{ state.name }}'s 2026 rates{% if stx.credits %}, − {{ usd(stx.credits) }} {{ state.personal_credit_label or 'credit' }}{% endif %}</td><td class="text-end">{{ usd(stx.tax, True) }}</td></tr>
+                        <tr><td><strong>Total: federal + {{ state.name }}</strong></td><td class="text-end"><strong>{{ usd(stx.total, True) }}</strong></td></tr>
+                        {% endif %}
                     </tbody>
                 </table>
-                <p class="small text-light mb-0">Estimate only, not tax advice. Assumes this is your only income. State income tax is not included; see your <a href="/all-calculators">state's calculator</a>.</p>
+                {% if state %}<p class="small text-light mb-0">Estimate only, not tax advice. Assumes this is your only income and a full year living in {{ state.name }}. {{ state.name }} has its own estimated payments, which are not split out here.</p>{% else %}<p class="small text-light mb-0">Estimate only, not tax advice. Assumes this is your only income. State income tax is not included; see your <a href="/all-calculators">state's calculator</a> (in California, use the <a href="/1099-tax-calculator/california">California 1099 tax calculator</a>).</p>{% endif %}
             </div>
         </div>
     </div>
 
-    {% set mb_label = 'Total federal tax' %}{% set mb_value = usd(s.total) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    {% if state %}{% set mb_label = 'Total federal + ' ~ state.name ~ ' tax' %}{% set mb_value = usd(stx.total) %}{% else %}{% set mb_label = 'Total federal tax' %}{% set mb_value = usd(s.total) %}{% endif %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
     <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
 
     <p class="mt-4">When you are paid on a 1099 (freelance, contract or side work), no tax is taken out. You owe self-employment tax (Social Security and Medicare) plus federal income tax on your profit, which is your 1099 income minus business expenses. This calculator estimates both for the {{ rules.tax_year }} tax year, tells you how much of each payment to set aside, and shows every step with IRS sources.</p>
+
+    {% if state %}
+    <h2 class="fw-bold text-white mt-5">How {{ state.name }} taxes 1099 income</h2>
+    <p>{{ state.name }} has no separate self-employment tax. Its income tax starts from your federal adjusted gross income, which is your profit minus half of the federal self-employment tax (step 5). From there {{ state.name }} takes its own standard deduction and applies its own 2026 rates; the federal standard deduction and the QBI deduction do not carry over.</p>
+    <ul>{% for src in state.sources %}<li>{{ src.what }}: "{{ src.quote }}" (<a href="{{ src.url }}" rel="nofollow">source</a>)</li>{% endfor %}</ul>
+    <p class="ot-src">Source: <a href="{{ state.source }}" rel="nofollow">{{ state.source_name }}</a>, checked {{ state.verified }}. Not included: {{ state.not_included|join('; ') }}; and any {{ state.name }} adjustments to federal income on Schedule CA (540). Full {{ state.name }} estimate for any income: <a href="/tax-calculator/{{ state.slug }}">{{ state.name }} income tax calculator</a>.</p>
+    {% endif %}
 
     <h2 class="fw-bold text-white mt-5">The 2026 rules this uses</h2>
     <table class="table ot-table mt-3">
@@ -149,7 +168,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     </ul>
 
     <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
-    <p>It does not include a W-2 job alongside your 1099 work, state income tax, tax credits (like the earned income credit or child tax credit), the self-employed health insurance deduction, retirement contributions, the home office deduction, or actual car expenses instead of the mileage rate.</p>
+    <p>It does not include a W-2 job alongside your 1099 work, {% if state %}local taxes{% else %}state income tax{% endif %}, tax credits (like the earned income credit or child tax credit), the self-employed health insurance deduction, retirement contributions, the home office deduction, or actual car expenses instead of the mileage rate.</p>
     {% include "_related_calculators.html" %}
 </div>
 {% endblock %}

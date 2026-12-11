@@ -1126,6 +1126,343 @@
   },
   "state_withholding": {
     "note": "State income tax withheld per paycheck, from each state's 2026 employer withholding publication. Wages = pay minus pre-tax 401(k) and section 125 health (same as federal income tax wages; our assumption).",
+    "west-virginia": {
+      "method": "wv_percentage",
+      "name": "West Virginia income tax withholding (percentage method, March 2026 tables)",
+      "source": "https://tax.wv.gov/Documents/Withholding/it100.2a.pdf",
+      "source_name": "West Virginia Tax Division, Form WV IT-100.2A Percentage Method Withholding Tables (March 2026), at the 2026 SB 392 rates; wage-bracket tables Form WV IT-100.2B (March 2026)",
+      "page": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx/",
+      "tables": "https://tax.wv.gov/Documents/Withholding/it100.2b.pdf",
+      "verified": "2026-12-10",
+      "exemption": {
+        "weekly": 38.46,
+        "biweekly": 76.92,
+        "semimonthly": 83.33,
+        "monthly": 166.67,
+        "annual": 2000
+      },
+      "rate_tables": {
+        "two_earner": {
+          "weekly": [
+            [0, 0.0211, 0],
+            [144, 0.0281, 3.04],
+            [361, 0.0316, 9.13],
+            [577, 0.0422, 15.95],
+            [866, 0.0458, 28.14]
+          ],
+          "biweekly": [
+            [0, 0.0211, 0],
+            [289, 0.0281, 6.09],
+            [722, 0.0316, 18.25],
+            [1154, 0.0422, 31.9],
+            [1731, 0.0458, 56.27]
+          ],
+          "semimonthly": [
+            [0, 0.0211, 0],
+            [313, 0.0281, 6.6],
+            [782, 0.0316, 19.77],
+            [1250, 0.0422, 34.58],
+            [1875, 0.0458, 60.95]
+          ],
+          "monthly": [
+            [0, 0.0211, 0],
+            [625, 0.0281, 13.18],
+            [1562, 0.0316, 39.53],
+            [2500, 0.0422, 69.15],
+            [3750, 0.0458, 121.91]
+          ]
+        },
+        "one_earner": {
+          "weekly": [
+            [0, 0.0211, 0],
+            [192, 0.0281, 4.05],
+            [481, 0.0316, 12.17],
+            [769, 0.0422, 21.27],
+            [1154, 0.0458, 37.52]
+          ],
+          "biweekly": [
+            [0, 0.0211, 0],
+            [385, 0.0281, 8.12],
+            [962, 0.0316, 24.34],
+            [1538, 0.0422, 42.54],
+            [2308, 0.0458, 75.03]
+          ],
+          "semimonthly": [
+            [0, 0.0211, 0],
+            [417, 0.0281, 8.8],
+            [1042, 0.0316, 26.36],
+            [1667, 0.0422, 46.11],
+            [2500, 0.0458, 81.26]
+          ],
+          "monthly": [
+            [0, 0.0211, 0],
+            [833, 0.0281, 17.58],
+            [2083, 0.0316, 52.7],
+            [3333, 0.0422, 92.2],
+            [5000, 0.0458, 162.55]
+          ]
+        }
+      },
+      "annual_tables": {
+        "two_earner": [
+          [0, 0.0211, 0],
+          [7500, 0.0281, 158.25],
+          [18750, 0.0316, 474.38],
+          [30000, 0.0422, 829.88],
+          [45000, 0.0458, 1462.88]
+        ],
+        "one_earner": [
+          [0, 0.0211, 0],
+          [10000, 0.0281, 211.0],
+          [25000, 0.0316, 632.5],
+          [40000, 0.0422, 1106.5],
+          [60000, 0.0458, 1950.5]
+        ]
+      },
+      "table_note": "How it works: each exemption on your Form WV/IT-104 takes $2,000 a year off your taxed wages (the table's per-check amount, e.g. $76.92 every two weeks). West Virginia's default table is for two earners or two or more jobs and withholds more, to avoid owing at tax time; if you are single, head of household, or married with a spouse who doesn't work and have one job, you can check line 5 of the IT-104 to use the lower one earner/one job table. The tax is the row's base amount plus its rate on the rest, rounded to the nearest dollar (the Tax Division's instructions). These March 2026 tables use the lower 2026 rates from SB 392 (2.11% to 4.58%); checks paid before about April 2026 used the older, higher tables. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out (the Tax Division says pay subject to federal withholding is subject to West Virginia withholding). Not included: extra withholding on IT-104 line 6, local city fees, and bonuses.",
+      "quotes": [
+        {
+          "url": "https://tax.wv.gov/Documents/Withholding/it100.2a.pdf",
+          "text": "Gross Wage Minus $38.46 for Each Exemption Claimed Equals Taxable Wage"
+        },
+        {
+          "url": "https://tax.wv.gov/business/withholding/helpandgeneralinformation/Pages/WithholdingHelpAndGeneralInformation.aspx",
+          "text": "The withholding tables are based on two-earner/two-job income"
+        },
+        {
+          "url": "https://tax.wv.gov/business/withholding/helpandgeneralinformation/Pages/WithholdingHelpAndGeneralInformation.aspx",
+          "text": "rounding the result to the nearest whole dollar"
+        },
+        {
+          "url": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx/",
+          "text": "The withholding tax tables have been updated for the 2026 tax year."
+        }
+      ]
+    },
+    "delaware": {
+      "method": "de_formula",
+      "name": "Delaware income tax withholding (annualized wages method)",
+      "source": "https://revenue.delaware.gov/services/wit_folder/section1.shtml",
+      "source_name": "Delaware Division of Revenue, Employer's Guide, Section 17: Computing Withholding Taxes, Withholding Methods Based on Annualized Wages (Tax Computation Table Effective January 1, 2025)",
+      "page": "https://revenue.delaware.gov/frequently-asked-questions/delaware-w-4-employees-withholding-allowance-certificate",
+      "verified": "2026-12-10",
+      "standard_deduction": {
+        "single": 3250,
+        "married": 6500
+      },
+      "brackets": [
+        [0, 0, 0],
+        [2000, 0.022, 0],
+        [5000, 0.039, 66],
+        [10000, 0.048, 261],
+        [20000, 0.052, 741],
+        [25000, 0.0555, 1001],
+        [60000, 0.066, 2943.5]
+      ],
+      "personal_credit": 110,
+      "table_note": "How it works: your check is multiplied by the number of paychecks in a year, the standard deduction comes off ($6,500 if married filing jointly, $3,250 otherwise), Delaware's tax table is applied, $110 comes off for each allowance on your Delaware W-4, and the rest is divided back over the year's checks (to the cent, as the guide's examples are). The guide's table is dated January 1, 2025; its rates match Delaware law (30 Del. C. § 1102, unchanged since 2014), and the 2025 bill to change them (HB 13) did not pass. Delaware needs its own W-4 if your federal W-4 is from 2020 or later. Head of household uses the $3,250 deduction (Delaware's form has only single and married). Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out (the guide does not say; our assumption). Not included: Delaware Paid Leave (employers with 25 or more workers may take up to half of the 0.8% premium, 0.4%, from pay; smaller employers less or none), Wilmington's 1.25% city wage tax, extra withholding, and bonuses.",
+      "quotes": [
+        {
+          "url": "https://revenue.delaware.gov/services/wit_folder/section1.shtml",
+          "text": "Multiply the Number of Personal Exemptions by $110.00"
+        },
+        {
+          "url": "https://revenue.delaware.gov/frequently-asked-questions/delaware-w-4-employees-withholding-allowance-certificate",
+          "text": "Delaware has created a new form, a Delaware-specific W-4"
+        },
+        {
+          "url": "https://delcode.delaware.gov/title30/c011/sc01/index.shtml",
+          "text": "6.6% of taxable income in excess of $60,000."
+        }
+      ]
+    },
+    "new-mexico": {
+      "method": "nm_percentage",
+      "name": "New Mexico income tax withholding (FYI-104 percentage method, 2026)",
+      "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/99f34f8c-568d-42ab-8569-659e31586239/FYI-104%202026.pdf",
+      "source_name": "New Mexico Taxation and Revenue Department, FYI-104 New Mexico Withholding Tax (Rev. 11/2025), tables for wages paid on or after January 1, 2026 (copy found via web search; same publication series as the 2025 edition on tax.newmexico.gov)",
+      "page": "https://tax.newmexico.gov/businesses/wp-content/uploads/sites/4/2022/12/FYI-104_2025.pdf",
+      "confirmations": [
+        {
+          "url": "https://help.nfc.usda.gov/bulletins/2026/1776874663.htm",
+          "text": "USDA National Finance Center bulletin on New Mexico 2026 withholding: top brackets $218,050 single, $331,100 married, $327,075 head of household (same as FYI-104 Table 7)"
+        },
+        {
+          "url": "https://news.bloombergtax.com/payroll/new-mexico-releases-2026-withholding-formula",
+          "text": "Bloomberg Tax, Nov. 21, 2025: rates unchanged at 1.5% to 5.9%; zero brackets $8,050 single, $12,075 head of household, $16,100 married"
+        }
+      ],
+      "verified": "2026-12-10",
+      "annual_tables": {
+        "single": [
+          [0, 0, 0],
+          [8050, 0.015, 0],
+          [13550, 0.032, 82.5],
+          [20550, 0.032, 306.5],
+          [24550, 0.043, 434.5],
+          [33550, 0.043, 821.5],
+          [41550, 0.047, 1165.5],
+          [58550, 0.047, 1964.5],
+          [74550, 0.049, 2716.5],
+          [218050, 0.059, 9748]
+        ],
+        "married": [
+          [0, 0, 0],
+          [16100, 0.015, 0],
+          [24100, 0.032, 120],
+          [32100, 0.032, 376],
+          [41100, 0.043, 664],
+          [57100, 0.043, 1352],
+          [66100, 0.047, 1739],
+          [102100, 0.047, 3431],
+          [116100, 0.049, 4089],
+          [331100, 0.059, 14624]
+        ],
+        "hoh": [
+          [0, 0, 0],
+          [12075, 0.015, 0],
+          [20075, 0.032, 120],
+          [28075, 0.032, 376],
+          [37075, 0.043, 664],
+          [53075, 0.043, 1352],
+          [62075, 0.047, 1739],
+          [98075, 0.047, 3431],
+          [112075, 0.049, 4089],
+          [327075, 0.059, 14624]
+        ]
+      },
+      "table_note": "How it works: New Mexico uses the federal Form W-4 (marked \"For New Mexico State Withholding Only\" if you want a different status) and has no allowances. Each pay-period table in FYI-104 is the yearly table divided by the number of paychecks, so we build it the same way (row starts to the dollar, base amounts to the cent; this reproduces the printed weekly table) and take the base amount plus the row's rate on pay above the row start, to the cent. The untaxed first part of pay is half the federal standard deduction ($8,050 a year single, $16,100 married, $12,075 head of household), so a full year of withholding can run a little above the tax you owe on your return, which allows the full deduction. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out (FYI-104 does not say; our assumption). Not included: extra withholding you request, the $2 per quarter workers' compensation fee New Mexico employers take from pay (NMSA 52-5-19), and bonuses and other supplemental pay.",
+      "quotes": [
+        {
+          "url": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/99f34f8c-568d-42ab-8569-659e31586239/FYI-104%202026.pdf",
+          "text": "The withholding tables in this publication have been updated to reflect the standard deduction for the year"
+        },
+        {
+          "url": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/99f34f8c-568d-42ab-8569-659e31586239/FYI-104%202026.pdf",
+          "text": "For New Mexico State Withholding Only"
+        },
+        {
+          "url": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/99f34f8c-568d-42ab-8569-659e31586239/FYI-104%202026.pdf",
+          "text": "Determine the withholding based on the taxable wage payment of $1,000.00"
+        }
+      ]
+    },
+    "montana": {
+      "method": "mt_percentage",
+      "name": "Montana income tax withholding (2026 percentage method)",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana_Employer_and_Information_Agent_Guide_with_Tax_Tables.pdf",
+      "source_name": "Montana Department of Revenue, Montana Employer and Information Agent Guide with Tax Tables (V4, November 2025), 2026 percentage method tables",
+      "page": "https://revenue.mt.gov/news/recent-news/2026-withholding-updates",
+      "verified": "2026-12-10",
+      "rate_tables": {
+        "single": {
+          "monthly": [
+            [0, 0, 0],
+            [1342, 0.047, 0],
+            [5300, 0.0565, 187]
+          ],
+          "semimonthly": [
+            [0, 0, 0],
+            [671, 0.047, 0],
+            [2650, 0.0565, 94]
+          ],
+          "biweekly": [
+            [0, 0, 0],
+            [619, 0.047, 0],
+            [2446, 0.0565, 86]
+          ],
+          "weekly": [
+            [0, 0, 0],
+            [310, 0.047, 0],
+            [1223, 0.0565, 43]
+          ]
+        },
+        "married": {
+          "monthly": [
+            [0, 0, 0],
+            [2683, 0.047, 0],
+            [10600, 0.0565, 372]
+          ],
+          "semimonthly": [
+            [0, 0, 0],
+            [1342, 0.047, 0],
+            [5300, 0.0565, 187]
+          ],
+          "biweekly": [
+            [0, 0, 0],
+            [1238, 0.047, 0],
+            [4892, 0.0565, 172]
+          ],
+          "weekly": [
+            [0, 0, 0],
+            [619, 0.047, 0],
+            [2446, 0.0565, 86]
+          ]
+        },
+        "hoh": {
+          "monthly": [
+            [0, 0, 0],
+            [2013, 0.047, 0],
+            [7950, 0.0565, 280]
+          ],
+          "semimonthly": [
+            [0, 0, 0],
+            [1006, 0.047, 0],
+            [3975, 0.0565, 140]
+          ],
+          "biweekly": [
+            [0, 0, 0],
+            [929, 0.047, 0],
+            [3669, 0.0565, 129]
+          ],
+          "weekly": [
+            [0, 0, 0],
+            [464, 0.047, 0],
+            [1835, 0.0565, 65]
+          ]
+        }
+      },
+      "annual_tables": {
+        "single": [
+          [0, 0, 0],
+          [16100, 0.047, 0],
+          [63600, 0.0565, 2233]
+        ],
+        "married": [
+          [0, 0, 0],
+          [32200, 0.047, 0],
+          [127200, 0.0565, 4465]
+        ],
+        "hoh": [
+          [0, 0, 0],
+          [24150, 0.047, 0],
+          [95400, 0.0565, 3349]
+        ]
+      },
+      "table_note": "How it works: from 2026, Montana has no withholding allowances. Each pay-period table leaves your share of the federal standard deduction untaxed ($16,100 a year single, $32,200 married, $24,150 head of household), then takes 4.7%, and 5.65% on pay above the top line. The MW-4 status picks the table: single, married filing separately, and married with both spouses working all use the single table. We round to the nearest dollar, as both of the guide's worked examples do ($33.09 → $33, $114.48 → $114); the guide also says amounts must be rounded up, and its wage-bracket tables follow that, so your employer's number can be $1 higher. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out (the guide does not say; our assumption). Not included: extra withholding you ask for on Form MW-4, and bonuses and other supplemental pay.",
+      "quotes": [
+        {
+          "url": "https://revenue.mt.gov/news/recent-news/2026-withholding-updates",
+          "text": "no longer use Montana personal and dependent exemptions or Montana standard or itemized deductions"
+        },
+        {
+          "url": "https://revenue.mt.gov/news/recent-news/2026-withholding-updates",
+          "text": "relies on the federal standard deduction for the employee's federal filing status"
+        },
+        {
+          "url": "https://revenue.mt.gov/news/recent-news/2026-withholding-updates",
+          "text": "up to $95,000 for joint filers, $71,250 for Head of Household, and $47,500 for all other statuses"
+        },
+        {
+          "url": "https://revenuefiles.mt.gov/files/Forms/Montana_Employer_and_Information_Agent_Guide_with_Tax_Tables.pdf",
+          "text": "$86 + (0.0565 * ($2,950 - $2,446)) = $114 rounded to the nearest dollar"
+        },
+        {
+          "url": "https://revenuefiles.mt.gov/files/Forms/Montana_Employer_and_Information_Agent_Guide_with_Tax_Tables.pdf",
+          "text": "$0 + (0.047 * ($1,375 - $671)) = $33 of withholding rounded to the nearest dollar"
+        }
+      ]
+    },
     "california": {
       "method": "ca_method_b",
       "name": "California personal income tax withholding (EDD Method B, Exact Calculation)",
@@ -3559,6 +3896,2107 @@
         {
           "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/publications/businesses/withholding-tables/WHTables-2026.pdf",
           "text": "Round to the nearest whole dollar by dropping any amount under 50 cents and increasing amounts from 50 to 99 cents to the next higher dollar."
+        }
+      ]
+    },
+    "kansas": {
+      "method": "ks_percentage",
+      "name": "Kansas income tax withholding (percentage method)",
+      "source": "https://ksrevenue.gov/pdf/kw100.pdf",
+      "source_name": "Kansas Department of Revenue, KW-100 Kansas Withholding Tax Guide (Rev. 10-24), percentage method tables for wages paid on and after July 1, 2024",
+      "page": "https://ksrevenue.gov/kw100.html",
+      "verified": "2026-12-10",
+      "exemption": {
+        "single": 9160,
+        "married": 18320,
+        "hoh_extra": 2320,
+        "dependent": 2320
+      },
+      "rate_tables": {
+        "single": {
+          "weekly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              69,
+              0.052,
+              0
+            ],
+            [
+              512,
+              0.0558,
+              23.0
+            ]
+          ],
+          "biweekly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              139,
+              0.052,
+              0
+            ],
+            [
+              1023,
+              0.0558,
+              46.0
+            ]
+          ],
+          "semimonthly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              150,
+              0.052,
+              0
+            ],
+            [
+              1109,
+              0.0558,
+              49.83
+            ]
+          ],
+          "monthly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              300,
+              0.052,
+              0
+            ],
+            [
+              2217,
+              0.0558,
+              99.67
+            ]
+          ]
+        },
+        "married": {
+          "weekly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              158,
+              0.052,
+              0
+            ],
+            [
+              1043,
+              0.0558,
+              46.0
+            ]
+          ],
+          "biweekly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              317,
+              0.052,
+              0
+            ],
+            [
+              2086,
+              0.0558,
+              92.0
+            ]
+          ],
+          "semimonthly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              343,
+              0.052,
+              0
+            ],
+            [
+              2260,
+              0.0558,
+              99.67
+            ]
+          ],
+          "monthly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              687,
+              0.052,
+              0
+            ],
+            [
+              4520,
+              0.0558,
+              199.33
+            ]
+          ]
+        }
+      },
+      "annual_tables": {
+        "single": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            3605,
+            0.052,
+            0
+          ],
+          [
+            26605,
+            0.0558,
+            1196.0
+          ]
+        ],
+        "married": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            8240,
+            0.052,
+            0
+          ],
+          [
+            54240,
+            0.0558,
+            2392.0
+          ]
+        ]
+      },
+      "table_note": "How it works: Kansas subtracts your exemptions from each check, then uses the single or married table for your pay period and rounds to the whole dollar (the guide says the result may be rounded, and its own example does). Exemptions: $9,160 a year for single or head of household, $18,320 for married with a spouse who has no income, plus $2,320 for head of household and $2,320 for each dependent, divided over the year's checks (the guide's per-period amounts, e.g. $352.31 every two weeks). The guide's tables are dated July 1, 2024; Kansas law did not change its 2026 rates or exemption, and the Department of Revenue confirmed no 2026 rate cut. If your spouse has income, Form K-4 tells you to mark Single, so pick single above. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: bonuses and other supplemental pay, and extra withholding on Form K-4.",
+      "quotes": [
+        {
+          "url": "https://ksrevenue.gov/kw100.html",
+          "text": "The personal exemption amount is $9,160 for those who are single, head of household, or married filing separate."
+        },
+        {
+          "url": "https://ksrevenue.gov/pdf/kw100.pdf",
+          "text": "If you are married and your spouse does not have income mark \"Joint\""
+        },
+        {
+          "url": "https://ksrevenue.gov/kw100.html",
+          "text": "Kansas withholding computed using the percentage method may be rounded."
+        },
+        {
+          "url": "https://ksrevenue.gov/kw100.html",
+          "text": "If an employee does not complete a Form K-4, the employer must withhold wages at the single rate with no allowances"
+        }
+      ]
+    },
+    "hawaii": {
+      "method": "hi_annual",
+      "name": "Hawaii income tax withholding (annualized method)",
+      "source": "https://files.hawaii.gov/tax/news/pubs/25BkltA.pdf",
+      "source_name": "Hawaii Department of Taxation, Booklet A Employer's Tax Guide (Rev. 2025), for withholding January 1, 2026 and after; annualized method p. 20",
+      "rule": "https://files.hawaii.gov/tax/news/announce/ann25-07.pdf",
+      "verified": "2026-12-10",
+      "allowance": 1144,
+      "extra_lump_sum": 4350,
+      "annual_tables": {
+        "single": [
+          [
+            0,
+            0.014,
+            0
+          ],
+          [
+            9600,
+            0.032,
+            134.0
+          ],
+          [
+            14400,
+            0.055,
+            288.0
+          ],
+          [
+            19200,
+            0.064,
+            552.0
+          ],
+          [
+            24000,
+            0.068,
+            859.0
+          ],
+          [
+            36000,
+            0.072,
+            1675.0
+          ],
+          [
+            48000,
+            0.076,
+            2539.0
+          ],
+          [
+            125000,
+            0.079,
+            8391.0
+          ]
+        ],
+        "married": [
+          [
+            0,
+            0.014,
+            0
+          ],
+          [
+            19200,
+            0.032,
+            269.0
+          ],
+          [
+            28800,
+            0.055,
+            576.0
+          ],
+          [
+            38400,
+            0.064,
+            1104.0
+          ],
+          [
+            48000,
+            0.068,
+            1718.0
+          ],
+          [
+            72000,
+            0.072,
+            3350.0
+          ],
+          [
+            96000,
+            0.076,
+            5078.0
+          ],
+          [
+            250000,
+            0.079,
+            16782.0
+          ]
+        ]
+      },
+      "table_note": "How it works: Booklet A's annualized method multiplies your check by the number of pay periods, subtracts $1,144 for each HW-4 allowance and a $4,350 extra amount everyone gets, applies the single or married annual table, and divides by the pay periods. We keep cents, as the booklet's example does ($497.99 / 52 = $9.58); the booklet's wage-bracket tables round to the dollar. Single includes unmarried heads of household. Hawaii's withholding tables top out at 7.9%, lower than the 11% top tax rate, so high earners may owe more at filing. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: bonuses and other supplemental pay, extra withholding on Form HW-4, and the exemption for people certified as blind, deaf or totally disabled.",
+      "quotes": [
+        {
+          "url": "https://files.hawaii.gov/tax/news/pubs/25BkltA.pdf",
+          "text": "Effective as of December 5, 2025 for withholding January 1, 2026 and thereafter."
+        },
+        {
+          "url": "https://files.hawaii.gov/tax/news/pubs/25BkltA.pdf",
+          "text": "Value of each regular withholding allowance ... $1,144"
+        },
+        {
+          "url": "https://files.hawaii.gov/tax/news/pubs/25BkltA.pdf",
+          "text": "Extra lump sum withholding allowance amount $4,350"
+        },
+        {
+          "url": "https://files.hawaii.gov/tax/news/pubs/25BkltA.pdf",
+          "text": "If employee is single — unmarried head of household, A applies; if employee is married, B applies."
+        }
+      ]
+    },
+    "mississippi": {
+      "method": "ms_formula",
+      "name": "Mississippi income tax withholding (computer payroll formula)",
+      "source": "https://www.dor.ms.gov/sites/default/files/business/Computer%20Payroll%20Flowchart%20-%20updated%208-13-25.pdf",
+      "source_name": "Mississippi Department of Revenue, Computer Payroll Accounting - For Periods In 2026 (revised 8/13/25); exemptions from Pub. 89-700 and Form 89-350 (Rev. 07/25)",
+      "exemptions_source": "https://www.dor.ms.gov/sites/default/files/tax-forms/business/89700251.pdf",
+      "verified": "2026-12-10",
+      "standard_deduction": {
+        "single": 2300,
+        "married": 4600,
+        "married_both_working": 2300,
+        "hoh": 3400
+      },
+      "exemption": {
+        "single": 6000,
+        "married": 12000,
+        "married_both_working": 6000,
+        "hoh": 9500
+      },
+      "dependent": 1500,
+      "age_blind": 1500,
+      "zero_band": 10000,
+      "rate": 0.04,
+      "table_note": "How it works: Mississippi's 2026 payroll formula multiplies your check by the number of pay periods, subtracts your Form 89-350 exemptions and the standard deduction, taxes everything over the first $10,000 at 4%, divides by the pay periods and rounds to the whole dollar. Exemptions: $6,000 single, $12,000 married (spouse not working), $9,500 head of family (the DOR's schedule shows it as $8,000 + $1,500), plus $1,500 for each dependent and each age-65-or-blind box. Standard deduction: $2,300 single, $4,600 married, $3,400 head of family, and $2,300 if both spouses work. When both spouses work, each one claims part of the $12,000 on their own Form 89-350; we assume an even $6,000 split. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: bonuses and other supplemental pay, and extra withholding agreed with your employer.",
+      "quotes": [
+        {
+          "url": "https://www.dor.ms.gov/sites/default/files/business/Computer%20Payroll%20Flowchart%20-%20updated%208-13-25.pdf",
+          "text": "Determine TI by subtracting the sum of total exemptions plus the appropriate standard deduction from AGP."
+        },
+        {
+          "url": "https://www.dor.ms.gov/sites/default/files/business/Computer%20Payroll%20Flowchart%20-%20updated%208-13-25.pdf",
+          "text": "If TI is greater than $10,000, then TAX is 4.0% of TI in excess of $10,000"
+        },
+        {
+          "url": "https://www.dor.ms.gov/sites/default/files/business/Computer%20Payroll%20Flowchart%20-%20updated%208-13-25.pdf",
+          "text": "ROUND TO WHOLE DOLLARS"
+        },
+        {
+          "url": "https://www.dor.ms.gov/sites/default/files/tax-forms/business/89700251.pdf",
+          "text": "$2,300.00 for single individuals, $3,400.00 for head-of-family individuals, $4,600.00 for married individuals (spouse not employed), or $2,300.00 for married individuals (both spouses employed)"
+        },
+        {
+          "url": "https://www.dor.ms.gov/sites/default/files/tax-forms/business/89700251.pdf",
+          "text": "Spouse IS employed: Enter that part of $12,000 claimed by you in multiples of $500"
+        }
+      ]
+    },
+    "connecticut": {
+      "method": "ct_tpg211",
+      "name": "Connecticut income tax withholding (TPG-211 calculation rules)",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/wth/tpg-211_1225.pdf",
+      "source_name": "Connecticut Department of Revenue Services, TPG-211, 2026 Withholding Calculation Rules (Rev. 12/25), effective January 1, 2026",
+      "form": "https://portal.ct.gov/-/media/drs/forms/2026/wth/ct-w4_1225fillable.pdf",
+      "verified": "2026-12-10",
+      "codes": {
+        "single": "F",
+        "hoh": "B",
+        "married": "C",
+        "married_both_working": "A"
+      },
+      "table_a_exemption": {
+        "A": [
+          [
+            24000,
+            12000
+          ],
+          [
+            25000,
+            11000
+          ],
+          [
+            26000,
+            10000
+          ],
+          [
+            27000,
+            9000
+          ],
+          [
+            28000,
+            8000
+          ],
+          [
+            29000,
+            7000
+          ],
+          [
+            30000,
+            6000
+          ],
+          [
+            31000,
+            5000
+          ],
+          [
+            32000,
+            4000
+          ],
+          [
+            33000,
+            3000
+          ],
+          [
+            34000,
+            2000
+          ],
+          [
+            35000,
+            1000
+          ],
+          [
+            null,
+            0
+          ]
+        ],
+        "B": [
+          [
+            38000,
+            19000
+          ],
+          [
+            39000,
+            18000
+          ],
+          [
+            40000,
+            17000
+          ],
+          [
+            41000,
+            16000
+          ],
+          [
+            42000,
+            15000
+          ],
+          [
+            43000,
+            14000
+          ],
+          [
+            44000,
+            13000
+          ],
+          [
+            45000,
+            12000
+          ],
+          [
+            46000,
+            11000
+          ],
+          [
+            47000,
+            10000
+          ],
+          [
+            48000,
+            9000
+          ],
+          [
+            49000,
+            8000
+          ],
+          [
+            50000,
+            7000
+          ],
+          [
+            51000,
+            6000
+          ],
+          [
+            52000,
+            5000
+          ],
+          [
+            53000,
+            4000
+          ],
+          [
+            54000,
+            3000
+          ],
+          [
+            55000,
+            2000
+          ],
+          [
+            56000,
+            1000
+          ],
+          [
+            null,
+            0
+          ]
+        ],
+        "C": [
+          [
+            48000,
+            24000
+          ],
+          [
+            49000,
+            23000
+          ],
+          [
+            50000,
+            22000
+          ],
+          [
+            51000,
+            21000
+          ],
+          [
+            52000,
+            20000
+          ],
+          [
+            53000,
+            19000
+          ],
+          [
+            54000,
+            18000
+          ],
+          [
+            55000,
+            17000
+          ],
+          [
+            56000,
+            16000
+          ],
+          [
+            57000,
+            15000
+          ],
+          [
+            58000,
+            14000
+          ],
+          [
+            59000,
+            13000
+          ],
+          [
+            60000,
+            12000
+          ],
+          [
+            61000,
+            11000
+          ],
+          [
+            62000,
+            10000
+          ],
+          [
+            63000,
+            9000
+          ],
+          [
+            64000,
+            8000
+          ],
+          [
+            65000,
+            7000
+          ],
+          [
+            66000,
+            6000
+          ],
+          [
+            67000,
+            5000
+          ],
+          [
+            68000,
+            4000
+          ],
+          [
+            69000,
+            3000
+          ],
+          [
+            70000,
+            2000
+          ],
+          [
+            71000,
+            1000
+          ],
+          [
+            null,
+            0
+          ]
+        ],
+        "F": [
+          [
+            30000,
+            15000
+          ],
+          [
+            31000,
+            14000
+          ],
+          [
+            32000,
+            13000
+          ],
+          [
+            33000,
+            12000
+          ],
+          [
+            34000,
+            11000
+          ],
+          [
+            35000,
+            10000
+          ],
+          [
+            36000,
+            9000
+          ],
+          [
+            37000,
+            8000
+          ],
+          [
+            38000,
+            7000
+          ],
+          [
+            39000,
+            6000
+          ],
+          [
+            40000,
+            5000
+          ],
+          [
+            41000,
+            4000
+          ],
+          [
+            42000,
+            3000
+          ],
+          [
+            43000,
+            2000
+          ],
+          [
+            44000,
+            1000
+          ],
+          [
+            null,
+            0
+          ]
+        ],
+        "D": [
+          [
+            null,
+            0
+          ]
+        ]
+      },
+      "table_b_initial_tax": {
+        "ADF": [
+          [
+            0,
+            0,
+            0.02
+          ],
+          [
+            10000,
+            200,
+            0.045
+          ],
+          [
+            50000,
+            2000,
+            0.055
+          ],
+          [
+            100000,
+            4750,
+            0.06
+          ],
+          [
+            200000,
+            10750,
+            0.065
+          ],
+          [
+            250000,
+            14000,
+            0.069
+          ],
+          [
+            500000,
+            31250,
+            0.0699
+          ]
+        ],
+        "B": [
+          [
+            0,
+            0,
+            0.02
+          ],
+          [
+            16000,
+            320,
+            0.045
+          ],
+          [
+            80000,
+            3200,
+            0.055
+          ],
+          [
+            160000,
+            7600,
+            0.06
+          ],
+          [
+            320000,
+            17200,
+            0.065
+          ],
+          [
+            400000,
+            22400,
+            0.069
+          ],
+          [
+            800000,
+            50000,
+            0.0699
+          ]
+        ],
+        "C": [
+          [
+            0,
+            0,
+            0.02
+          ],
+          [
+            20000,
+            400,
+            0.045
+          ],
+          [
+            100000,
+            4000,
+            0.055
+          ],
+          [
+            200000,
+            9500,
+            0.06
+          ],
+          [
+            400000,
+            21500,
+            0.065
+          ],
+          [
+            500000,
+            28000,
+            0.069
+          ],
+          [
+            1000000,
+            62500,
+            0.0699
+          ]
+        ]
+      },
+      "table_c_phaseout_addback": {
+        "AD": [
+          [
+            50250,
+            0
+          ],
+          [
+            52750,
+            25
+          ],
+          [
+            55250,
+            50
+          ],
+          [
+            57750,
+            75
+          ],
+          [
+            60250,
+            100
+          ],
+          [
+            62750,
+            125
+          ],
+          [
+            65250,
+            150
+          ],
+          [
+            67750,
+            175
+          ],
+          [
+            70250,
+            200
+          ],
+          [
+            72750,
+            225
+          ],
+          [
+            null,
+            250
+          ]
+        ],
+        "B": [
+          [
+            78500,
+            0
+          ],
+          [
+            82500,
+            40
+          ],
+          [
+            86500,
+            80
+          ],
+          [
+            90500,
+            120
+          ],
+          [
+            94500,
+            160
+          ],
+          [
+            98500,
+            200
+          ],
+          [
+            102500,
+            240
+          ],
+          [
+            106500,
+            280
+          ],
+          [
+            110500,
+            320
+          ],
+          [
+            114500,
+            360
+          ],
+          [
+            null,
+            400
+          ]
+        ],
+        "C": [
+          [
+            100500,
+            0
+          ],
+          [
+            105500,
+            50
+          ],
+          [
+            110500,
+            100
+          ],
+          [
+            115500,
+            150
+          ],
+          [
+            120500,
+            200
+          ],
+          [
+            125500,
+            250
+          ],
+          [
+            130500,
+            300
+          ],
+          [
+            135500,
+            350
+          ],
+          [
+            140500,
+            400
+          ],
+          [
+            145500,
+            450
+          ],
+          [
+            null,
+            500
+          ]
+        ],
+        "F": [
+          [
+            56500,
+            0
+          ],
+          [
+            61500,
+            25
+          ],
+          [
+            66500,
+            50
+          ],
+          [
+            71500,
+            75
+          ],
+          [
+            76500,
+            100
+          ],
+          [
+            81500,
+            125
+          ],
+          [
+            86500,
+            150
+          ],
+          [
+            91500,
+            175
+          ],
+          [
+            96500,
+            200
+          ],
+          [
+            101500,
+            225
+          ],
+          [
+            null,
+            250
+          ]
+        ]
+      },
+      "table_d_recapture": {
+        "ADF": [
+          [
+            105000,
+            0
+          ],
+          [
+            110000,
+            25
+          ],
+          [
+            115000,
+            50
+          ],
+          [
+            120000,
+            75
+          ],
+          [
+            125000,
+            100
+          ],
+          [
+            130000,
+            125
+          ],
+          [
+            135000,
+            150
+          ],
+          [
+            140000,
+            175
+          ],
+          [
+            145000,
+            200
+          ],
+          [
+            150000,
+            225
+          ],
+          [
+            200000,
+            250
+          ],
+          [
+            205000,
+            340
+          ],
+          [
+            210000,
+            430
+          ],
+          [
+            215000,
+            520
+          ],
+          [
+            220000,
+            610
+          ],
+          [
+            225000,
+            700
+          ],
+          [
+            230000,
+            790
+          ],
+          [
+            235000,
+            880
+          ],
+          [
+            240000,
+            970
+          ],
+          [
+            245000,
+            1060
+          ],
+          [
+            250000,
+            1150
+          ],
+          [
+            255000,
+            1240
+          ],
+          [
+            260000,
+            1330
+          ],
+          [
+            265000,
+            1420
+          ],
+          [
+            270000,
+            1510
+          ],
+          [
+            275000,
+            1600
+          ],
+          [
+            280000,
+            1690
+          ],
+          [
+            285000,
+            1780
+          ],
+          [
+            290000,
+            1870
+          ],
+          [
+            295000,
+            1960
+          ],
+          [
+            300000,
+            2050
+          ],
+          [
+            305000,
+            2140
+          ],
+          [
+            310000,
+            2230
+          ],
+          [
+            315000,
+            2320
+          ],
+          [
+            320000,
+            2410
+          ],
+          [
+            325000,
+            2500
+          ],
+          [
+            330000,
+            2590
+          ],
+          [
+            335000,
+            2680
+          ],
+          [
+            340000,
+            2770
+          ],
+          [
+            345000,
+            2860
+          ],
+          [
+            500000,
+            2950
+          ],
+          [
+            505000,
+            3000
+          ],
+          [
+            510000,
+            3050
+          ],
+          [
+            515000,
+            3100
+          ],
+          [
+            520000,
+            3150
+          ],
+          [
+            525000,
+            3200
+          ],
+          [
+            530000,
+            3250
+          ],
+          [
+            535000,
+            3300
+          ],
+          [
+            540000,
+            3350
+          ],
+          [
+            null,
+            3400
+          ]
+        ],
+        "B": [
+          [
+            168000,
+            0
+          ],
+          [
+            176000,
+            40
+          ],
+          [
+            184000,
+            80
+          ],
+          [
+            192000,
+            120
+          ],
+          [
+            200000,
+            160
+          ],
+          [
+            208000,
+            200
+          ],
+          [
+            216000,
+            240
+          ],
+          [
+            224000,
+            280
+          ],
+          [
+            232000,
+            320
+          ],
+          [
+            240000,
+            360
+          ],
+          [
+            320000,
+            400
+          ],
+          [
+            328000,
+            540
+          ],
+          [
+            336000,
+            680
+          ],
+          [
+            344000,
+            820
+          ],
+          [
+            352000,
+            960
+          ],
+          [
+            360000,
+            1100
+          ],
+          [
+            368000,
+            1240
+          ],
+          [
+            376000,
+            1380
+          ],
+          [
+            384000,
+            1520
+          ],
+          [
+            392000,
+            1660
+          ],
+          [
+            400000,
+            1800
+          ],
+          [
+            408000,
+            1940
+          ],
+          [
+            416000,
+            2080
+          ],
+          [
+            424000,
+            2220
+          ],
+          [
+            432000,
+            2360
+          ],
+          [
+            440000,
+            2500
+          ],
+          [
+            448000,
+            2640
+          ],
+          [
+            456000,
+            2780
+          ],
+          [
+            464000,
+            2920
+          ],
+          [
+            472000,
+            3060
+          ],
+          [
+            480000,
+            3200
+          ],
+          [
+            488000,
+            3340
+          ],
+          [
+            496000,
+            3480
+          ],
+          [
+            504000,
+            3620
+          ],
+          [
+            512000,
+            3760
+          ],
+          [
+            520000,
+            3900
+          ],
+          [
+            528000,
+            4040
+          ],
+          [
+            536000,
+            4180
+          ],
+          [
+            544000,
+            4320
+          ],
+          [
+            552000,
+            4460
+          ],
+          [
+            800000,
+            4600
+          ],
+          [
+            808000,
+            4680
+          ],
+          [
+            816000,
+            4760
+          ],
+          [
+            824000,
+            4840
+          ],
+          [
+            832000,
+            4920
+          ],
+          [
+            840000,
+            5000
+          ],
+          [
+            848000,
+            5080
+          ],
+          [
+            856000,
+            5160
+          ],
+          [
+            864000,
+            5240
+          ],
+          [
+            null,
+            5320
+          ]
+        ],
+        "C": [
+          [
+            210000,
+            0
+          ],
+          [
+            220000,
+            50
+          ],
+          [
+            230000,
+            100
+          ],
+          [
+            240000,
+            150
+          ],
+          [
+            250000,
+            200
+          ],
+          [
+            260000,
+            250
+          ],
+          [
+            270000,
+            300
+          ],
+          [
+            280000,
+            350
+          ],
+          [
+            290000,
+            400
+          ],
+          [
+            300000,
+            450
+          ],
+          [
+            400000,
+            500
+          ],
+          [
+            410000,
+            680
+          ],
+          [
+            420000,
+            860
+          ],
+          [
+            430000,
+            1040
+          ],
+          [
+            440000,
+            1220
+          ],
+          [
+            450000,
+            1400
+          ],
+          [
+            460000,
+            1580
+          ],
+          [
+            470000,
+            1760
+          ],
+          [
+            480000,
+            1940
+          ],
+          [
+            490000,
+            2120
+          ],
+          [
+            500000,
+            2300
+          ],
+          [
+            510000,
+            2480
+          ],
+          [
+            520000,
+            2660
+          ],
+          [
+            530000,
+            2840
+          ],
+          [
+            540000,
+            3020
+          ],
+          [
+            550000,
+            3200
+          ],
+          [
+            560000,
+            3380
+          ],
+          [
+            570000,
+            3560
+          ],
+          [
+            580000,
+            3740
+          ],
+          [
+            590000,
+            3920
+          ],
+          [
+            600000,
+            4100
+          ],
+          [
+            610000,
+            4280
+          ],
+          [
+            620000,
+            4460
+          ],
+          [
+            630000,
+            4640
+          ],
+          [
+            640000,
+            4820
+          ],
+          [
+            650000,
+            5000
+          ],
+          [
+            660000,
+            5180
+          ],
+          [
+            670000,
+            5360
+          ],
+          [
+            680000,
+            5540
+          ],
+          [
+            690000,
+            5720
+          ],
+          [
+            1000000,
+            5900
+          ],
+          [
+            1010000,
+            6000
+          ],
+          [
+            1020000,
+            6100
+          ],
+          [
+            1030000,
+            6200
+          ],
+          [
+            1040000,
+            6300
+          ],
+          [
+            1050000,
+            6400
+          ],
+          [
+            1060000,
+            6500
+          ],
+          [
+            1070000,
+            6600
+          ],
+          [
+            1080000,
+            6700
+          ],
+          [
+            null,
+            6800
+          ]
+        ]
+      },
+      "table_e_credit": {
+        "A": [
+          [
+            12000,
+            0
+          ],
+          [
+            15000,
+            0.75
+          ],
+          [
+            15500,
+            0.7
+          ],
+          [
+            16000,
+            0.65
+          ],
+          [
+            16500,
+            0.6
+          ],
+          [
+            17000,
+            0.55
+          ],
+          [
+            17500,
+            0.5
+          ],
+          [
+            18000,
+            0.45
+          ],
+          [
+            18500,
+            0.4
+          ],
+          [
+            20000,
+            0.35
+          ],
+          [
+            20500,
+            0.3
+          ],
+          [
+            21000,
+            0.25
+          ],
+          [
+            21500,
+            0.2
+          ],
+          [
+            25000,
+            0.15
+          ],
+          [
+            25500,
+            0.14
+          ],
+          [
+            26000,
+            0.13
+          ],
+          [
+            26500,
+            0.12
+          ],
+          [
+            27000,
+            0.11
+          ],
+          [
+            48000,
+            0.1
+          ],
+          [
+            48500,
+            0.09
+          ],
+          [
+            49000,
+            0.08
+          ],
+          [
+            49500,
+            0.07
+          ],
+          [
+            50000,
+            0.06
+          ],
+          [
+            50500,
+            0.05
+          ],
+          [
+            51000,
+            0.04
+          ],
+          [
+            51500,
+            0.03
+          ],
+          [
+            52000,
+            0.02
+          ],
+          [
+            52500,
+            0.01
+          ],
+          [
+            null,
+            0
+          ]
+        ],
+        "B": [
+          [
+            19000,
+            0
+          ],
+          [
+            24000,
+            0.75
+          ],
+          [
+            24500,
+            0.7
+          ],
+          [
+            25000,
+            0.65
+          ],
+          [
+            25500,
+            0.6
+          ],
+          [
+            26000,
+            0.55
+          ],
+          [
+            26500,
+            0.5
+          ],
+          [
+            27000,
+            0.45
+          ],
+          [
+            27500,
+            0.4
+          ],
+          [
+            34000,
+            0.35
+          ],
+          [
+            34500,
+            0.3
+          ],
+          [
+            35000,
+            0.25
+          ],
+          [
+            35500,
+            0.2
+          ],
+          [
+            44000,
+            0.15
+          ],
+          [
+            44500,
+            0.14
+          ],
+          [
+            45000,
+            0.13
+          ],
+          [
+            45500,
+            0.12
+          ],
+          [
+            46000,
+            0.11
+          ],
+          [
+            74000,
+            0.1
+          ],
+          [
+            74500,
+            0.09
+          ],
+          [
+            75000,
+            0.08
+          ],
+          [
+            75500,
+            0.07
+          ],
+          [
+            76000,
+            0.06
+          ],
+          [
+            76500,
+            0.05
+          ],
+          [
+            77000,
+            0.04
+          ],
+          [
+            77500,
+            0.03
+          ],
+          [
+            78000,
+            0.02
+          ],
+          [
+            78500,
+            0.01
+          ],
+          [
+            null,
+            0
+          ]
+        ],
+        "C": [
+          [
+            24000,
+            0
+          ],
+          [
+            30000,
+            0.75
+          ],
+          [
+            30500,
+            0.7
+          ],
+          [
+            31000,
+            0.65
+          ],
+          [
+            31500,
+            0.6
+          ],
+          [
+            32000,
+            0.55
+          ],
+          [
+            32500,
+            0.5
+          ],
+          [
+            33000,
+            0.45
+          ],
+          [
+            33500,
+            0.4
+          ],
+          [
+            40000,
+            0.35
+          ],
+          [
+            40500,
+            0.3
+          ],
+          [
+            41000,
+            0.25
+          ],
+          [
+            41500,
+            0.2
+          ],
+          [
+            50000,
+            0.15
+          ],
+          [
+            50500,
+            0.14
+          ],
+          [
+            51000,
+            0.13
+          ],
+          [
+            51500,
+            0.12
+          ],
+          [
+            52000,
+            0.11
+          ],
+          [
+            96000,
+            0.1
+          ],
+          [
+            96500,
+            0.09
+          ],
+          [
+            97000,
+            0.08
+          ],
+          [
+            97500,
+            0.07
+          ],
+          [
+            98000,
+            0.06
+          ],
+          [
+            98500,
+            0.05
+          ],
+          [
+            99000,
+            0.04
+          ],
+          [
+            99500,
+            0.03
+          ],
+          [
+            100000,
+            0.02
+          ],
+          [
+            100500,
+            0.01
+          ],
+          [
+            null,
+            0
+          ]
+        ],
+        "F": [
+          [
+            15000,
+            0
+          ],
+          [
+            18800,
+            0.75
+          ],
+          [
+            19300,
+            0.7
+          ],
+          [
+            19800,
+            0.65
+          ],
+          [
+            20300,
+            0.6
+          ],
+          [
+            20800,
+            0.55
+          ],
+          [
+            21300,
+            0.5
+          ],
+          [
+            21800,
+            0.45
+          ],
+          [
+            22300,
+            0.4
+          ],
+          [
+            25000,
+            0.35
+          ],
+          [
+            25500,
+            0.3
+          ],
+          [
+            26000,
+            0.25
+          ],
+          [
+            26500,
+            0.2
+          ],
+          [
+            31300,
+            0.15
+          ],
+          [
+            31800,
+            0.14
+          ],
+          [
+            32300,
+            0.13
+          ],
+          [
+            32800,
+            0.12
+          ],
+          [
+            33300,
+            0.11
+          ],
+          [
+            60000,
+            0.1
+          ],
+          [
+            60500,
+            0.09
+          ],
+          [
+            61000,
+            0.08
+          ],
+          [
+            61500,
+            0.07
+          ],
+          [
+            62000,
+            0.06
+          ],
+          [
+            62500,
+            0.05
+          ],
+          [
+            63000,
+            0.04
+          ],
+          [
+            63500,
+            0.03
+          ],
+          [
+            64000,
+            0.02
+          ],
+          [
+            64500,
+            0.01
+          ],
+          [
+            null,
+            0
+          ]
+        ],
+        "D": [
+          [
+            null,
+            0
+          ]
+        ]
+      },
+      "table_note": "How it works: Connecticut has no percentage method. TPG-211 multiplies your check by the number of pay periods, subtracts the Table A exemption for your CT-W4 withholding code (it shrinks $1,000 for each $1,000 of pay over a limit), figures the tax on the rest with Table B, adds back the 2% phase-out (Table C) and the recapture (Table D), takes off the personal tax credit (Table E), and divides by the pay periods. We keep cents (the rules give no rounding step). Codes we use from Form CT-W4: single F, head of household B, married filing jointly with a spouse who does not work C, and married with a working spouse A (the form uses A when combined income is over $24,000 up to $100,500). Not included: Code D (highest withholding, which the form asks for when a working couple's combined income is over $100,500 or for large non-wage income), Code E (no withholding), CT-W4 lines 2 and 3, the supplemental tables for working couples, and bonuses. With no CT-W4 on file, the employer must withhold 6.99% with no exemption. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out.",
+      "quotes": [
+        {
+          "url": "https://portal.ct.gov/-/media/drs/forms/2025/wth/tpg-211_1225.pdf",
+          "text": "The 2026 withholding calculation rules and 2026 withholding tables are unchanged from 2025."
+        },
+        {
+          "url": "https://portal.ct.gov/-/media/drs/forms/2025/wth/tpg-211_1225.pdf",
+          "text": "There is no percentage method available to determine Connecticut wage withholding."
+        },
+        {
+          "url": "https://portal.ct.gov/-/media/drs/forms/2026/wth/ct-w4_1225fillable.pdf",
+          "text": "For any employee who does not complete Form CT-W4, you are required to withhold at the highest marginal rate of 6.99% without allowance for exemption."
         }
       ]
     },
