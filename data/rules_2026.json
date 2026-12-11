@@ -3435,6 +3435,31 @@
           "text": "Withholding agents should withhold county tax based on the employee's Indiana county of residence as of Jan. 1"
         }
       ]
+    },
+    "kentucky": {
+      "method": "ky_formula",
+      "name": "Kentucky income tax withholding (3.5% after the standard deduction)",
+      "source": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+      "source_name": "Kentucky Department of Revenue, 2026 Withholding Formula (42A003 (TCF)(10-2025))",
+      "tables": "https://revenue.ky.gov/Software-Developer/Software%20Development%20Documents/2026%20Withholding%20Tax%20Tables%20-%20Computer%20Formula%2042A003%20(TCF)(10-2025)(2026).pdf",
+      "verified": "2026-12-10",
+      "rate": 0.035,
+      "standard_deduction": 3360,
+      "table_note": "How it works: Kentucky has no withholding allowances. Your check is multiplied by the number of pay periods, the $3,360 standard deduction comes off, 3.5% of the rest is the year's tax, and that is divided back over the year's checks. We keep cents, as the formula's monthly example does ($104.65); its biweekly example prints $47 for $1,247.40 ÷ 26, which is $47.98. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: city and county occupational license taxes (many Kentucky cities and counties tax wages), and the extra $117.60 the formula suggests if you have more than one job.",
+      "quotes": [
+        {
+          "url": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+          "text": "2026 Kentucky Standard Deduction: $3,360"
+        },
+        {
+          "url": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+          "text": "2026 Kentucky Tax Rate: 3.5% of taxable income"
+        },
+        {
+          "url": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+          "text": "Compute gross annual Kentucky tax: $35,880 x 3.5% flat tax rate = $1,255.80"
+        }
+      ]
     }
   },
   "gambling": {

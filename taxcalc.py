@@ -872,7 +872,8 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     Michigan: Form 446 4.25% after MI-W4 exemptions (allowances).
     Indiana: Departmental Notice #1 (allowances = WH-4 line 5 personal
     exemptions, extra_allowances = lines 6-7 dependent exemptions; county =
-    data/states.json county_tax slug)."""
+    data/states.json county_tax slug). Kentucky: 2026 Withholding Formula
+    (no allowances)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -1014,6 +1015,16 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
         return {'method': 'mi_flat', 'wages': _r(wages), 'periods': periods,
                 'exemption_each': _r(ex_each), 'exemption_total': _r(ex), 'net': _r(net),
                 'rate': rule['rate'], 'withholding': _r(net * rule['rate'])}
+    if rule['method'] == 'ky_formula':
+        # KY 2026 Withholding Formula: wages x periods - $3,360 standard
+        # deduction, x 3.5%, / periods (to the cent, as the monthly example).
+        annual = wages * periods
+        taxable = max(0.0, annual - rule['standard_deduction'])
+        annual_tax = taxable * rule['rate']
+        return {'method': 'ky_formula', 'wages': _r(wages), 'periods': periods,
+                'annual_wages': _r(annual), 'standard_deduction': rule['standard_deduction'],
+                'taxable': _r(taxable), 'rate': rule['rate'], 'annual_tax': _r(annual_tax),
+                'withholding': _r(annual_tax / periods)}
     if rule['method'] == 'in_county':
         # DN #1 (R47 / 10-26): exemption constants = annual amount / pay periods
         # (Tables A and B, to the cent); state 2.95% and county rate on the same

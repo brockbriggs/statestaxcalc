@@ -1585,6 +1585,11 @@ PAYCHECK_EXAMPLES = {
                 'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                 'allowances': 1, 'extra_allowances': 0, 'both_working': False,
                 'county': 'marion'},
+    # Kentucky: no allowances (2026 Withholding Formula); filing status unused.
+    'kentucky': {'frequency': 'weekly', 'filing': 'single', 'pay_type': 'hourly',
+                 'salary': 0.0, 'rate': 21.0, 'hours': 40.0, 'overtime': 0.0,
+                 'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                 'allowances': 0, 'extra_allowances': 0, 'both_working': False},
     # Utah: no state form; the federal W-4 filing status picks the schedule.
     'utah': {'frequency': 'biweekly', 'filing': 'married', 'pay_type': 'hourly',
              'salary': 0.0, 'rate': 26.0, 'hours': 40.0, 'overtime': 0.0,

@@ -523,3 +523,28 @@ def test_indiana_paycheck_page():
     assert 'Hamilton County tax' in h2 and '$74.77' in h2
     assert '/paycheck-calculator/indiana' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/indiana<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_ky_formula_matches_example_and_tables():
+    sw = taxcalc.state_withholding
+    # 2026 Withholding Formula, monthly example: $3,270 -> $104.65.
+    r = sw('kentucky', 3270, 'monthly', 'single')
+    assert (r['annual_wages'], r['taxable'], r['annual_tax'], r['withholding']) == (39240, 35880, 1255.80, 104.65)
+    # Biweekly example: $1,500 -> $1,247.40 a year (the PDF prints $47; exact is $47.98).
+    r = sw('kentucky', 1500, 'biweekly', 'married', 3)
+    assert (r['annual_tax'], r['withholding']) == (1247.40, 47.98)
+    # 42A003 (TCF)(10-2025) wage-bracket cells = formula at the bracket midpoint.
+    for wages, freq, cell in ((415, 'weekly', 12.26), (1010, 'biweekly', 30.83),
+                              (1010, 'semimonthly', 30.45), (1740, 'monthly', 51.10),
+                              (3380, 'monthly', 108.50)):
+        assert sw('kentucky', wages, freq, 'single')['withholding'] == cell
+    assert sw('kentucky', 100, 'monthly', 'single')['withholding'] == 0.0
+
+
+def test_kentucky_paycheck_page():
+    html = client.get('/paycheck-calculator/kentucky').get_data(as_text=True)
+    assert '$27.14' in html and '$689.72' in html and '3.5%' in html
+    assert '2026 Kentucky Standard Deduction: $3,360' in html and 'Withholding%20Formula.pdf' in html
+    assert 'name="allowances"' not in html and 'occupational license' in html
+    assert '/paycheck-calculator/kentucky' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/kentucky<' in client.get('/sitemap.xml').get_data(as_text=True)
