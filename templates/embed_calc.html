@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ e.name }} (2026) | StatesTaxCalc</title>
+<link rel="canonical" href="https://statestaxcalc.com{{ e.full }}">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #e2e8f0; font-size: 16px; }
+  .em { padding: 14px; max-width: 520px; }
+  h1 { font-size: 1.15rem; margin: 0 0 .6rem; color: #fff; }
+  label { display: block; font-weight: 600; margin: .55rem 0 .2rem; font-size: .95rem; }
+  input, select { width: 100%; font-size: 1rem; padding: .5rem .6rem; border-radius: 8px; border: 1px solid #475569; background: #1e2937; color: #fff; min-height: 44px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  button { margin-top: .8rem; width: 100%; min-height: 46px; font-size: 1rem; font-weight: 700; border: 0; border-radius: 8px; background: #10b981; color: #052e16; cursor: pointer; }
+  .res { margin-top: .9rem; background: #1e2937; border-radius: 10px; padding: .8rem 1rem; }
+  .big { font-size: 1.7rem; font-weight: 800; color: #10b981; }
+  .res p { margin: .25rem 0; }
+  .note { font-size: .8rem; color: #94a3b8; margin-top: .6rem; }
+  a { color: #22d3ee; }
+</style>
+</head>
+<body>
+<div class="em">
+  <h1>{{ e.name }} (2026)</h1>
+  <form method="get" action="/embed/{{ calc }}">
+    <label for="filing">Filing status</label>
+    <select id="filing" name="filing">
+      <option value="single" {% if inp.filing == 'single' %}selected{% endif %}>Single</option>
+      <option value="married" {% if inp.filing == 'married' %}selected{% endif %}>Married filing jointly</option>
+      <option value="hoh" {% if inp.filing == 'hoh' %}selected{% endif %}>Head of household</option>
+    </select>
+    {% if calc == 'no-tax-on-overtime-calculator' %}
+    <label for="wages">Total yearly pay, including overtime ($)</label>
+    <input id="wages" name="wages" type="number" min="0" step="1" value="{{ '%.0f' % inp.wages }}" required>
+    <div class="row2">
+      <div><label for="rate">Hourly rate ($)</label>
+        <input id="rate" name="rate" type="number" min="0" step="0.01" value="{{ '%g' % inp.rate }}"></div>
+      <div><label for="hours">OT hours / week</label>
+        <input id="hours" name="hours" type="number" min="0" step="0.5" value="{{ '%g' % inp.hours }}"></div>
+    </div>
+    <label for="weeks">Weeks with overtime</label>
+    <input id="weeks" name="weeks" type="number" min="0" max="53" step="1" value="{{ '%.0f' % inp.weeks }}">
+    {% else %}
+    <label for="wages">Total yearly pay, including tips ($)</label>
+    <input id="wages" name="wages" type="number" min="0" step="1" value="{{ '%.0f' % inp.wages }}" required>
+    <label for="tips">Tips you received in the year ($)</label>
+    <input id="tips" name="tips" type="number" min="0" step="1" value="{{ '%.0f' % inp.tips }}">
+    {% endif %}
+    <button type="submit">Calculate</button>
+  </form>
+  <div class="res" id="results">
+    {% if is_example %}<p class="note" style="margin-top:0">Example numbers. Enter yours above.</p>{% endif %}
+    <p>Federal income tax saved in 2026</p>
+    <div class="big" data-embed-saved>${{ "{:,.0f}".format(out.saved) }}</div>
+    <p>{{ out.amount_label }}: ${{ "{:,.0f}".format(out.amount) }}</p>
+    <p>Deduction you can take: ${{ "{:,.0f}".format(out.deduction) }}</p>
+  </div>
+  <p class="note">Estimate of federal income tax only, not tax advice. Social Security, Medicare and state tax still apply. See the math, the IRS sources and your state's rule in the <a href="https://statestaxcalc.com{{ e.full }}" target="_blank" rel="noopener">full {{ e.name | lower }}</a>.</p>
+</div>
+</body>
+</html>

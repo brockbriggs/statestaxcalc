@@ -1356,6 +1356,54 @@ KIND_NAMES_1099 = {
 }
 
 
+EMBEDS = {
+    'no-tax-on-overtime-calculator': {'name': 'No Tax on Overtime Calculator', 'full': '/no-tax-on-overtime-calculator'},
+    'no-tax-on-tips-calculator': {'name': 'No Tax on Tips Calculator', 'full': '/no-tax-on-tips-calculator'},
+}
+
+
+def _embed_headers(resp):
+    # Embeds are framed on other sites: keep them out of search results and
+    # set no cookies (no session is used on these routes).
+    resp.headers['X-Robots-Tag'] = 'noindex'
+    resp.headers['Cache-Control'] = 'public, max-age=3600'
+    return resp
+
+
+@app.route('/embed/')
+def embed_help():
+    return _embed_headers(app.make_response(render_template('embed_help.html', embeds=EMBEDS)))
+
+
+@app.route('/embed/<calc>')
+def embed_calc(calc):
+    e = EMBEDS.get(calc)
+    if not e:
+        abort(404)
+    a = request.args
+    f = a.get('filing', 'single')
+    f = f if f in taxcalc.FILING_STATUSES else 'single'
+    if calc == 'no-tax-on-overtime-calculator':
+        is_example = 'wages' not in a
+        inp = dict(OT_EXAMPLE) if is_example else {
+            'filing': f, 'wages': _num(a, 'wages', 0.0),
+            'rate': _num(a, 'rate', 0.0, hi=10_000.0), 'hours': _num(a, 'hours', 0.0, hi=100.0),
+            'weeks': _num(a, 'weeks', 0.0, hi=53.0), 'qualified': 0.0}
+        premium = round(taxcalc.qualified_overtime_premium(inp['rate'], inp['hours']) * inp['weeks'], 2)
+        r = taxcalc.calculate(inp['wages'], inp['filing'], overtime_premium=premium)
+        out = {'amount_label': 'Overtime premium (the "half" in time-and-a-half)', 'amount': premium,
+               'deduction': r['overtime_deduction'], 'saved': r['new_law_savings']}
+    else:
+        is_example = 'wages' not in a
+        inp = dict(TIPS_EXAMPLE) if is_example else {
+            'filing': f, 'wages': _num(a, 'wages', 0.0), 'tips': _num(a, 'tips', 0.0)}
+        r = taxcalc.calculate(inp['wages'], inp['filing'], tips=inp['tips'])
+        out = {'amount_label': 'Tips', 'amount': inp['tips'],
+               'deduction': r['tips_deduction'], 'saved': r['new_law_savings']}
+    return _embed_headers(app.make_response(render_template(
+        'embed_calc.html', calc=calc, e=e, inp=inp, out=out, is_example=is_example)))
+
+
 @app.route(TRACKER_URL)
 def states_tax_overtime_tips():
     rows = tracker_rows()
