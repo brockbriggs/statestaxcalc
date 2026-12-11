@@ -908,3 +908,25 @@ def test_1099_with_deductions_section_numbers_and_sources():
     assert be['source'] == 'https://www.irs.gov/publications/p334' and be['verified']
     for q in be['quotes']:
         assert q['text'] and q['where']
+
+
+def test_1099_california_adds_state_tax():
+    import json as _json
+    import taxcalc as _tc
+    html = client.get('/1099-tax-calculator/california').get_data(as_text=True)
+    assert 'rel="canonical" href="https://statestaxcalc.com/1099-tax-calculator/california"' in html
+    assert '<h1 class="fw-bold text-white">California 1099 Tax Calculator (2026)</h1>' in html
+    # Example: $52,000 profit -> federal AGI $48,326.32; - $5,900 = $42,426.32;
+    # California tax after the $158 credit = engine result; total = federal + CA.
+    ca = next(s for s in _json.load(open('data/states.json'))['states'] if s['slug'] == 'california')
+    st = _tc.state_income_tax(48326.32, 'single', ca)
+    assert st['taxable'] == 42426.32 and st['credits'] == 158
+    assert '$42,426.32' in html and '${:,.2f}'.format(round(st['tax'], 2)) in html
+    fed = _tc.calculate(52000, 'single', is_1099=True)
+    total = round(fed['payroll']['total'] + fed['federal_income_tax'], 2) + round(st['tax'], 2)
+    assert '${:,.2f}'.format(round(total, 2)) in html and 'ftb.ca.gov' in html
+    assert 'action="/1099-tax-calculator/california"' in html
+    assert client.get('/1099-tax-calculator/texas').status_code == 404
+    assert client.get('/1099-tax-calculator/idaho').status_code == 404
+    assert '/1099-tax-calculator/california<' in client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'href="/1099-tax-calculator/california"' in client.get('/1099-tax-calculator').get_data(as_text=True)
