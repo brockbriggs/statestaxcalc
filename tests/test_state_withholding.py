@@ -480,3 +480,152 @@ def test_michigan_paycheck_page():
     assert 'name="extra_allowances"' not in html and 'name="allowances"' in html
     assert '/paycheck-calculator/michigan' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/michigan<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_in_dn1_constants_and_worked_example(monkeypatch):
+    # DN #1 (R47 / 10-26) Tables A and B, row 1 and 2, every pay frequency.
+    sw = taxcalc.state_withholding
+    for freq, a1, b1 in (('weekly', 19.23, 28.85), ('biweekly', 38.46, 57.69),
+                         ('semimonthly', 41.67, 62.50), ('monthly', 83.33, 125.00)):
+        r = sw('indiana', 5000, freq, 'single', 1, 1)
+        assert (r['personal_total'], r['dependent_total']) == (a1, b1)
+    assert sw('indiana', 5000, 'biweekly', 'single', 2)['personal_total'] == 76.92
+    assert sw('indiana', 5000, 'monthly', 'single', 2)['personal_total'] == 166.67
+    # Notice example: weekly $800, 5 personal (Table A $96.15), 3 + 1 dependents
+    # (Table B $86.54 + $28.85), 2 adopted children (Table C $115.38, not modeled:
+    # taken off the wages here), county rate 0.01 -> taxable $473.08, state
+    # $13.96, county $4.73. Our combined Table B rounds 1 cent differently.
+    r = sw('indiana', 800 - 115.38, 'weekly', 'single', 5, 4, county='warrick')
+    assert r['personal_total'] == 96.15 and abs(r['dependent_total'] - (86.54 + 28.85)) <= 0.011
+    assert abs(r['net'] - 473.08) <= 0.011
+    assert (r['state_tax'], r['county_rate'], r['county_tax']) == (13.96, 0.01, 4.73)
+    assert r['withholding'] == 18.69
+
+
+def test_in_county_pick_default_and_boone_override():
+    sw = taxcalc.state_withholding
+    assert sw('indiana', 2000, 'biweekly', 'single', 1)['county'] == 'marion'
+    assert sw('indiana', 2000, 'biweekly', 'single', 1, county='nowhere')['county'] == 'marion'
+    assert sw('indiana', 2000, 'biweekly', 'single', 1, county='boone')['county_rate'] == 0.0171
+    r = sw('indiana', 2000, 'biweekly', 'single', 1, county='hamilton')
+    assert r['county_rate'] == 0.011 and r['net'] == 1961.54 and r['county_tax'] == 21.58
+    assert sw('indiana', 10, 'weekly', 'single', 3)['withholding'] == 0.0
+
+
+def test_indiana_paycheck_page():
+    html = client.get('/paycheck-calculator/indiana').get_data(as_text=True)
+    assert '$97.49' in html and '$1,593.36' in html and 'Marion County' in html
+    assert '2.95%' in html and 'dn01.pdf' in html and 'name="county"' in html
+    assert 'Each employee is entitled to deduct $1,000 per year per exemption' in html
+    assert 'name="extra_allowances"' in html and 'adopted-child' in html
+    h2 = client.get('/paycheck-calculator/indiana?pay_type=salary&salary=52000&frequency=biweekly'
+                    '&filing=single&allowances=1&extra_allowances=2&county=hamilton').get_data(as_text=True)
+    assert 'Hamilton County tax' in h2 and '$74.77' in h2
+    assert '/paycheck-calculator/indiana' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/indiana<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_ky_formula_matches_example_and_tables():
+    sw = taxcalc.state_withholding
+    # 2026 Withholding Formula, monthly example: $3,270 -> $104.65.
+    r = sw('kentucky', 3270, 'monthly', 'single')
+    assert (r['annual_wages'], r['taxable'], r['annual_tax'], r['withholding']) == (39240, 35880, 1255.80, 104.65)
+    # Biweekly example: $1,500 -> $1,247.40 a year (the PDF prints $47; exact is $47.98).
+    r = sw('kentucky', 1500, 'biweekly', 'married', 3)
+    assert (r['annual_tax'], r['withholding']) == (1247.40, 47.98)
+    # 42A003 (TCF)(10-2025) wage-bracket cells = formula at the bracket midpoint.
+    for wages, freq, cell in ((415, 'weekly', 12.26), (1010, 'biweekly', 30.83),
+                              (1010, 'semimonthly', 30.45), (1740, 'monthly', 51.10),
+                              (3380, 'monthly', 108.50)):
+        assert sw('kentucky', wages, freq, 'single')['withholding'] == cell
+    assert sw('kentucky', 100, 'monthly', 'single')['withholding'] == 0.0
+
+
+def test_kentucky_paycheck_page():
+    html = client.get('/paycheck-calculator/kentucky').get_data(as_text=True)
+    assert '$27.14' in html and '$689.72' in html and '3.5%' in html
+    assert '2026 Kentucky Standard Deduction: $3,360' in html and 'Withholding%20Formula.pdf' in html
+    assert 'name="allowances"' not in html and 'occupational license' in html
+    assert '/paycheck-calculator/kentucky' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/kentucky<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+OK = taxcalc.RULES['state_withholding']['oklahoma']
+
+
+def test_ok_tables_are_annual_table_per_period():
+    # Packet OW-2 (2026): every printed per-period block = the annual block
+    # (single 10,100/11,250/13,550, married 20,200/22,500/27,100) / pay periods.
+    periods = {'weekly': 52, 'biweekly': 26, 'semimonthly': 24, 'monthly': 12}
+    for col, rows in OK['annual_tables'].items():
+        for freq, n in periods.items():
+            got = OK['rate_tables'][col][freq]
+            assert [r[0] for r in got] == [round(r[0] / n) for r in rows]
+            assert [r[2] for r in got] == [round(r[2] / n, 2) for r in rows]
+            assert OK['allowance'][freq] == round(1000 / n, 2)
+    # Annual single table = 2026 standard deduction $6,350 + Form 511 0% band $3,750.
+    assert OK['annual_tables']['single'][1][0] == 6350 + 3750
+
+
+def test_ok_matches_ow2_example_and_wage_brackets():
+    sw = taxcalc.state_withholding
+    r = sw('oklahoma', 1825, 'semimonthly', 'married', 2)  # packet page 7 example
+    assert (r['allowance_total'], r['net'], r['row_over'], r['exact'], r['withholding']) == \
+        (83.34, 1741.66, 1129, 36.67, 37.0)
+    # Wage-bracket cells (more than / not over, midpoint): 0 and 1 allowances.
+    for wages, freq, col, allow, cell in ((217.5, 'weekly', 'single', 0, 1),
+                                          (780.5, 'weekly', 'married', 0, 16),
+                                          (780.5, 'weekly', 'married', 1, 15),
+                                          (1173, 'biweekly', 'single', 0, 34),
+                                          (1173, 'biweekly', 'single', 1, 32),
+                                          (1271, 'semimonthly', 'single', 0, 36),
+                                          (1271, 'semimonthly', 'single', 1, 34),
+                                          (1262, 'monthly', 'single', 0, 15),
+                                          (1262, 'monthly', 'single', 1, 11),
+                                          (3383, 'monthly', 'married', 0, 69),
+                                          (3383, 'monthly', 'married', 1, 65)):
+        assert sw('oklahoma', wages, freq, col, allow)['withholding'] == cell, (wages, freq, col, allow)
+    assert sw('oklahoma', 2000, 'biweekly', 'hoh', 1)['column'] == 'single'
+    assert sw('oklahoma', 150, 'weekly', 'single', 0)['withholding'] == 0.0
+
+
+def test_oklahoma_paycheck_page():
+    html = client.get('/paycheck-calculator/oklahoma').get_data(as_text=True)
+    assert '$62.00' in html and '$1,505.23' in html and 'WHTables-2026.pdf' in html
+    assert 'must be rounded to $37.00.' in html and 'name="allowances"' in html
+    assert 'name="extra_allowances"' not in html and 'Form OK-W-4' in html
+    assert '/paycheck-calculator/oklahoma' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/oklahoma<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_mn_formula_matches_booklet_wage_tables():
+    sw = taxcalc.state_withholding
+    # 2026 booklet rows (verbatim), checked at each row's midpoint, 0/1/2 allowances.
+    rows = (('weekly', 'single', 990, 1000, (52, 45, 38)),
+            ('weekly', 'single', 1000, 1010, (53, 46, 39)),
+            ('weekly', 'single', 1010, 1020, (54, 47, 40)),
+            ('weekly', 'single', 1020, 1030, (54, 47, 40)),
+            ('biweekly', 'single', 1000, 1020, (44, 33, 23)),
+            ('monthly', 'married', 4600, 4640, (182, 158, 134)),
+            ('monthly', 'married', 4640, 4680, (184, 160, 137)),
+            ('monthly', 'married', 4680, 4720, (186, 162, 139)))
+    for freq, col, lo, hi, cells in rows:
+        for allow, cell in enumerate(cells):
+            got = sw('minnesota', (lo + hi) / 2, freq, col, allow)['withholding']
+            assert got == cell, (freq, col, lo, allow, got, cell)
+    # The chart's 'add' amounts are the tax at each row start.
+    for col in ('single', 'married'):
+        t = taxcalc.RULES['state_withholding']['minnesota']['annual_tables'][col]
+        for a, b in zip(t[1:], t[2:]):
+            assert abs(a[2] + (b[0] - a[0]) * a[1] - b[2]) < 0.01
+    assert sw('minnesota', 3000, 'biweekly', 'hoh', 0)['column'] == 'single'
+    assert sw('minnesota', 80, 'weekly', 'single', 0)['withholding'] == 0.0
+
+
+def test_minnesota_paycheck_page():
+    html = client.get('/paycheck-calculator/minnesota').get_data(as_text=True)
+    assert '$92.00' in html and '$2,238.97' in html and 'wh-inst-26.pdf' in html
+    assert 'by $5,300.' in html and 'Form W-4MN' in html and 'name="allowances"' in html
+    assert 'name="extra_allowances"' not in html
+    assert '/paycheck-calculator/minnesota' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/minnesota<' in client.get('/sitemap.xml').get_data(as_text=True)

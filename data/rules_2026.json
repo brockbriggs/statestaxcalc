@@ -3399,6 +3399,211 @@
           "text": "An employee may not claim more exemptions on the MI-W4 than can be claimed on the employee's Michigan income tax return."
         }
       ]
+    },
+    "indiana": {
+      "method": "in_county",
+      "name": "Indiana state and county income tax withholding",
+      "source": "https://www.in.gov/dor/files/dn01.pdf",
+      "source_name": "Indiana Department of Revenue, Departmental Notice #1 (R47 / 10-26), effective Oct. 1, 2026",
+      "verified": "2026-12-10",
+      "rate": 0.0295,
+      "personal_exemption": 1000,
+      "dependent_exemption": 1500,
+      "county_rate_overrides": {
+        "boone": 0.0171
+      },
+      "table_note": "How it works: Indiana subtracts $1,000 a year for each personal exemption (WH-4 line 5) and $1,500 for each dependent exemption (lines 6 and 7), each divided over the year's pay periods as in Departmental Notice #1 Tables A and B. State tax is 2.95% of what is left; county tax is your county's rate on the same amount. The county is the one you lived in on January 1, 2026 (if you lived outside Indiana that day, the county where you work). County rates are from the notice effective Oct. 1, 2026 (Boone 1.71%; every other county unchanged since January). Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: adopted-child exemptions (WH-4 line 8, $3,000 each), bonus checks (the notice says to withhold on them without exemptions), and the 30-day rule for nonresidents.",
+      "quotes": [
+        {
+          "url": "https://www.in.gov/dor/files/dn01.pdf",
+          "text": "Each employee is entitled to deduct $1,000 per year per exemption claimed on line 5 of his/her Form WH-4."
+        },
+        {
+          "url": "https://www.in.gov/dor/files/dn01.pdf",
+          "text": "Most employees are entitled to deduct $1,500 per year per qualifying dependent exemption claimed on line 6."
+        },
+        {
+          "url": "https://www.in.gov/dor/files/dn01.pdf",
+          "text": "For 2026, the state adjusted gross income tax rate for individuals is 2.95%."
+        },
+        {
+          "url": "https://www.in.gov/dor/files/dn01.pdf",
+          "text": "The taxable income of $473.08 is the amount on which state and county tax should be calculated."
+        },
+        {
+          "url": "https://www.in.gov/dor/files/dn01.pdf",
+          "text": "Withholding agents should withhold county tax based on the employee's Indiana county of residence as of Jan. 1"
+        }
+      ]
+    },
+    "kentucky": {
+      "method": "ky_formula",
+      "name": "Kentucky income tax withholding (3.5% after the standard deduction)",
+      "source": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+      "source_name": "Kentucky Department of Revenue, 2026 Withholding Formula (42A003 (TCF)(10-2025))",
+      "tables": "https://revenue.ky.gov/Software-Developer/Software%20Development%20Documents/2026%20Withholding%20Tax%20Tables%20-%20Computer%20Formula%2042A003%20(TCF)(10-2025)(2026).pdf",
+      "verified": "2026-12-10",
+      "rate": 0.035,
+      "standard_deduction": 3360,
+      "table_note": "How it works: Kentucky has no withholding allowances. Your check is multiplied by the number of pay periods, the $3,360 standard deduction comes off, 3.5% of the rest is the year's tax, and that is divided back over the year's checks. We keep cents, as the formula's monthly example does ($104.65); its biweekly example prints $47 for $1,247.40 ÷ 26, which is $47.98. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: city and county occupational license taxes (many Kentucky cities and counties tax wages), and the extra $117.60 the formula suggests if you have more than one job.",
+      "quotes": [
+        {
+          "url": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+          "text": "2026 Kentucky Standard Deduction: $3,360"
+        },
+        {
+          "url": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+          "text": "2026 Kentucky Tax Rate: 3.5% of taxable income"
+        },
+        {
+          "url": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+          "text": "Compute gross annual Kentucky tax: $35,880 x 3.5% flat tax rate = $1,255.80"
+        }
+      ]
+    },
+    "oklahoma": {
+      "method": "ok_percentage",
+      "name": "Oklahoma income tax withholding (percentage method)",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/publications/businesses/withholding-tables/WHTables-2026.pdf",
+      "source_name": "Oklahoma Tax Commission, Packet OW-2 (Revised 11-2025), 2026 Oklahoma Income Tax Withholding Tables, effective January 1, 2026",
+      "page": "https://oklahoma.gov/tax/reporting-resources/publications.html?q=OW2",
+      "verified": "2026-12-10",
+      "allowance": {
+        "weekly": 19.23,
+        "biweekly": 38.46,
+        "semimonthly": 41.67,
+        "monthly": 83.33
+      },
+      "annual_tables": {
+        "single": [
+          [0, 0, 0],
+          [10100, 0.025, 0],
+          [11250, 0.035, 28.75],
+          [13550, 0.045, 109.25]
+        ],
+        "married": [
+          [0, 0, 0],
+          [20200, 0.025, 0],
+          [22500, 0.035, 57.5],
+          [27100, 0.045, 218.5]
+        ]
+      },
+      "rate_tables": {
+        "single": {
+          "weekly": [
+            [0, 0, 0],
+            [194, 0.025, 0],
+            [216, 0.035, 0.55],
+            [261, 0.045, 2.1]
+          ],
+          "biweekly": [
+            [0, 0, 0],
+            [388, 0.025, 0],
+            [433, 0.035, 1.11],
+            [521, 0.045, 4.2]
+          ],
+          "semimonthly": [
+            [0, 0, 0],
+            [421, 0.025, 0],
+            [469, 0.035, 1.2],
+            [565, 0.045, 4.55]
+          ],
+          "monthly": [
+            [0, 0, 0],
+            [842, 0.025, 0],
+            [938, 0.035, 2.4],
+            [1129, 0.045, 9.1]
+          ]
+        },
+        "married": {
+          "weekly": [
+            [0, 0, 0],
+            [388, 0.025, 0],
+            [433, 0.035, 1.11],
+            [521, 0.045, 4.2]
+          ],
+          "biweekly": [
+            [0, 0, 0],
+            [777, 0.025, 0],
+            [865, 0.035, 2.21],
+            [1042, 0.045, 8.4]
+          ],
+          "semimonthly": [
+            [0, 0, 0],
+            [842, 0.025, 0],
+            [938, 0.035, 2.4],
+            [1129, 0.045, 9.1]
+          ],
+          "monthly": [
+            [0, 0, 0],
+            [1683, 0.025, 0],
+            [1875, 0.035, 4.79],
+            [2258, 0.045, 18.21]
+          ]
+        }
+      },
+      "table_note": "How it works: Oklahoma subtracts $1,000 a year for each allowance on your OK-W-4 (spread over the year's checks: $19.23 weekly, $38.46 every two weeks, $41.67 twice a month, $83.33 monthly), then applies the 2026 percentage table for single or married people and rounds to the whole dollar. The tables have the standard deduction built in: nothing is withheld on the first $10,100 a year (single) or $20,200 (married). The packet does not mention head of household; we use the single table, which is also what Oklahoma tells married people to use if they ticked 'Married, but withhold at higher Single rate' on the OK-W-4. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: the 'Married, but withhold at higher Single rate' box (pick Single to see it), and bonus or other supplemental pay.",
+      "quotes": [
+        {
+          "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/publications/businesses/withholding-tables/WHTables-2026.pdf",
+          "text": "The number of withholding allowances claimed on OTC Form OK-W-4 must be used."
+        },
+        {
+          "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/publications/businesses/withholding-tables/WHTables-2026.pdf",
+          "text": "the Oklahoma individual income tax personal exemption amount of $1,000.00 divided by the number of payroll periods in the calendar year"
+        },
+        {
+          "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/publications/businesses/withholding-tables/WHTables-2026.pdf",
+          "text": "The Oklahoma withholding amount is $36.67, which must be rounded to $37.00."
+        },
+        {
+          "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/publications/businesses/withholding-tables/WHTables-2026.pdf",
+          "text": "Round to the nearest whole dollar by dropping any amount under 50 cents and increasing amounts from 50 to 99 cents to the next higher dollar."
+        }
+      ]
+    },
+    "minnesota": {
+      "method": "mn_formula",
+      "name": "Minnesota income tax withholding (computer formula)",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-12/wh-inst-26.pdf",
+      "source_name": "Minnesota Department of Revenue, 2026 Minnesota Income Tax Withholding Instructions and Tables (start using Jan. 1, 2026), computer formula p. 34",
+      "verified": "2026-12-10",
+      "allowance": 5300,
+      "annual_tables": {
+        "single": [
+          [0, 0, 0],
+          [4700, 0.0535, 0],
+          [38010, 0.068, 1782.09],
+          [114130, 0.0785, 6958.25],
+          [207850, 0.0985, 14315.27]
+        ],
+        "married": [
+          [0, 0, 0],
+          [14700, 0.0535, 0],
+          [63400, 0.068, 2605.45],
+          [208180, 0.0785, 12450.49],
+          [352630, 0.0985, 23789.82]
+        ]
+      },
+      "table_note": "How it works: Minnesota's formula multiplies your check by the number of pay periods, subtracts $5,300 for each allowance on your W-4MN, applies the 2026 single or married chart, divides by the pay periods and rounds to the whole dollar (the booklet's wage tables round; the formula says you may). Allowances come from Form W-4MN, not the federal W-4; with no W-4MN, the employer uses single with zero allowances. The booklet has only single and married charts; we use single for head of household. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: bonus and other supplemental pay (withheld at 6.25%), and W-4MN extra withholding.",
+      "quotes": [
+        {
+          "url": "https://www.revenue.state.mn.us/sites/default/files/2025-12/wh-inst-26.pdf",
+          "text": "Multiply the number of the employee's withholding allowances by $5,300."
+        },
+        {
+          "url": "https://www.revenue.state.mn.us/sites/default/files/2025-12/wh-inst-26.pdf",
+          "text": "Subtract the result in step 3 from the result in step 2. If zero or less, stop here. There is no tax to withhold."
+        },
+        {
+          "url": "https://www.revenue.state.mn.us/sites/default/files/2025-12/wh-inst-26.pdf",
+          "text": "Divide the result in step 5 by the number of payroll periods that you used in step 2. You may round the amount to the nearest dollar."
+        },
+        {
+          "url": "https://www.revenue.state.mn.us/sites/default/files/2025-12/wh-inst-26.pdf",
+          "text": "Federal Form W-4 does not compute allowances previously used to determine Minnesota withholding tax."
+        }
+      ]
     }
   },
   "gambling": {
