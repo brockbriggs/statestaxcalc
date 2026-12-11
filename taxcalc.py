@@ -875,6 +875,8 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     data/states.json county_tax slug). Kentucky: 2026 Withholding Formula
     (no allowances). Kansas: KW-100 percentage method (allowances = K-4
     dependents). Hawaii: Booklet A annualized method (allowances = HW-4).
+    Connecticut: TPG-211 2026 tables (CT-W4 code from filing status;
+    both_working = married with a working spouse, Code A).
     Mississippi: DOR 2026 computer payroll formula (allowances = 89-350
     dependents, extra_allowances = age 65/blind boxes, both_working)."""
     rule = RULES.get('state_withholding', {}).get(slug)
@@ -1069,6 +1071,36 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'dependent_each': _r(ex['dependent'] / periods), 'dependent_total': dependent,
                 'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
+    if rule['method'] == 'ct_tpg211':
+        # TPG-211 (Rev. 12/25) steps 1-13: annualize; Table A exemption by
+        # CT-W4 code; Table B tax on the rest; + Table C add-back + Table D
+        # recapture (both by annualized salary); x (1 - Table E credit);
+        # / periods (no rounding step; we keep cents). Codes: single F, HOH B,
+        # married C, married with a working spouse A.
+        key = 'married_both_working' if filing == 'married' and both_working else filing
+        code = rule['codes'].get(key, 'F')
+
+        def look(rows, x):
+            return next(v for up, v in rows if up is None or x <= up)
+        annual = wages * periods
+        exemption = look(rule['table_a_exemption'][code], annual)
+        taxable = max(0.0, annual - exemption)
+        group_b = 'ADF' if code in ('A', 'D', 'F') else code
+        group_c = 'AD' if code in ('A', 'D') else code
+        initial = addback = recapture = credit = 0.0
+        if taxable > 0:
+            row = [r for r in rule['table_b_initial_tax'][group_b] if taxable > r[0] or r[0] == 0][-1]
+            initial = row[1] + (taxable - row[0]) * row[2]
+            addback = look(rule['table_c_phaseout_addback'][group_c], annual)
+            recapture = look(rule['table_d_recapture'][group_b], annual)
+            credit = look(rule['table_e_credit'][code], annual)
+        total = initial + addback + recapture
+        annual_tax = total * (1 - credit)
+        return {'method': 'ct_tpg211', 'wages': _r(wages), 'periods': periods, 'code': code,
+                'annual_wages': _r(annual), 'exemption': exemption, 'taxable': _r(taxable),
+                'initial_tax': _r(initial), 'addback': addback, 'recapture': recapture,
+                'total': _r(total), 'credit': credit, 'annual_tax': _r(annual_tax),
+                'withholding': _r(annual_tax / periods)}
     if rule['method'] == 'ms_formula':
         # MS DOR computer payroll formula (periods in 2026): wages x periods -
         # (Form 89-350 exemptions + standard deduction); 4% over $10,000;

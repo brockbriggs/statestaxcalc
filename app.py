@@ -1600,6 +1600,12 @@ PAYCHECK_EXAMPLES = {
                   'salary': 70000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
                   'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                   'allowances': 2, 'extra_allowances': 0, 'both_working': False},
+    # Connecticut: no allowances; CT-W4 code from filing status (both_working
+    # = married with a working spouse, Code A).
+    'connecticut': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                    'salary': 65000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                    'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                    'allowances': 0, 'extra_allowances': 0, 'both_working': False},
     # Mississippi: allowances = 89-350 dependents; extra = age 65/blind boxes.
     'mississippi': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'hourly',
                     'salary': 0.0, 'rate': 20.0, 'hours': 40.0, 'overtime': 0.0,

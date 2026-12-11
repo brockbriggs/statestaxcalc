@@ -757,3 +757,47 @@ def test_mississippi_paycheck_page():
     assert '$33,300.00' in html and '$932.00' in html and '$35.85' in html and '$36.00' in html
     assert '/paycheck-calculator/mississippi' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/mississippi<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_ct_tpg211_hand_checked_and_matches_state_tax():
+    sw = taxcalc.state_withholding
+    # $2,500 biweekly single (Code F): $65,000; Table A $0; Table B $2,000 + 5.5% x
+    # $15,000 = $2,825; Table C (61,500-66,500] $50; Table D $0; Table E 0 -> $2,875 / 26.
+    r = sw('connecticut', 2500, 'biweekly', 'single')
+    assert r['code'] == 'F' and r['initial_tax'] == 2825.0 and r['addback'] == 50
+    assert r['annual_tax'] == 2875.0 and r['withholding'] == 110.58
+    # $1,500 monthly single: $18,000 - $15,000 = $3,000 x 2% = $60; Table E
+    # (15,000-18,800] .75 -> $15 a year.
+    r = sw('connecticut', 1500, 'monthly', 'single')
+    assert r['exemption'] == 15000 and r['credit'] == 0.75 and r['annual_tax'] == 15.0
+    # Table boundaries are "more than / up to or equal": $24,000 code A keeps $12,000.
+    assert sw('connecticut', 1000, 'semimonthly', 'married', both_working=True)['exemption'] == 12000
+    assert sw('connecticut', 1000, 'semimonthly', 'married', both_working=True)['code'] == 'A'
+    assert sw('connecticut', 1000, 'semimonthly', 'married')['code'] == 'C'
+    assert sw('connecticut', 1000, 'semimonthly', 'hoh')['code'] == 'B'
+    # Spot cells copied from TPG-211 (Rev. 12/25).
+    ct = taxcalc.RULES['state_withholding']['connecticut']
+    assert [56000, 1000] in ct['table_a_exemption']['B'] and [71000, 1000] in ct['table_a_exemption']['C']
+    assert [345000, 2860] in ct['table_d_recapture']['ADF'] and [500000, 2950] in ct['table_d_recapture']['ADF']
+    assert [552000, 4460] in ct['table_d_recapture']['B'] and [1000000, 5900] in ct['table_d_recapture']['C']
+    assert ct['table_d_recapture']['C'][-1] == [None, 6800] and ct['table_c_phaseout_addback']['F'][-1] == [None, 250]
+    assert [64500, 0.01] in ct['table_e_credit']['F'] and [100500, 0.01] in ct['table_e_credit']['C']
+    # A year of withholding = the verified 2026 Connecticut tax on the same wages
+    # (data/states.json, built from the statute): F = single, C = joint, B = HOH.
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'connecticut')
+    for filing, weekly in (('single', (400, 800, 1500, 2500, 4000, 9000, 25000)),
+                           ('married', (600, 1500, 3000, 6000, 9000, 30000)),
+                           ('hoh', (700, 1500, 2500, 5000, 12000))):
+        for w in weekly:
+            got = sw('connecticut', w, 'weekly', filing)['annual_tax']
+            assert abs(got - taxcalc.state_income_tax(w * 52, filing, st)['tax']) < 0.01, (filing, w)
+    assert sw('connecticut', 200, 'weekly', 'single')['withholding'] == 0.0
+
+
+def test_connecticut_paycheck_page():
+    html = client.get('/paycheck-calculator/connecticut').get_data(as_text=True)
+    assert 'tpg-211_1225.pdf' in html and 'Form CT-W4' in html and 'name="both_working"' in html
+    assert 'name="allowances"' not in html and 'name="extra_allowances"' not in html
+    assert '$2,825.00' in html and '$2,875.00' in html and '$110.58' in html and 'Code F' in html
+    assert '/paycheck-calculator/connecticut' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/connecticut<' in client.get('/sitemap.xml').get_data(as_text=True)
