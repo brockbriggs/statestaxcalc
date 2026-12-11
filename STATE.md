@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-11 (nightly) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-11 (weekly refill) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Thesis
@@ -9,15 +9,15 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 5,000 organic clicks Jan–Apr 2027. New calculators merged + deployed by 2027-01-05. Affiliate or ads live by 2027-01-15.
 
 ## Current numbers (dated)
-- 2026-12-08 GSC via Ahrefs (project 10840874), 2026-11-08..12-07: /tax-calculator/illinois 1,170 impr, 2 clicks, pos 10.2; oklahoma 331 impr, 1 click; new-york 577 impr pos 12.9; california 744 pos 36.6. New calculator pages not yet showing impressions.
+- 2026-12-11 GSC via Ahrefs (11-12..12-10, data/raw/gsc_statestaxcalc_2026-11-12_2026-12-10.csv): 3 clicks. IL 1,172 impr pos 10.8 (2 clicks; "tax calculator" 971 impr pos 6.0); NY 610 pos 14.8 with NYC queries at pos 3.5–6 and 0 clicks (NYC tax not modeled); CA 666 pos 40.5; OK 348 pos 15.7 ("tax calculator oklahoma" pos 4.7); FL 233 / TX 226 pos ~50; overtime calc 41 pos 27. GSC lists www URLs (and apex for 2 pages) while canonicals say apex (backlog R1).
 - 2026-11-30 GSC (6 mo): 10.4k impressions, 6 clicks. DR 0.
 - 2026-12-06/07 Ahrefs US (data/raw/): capital gains calc 15k/KD5; no tax on overtime calc 13k/KD2; overtime calculator 17k/KD2; SE tax calc 8.4k; 1099 calc 7.3k; schedule 1-a 6.3k/KD3; social security tax calc 2.4k/KD8.
 - 2026-12-08 Ahrefs (data/raw/ahrefs_paycheck_us_2026-12-08.csv): state paycheck calculators 157 kw, 579K/mo at KD<=20; missouri 7.8k, virginia 7.4k, wisconsin 6.8k, utah 5.9k.
 - 2026-12-10 Ahrefs US (data/raw/ahrefs_paycheck_states2_us_2026-12-10.csv): sc 2.1k+1.7k, ct 2.6k+0.7k, kansas 2.5k, hawaii 1.8k, mississippi 1.2k, montana 1.1k, new mexico 900, dc 900 paycheck calculator (KD 0–2).
-- Ahrefs units: 2026-12-11 nightly 0; 12-10 runs: k 0, j 465, others 0. Workspace 156,133/200,000 used before 12-07 refill (resets 2026-12-29).
+- Ahrefs units: 2026-12-11 refill 0 (workspace 176,526/200,000 = 88% → keyword tools skipped, resets 2026-12-29); 12-11 nightly 0; 12-10 runs: k 0, j 465, others 0. 
 
 ## Code state (2026-12-11)
-- main @ PR #40 (2026-12-10). Agent PRs self-merge when checks pass and the diff has no major change (authorized 2026-12-10; DECISIONS.md). Hourly PA task deploys main within the hour.
+- main @ PR #41 (2026-12-11 nightly). Agent PRs self-merge when checks pass and the diff has no major change (authorized 2026-12-10; DECISIONS.md). Hourly PA task deploys main within the hour.
 - This run (agent/2026-12-11): /states-that-tax-overtime-and-tips (+ .csv/.json; 31 sourced states + 9 no-tax + 11 unverified, data/state_conformity.json), /embed/ + /embed/no-tax-on-overtime-calculator + /embed/no-tax-on-tips-calculator (noindex, no cookies, no JS), paycheck pages ND + RI (taxcalc nd_annual, ri_percentage; RI TDI 1.1% to $100k). 349 tests pass. docs/LINK_TARGETS.md started (10 outreach candidates).
 - 30 standalone calculators/guides + tracker + /about + paycheck hub + 34 state paycheck pages (all verified income-tax states except DC, SC) + /1099-tax-calculator/california; 37 of 51 state tax pages verified.
 - Blog: app.blog_helpers renders posts marked live=True through Jinja (numbers from taxcalc/rules at request time; unverified states raise). 19 of 20 posts live; Illinois post has an engine-checked static table.
@@ -33,8 +33,9 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Not modeled: most credits (EITC outside its own page, CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
 
+
 ## Backlog
-No unblocked Agent or Design items left (2026-12-11). Blocked: paycheck DC/SC (2026 withholding sources), T8 + CO (2026 state forms ~Jan), affiliate links + design button (TaxAct), dated items (02-15, 03-01). Unverified tracker states to recheck: AR CT IL KS LA MO NE NM OH OK WV, MS overtime. Recheck Schedule 1-A line numbers on the final 2026 form. VA std deduction drops to $3,000 after 2026. Utah: recheck Pub. 14 for 2027.
+Refill 2026-12-11: 47 new Agent items (R1–R53, 19 P1) + 7 Design items; unblocked depth Agent 48 (47 new + paycheck P2), Design 7. Next up: R1 www/apex canonical, R2 NYC tax, R3 NYC paycheck, R4–R6 2027 withholding for January, R7 /2026-tax-brackets. Design audit 2026-12-11 b: 14/16 (line 2 next step, line 4 visuals). Still blocked: T8 + CO (2026 state forms ~Jan), affiliate (TaxAct), dated items (02-15, 03-01).
 ## Blocked
 - Affiliate links: FreeTaxUSA declined 2026-12-09; TaxAct pending (Inbox #29 item 1). Reapply FreeTaxUSA after 2027-02-15 with traffic numbers.
 - Noindex of still-unverified state pages: not before 2027-02-15.
@@ -49,8 +50,8 @@ No unblocked Agent or Design items left (2026-12-11). Blocked: paycheck DC/SC (2
 ## Chain
 chain_date: 2026-12-11
 chain_count: 0
-last_refill_fired: 2026-12-11T09:45Z
-decision: REFILL (0 unblocked Agent/Design items after this run; no refill recorded in the last 20 hours)
+last_refill_fired: 2026-12-11T09:54Z
+decision: CHAIN (48 unchecked, unblocked Agent items after the 2026-12-11 refill)
 
 ## Waiting on Brock
 1. TaxAct approval email from CJ (Inbox #29 item 1); optional TurboTax application.
