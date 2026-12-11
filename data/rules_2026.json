@@ -3888,6 +3888,53 @@
         }
       ]
     },
+    "mississippi": {
+      "method": "ms_formula",
+      "name": "Mississippi income tax withholding (computer payroll formula)",
+      "source": "https://www.dor.ms.gov/sites/default/files/business/Computer%20Payroll%20Flowchart%20-%20updated%208-13-25.pdf",
+      "source_name": "Mississippi Department of Revenue, Computer Payroll Accounting - For Periods In 2026 (revised 8/13/25); exemptions from Pub. 89-700 and Form 89-350 (Rev. 07/25)",
+      "exemptions_source": "https://www.dor.ms.gov/sites/default/files/tax-forms/business/89700251.pdf",
+      "verified": "2026-12-10",
+      "standard_deduction": {
+        "single": 2300,
+        "married": 4600,
+        "married_both_working": 2300,
+        "hoh": 3400
+      },
+      "exemption": {
+        "single": 6000,
+        "married": 12000,
+        "married_both_working": 6000,
+        "hoh": 9500
+      },
+      "dependent": 1500,
+      "age_blind": 1500,
+      "zero_band": 10000,
+      "rate": 0.04,
+      "table_note": "How it works: Mississippi's 2026 payroll formula multiplies your check by the number of pay periods, subtracts your Form 89-350 exemptions and the standard deduction, taxes everything over the first $10,000 at 4%, divides by the pay periods and rounds to the whole dollar. Exemptions: $6,000 single, $12,000 married (spouse not working), $9,500 head of family (the DOR's schedule shows it as $8,000 + $1,500), plus $1,500 for each dependent and each age-65-or-blind box. Standard deduction: $2,300 single, $4,600 married, $3,400 head of family, and $2,300 if both spouses work. When both spouses work, each one claims part of the $12,000 on their own Form 89-350; we assume an even $6,000 split. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: bonuses and other supplemental pay, and extra withholding agreed with your employer.",
+      "quotes": [
+        {
+          "url": "https://www.dor.ms.gov/sites/default/files/business/Computer%20Payroll%20Flowchart%20-%20updated%208-13-25.pdf",
+          "text": "Determine TI by subtracting the sum of total exemptions plus the appropriate standard deduction from AGP."
+        },
+        {
+          "url": "https://www.dor.ms.gov/sites/default/files/business/Computer%20Payroll%20Flowchart%20-%20updated%208-13-25.pdf",
+          "text": "If TI is greater than $10,000, then TAX is 4.0% of TI in excess of $10,000"
+        },
+        {
+          "url": "https://www.dor.ms.gov/sites/default/files/business/Computer%20Payroll%20Flowchart%20-%20updated%208-13-25.pdf",
+          "text": "ROUND TO WHOLE DOLLARS"
+        },
+        {
+          "url": "https://www.dor.ms.gov/sites/default/files/tax-forms/business/89700251.pdf",
+          "text": "$2,300.00 for single individuals, $3,400.00 for head-of-family individuals, $4,600.00 for married individuals (spouse not employed), or $2,300.00 for married individuals (both spouses employed)"
+        },
+        {
+          "url": "https://www.dor.ms.gov/sites/default/files/tax-forms/business/89700251.pdf",
+          "text": "Spouse IS employed: Enter that part of $12,000 claimed by you in multiples of $500"
+        }
+      ]
+    },
     "minnesota": {
       "method": "mn_formula",
       "name": "Minnesota income tax withholding (computer formula)",

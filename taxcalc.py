@@ -874,7 +874,9 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     exemptions, extra_allowances = lines 6-7 dependent exemptions; county =
     data/states.json county_tax slug). Kentucky: 2026 Withholding Formula
     (no allowances). Kansas: KW-100 percentage method (allowances = K-4
-    dependents). Hawaii: Booklet A annualized method (allowances = HW-4)."""
+    dependents). Hawaii: Booklet A annualized method (allowances = HW-4).
+    Mississippi: DOR 2026 computer payroll formula (allowances = 89-350
+    dependents, extra_allowances = age 65/blind boxes, both_working)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -1066,6 +1068,26 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'personal_total': personal, 'hoh': filing == 'hoh',
                 'dependent_each': _r(ex['dependent'] / periods), 'dependent_total': dependent,
                 'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
+    if rule['method'] == 'ms_formula':
+        # MS DOR computer payroll formula (periods in 2026): wages x periods -
+        # (Form 89-350 exemptions + standard deduction); 4% over $10,000;
+        # / periods, rounded to whole dollars. both_working = married, spouse
+        # employed ($2,300 deduction; we assume a $6,000 exemption split).
+        if filing == 'married':
+            col = 'married_both_working' if both_working else 'married'
+        else:
+            col = filing if filing in ('single', 'hoh') else 'single'
+        annual = wages * periods
+        std = rule['standard_deduction'][col]
+        ex = rule['exemption'][col] + allowances * rule['dependent'] + extra_allowances * rule['age_blind']
+        ti = max(0.0, annual - ex - std)
+        annual_tax = max(0.0, ti - rule['zero_band']) * rule['rate']
+        exact = annual_tax / periods
+        return {'method': 'ms_formula', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'annual_wages': _r(annual), 'standard_deduction': std,
+                'base_exemption': rule['exemption'][col], 'exemption_total': ex, 'taxable': _r(ti),
+                'zero_band': rule['zero_band'], 'rate': rule['rate'], 'annual_tax': _r(annual_tax),
                 'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
     if rule['method'] == 'hi_annual':
         # Booklet A (2026) annualized method p. 20: wages x periods - HW-4

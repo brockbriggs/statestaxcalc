@@ -721,3 +721,39 @@ def test_hawaii_paycheck_page():
     assert 'name="extra_allowances"' not in html and '$4,350' in html and '7.9%' in html
     assert '/paycheck-calculator/hawaii' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/hawaii<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_ms_formula_hand_checked_and_matches_state_tax():
+    sw = taxcalc.state_withholding
+    # $2,000 biweekly single: $52,000 - $6,000 - $2,300 = $43,700; ($43,700 -
+    # $10,000) x 4% = $1,348; / 26 = $51.85 -> $52.
+    r = sw('mississippi', 2000, 'biweekly', 'single')
+    assert r['taxable'] == 43700.0 and r['annual_tax'] == 1348.0 and r['withholding'] == 52.0
+    # Married, spouse not working, 2 dependents, monthly $5,000: $60,000 -
+    # ($12,000 + $3,000) - $4,600 = $40,400; x 4% over $10,000 = $1,216; / 12 = $101.33 -> $101.
+    r = sw('mississippi', 5000, 'monthly', 'married', 2)
+    assert r['exemption_total'] == 15000 and r['annual_tax'] == 1216.0 and r['withholding'] == 101.0
+    # Both spouses working: $2,300 deduction, $6,000 exemption (even split assumed).
+    r = sw('mississippi', 1000, 'weekly', 'married', 0, both_working=True)
+    assert r['standard_deduction'] == 2300 and r['base_exemption'] == 6000
+    # Head of family $9,500 + one age-65 box: weekly $900 -> $46,800 - $11,000 - $3,400.
+    r = sw('mississippi', 900, 'weekly', 'hoh', 0, extra_allowances=1)
+    assert r['exemption_total'] == 11000 and r['taxable'] == 32400.0
+    assert sw('mississippi', 300, 'weekly', 'single')['withholding'] == 0.0
+    # A full year of wages withheld = the verified 2026 Mississippi tax on the same
+    # income (data/states.json: same deduction, exemption, 4% over $10,000).
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'mississippi')
+    for wages, filing in ((2000, 'single'), (3500, 'married'), (900, 'single'), (6000, 'married')):
+        annual = sw('mississippi', wages, 'biweekly', filing)['annual_tax']
+        assert abs(annual - taxcalc.state_income_tax(wages * 26, filing, st)['tax']) < 0.01, (wages, filing)
+
+
+def test_mississippi_paycheck_page():
+    html = client.get('/paycheck-calculator/mississippi').get_data(as_text=True)
+    assert 'Computer%20Payroll%20Flowchart' in html and 'Form 89-350' in html
+    assert 'name="allowances"' in html and 'name="extra_allowances"' in html and 'name="both_working"' in html
+    # Example: $20/hour x 40 x 2 = $1,600 biweekly single: $41,600 - $8,300 =
+    # $33,300; $23,300 x 4% = $932; / 26 = $35.85 -> $36.
+    assert '$33,300.00' in html and '$932.00' in html and '$35.85' in html and '$36.00' in html
+    assert '/paycheck-calculator/mississippi' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/mississippi<' in client.get('/sitemap.xml').get_data(as_text=True)
