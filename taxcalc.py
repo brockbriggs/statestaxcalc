@@ -873,7 +873,8 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     Indiana: Departmental Notice #1 (allowances = WH-4 line 5 personal
     exemptions, extra_allowances = lines 6-7 dependent exemptions; county =
     data/states.json county_tax slug). Kentucky: 2026 Withholding Formula
-    (no allowances)."""
+    (no allowances). Kansas: KW-100 percentage method (allowances = K-4
+    dependents)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -1044,6 +1045,26 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
         exact = row[2] + (net - row[0]) * row[1]
         return {'method': 'ok_percentage', 'wages': _r(wages), 'periods': periods, 'column': col,
                 'allowance_each': rule['allowance'][frequency], 'allowance_total': allow,
+                'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
+    if rule['method'] == 'ks_percentage':
+        # KW-100 percentage method: wages - (single/joint exemption + $2,320
+        # head of household + $2,320 x dependents) / periods (guide's per-period
+        # amounts, to the cent); single (also HOH) or married table; rounded to
+        # the dollar (as the guide's example: $41.44 -> $41).
+        col = 'married' if filing == 'married' else 'single'
+        ex = rule['exemption']
+        base = ex['married'] if col == 'married' else ex['single']
+        hoh = ex['hoh_extra'] if filing == 'hoh' else 0
+        personal = _r((base + hoh) / periods)
+        dependent = _r(allowances * ex['dependent'] / periods)
+        net = max(0.0, wages - personal - dependent)
+        rows = rule['rate_tables'][col][frequency]
+        row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+        exact = row[2] + (net - row[0]) * row[1]
+        return {'method': 'ks_percentage', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'personal_total': personal, 'hoh': filing == 'hoh',
+                'dependent_each': _r(ex['dependent'] / periods), 'dependent_total': dependent,
                 'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
     if rule['method'] == 'ky_formula':

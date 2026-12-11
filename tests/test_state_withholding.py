@@ -1,5 +1,7 @@
 """State income tax withholding on paycheck pages: California (EDD 2026
 Method B) and Illinois (IL-700-T 2026 formula). Hand-checked."""
+import json
+import math
 import os
 import sys
 
@@ -629,3 +631,64 @@ def test_minnesota_paycheck_page():
     assert 'name="extra_allowances"' not in html
     assert '/paycheck-calculator/minnesota' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/minnesota<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_ks_matches_kw100_example_and_wage_brackets():
+    sw = taxcalc.state_withholding
+    # KW-100 example: $2,000 semimonthly, married (spouse no income), 1 dependent:
+    # $763.33 + $96.67 = $860; $1,140 - $343 = $797 x 5.2% = $41.44 -> $41.
+    r = sw('kansas', 2000, 'semimonthly', 'married', 1)
+    assert r['personal_total'] == 763.33 and r['dependent_total'] == 96.67
+    assert r['net'] == 1140.0 and r['exact'] == 41.44 and r['withholding'] == 41.0
+    # Guide's per-period exemption amounts (KW-100 allowance table).
+    for freq, single, joint, dep in (('weekly', 176.15, 352.31, 44.62),
+                                     ('biweekly', 352.31, 704.62, 89.23),
+                                     ('semimonthly', 381.67, 763.33, 96.67),
+                                     ('monthly', 763.33, 1526.67, 193.33)):
+        assert sw('kansas', 5000, freq, 'single', 0)['personal_total'] == single
+        assert sw('kansas', 5000, freq, 'married', 0)['personal_total'] == joint
+        assert sw('kansas', 5000, freq, 'single', 1)['dependent_each'] == dep
+    # Wage-bracket cells (row midpoint): weekly single $985-$995, 0 exemptions = 50
+    # (single table, no exemption subtracted); semimonthly married $1,970-$2,010 = 86.
+    ks = taxcalc.RULES['state_withholding']['kansas']
+    def cell(wages, freq, col, sub):
+        rows = ks['rate_tables'][col][freq]
+        net = max(0.0, wages - sub)
+        row = [x for x in rows if net > x[0] or x[0] == 0][-1]
+        return float(math.floor(row[2] + (net - row[0]) * row[1] + 0.5))
+    assert cell(990, 'weekly', 'single', 0) == 50 and cell(990, 'weekly', 'single', 176.15) == 40
+    assert cell(1990, 'semimonthly', 'married', 0) == 86
+    assert cell(1990, 'semimonthly', 'married', 381.67) == 66
+    assert cell(1990, 'semimonthly', 'married', 763.33) == 46
+    assert cell(1950, 'semimonthly', 'married', 860) == 39
+    # Every per-period table's base = annual table base / periods (rounded), and
+    # bracket starts = annual starts / periods (to the dollar).
+    periods = taxcalc.RULES['withholding_pub15t']['pay_periods']
+    for col in ('single', 'married'):
+        ann = ks['annual_tables'][col]
+        for freq, rows in ks['rate_tables'][col].items():
+            n = periods[freq]
+            for a, b in zip(ann[1:], rows[1:]):
+                assert abs(a[0] / n - b[0]) <= 1 and abs(a[2] / n - b[2]) < 0.01, (col, freq)
+    # Annual tables match Kansas law: $3,605 / $8,240 standard deduction, 5.2% to
+    # $23,000 / $46,000 of taxable income (data/states.json, verified 2026-12-05).
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'kansas')
+    assert ks['annual_tables']['single'][1][0] == st['std_deduction']['single']
+    assert ks['annual_tables']['married'][1][0] == st['std_deduction']['married']
+    assert ks['annual_tables']['single'][2][0] - ks['annual_tables']['single'][1][0] == st['brackets']['single'][0][1]
+    assert ks['annual_tables']['married'][2][0] - ks['annual_tables']['married'][1][0] == st['brackets']['married'][0][1]
+    # Head of household: single table plus $2,320.
+    h = sw('kansas', 2000, 'biweekly', 'hoh', 0)
+    assert h['column'] == 'single' and h['personal_total'] == round((9160 + 2320) / 26, 2)
+    assert sw('kansas', 100, 'weekly', 'single', 0)['withholding'] == 0.0
+
+
+def test_kansas_paycheck_page():
+    html = client.get('/paycheck-calculator/kansas').get_data(as_text=True)
+    assert 'kw100.pdf' in html and 'Form K-4' in html and 'name="allowances"' in html
+    assert 'name="extra_allowances"' not in html and 'by $2,320 a year' in html
+    # Example: $50,000 biweekly single: $1,923.08 - $352.31 = $1,570.77;
+    # $46 + 5.58% x $547.77 = $76.57 -> $77.
+    assert '$1,570.77' in html and '$76.57' in html and '$77.00' in html
+    assert '/paycheck-calculator/kansas' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/kansas<' in client.get('/sitemap.xml').get_data(as_text=True)

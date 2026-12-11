@@ -3562,6 +3562,217 @@
         }
       ]
     },
+    "kansas": {
+      "method": "ks_percentage",
+      "name": "Kansas income tax withholding (percentage method)",
+      "source": "https://ksrevenue.gov/pdf/kw100.pdf",
+      "source_name": "Kansas Department of Revenue, KW-100 Kansas Withholding Tax Guide (Rev. 10-24), percentage method tables for wages paid on and after July 1, 2024",
+      "page": "https://ksrevenue.gov/kw100.html",
+      "verified": "2026-12-10",
+      "exemption": {
+        "single": 9160,
+        "married": 18320,
+        "hoh_extra": 2320,
+        "dependent": 2320
+      },
+      "rate_tables": {
+        "single": {
+          "weekly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              69,
+              0.052,
+              0
+            ],
+            [
+              512,
+              0.0558,
+              23.0
+            ]
+          ],
+          "biweekly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              139,
+              0.052,
+              0
+            ],
+            [
+              1023,
+              0.0558,
+              46.0
+            ]
+          ],
+          "semimonthly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              150,
+              0.052,
+              0
+            ],
+            [
+              1109,
+              0.0558,
+              49.83
+            ]
+          ],
+          "monthly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              300,
+              0.052,
+              0
+            ],
+            [
+              2217,
+              0.0558,
+              99.67
+            ]
+          ]
+        },
+        "married": {
+          "weekly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              158,
+              0.052,
+              0
+            ],
+            [
+              1043,
+              0.0558,
+              46.0
+            ]
+          ],
+          "biweekly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              317,
+              0.052,
+              0
+            ],
+            [
+              2086,
+              0.0558,
+              92.0
+            ]
+          ],
+          "semimonthly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              343,
+              0.052,
+              0
+            ],
+            [
+              2260,
+              0.0558,
+              99.67
+            ]
+          ],
+          "monthly": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              687,
+              0.052,
+              0
+            ],
+            [
+              4520,
+              0.0558,
+              199.33
+            ]
+          ]
+        }
+      },
+      "annual_tables": {
+        "single": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            3605,
+            0.052,
+            0
+          ],
+          [
+            26605,
+            0.0558,
+            1196.0
+          ]
+        ],
+        "married": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            8240,
+            0.052,
+            0
+          ],
+          [
+            54240,
+            0.0558,
+            2392.0
+          ]
+        ]
+      },
+      "table_note": "How it works: Kansas subtracts your exemptions from each check, then uses the single or married table for your pay period and rounds to the whole dollar (the guide says the result may be rounded, and its own example does). Exemptions: $9,160 a year for single or head of household, $18,320 for married with a spouse who has no income, plus $2,320 for head of household and $2,320 for each dependent, divided over the year's checks (the guide's per-period amounts, e.g. $352.31 every two weeks). The guide's tables are dated July 1, 2024; Kansas law did not change its 2026 rates or exemption, and the Department of Revenue confirmed no 2026 rate cut. If your spouse has income, Form K-4 tells you to mark Single, so pick single above. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: bonuses and other supplemental pay, and extra withholding on Form K-4.",
+      "quotes": [
+        {
+          "url": "https://ksrevenue.gov/kw100.html",
+          "text": "The personal exemption amount is $9,160 for those who are single, head of household, or married filing separate."
+        },
+        {
+          "url": "https://ksrevenue.gov/pdf/kw100.pdf",
+          "text": "If you are married and your spouse does not have income mark \"Joint\""
+        },
+        {
+          "url": "https://ksrevenue.gov/kw100.html",
+          "text": "Kansas withholding computed using the percentage method may be rounded."
+        },
+        {
+          "url": "https://ksrevenue.gov/kw100.html",
+          "text": "If an employee does not complete a Form K-4, the employer must withhold wages at the single rate with no allowances"
+        }
+      ]
+    },
     "minnesota": {
       "method": "mn_formula",
       "name": "Minnesota income tax withholding (computer formula)",
