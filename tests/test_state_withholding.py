@@ -548,3 +548,51 @@ def test_kentucky_paycheck_page():
     assert 'name="allowances"' not in html and 'occupational license' in html
     assert '/paycheck-calculator/kentucky' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/kentucky<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+OK = taxcalc.RULES['state_withholding']['oklahoma']
+
+
+def test_ok_tables_are_annual_table_per_period():
+    # Packet OW-2 (2026): every printed per-period block = the annual block
+    # (single 10,100/11,250/13,550, married 20,200/22,500/27,100) / pay periods.
+    periods = {'weekly': 52, 'biweekly': 26, 'semimonthly': 24, 'monthly': 12}
+    for col, rows in OK['annual_tables'].items():
+        for freq, n in periods.items():
+            got = OK['rate_tables'][col][freq]
+            assert [r[0] for r in got] == [round(r[0] / n) for r in rows]
+            assert [r[2] for r in got] == [round(r[2] / n, 2) for r in rows]
+            assert OK['allowance'][freq] == round(1000 / n, 2)
+    # Annual single table = 2026 standard deduction $6,350 + Form 511 0% band $3,750.
+    assert OK['annual_tables']['single'][1][0] == 6350 + 3750
+
+
+def test_ok_matches_ow2_example_and_wage_brackets():
+    sw = taxcalc.state_withholding
+    r = sw('oklahoma', 1825, 'semimonthly', 'married', 2)  # packet page 7 example
+    assert (r['allowance_total'], r['net'], r['row_over'], r['exact'], r['withholding']) == \
+        (83.34, 1741.66, 1129, 36.67, 37.0)
+    # Wage-bracket cells (more than / not over, midpoint): 0 and 1 allowances.
+    for wages, freq, col, allow, cell in ((217.5, 'weekly', 'single', 0, 1),
+                                          (780.5, 'weekly', 'married', 0, 16),
+                                          (780.5, 'weekly', 'married', 1, 15),
+                                          (1173, 'biweekly', 'single', 0, 34),
+                                          (1173, 'biweekly', 'single', 1, 32),
+                                          (1271, 'semimonthly', 'single', 0, 36),
+                                          (1271, 'semimonthly', 'single', 1, 34),
+                                          (1262, 'monthly', 'single', 0, 15),
+                                          (1262, 'monthly', 'single', 1, 11),
+                                          (3383, 'monthly', 'married', 0, 69),
+                                          (3383, 'monthly', 'married', 1, 65)):
+        assert sw('oklahoma', wages, freq, col, allow)['withholding'] == cell, (wages, freq, col, allow)
+    assert sw('oklahoma', 2000, 'biweekly', 'hoh', 1)['column'] == 'single'
+    assert sw('oklahoma', 150, 'weekly', 'single', 0)['withholding'] == 0.0
+
+
+def test_oklahoma_paycheck_page():
+    html = client.get('/paycheck-calculator/oklahoma').get_data(as_text=True)
+    assert '$62.00' in html and '$1,505.23' in html and 'WHTables-2026.pdf' in html
+    assert 'must be rounded to $37.00.' in html and 'name="allowances"' in html
+    assert 'name="extra_allowances"' not in html and 'Form OK-W-4' in html
+    assert '/paycheck-calculator/oklahoma' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/oklahoma<' in client.get('/sitemap.xml').get_data(as_text=True)

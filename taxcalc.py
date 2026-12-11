@@ -1015,6 +1015,20 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
         return {'method': 'mi_flat', 'wages': _r(wages), 'periods': periods,
                 'exemption_each': _r(ex_each), 'exemption_total': _r(ex), 'net': _r(net),
                 'rate': rule['rate'], 'withholding': _r(net * rule['rate'])}
+    if rule['method'] == 'ok_percentage':
+        # Packet OW-2 (2026) percentage method: wages - OK-W-4 allowances x
+        # per-period allowance; single (also head of household) or married
+        # table: base + rate x (net - row start); rounded to the whole dollar.
+        col = 'married' if filing == 'married' else 'single'
+        allow = _r(allowances * rule['allowance'][frequency])
+        net = max(0.0, wages - allow)
+        rows = rule['rate_tables'][col][frequency]
+        row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+        exact = row[2] + (net - row[0]) * row[1]
+        return {'method': 'ok_percentage', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'allowance_each': rule['allowance'][frequency], 'allowance_total': allow,
+                'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
     if rule['method'] == 'ky_formula':
         # KY 2026 Withholding Formula: wages x periods - $3,360 standard
         # deduction, x 3.5%, / periods (to the cent, as the monthly example).

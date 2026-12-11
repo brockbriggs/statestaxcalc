@@ -3460,6 +3460,107 @@
           "text": "Compute gross annual Kentucky tax: $35,880 x 3.5% flat tax rate = $1,255.80"
         }
       ]
+    },
+    "oklahoma": {
+      "method": "ok_percentage",
+      "name": "Oklahoma income tax withholding (percentage method)",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/publications/businesses/withholding-tables/WHTables-2026.pdf",
+      "source_name": "Oklahoma Tax Commission, Packet OW-2 (Revised 11-2025), 2026 Oklahoma Income Tax Withholding Tables, effective January 1, 2026",
+      "page": "https://oklahoma.gov/tax/reporting-resources/publications.html?q=OW2",
+      "verified": "2026-12-10",
+      "allowance": {
+        "weekly": 19.23,
+        "biweekly": 38.46,
+        "semimonthly": 41.67,
+        "monthly": 83.33
+      },
+      "annual_tables": {
+        "single": [
+          [0, 0, 0],
+          [10100, 0.025, 0],
+          [11250, 0.035, 28.75],
+          [13550, 0.045, 109.25]
+        ],
+        "married": [
+          [0, 0, 0],
+          [20200, 0.025, 0],
+          [22500, 0.035, 57.5],
+          [27100, 0.045, 218.5]
+        ]
+      },
+      "rate_tables": {
+        "single": {
+          "weekly": [
+            [0, 0, 0],
+            [194, 0.025, 0],
+            [216, 0.035, 0.55],
+            [261, 0.045, 2.1]
+          ],
+          "biweekly": [
+            [0, 0, 0],
+            [388, 0.025, 0],
+            [433, 0.035, 1.11],
+            [521, 0.045, 4.2]
+          ],
+          "semimonthly": [
+            [0, 0, 0],
+            [421, 0.025, 0],
+            [469, 0.035, 1.2],
+            [565, 0.045, 4.55]
+          ],
+          "monthly": [
+            [0, 0, 0],
+            [842, 0.025, 0],
+            [938, 0.035, 2.4],
+            [1129, 0.045, 9.1]
+          ]
+        },
+        "married": {
+          "weekly": [
+            [0, 0, 0],
+            [388, 0.025, 0],
+            [433, 0.035, 1.11],
+            [521, 0.045, 4.2]
+          ],
+          "biweekly": [
+            [0, 0, 0],
+            [777, 0.025, 0],
+            [865, 0.035, 2.21],
+            [1042, 0.045, 8.4]
+          ],
+          "semimonthly": [
+            [0, 0, 0],
+            [842, 0.025, 0],
+            [938, 0.035, 2.4],
+            [1129, 0.045, 9.1]
+          ],
+          "monthly": [
+            [0, 0, 0],
+            [1683, 0.025, 0],
+            [1875, 0.035, 4.79],
+            [2258, 0.045, 18.21]
+          ]
+        }
+      },
+      "table_note": "How it works: Oklahoma subtracts $1,000 a year for each allowance on your OK-W-4 (spread over the year's checks: $19.23 weekly, $38.46 every two weeks, $41.67 twice a month, $83.33 monthly), then applies the 2026 percentage table for single or married people and rounds to the whole dollar. The tables have the standard deduction built in: nothing is withheld on the first $10,100 a year (single) or $20,200 (married). The packet does not mention head of household; we use the single table, which is also what Oklahoma tells married people to use if they ticked 'Married, but withhold at higher Single rate' on the OK-W-4. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: the 'Married, but withhold at higher Single rate' box (pick Single to see it), and bonus or other supplemental pay.",
+      "quotes": [
+        {
+          "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/publications/businesses/withholding-tables/WHTables-2026.pdf",
+          "text": "The number of withholding allowances claimed on OTC Form OK-W-4 must be used."
+        },
+        {
+          "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/publications/businesses/withholding-tables/WHTables-2026.pdf",
+          "text": "the Oklahoma individual income tax personal exemption amount of $1,000.00 divided by the number of payroll periods in the calendar year"
+        },
+        {
+          "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/publications/businesses/withholding-tables/WHTables-2026.pdf",
+          "text": "The Oklahoma withholding amount is $36.67, which must be rounded to $37.00."
+        },
+        {
+          "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/publications/businesses/withholding-tables/WHTables-2026.pdf",
+          "text": "Round to the nearest whole dollar by dropping any amount under 50 cents and increasing amounts from 50 to 99 cents to the next higher dollar."
+        }
+      ]
     }
   },
   "gambling": {
