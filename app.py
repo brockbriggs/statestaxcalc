@@ -24,6 +24,8 @@ def state_conformity(kind):
     rows = []
     for st in CONFORMITY['states']:
         k = st[kind]
+        if not k:
+            continue
         rows.append({'name': st['name'], 'slug': st['slug'], 'answer': k['answer'],
                      'short': k['short'], 'quote': k['quote'],
                      'source': k.get('source', st['source']),
@@ -35,6 +37,57 @@ def state_conformity(kind):
             'flow_quote': CONFORMITY['flow_through']['quote'],
             'flow_source': CONFORMITY['flow_through']['source']}
 
+
+TRACKER_URL = '/states-that-tax-overtime-and-tips'
+TRACKER_FIELDS = ['state', 'tips', 'tips_detail', 'overtime', 'overtime_detail',
+                  'tips_source', 'overtime_source', 'checked', 'note']
+
+
+def tracker_rows():
+    """One row per state + DC (51) for the 50-state tracker page and its
+    CSV/JSON downloads. A kind with no primary source is 'not yet verified',
+    never a guess. No-income-tax states use data/states.json's own source."""
+    conf = {s['slug']: s for s in CONFORMITY['states']}
+    rows = []
+    for st in sorted(STATES, key=lambda x: x['name']):
+        slug = st['slug']
+        row = {'state': st['name'], 'slug': slug, 'checked': None, 'note': ''}
+        if st.get('has_income_tax') is False and st.get('sources'):
+            for kind in ('tips', 'overtime'):
+                row[kind] = {'answer': 'no income tax',
+                             'short': 'Not taxed: no state income tax on wages.',
+                             'quote': st['sources'][0]['quote'],
+                             'source': st['source'], 'source_name': st.get('source_name', st['name'])}
+            row['checked'] = st.get('verified')
+        elif slug in conf:
+            c = conf[slug]
+            for kind in ('tips', 'overtime'):
+                k = c[kind]
+                row[kind] = None if not k else {
+                    'answer': k['answer'], 'short': k['short'], 'quote': k['quote'],
+                    'source': k.get('source', c['source']),
+                    'source_name': k.get('source_name', c['source_name'])}
+            row['checked'] = c.get('checked', CONFORMITY['verified'])
+            row['note'] = c.get('year_note', '')
+        else:
+            row['tips'] = row['overtime'] = None
+        rows.append(row)
+    return rows
+
+
+def tracker_flat(rows):
+    """Rows for the CSV/JSON downloads (same data as the page)."""
+    out = []
+    for r in rows:
+        def g(kind, key):
+            k = r[kind]
+            return k[key] if k else ('not yet verified' if key == 'answer' else '')
+        out.append({'state': r['state'], 'tips': g('tips', 'answer'), 'tips_detail': g('tips', 'short'),
+                    'overtime': g('overtime', 'answer'), 'overtime_detail': g('overtime', 'short'),
+                    'tips_source': g('tips', 'source'), 'overtime_source': g('overtime', 'source'),
+                    'checked': r['checked'] or '', 'note': r['note']})
+    return out
+
 # Every standalone calculator page, in the order shown on the home page,
 # /all-calculators and each page's "Related calculators" block. Add new
 # calculators here so they are linked site-wide and listed in the sitemap.
@@ -43,6 +96,8 @@ CALCULATORS = [
      'blurb': 'New 2026 deduction for overtime pay, up to $12,500.'},
     {'url': '/no-tax-on-tips-calculator', 'name': 'No Tax on Tips Calculator',
      'blurb': 'New deduction for tips, up to $25,000.'},
+    {'url': '/states-that-tax-overtime-and-tips', 'name': 'States That Tax Overtime and Tips (50-State Table)',
+     'blurb': 'Which states follow the federal tips and overtime deductions, with the official source for each.'},
     {'url': '/senior-tax-deduction-calculator', 'name': 'Senior Tax Deduction Calculator (65+)',
      'blurb': 'The new $6,000 deduction for people 65 and older.'},
     {'url': '/social-security-tax-calculator', 'name': 'Social Security Tax Calculator',
@@ -111,7 +166,8 @@ CALCULATORS = [
 CALC_GROUPS = [
     ('New deductions 2025–2028', [
         '/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator', '/senior-tax-deduction-calculator',
-        '/car-loan-interest-deduction-calculator', '/schedule-1-a', '/overtime-calculator']),
+        '/car-loan-interest-deduction-calculator', '/schedule-1-a', '/overtime-calculator',
+        '/states-that-tax-overtime-and-tips']),
     ('Self-employed and gig', [
         '/1099-tax-calculator', '/1099-threshold-2026', '/self-employment-tax-calculator',
         '/quarterly-estimated-tax-calculator', '/underpayment-penalty-calculator', '/doordash-tax-calculator',
@@ -1298,6 +1354,40 @@ KIND_NAMES_1099 = {
     'app': 'Sales or payments through a payment app or online marketplace',
     'card': 'Credit or debit card payments to your business (card processor)',
 }
+
+
+@app.route(TRACKER_URL)
+def states_tax_overtime_tips():
+    rows = tracker_rows()
+    counts = {}
+    for kind in ('tips', 'overtime'):
+        c = {'yes': 0, 'partial': 0, 'no': 0, 'no income tax': 0, 'unverified': 0}
+        for r in rows:
+            c[r[kind]['answer'] if r[kind] else 'unverified'] += 1
+        counts[kind] = c
+    return render_template('states_overtime_tips.html', rows=rows, counts=counts,
+                           verified=CONFORMITY['verified'],
+                           flow_quote=CONFORMITY['flow_through']['quote'],
+                           flow_source=CONFORMITY['flow_through']['source'],
+                           rules=taxcalc.RULES)
+
+
+@app.route(TRACKER_URL + '.csv')
+def states_tax_overtime_tips_csv():
+    import csv, io
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=TRACKER_FIELDS)
+    w.writeheader()
+    w.writerows(tracker_flat(tracker_rows()))
+    return app.response_class(buf.getvalue(), mimetype='text/csv',
+                              headers={'Content-Disposition': 'inline; filename=states-that-tax-overtime-and-tips.csv'})
+
+
+@app.route(TRACKER_URL + '.json')
+def states_tax_overtime_tips_json():
+    return jsonify({'title': 'State income tax treatment of the federal tips and overtime deductions, tax year 2026',
+                    'source_page': 'https://statestaxcalc.com' + TRACKER_URL,
+                    'checked': CONFORMITY['verified'], 'states': tracker_flat(tracker_rows())})
 
 
 @app.route('/1099-threshold-2026')
