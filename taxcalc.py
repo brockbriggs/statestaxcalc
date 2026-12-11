@@ -1081,6 +1081,22 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
         return {'method': 'nm_percentage', 'wages': _r(wages), 'periods': periods, 'column': col,
                 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'zero_up_to': rows[1][0], 'withholding': _r(exact)}
+    if rule['method'] == 'wv_percentage':
+        # IT-100.2A (March 2026, SB 392 rates): wages - $2,000/yr per IT-104
+        # exemption (per-period amounts as printed); two earner/two jobs table
+        # by default, optional one earner/one job table when IT-104 line 5 is
+        # checked (passed as both_working=True here); base + rate x excess;
+        # rounded to the nearest dollar (Tax Division help page, Method II).
+        col = 'one_earner' if both_working else 'two_earner'
+        ex = _r(allowances * rule['exemption'][frequency])
+        net = max(0.0, wages - ex)
+        rows = rule['rate_tables'][col][frequency]
+        row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+        exact = row[2] + (net - row[0]) * row[1]
+        return {'method': 'wv_percentage', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'exemption_each': rule['exemption'][frequency], 'exemption_total': ex,
+                'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
     if rule['method'] == 'de_formula':
         # DE Employer's Guide sec. 17 (annualized wages): wages x periods -
         # standard deduction ($6,500 married filing jointly, else $3,250);

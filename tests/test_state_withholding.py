@@ -939,3 +939,53 @@ def test_delaware_paycheck_page():
     assert '$51,749.88' in html and '$2,375.62' in html and '$91.37' in html
     assert '/paycheck-calculator/delaware' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/delaware<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_wv_it100_tables_match_wage_brackets_and_sb392():
+    sw = taxcalc.state_withholding
+    wv = taxcalc.RULES['state_withholding']['west-virginia']
+    # Hand-worked: $2,000 biweekly, 1 exemption: $1,923.08 taxable. One earner:
+    # $42.54 + 4.22% x $385.08 = $58.79 -> $59. Two earner: $56.27 + 4.58% x
+    # $192.08 = $65.07 -> $65.
+    r = sw('west-virginia', 2000, 'biweekly', 'single', 1, both_working=True)
+    assert r['net'] == 1923.08 and r['exact'] == 58.79 and r['withholding'] == 59.0
+    r = sw('west-virginia', 2000, 'biweekly', 'single', 1)
+    assert r['column'] == 'two_earner' and r['exact'] == 65.07 and r['withholding'] == 65.0
+    # IT-100.2B (March 2026) wage-bracket cells (0/1/2 exemptions), formula at
+    # the row midpoint within $1.
+    cells = [('weekly', True, 500, 510, (13, 12, 11)), ('weekly', True, 600, 610, (16, 15, 14)),
+             ('biweekly', True, 1520, 1620, (44, 41, 39)), ('biweekly', True, 2420, 2520, (82, 79, 75)),
+             ('biweekly', False, 1520, 1620, (49, 46, 43)), ('biweekly', False, 2020, 2120, (72, 68, 65)),
+             ('biweekly', False, 2420, 2520, (90, 87, 83)), ('semimonthly', True, 1480, 1580, (42, 39, 37)),
+             ('semimonthly', False, 1480, 1580, (46, 43, 39)), ('monthly', True, 2100, 2140, (54, 49, 44)),
+             ('monthly', False, 2020, 2060, (55, 49, 44)), ('monthly', False, 2100, 2140, (57, 52, 47))]
+    for freq, one, lo, hi, want in cells:
+        for ex, amt in enumerate(want):
+            got = sw('west-virginia', (lo + hi) / 2, freq, 'single', ex, both_working=one)['withholding']
+            assert abs(got - amt) <= 1, (freq, one, lo, ex, got, amt)
+    # Tables follow SB 392: one-earner annual starts = 2026 brackets
+    # (data/states.json); two-earner = 75% of them; same rates; bases
+    # cumulative; per-period rows = annual / periods within $1.
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'west-virginia')
+    law = st['brackets']['single']
+    one, two = wv['annual_tables']['one_earner'], wv['annual_tables']['two_earner']
+    assert [(r[0], r[1]) for r in one] == [(lo, rate) for lo, hi, rate in law]
+    assert [r[0] for r in two] == [lo * 0.75 for lo, hi, rate in law]
+    periods = taxcalc.RULES['withholding_pub15t']['pay_periods']
+    for col, ann in (('one_earner', one), ('two_earner', two)):
+        for a, b in zip(ann, ann[1:]):
+            assert abs(a[2] + a[1] * (b[0] - a[0]) - b[2]) < 0.01
+        for freq, n in periods.items():
+            for a, b in zip(ann, wv['rate_tables'][col][freq]):
+                assert abs(a[0] / n - b[0]) <= 1 and abs(a[2] / n - b[2]) <= 0.02 and a[1] == b[1]
+            assert abs(wv['exemption'][freq] - 2000 / n) < 0.01
+
+
+def test_west_virginia_paycheck_page():
+    html = client.get('/paycheck-calculator/west-virginia').get_data(as_text=True)
+    assert 'it100.2a.pdf' in html and 'WV/IT-104' in html and 'name="allowances"' in html
+    assert 'name="both_working"' in html and 'name="extra_allowances"' not in html
+    # Example: $52,000 biweekly single, 1 exemption, two earner table: $65.07 -> $65.
+    assert '$1,923.08' in html and '$65.07' in html and '$65.00' in html
+    assert '/paycheck-calculator/west-virginia' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/west-virginia<' in client.get('/sitemap.xml').get_data(as_text=True)

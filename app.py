@@ -1655,6 +1655,12 @@ PAYCHECK_EXAMPLES = {
                    'salary': 48000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
                    'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                    'allowances': 0, 'extra_allowances': 0, 'both_working': False},
+    # West Virginia: allowances = IT-104 line 4 exemptions; both_working here
+    # means IT-104 line 5 checked (optional one earner/one job table).
+    'west-virginia': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                      'salary': 52000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                      'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                      'allowances': 1, 'extra_allowances': 0, 'both_working': False},
     # Delaware: allowances = Delaware W-4 total allowances ($110 credit each).
     'delaware': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
                  'salary': 55000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
