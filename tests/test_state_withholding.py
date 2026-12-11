@@ -480,3 +480,46 @@ def test_michigan_paycheck_page():
     assert 'name="extra_allowances"' not in html and 'name="allowances"' in html
     assert '/paycheck-calculator/michigan' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/michigan<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_in_dn1_constants_and_worked_example(monkeypatch):
+    # DN #1 (R47 / 10-26) Tables A and B, row 1 and 2, every pay frequency.
+    sw = taxcalc.state_withholding
+    for freq, a1, b1 in (('weekly', 19.23, 28.85), ('biweekly', 38.46, 57.69),
+                         ('semimonthly', 41.67, 62.50), ('monthly', 83.33, 125.00)):
+        r = sw('indiana', 5000, freq, 'single', 1, 1)
+        assert (r['personal_total'], r['dependent_total']) == (a1, b1)
+    assert sw('indiana', 5000, 'biweekly', 'single', 2)['personal_total'] == 76.92
+    assert sw('indiana', 5000, 'monthly', 'single', 2)['personal_total'] == 166.67
+    # Notice example: weekly $800, 5 personal (Table A $96.15), 3 + 1 dependents
+    # (Table B $86.54 + $28.85), 2 adopted children (Table C $115.38, not modeled:
+    # taken off the wages here), county rate 0.01 -> taxable $473.08, state
+    # $13.96, county $4.73. Our combined Table B rounds 1 cent differently.
+    r = sw('indiana', 800 - 115.38, 'weekly', 'single', 5, 4, county='warrick')
+    assert r['personal_total'] == 96.15 and abs(r['dependent_total'] - (86.54 + 28.85)) <= 0.011
+    assert abs(r['net'] - 473.08) <= 0.011
+    assert (r['state_tax'], r['county_rate'], r['county_tax']) == (13.96, 0.01, 4.73)
+    assert r['withholding'] == 18.69
+
+
+def test_in_county_pick_default_and_boone_override():
+    sw = taxcalc.state_withholding
+    assert sw('indiana', 2000, 'biweekly', 'single', 1)['county'] == 'marion'
+    assert sw('indiana', 2000, 'biweekly', 'single', 1, county='nowhere')['county'] == 'marion'
+    assert sw('indiana', 2000, 'biweekly', 'single', 1, county='boone')['county_rate'] == 0.0171
+    r = sw('indiana', 2000, 'biweekly', 'single', 1, county='hamilton')
+    assert r['county_rate'] == 0.011 and r['net'] == 1961.54 and r['county_tax'] == 21.58
+    assert sw('indiana', 10, 'weekly', 'single', 3)['withholding'] == 0.0
+
+
+def test_indiana_paycheck_page():
+    html = client.get('/paycheck-calculator/indiana').get_data(as_text=True)
+    assert '$97.49' in html and '$1,593.36' in html and 'Marion County' in html
+    assert '2.95%' in html and 'dn01.pdf' in html and 'name="county"' in html
+    assert 'Each employee is entitled to deduct $1,000 per year per exemption' in html
+    assert 'name="extra_allowances"' in html and 'adopted-child' in html
+    h2 = client.get('/paycheck-calculator/indiana?pay_type=salary&salary=52000&frequency=biweekly'
+                    '&filing=single&allowances=1&extra_allowances=2&county=hamilton').get_data(as_text=True)
+    assert 'Hamilton County tax' in h2 and '$74.77' in h2
+    assert '/paycheck-calculator/indiana' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/indiana<' in client.get('/sitemap.xml').get_data(as_text=True)

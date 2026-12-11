@@ -842,8 +842,22 @@ def _per_allowance_row(rows, n):
     return rows[n] if n < len(rows) else rows[1] * n
 
 
+def _indiana_county_rule():
+    """Indiana county_tax block from data/states.json (92 county rates, DN #1)."""
+    global _IN_COUNTY
+    if _IN_COUNTY is None:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'states.json')
+        with open(path, encoding='utf-8') as f:
+            st = next(s for s in json.load(f)['states'] if s['slug'] == 'indiana')
+        _IN_COUNTY = st['county_tax']
+    return _IN_COUNTY
+
+
+_IN_COUNTY = None
+
+
 def state_withholding(slug, wages, frequency='biweekly', filing='single',
-                      allowances=0, extra_allowances=0, both_working=False):
+                      allowances=0, extra_allowances=0, both_working=False, county=None):
     """State income tax withheld from one paycheck (rules_2026.json
     state_withholding). wages = this check's wages after pre-tax 401(k) and
     section 125 health. Returns None for states without a withholding rule.
@@ -855,7 +869,10 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     Missouri: Form 4282 formula (no allowances; both_working = spouse works).
     New York: NYS-50-T-NYS Method II (allowances = IT-2104 line 1).
     New Jersey: NJ-WT percentage method, Rate A/B (allowances = NJ-W4 allowances).
-    Michigan: Form 446 4.25% after MI-W4 exemptions (allowances)."""
+    Michigan: Form 446 4.25% after MI-W4 exemptions (allowances).
+    Indiana: Departmental Notice #1 (allowances = WH-4 line 5 personal
+    exemptions, extra_allowances = lines 6-7 dependent exemptions; county =
+    data/states.json county_tax slug)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -997,6 +1014,22 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
         return {'method': 'mi_flat', 'wages': _r(wages), 'periods': periods,
                 'exemption_each': _r(ex_each), 'exemption_total': _r(ex), 'net': _r(net),
                 'rate': rule['rate'], 'withholding': _r(net * rule['rate'])}
+    if rule['method'] == 'in_county':
+        # DN #1 (R47 / 10-26): exemption constants = annual amount / pay periods
+        # (Tables A and B, to the cent); state 2.95% and county rate on the same
+        # taxable income, each rounded to the cent (notice's worked example).
+        ct = _indiana_county_rule()
+        c = county if county in ct['rates'] else ct['default']
+        c_rate = rule.get('county_rate_overrides', {}).get(c, ct['rates'][c]['rate'])
+        personal = _r(allowances * rule['personal_exemption'] / periods)
+        dependent = _r(extra_allowances * rule['dependent_exemption'] / periods)
+        net = max(0.0, wages - personal - dependent)
+        state_tax, county_tax = _r(net * rule['rate']), _r(net * c_rate)
+        return {'method': 'in_county', 'wages': _r(wages), 'periods': periods,
+                'personal_total': personal, 'dependent_total': dependent, 'net': _r(net),
+                'rate': rule['rate'], 'state_tax': state_tax, 'county': c,
+                'county_name': ct['rates'][c]['name'], 'county_rate': c_rate,
+                'county_tax': county_tax, 'withholding': _r(state_tax + county_tax)}
     if rule['method'] == 'nj_percentage':
         # NJ-WT: wages - NJ-W4 allowances x per-period value; Rate A (single)
         # or Rate B (married/civil union joint, head of household); row fixed
@@ -1099,7 +1132,7 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
         st_wages = income_tax_wages + (k401 if st_rule.get('taxes_401k') else 0.0)
         swh = state_withholding(state_wh['slug'], st_wages, frequency, filing,
                                 state_wh.get('allowances', 0), state_wh.get('extra_allowances', 0),
-                                state_wh.get('both_working', False))
+                                state_wh.get('both_working', False), state_wh.get('county'))
     state_income_tax = swh['withholding'] if swh else 0.0
     net = _r(gross - wh['withholding'] - ss - med - k401 - health - state_total - state_income_tax)
     thr = pd['additional_medicare_withholding_threshold']

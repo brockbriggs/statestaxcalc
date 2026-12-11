@@ -3399,6 +3399,42 @@
           "text": "An employee may not claim more exemptions on the MI-W4 than can be claimed on the employee's Michigan income tax return."
         }
       ]
+    },
+    "indiana": {
+      "method": "in_county",
+      "name": "Indiana state and county income tax withholding",
+      "source": "https://www.in.gov/dor/files/dn01.pdf",
+      "source_name": "Indiana Department of Revenue, Departmental Notice #1 (R47 / 10-26), effective Oct. 1, 2026",
+      "verified": "2026-12-10",
+      "rate": 0.0295,
+      "personal_exemption": 1000,
+      "dependent_exemption": 1500,
+      "county_rate_overrides": {
+        "boone": 0.0171
+      },
+      "table_note": "How it works: Indiana subtracts $1,000 a year for each personal exemption (WH-4 line 5) and $1,500 for each dependent exemption (lines 6 and 7), each divided over the year's pay periods as in Departmental Notice #1 Tables A and B. State tax is 2.95% of what is left; county tax is your county's rate on the same amount. The county is the one you lived in on January 1, 2026 (if you lived outside Indiana that day, the county where you work). County rates are from the notice effective Oct. 1, 2026 (Boone 1.71%; every other county unchanged since January). Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: adopted-child exemptions (WH-4 line 8, $3,000 each), bonus checks (the notice says to withhold on them without exemptions), and the 30-day rule for nonresidents.",
+      "quotes": [
+        {
+          "url": "https://www.in.gov/dor/files/dn01.pdf",
+          "text": "Each employee is entitled to deduct $1,000 per year per exemption claimed on line 5 of his/her Form WH-4."
+        },
+        {
+          "url": "https://www.in.gov/dor/files/dn01.pdf",
+          "text": "Most employees are entitled to deduct $1,500 per year per qualifying dependent exemption claimed on line 6."
+        },
+        {
+          "url": "https://www.in.gov/dor/files/dn01.pdf",
+          "text": "For 2026, the state adjusted gross income tax rate for individuals is 2.95%."
+        },
+        {
+          "url": "https://www.in.gov/dor/files/dn01.pdf",
+          "text": "The taxable income of $473.08 is the amount on which state and county tax should be calculated."
+        },
+        {
+          "url": "https://www.in.gov/dor/files/dn01.pdf",
+          "text": "Withholding agents should withhold county tax based on the employee's Indiana county of residence as of Jan. 1"
+        }
+      ]
     }
   },
   "gambling": {

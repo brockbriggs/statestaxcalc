@@ -1578,6 +1578,13 @@ PAYCHECK_EXAMPLES = {
                  'salary': 65000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
                  'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                  'allowances': 1, 'extra_allowances': 0, 'both_working': False},
+    # Indiana: allowances = WH-4 line 5 personal exemptions; extra_allowances =
+    # lines 6-7 dependent exemptions; county = county of residence on Jan. 1.
+    'indiana': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                'salary': 52000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                'allowances': 1, 'extra_allowances': 0, 'both_working': False,
+                'county': 'marion'},
     # Utah: no state form; the federal W-4 filing status picks the schedule.
     'utah': {'frequency': 'biweekly', 'filing': 'married', 'pay_type': 'hourly',
              'salary': 0.0, 'rate': 26.0, 'hours': 40.0, 'overtime': 0.0,
@@ -1598,7 +1605,8 @@ def paycheck_for(slug, inp):
     if slug in taxcalc.RULES.get('state_withholding', {}):
         state_wh = {'slug': slug, 'allowances': inp.get('allowances', 0),
                     'extra_allowances': inp.get('extra_allowances', 0),
-                    'both_working': inp.get('both_working', False)}
+                    'both_working': inp.get('both_working', False),
+                    'county': inp.get('county')}
     return taxcalc.paycheck(inp['frequency'], inp['filing'],
                             salary=inp['salary'] if inp['pay_type'] == 'salary' else None,
                             hourly_rate=inp['rate'], hours=inp['hours'],
@@ -1650,9 +1658,12 @@ def paycheck_calculator(slug):
                'wacares_exempt': a.get('wacares_exempt') == '1',
                'allowances': int(_num(a, 'allowances', 0.0, hi=99.0)),
                'extra_allowances': int(_num(a, 'extra_allowances', 0.0, hi=99.0)),
-               'both_working': a.get('both_working') == '1'}
+               'both_working': a.get('both_working') == '1',
+               'county': a.get('county')}
     p = paycheck_for(slug, inp)
     others = [s for s in STATES if paycheck_page_ok(s) and s['slug'] != slug]
+    if p['state_withholding'] and p['state_withholding'].get('county'):
+        inp['county'] = p['state_withholding']['county']
     return render_template('paycheck_calculator.html', state=state, p=p, inp=inp,
                            state_payroll=taxcalc.RULES['state_payroll'].get(slug, []),
                            swr=taxcalc.RULES.get('state_withholding', {}).get(slug),
