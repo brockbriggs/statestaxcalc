@@ -1,7 +1,43 @@
 {
-  "_note": "Does a state give its own income tax break for the federal tips (26 USC 224) and overtime (26 USC 225) deductions? Only states with a primary source are listed. No-income-tax states come from data/states.json (has_income_tax false + its source). Checked 2026-12-09.",
-  "verified": "2026-12-09",
+  "_note": "Does a state give its own income tax break for the federal tips (26 USC 224) and overtime (26 USC 225) deductions? Only states with a primary source are listed; a kind set to null has no primary source yet. answer: yes / partial / no. No-income-tax states come from data/states.json (has_income_tax false + its source). Every other state shows 'not yet verified'.",
+  "verified": "2026-12-11",
   "states": [
+    {
+      "slug": "alabama",
+      "name": "Alabama",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. Alabama does not follow the federal tips deduction.",
+        "quote": "Tied to Federal: No"
+      },
+      "overtime": {
+        "answer": "partial",
+        "short": "Alabama has its own smaller break: up to $1,000 of the overtime premium per taxpayer, 2026 through 2028.",
+        "quote": "The deduction is the lesser of the actual overtime premium or a maximum annual amount of $1,000 per taxpayer.",
+        "source": "https://www.revenue.alabama.gov/individual-corporate/overtime-premium-deduction-act-2026-604/",
+        "source_name": "Alabama Department of Revenue, Overtime Premium Deduction (Act 2026-604)"
+      },
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/11/OBBBA-Executive-Summary_FinalwAppendixA_10.31.25.pdf",
+      "source_name": "Alabama Department of Revenue, One Big Beautiful Bill Act executive summary (Oct. 31, 2025), Section 224 entry",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "arizona",
+      "name": "Arizona",
+      "tips": {
+        "answer": "yes",
+        "short": "Not taxed. Arizona subtracts the tips you deducted on your federal return (HB 4168, 2026).",
+        "quote": "the amount of qualified tips received during the TY that is deducted under Section 224 of the IRC;"
+      },
+      "overtime": {
+        "answer": "yes",
+        "short": "Not taxed. Arizona subtracts the overtime you deducted on your federal return (HB 4168, 2026).",
+        "quote": "the amount of qualified overtime compensation received during the TY that is deducted under Section 225 of the IRC;"
+      },
+      "source": "https://www.azleg.gov/legtext/57leg/2R/summary/H.HB4168_061726_SIGNED.DOCX.htm",
+      "source_name": "Arizona House, HB 4168 summary as signed (Laws 2026, ch. 140), for tax years from 2025",
+      "checked": "2026-12-11"
+    },
     {
       "slug": "california",
       "name": "California",
@@ -16,7 +52,215 @@
         "quote": "As a result, California does not conform to the deduction for the overtime paid."
       },
       "source": "https://www.ftb.ca.gov/about-ftb/data-reports-plans/Summary-of-Federal-Income-Tax-Changes/index.html",
-      "source_name": "California Franchise Tax Board, Summary of Federal Income Tax Changes (P.L. 119-21 sections 70201, 70202)"
+      "source_name": "California Franchise Tax Board, Summary of Federal Income Tax Changes (P.L. 119-21 sections 70201, 70202)",
+      "checked": "2026-12-09"
+    },
+    {
+      "slug": "colorado",
+      "name": "Colorado",
+      "tips": {
+        "answer": "yes",
+        "short": "Not taxed. Colorado starts from federal taxable income and does not add the tips deduction back.",
+        "quote": "No addback is required on the taxpayer's Colorado return for any deduction claimed on their federal return for qualified tips."
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. From 2026 the federal overtime deduction must be added back on the Colorado return.",
+        "quote": "must add back the amount of the deduction on their Colorado return."
+      },
+      "source": "https://tax.colorado.gov/sites/tax/files/documents/Individual_Income_Tax_Guide_January_2026.pdf",
+      "source_name": "Colorado Department of Revenue, Individual Income Tax Guide (January 2026), addbacks",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "delaware",
+      "name": "Delaware",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. The federal tips deduction does not carry over to Delaware.",
+        "quote": "will not flow through to the Delaware Personal Income Tax"
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. The federal overtime deduction does not carry over to Delaware.",
+        "quote": "will not flow through to the Delaware Personal Income Tax"
+      },
+      "source": "https://revenue.delaware.gov/tax-season-updates/",
+      "source_name": "Delaware Division of Revenue, Tax Season Updates",
+      "year_note": "Stated for tax year 2025; no 2026 change found.",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "district-of-columbia",
+      "name": "District of Columbia",
+      "tips": {
+        "answer": "yes",
+        "short": "Not taxed, starting with 2026, if you qualify for the federal tips deduction.",
+        "quote": "Beginning with tax year 2026, taxpayers may deduct qualified tip income on their District income tax return"
+      },
+      "overtime": {
+        "answer": "yes",
+        "short": "Not taxed, starting with 2026, if you qualify for the federal overtime deduction.",
+        "quote": "Beginning with tax year 2026, taxpayers may deduct qualified overtime compensation on their District income tax return"
+      },
+      "source": "https://otr.cfo.dc.gov/release/notice-oct-1-2026-tax-changes",
+      "source_name": "DC Office of Tax and Revenue, Notice of Oct. 1, 2026 Tax Changes",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "georgia",
+      "name": "Georgia",
+      "tips": {
+        "answer": "partial",
+        "short": "Georgia has its own smaller break: up to $1,750 of tips can be left out of taxable income.",
+        "quote": "However, up to $1,750 of each may be exempted from the calculation of taxable net income."
+      },
+      "overtime": {
+        "answer": "partial",
+        "short": "Georgia has its own smaller break: up to $1,750 of overtime can be left out of taxable income.",
+        "quote": "However, up to $1,750 of each may be exempted from the calculation of taxable net income."
+      },
+      "source": "https://dor.georgia.gov/taxes/important-income-tax-updates",
+      "source_name": "Georgia Department of Revenue, Important Tax Updates, \"2026 Income Tax Changes\"",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "hawaii",
+      "name": "Hawaii",
+      "tips": {
+        "answer": "yes",
+        "short": "Not taxed. Hawaii follows the federal tips deduction (up to $25,000) from 2026.",
+        "quote": "IRC section 224, which creates a deduction of up to $25,000 for qualified tips."
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. Hawaii does not follow the federal overtime deduction.",
+        "quote": "IRC section 225, which creates a deduction of up to $12,500 for qualified overtime compensation."
+      },
+      "source": "https://files.hawaii.gov/tax/news/announce/ann26-06.pdf",
+      "source_name": "Hawaii Department of Taxation, Announcement 2026-06 (Act 35, 2026): section 224 on the conforms list, section 225 on the does-not-conform list",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "idaho",
+      "name": "Idaho",
+      "tips": {
+        "answer": "yes",
+        "short": "Not taxed. Idaho adopted the federal tips deduction (House Bill 559).",
+        "quote": "qualified tips from wages, car loan interest, and overtime compensation."
+      },
+      "overtime": {
+        "answer": "yes",
+        "short": "Not taxed. Idaho adopted the federal overtime deduction (House Bill 559).",
+        "quote": "qualified tips from wages, car loan interest, and overtime compensation."
+      },
+      "source": "https://tax.idaho.gov/?p=217967",
+      "source_name": "Idaho State Tax Commission, \"Update on filing 2025 Idaho income taxes now that conformity is law\" (Feb. 17, 2026)",
+      "year_note": "Release is about 2025 returns; no 2026 change found.",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "indiana",
+      "name": "Indiana",
+      "tips": {
+        "answer": "yes",
+        "short": "Not taxed for 2026: Indiana deducts the same tips amount as your federal return. 2026 only.",
+        "quote": "Provides a deduction from state adjusted gross income for the 2026 tax year equal to the amount deducted for federal tax purposes:"
+      },
+      "overtime": {
+        "answer": "yes",
+        "short": "Not taxed for 2026: Indiana deducts the same overtime amount as your federal return. 2026 only.",
+        "quote": "Provides a deduction from state adjusted gross income for the 2026 tax year equal to the amount deducted for federal tax purposes:"
+      },
+      "source": "https://www.in.gov/dor/files/legislative-session-2026-news-release.pdf",
+      "source_name": "Indiana Department of Revenue, 2026 legislative session news release (SEA 243)",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "iowa",
+      "name": "Iowa",
+      "tips": {
+        "answer": "yes",
+        "short": "Not taxed. Iowa follows the federal tips deduction.",
+        "quote": "Iowa will conform with the federal tax provisions related to no tax on tips, no tax on overtime"
+      },
+      "overtime": {
+        "answer": "yes",
+        "short": "Not taxed. Iowa follows the federal overtime deduction.",
+        "quote": "Iowa will conform with the federal tax provisions related to no tax on tips, no tax on overtime"
+      },
+      "source": "https://revenue.iowa.gov/taxes/tax-guidance/withholding-tax/impact-one-big-beautiful-bill-act-employee-withholding",
+      "source_name": "Iowa Department of Revenue, Impact of One Big Beautiful Bill Act on Employee Withholding",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "kentucky",
+      "name": "Kentucky",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. The federal tips deduction is not allowed on the Kentucky return.",
+        "quote": "Items such as qualified tips, overtime income, and car loan interest are not deductible on the Kentucky return."
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. The federal overtime deduction is not allowed on the Kentucky return.",
+        "quote": "Items such as qualified tips, overtime income, and car loan interest are not deductible on the Kentucky return."
+      },
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "source_name": "Kentucky Department of Revenue, 2025 Form 740 instructions",
+      "year_note": "Stated for tax year 2025; HB 757 (2026) keeps sections 224 and 225 out.",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "maine",
+      "name": "Maine",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. Maine did not adopt the federal tips deduction.",
+        "quote": "The Legislature did not choose to extend conformity to any of them."
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. Maine did not adopt the federal overtime deduction.",
+        "quote": "The Legislature did not choose to extend conformity to any of them."
+      },
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/One%20Big%20Beautiful%20Bill%20Impacts%20on%20Maine%20(0B3).pdf",
+      "source_name": "Maine Revenue Services, One Big Beautiful Bill Act (OB3) Impacts on Maine",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "maryland",
+      "name": "Maryland",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. The federal tips deduction does not lower Maryland tax.",
+        "quote": "These are federal deductions. They do not impact the calculation of an individual's Maryland tax liability"
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. The federal overtime deduction does not lower Maryland tax.",
+        "quote": "These are federal deductions. They do not impact the calculation of an individual's Maryland tax liability"
+      },
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/legal-publications/alerts/tax-alert-maryland-impacts-of-the-one-big-beautiful-bill-act.pdf",
+      "source_name": "Comptroller of Maryland, Tax Alert: Maryland Impacts of the One Big Beautiful Bill Act (Jan. 6, 2026)",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "massachusetts",
+      "name": "Massachusetts",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. In the TIR 26-4 table, the Massachusetts income tax column says \"No\" for the tips deduction.",
+        "quote": "Sec. 70201. No tax on tips."
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. In the TIR 26-4 table, the Massachusetts income tax column says \"No\" for the overtime deduction.",
+        "quote": "Sec. 70202. No tax on overtime."
+      },
+      "source": "https://www.mass.gov/technical-information-release/tir-26-4-massachusetts-conformity-to-certain-provisions-in-public-law-no-119-21",
+      "source_name": "Massachusetts DOR, TIR 26-4 (June 23, 2026), conformity table",
+      "checked": "2026-12-11"
     },
     {
       "slug": "michigan",
@@ -32,7 +276,77 @@
         "quote": "should generally mirror the deduction taken on the taxpayer's federal return for that same tax year"
       },
       "source": "https://www.michigan.gov/treasury/reference/taxpayer-notices/2026/01/06/new-deductions-for-qualified-overtime-compensation-and-qualified-tips",
-      "source_name": "Michigan Department of Treasury notice, Jan. 6, 2026 (2025 PA 24, MCL 206.30)"
+      "source_name": "Michigan Department of Treasury notice, Jan. 6, 2026 (2025 PA 24, MCL 206.30)",
+      "checked": "2026-12-09"
+    },
+    {
+      "slug": "minnesota",
+      "name": "Minnesota",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. The federal tips deduction does not change Minnesota tax.",
+        "quote": "will not have an impact on Minnesota tax liability.",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2025-10/federal-update-tip-subtraction.pdf",
+        "source_name": "Minnesota Department of Revenue, Federal Update: Subtraction for Tip Income (Oct. 8, 2025)"
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. The federal overtime deduction does not change Minnesota tax.",
+        "quote": "will not have an impact on Minnesota tax liability.",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2025-10/federal-update-overtime-subtraction.pdf",
+        "source_name": "Minnesota Department of Revenue, Federal Update: Subtraction for Overtime Pay (Oct. 8, 2025)"
+      },
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-10/federal-update-tip-subtraction.pdf",
+      "source_name": "Minnesota Department of Revenue, Federal Update papers (Oct. 8, 2025)",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "mississippi",
+      "name": "Mississippi",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. Mississippi counts tips as taxable income.",
+        "quote": "Tips and gratuity are considered taxable income to Mississippi"
+      },
+      "overtime": null,
+      "source": "https://www.dor.ms.gov/individual/individual-income-tax-frequently-asked-questions",
+      "source_name": "Mississippi DOR, Individual Income Tax FAQs",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "montana",
+      "name": "Montana",
+      "tips": {
+        "answer": "yes",
+        "short": "Not taxed. Montana starts from federal taxable income, and the state's fiscal office counts the federal tips deduction as lowering Montana tax.",
+        "quote": "No Tax on Tip Income ($4.0)"
+      },
+      "overtime": {
+        "answer": "yes",
+        "short": "Not taxed. Montana starts from federal taxable income, and the state's fiscal office counts the federal overtime deduction as lowering Montana tax.",
+        "quote": "No Tax on Overtime ($37.0)"
+      },
+      "source": "https://archive.legmt.gov/content/Committees/Interim/2025-2026/RIC/Meetings/July_11_2025/2.12.Updated-HR1-Impacts-to-Montana-Revenue.pdf",
+      "source_name": "Montana Legislative Fiscal Division, Updated HR 1 Impacts to Montana Revenue (July 11, 2025)",
+      "year_note": "Fiscal estimate, not a Department of Revenue ruling.",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "new-jersey",
+      "name": "New Jersey",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. The federal tips deduction does not affect the New Jersey return.",
+        "quote": "do not affect a taxpayer's New Jersey Individual Income Tax return"
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. The federal overtime deduction does not affect the New Jersey return.",
+        "quote": "do not affect a taxpayer's New Jersey Individual Income Tax return"
+      },
+      "source": "https://www.nj.gov/treasury/taxation/individuals/obbba.shtml",
+      "source_name": "NJ Division of Taxation, OBBBA information for individuals (Dec. 1, 2025)",
+      "checked": "2026-12-11"
     },
     {
       "slug": "new-york",
@@ -50,7 +364,182 @@
         "source_name": "New York State Senate, bill S3914 status"
       },
       "source": "https://www.governor.ny.gov/news/governor-hochul-signs-budget-makes-new-york-more-affordable-keeps-new-yorkers-safe-and-expands",
-      "source_name": "Governor of New York, budget signing release, May 28, 2026"
+      "source_name": "Governor of New York, budget signing release, May 28, 2026",
+      "checked": "2026-12-09"
+    },
+    {
+      "slug": "north-carolina",
+      "name": "North Carolina",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. The federal tips deduction does not lower North Carolina taxable income.",
+        "quote": "The General Assembly did not enact legislation to allow taxpayers to reduce AGI for a similar State deduction."
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. The federal overtime deduction does not lower North Carolina taxable income.",
+        "quote": "The General Assembly did not enact legislation to allow taxpayers to reduce AGI for a similar State deduction."
+      },
+      "source": "https://www.ncdor.gov/faqs-regarding-recent-session-law-changes",
+      "source_name": "NCDOR, FAQs Regarding Recent Session Law Changes (Q14)",
+      "year_note": "Written for 2025 returns; no 2026 law found.",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "north-dakota",
+      "name": "North Dakota",
+      "tips": {
+        "answer": "yes",
+        "short": "Not taxed. North Dakota starts from federal taxable income, so the federal tips deduction carries over.",
+        "quote": "Tip income and overtime pay exclusions."
+      },
+      "overtime": {
+        "answer": "yes",
+        "short": "Not taxed. North Dakota starts from federal taxable income, so the federal overtime deduction carries over.",
+        "quote": "The starting point for computing North Dakota taxable income perpetually conforms to the computation of federal taxable income."
+      },
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "source_name": "ND Office of State Tax Commissioner, 2025 Individual Income Tax Booklet, \"Federal Taxable Income — One Big Beautiful Bill Act\"",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "oregon",
+      "name": "Oregon",
+      "tips": {
+        "answer": "yes",
+        "short": "Not taxed. Oregon allows the same tips deduction as your federal return (nonresidents: Oregon tips only).",
+        "quote": "You may be able to claim the same deductions for tip income, overtime wages,"
+      },
+      "overtime": {
+        "answer": "yes",
+        "short": "Not taxed. Oregon allows the same overtime deduction as your federal return (nonresidents: Oregon overtime only).",
+        "quote": "You may be able to claim the same deductions for tip income, overtime wages,"
+      },
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "source_name": "Oregon Department of Revenue, Publication OR-17 (2025)",
+      "year_note": "Stated for tax year 2025; SB 1507 (2026) did not disconnect tips or overtime.",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "pennsylvania",
+      "name": "Pennsylvania",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. Pennsylvania has no tips exemption.",
+        "quote": "N/A - PA Personal Income Tax has no provision to exempt certain tip income from taxation."
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. Pennsylvania has no overtime exemption.",
+        "quote": "N/A - PA Personal Income Tax has no provision to exempt overtime income from taxation."
+      },
+      "source": "https://www.pa.gov/agencies/revenue/resources/tax-law-policies-bulletins-notices/tax-cuts-and-jobs-one-big-beautiful-bill-acts.html",
+      "source_name": "PA Department of Revenue, PA Treatment for Tax Cuts and Jobs Act, One Big Beautiful Bill Act",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "rhode-island",
+      "name": "Rhode Island",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. Rhode Island decoupled from the federal tips deduction.",
+        "quote": "Rhode Island is decoupled from this tax treatment and will not allow for this exclusion from ordinary taxable income."
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. Rhode Island decoupled from the federal overtime deduction.",
+        "quote": "Rhode Island is decoupled from this tax treatment and will not allow for this exclusion from ordinary taxable income."
+      },
+      "source": "https://rules.sos.ri.gov/Regulations/part/280-20-55-17",
+      "source_name": "RI Division of Taxation, 280-RICR-20-55-17 (decoupling from P.L. 119-21)",
+      "year_note": "Regulation covers 2025; no 2026 change enacted.",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "south-carolina",
+      "name": "South Carolina",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. Act 110 (2026) puts the federal tips deduction on the list of federal rules South Carolina does not adopt.",
+        "quote": "Qualified tip deduction;"
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. Act 110 (2026) puts the federal overtime deduction on the list of federal rules South Carolina does not adopt.",
+        "quote": "Overtime deduction;"
+      },
+      "source": "https://dor.sc.gov/sites/dor/files/policies/IL26-20.pdf",
+      "source_name": "SC Department of Revenue, Information Letter #26-20 (Aug. 31, 2026), Code 12-6-50 list",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "utah",
+      "name": "Utah",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. The federal tips deduction has no effect on the Utah return.",
+        "quote": "These additional deductions will have no effect on the Utah return as they are a \"below the line\" deduction."
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. The federal overtime deduction has no effect on the Utah return.",
+        "quote": "These additional deductions will have no effect on the Utah return as they are a \"below the line\" deduction."
+      },
+      "source": "https://files.tax.utah.gov/tax/train/webinars/2026-01-15-presentation.pdf",
+      "source_name": "Utah State Tax Commission, 2025 Utah Tax Updates webinar (Jan. 15, 2026)",
+      "year_note": "Stated for 2025; no 2026 law found.",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "vermont",
+      "name": "Vermont",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. The federal tips deduction does not flow through to Vermont.",
+        "quote": "The deduction for qualified tip income will not flow through to Vermont because it is not included in AGI."
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. The federal overtime deduction does not flow through to Vermont.",
+        "quote": "The deduction for qualified overtime income will not flow through to Vermont because it is not included in AGI."
+      },
+      "source": "https://legislature.vermont.gov/Documents/2026/Workgroups/House%20Ways%20and%20Means/2026%20Federal%20Tax%20Impacts/W~Kirby%20Keeton~Reconciliation%20Act%20of%202025,%20Tax%20and%20Finance%20Sections,%20memo~1-6-2026.pdf",
+      "source_name": "Vermont Office of Legislative Counsel, memo to House Ways and Means (Dec. 19, 2025)",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "virginia",
+      "name": "Virginia",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. Virginia lists the federal tips deduction as not flowing through.",
+        "quote": "No tax on tips (TY 2025-2028)"
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. Virginia lists the federal overtime deduction as not flowing through.",
+        "quote": "No tax on overtime (TY 2025-2028)"
+      },
+      "source": "https://sfac.virginia.gov/pdf/committee_meeting_presentations/2025/Interim/09162025_No2_Tax%20Presentation.pdf",
+      "source_name": "Virginia Department of Taxation, presentation to Senate Finance (Sept. 16, 2025), \"Key Individual Tax Provisions that Do Not Flow Through to Virginia\"",
+      "checked": "2026-12-11"
+    },
+    {
+      "slug": "wisconsin",
+      "name": "Wisconsin",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. Wisconsin has not adopted the federal tips deduction.",
+        "quote": "WI has not adopted this new federal deduction"
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. Wisconsin has not adopted the federal overtime deduction.",
+        "quote": "Wisconsin has not adopted this new federal deduction"
+      },
+      "source": "https://www.revenue.wi.gov/Documents/2025-Tax-Update-Three-Slides.pdf",
+      "source_name": "Wisconsin Department of Revenue, Income and Franchise Tax Updates (Nov. 2025)",
+      "checked": "2026-12-11"
     }
   ],
   "flow_through": {

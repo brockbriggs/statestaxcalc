@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% set labels = {'yes': 'Not taxed', 'partial': 'Partly taxed', 'no': 'Taxed', 'no income tax': 'No income tax'} %}
+{% macro cell(k, word) -%}
+{% if k %}
+<span class="tr-badge tr-{{ k.answer | replace(' ', '-') }}">{{ labels[k.answer] }}</span>
+<div class="tr-short">{{ k.short }}</div>
+<div class="ot-src">&ldquo;{{ k.quote }}&rdquo; &mdash; <a href="{{ k.source }}" rel="nofollow">{{ k.source_name }}</a></div>
+{% else %}
+<span class="tr-badge tr-unverified">Not yet verified</span>
+<div class="ot-src">We have not found an official state source on {{ word }} yet, so we don't guess.</div>
+{% endif %}
+{%- endmacro %}
+
+{% block title %}Which States Tax Overtime and Tips? 2026 State-by-State Table | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="Does your state tax overtime and tips in 2026? All 50 states and DC: which follow the federal no-tax-on-tips and overtime deductions, which tax them, and the official source for each. Free CSV/JSON download.">
+<link rel="canonical" href="https://statestaxcalc.com/states-that-tax-overtime-and-tips">
+<style>
+    .ot-wrap { max-width: 1080px; }
+    .ot-src { font-size: .9rem; color: #94a3b8; margin-top: .25rem; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+    .tr-sum { max-width: 640px; table-layout: fixed; }
+    .tr-sum .tr-n { width: 6.5rem; }
+    .tr-sum td, .tr-sum th { white-space: normal; color: #e2e8f0; background: transparent; border-color: #334155; }
+    .tr-row { background: #1e2937; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: .75rem;
+              display: grid; grid-template-columns: 11rem 1fr 1fr; gap: 1rem; }
+    .tr-state { font-weight: 700; color: #fff; font-size: 1.1rem; }
+    .tr-state .ot-src { font-weight: 400; }
+    .tr-kind { display: none; color: #cbd5e1; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+    .tr-short { color: #e2e8f0; margin-top: .35rem; }
+    .tr-badge { display: inline-block; font-weight: 700; font-size: .9rem; padding: .15rem .6rem; border-radius: 999px; }
+    .tr-yes, .tr-no-income-tax { background: #064e3b; color: #6ee7b7; }
+    .tr-partial { background: #78350f; color: #fde68a; }
+    .tr-no { background: #7f1d1d; color: #fecaca; }
+    .tr-unverified { background: #334155; color: #cbd5e1; }
+    .tr-head { display: grid; grid-template-columns: 11rem 1fr 1fr; gap: 1rem; padding: 0 1.25rem .4rem; color: #cbd5e1; font-weight: 600; }
+    .tr-cite { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: .75rem 1rem; color: #e2e8f0; font-size: .95rem; }
+    @media (max-width: 768px) {
+        .tr-row { grid-template-columns: 1fr; gap: .6rem; }
+        .tr-head { display: none; }
+        .tr-kind { display: block; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">Which States Tax Overtime and Tips? (2026)</h1>
+    <p>The new federal deductions for tips (up to ${{ '{:,}'.format(rules.no_tax_on_tips.cap) }}) and overtime (up to ${{ '{:,}'.format(rules.no_tax_on_overtime.cap.single) }}) only lower <strong>federal</strong> income tax. Each state decides on its own. This table shows every state and DC for tax year 2026, with the official state source we read for each answer. States we could not confirm say &ldquo;not yet verified.&rdquo;</p>
+
+    <table class="table tr-sum mt-3">
+        <thead><tr><th>For 2026</th><th class="tr-n">Tips</th><th class="tr-n">Overtime</th></tr></thead>
+        <tbody>
+            <tr><td>Not taxed: state follows the federal deduction</td><td class="tr-n">{{ counts.tips['yes'] }}</td><td class="tr-n">{{ counts.overtime['yes'] }}</td></tr>
+            <tr><td>Not taxed: no state income tax on wages</td><td class="tr-n">{{ counts.tips['no income tax'] }}</td><td class="tr-n">{{ counts.overtime['no income tax'] }}</td></tr>
+            <tr><td>Partly taxed: smaller state break</td><td class="tr-n">{{ counts.tips['partial'] }}</td><td class="tr-n">{{ counts.overtime['partial'] }}</td></tr>
+            <tr><td>Taxed by the state</td><td class="tr-n">{{ counts.tips['no'] }}</td><td class="tr-n">{{ counts.overtime['no'] }}</td></tr>
+            <tr><td>Not yet verified</td><td class="tr-n">{{ counts.tips['unverified'] }}</td><td class="tr-n">{{ counts.overtime['unverified'] }}</td></tr>
+        </tbody>
+    </table>
+    <p>Want your federal number first? Use the <a href="/no-tax-on-tips-calculator">no tax on tips calculator</a> or the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a>.</p>
+
+    <h2 class="fw-bold text-white mt-5" id="table">State-by-state table</h2>
+    <div class="tr-head" aria-hidden="true"><div>State</div><div>Tips</div><div>Overtime</div></div>
+    {% for r in rows %}
+    <div class="tr-row" id="{{ r.slug }}" data-tracker-state="{{ r.slug }}">
+        <div class="tr-state"><a href="/tax-calculator/{{ r.slug }}" class="text-white">{{ r.state }}</a>
+            {% if r.checked %}<div class="ot-src">Checked {{ r.checked }}</div>{% endif %}
+            {% if r.note %}<div class="ot-src">{{ r.note }}</div>{% endif %}</div>
+        <div><div class="tr-kind">Tips</div>{{ cell(r.tips, 'tips') }}</div>
+        <div><div class="tr-kind">Overtime</div>{{ cell(r.overtime, 'overtime') }}</div>
+    </div>
+    {% endfor %}
+
+    <h2 class="fw-bold text-white mt-5">How to read this</h2>
+    <ul>
+        <li><strong>Not taxed</strong> means the state lets you take off the same amount, or the state has no income tax on wages. Federal limits still apply: the tips deduction tops out at ${{ '{:,}'.format(rules.no_tax_on_tips.cap) }} and the overtime deduction at ${{ '{:,}'.format(rules.no_tax_on_overtime.cap.single) }} (${{ '{:,}'.format(rules.no_tax_on_overtime.cap.married) }} joint), and both shrink at higher incomes.</li>
+        <li><strong>Partly taxed</strong> means the state has its own, smaller break (for example, a dollar cap or only the overtime premium).</li>
+        <li><strong>Taxed</strong> means the state source says the federal deduction does not lower state tax.</li>
+        <li>Most states start from federal adjusted gross income. The federal tips and overtime deductions come after that line, so they do not carry into those states unless the state passes its own law. As New York's tax department put it: &ldquo;{{ flow_quote }}&rdquo; (<a href="{{ flow_source }}" rel="nofollow">NY Tax Department</a>).</li>
+        <li>Social Security and Medicare tax still apply to tips and overtime in every state. These deductions are income tax only.</li>
+        <li>States change these rules during legislative sessions. A &ldquo;checked&rdquo; date shows when we last read the source. Rules last reviewed {{ verified }}.</li>
+    </ul>
+
+    <h2 class="fw-bold text-white mt-5" id="download">Download the data</h2>
+    <p>The same table as a file, built from the same data as this page: <a href="/states-that-tax-overtime-and-tips.csv">CSV</a> · <a href="/states-that-tax-overtime-and-tips.json">JSON</a>. Free to use with a link back.</p>
+    <p class="mb-1"><strong>How to cite:</strong></p>
+    <div class="tr-cite">StatesTaxCalc, &ldquo;Which States Tax Overtime and Tips? (2026),&rdquo; https://statestaxcalc.com/states-that-tax-overtime-and-tips, checked {{ verified }}.</div>
+
+    {% include "_related_calculators.html" %}
+
+    <p class="ot-src mt-4">This page is general information, not tax advice. Each answer quotes the state source it comes from; if the state changes its law, the source wins.</p>
+</div>
+{% endblock %}

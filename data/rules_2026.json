@@ -844,6 +844,32 @@
   "state_payroll": {
     "note": "Employee-paid state payroll premiums on paycheck pages. Per check = wages x rate x employee share (wages = gross minus section 125 health premiums, same base as Social Security; our assumption). Yearly amount stops at the wage cap, if any.",
     "verified": "2026-12-09",
+    "rhode-island": [
+      {
+        "key": "ri_tdi",
+        "short": "TDI (temporary disability insurance)",
+        "name": "Rhode Island Temporary Disability Insurance (TDI)",
+        "rate": 0.011,
+        "employee_share": 1.0,
+        "wage_cap": 100000,
+        "source": "https://dlt.ri.gov/press-releases/2026-tax-rates-unemployment-insurance-and-temporary-disability-insurance",
+        "source_name": "RI Department of Labor and Training, 2026 Tax Rates: Unemployment Insurance and Temporary Disability Insurance (Dec. 18, 2025)",
+        "quotes": [
+          {
+            "url": "https://dlt.ri.gov/press-releases/2026-tax-rates-unemployment-insurance-and-temporary-disability-insurance",
+            "text": "The TDI contribution rate will be set at 1.1 percent for calendar year 2026, down from 1.3 percent in 2025."
+          },
+          {
+            "url": "https://dlt.ri.gov/press-releases/2026-tax-rates-unemployment-insurance-and-temporary-disability-insurance",
+            "text": "The 2026 TDI Taxable Wage Base for Rhode Island employees will be $100,000 in 2026"
+          },
+          {
+            "url": "https://dlt.ri.gov/sites/g/files/xkgbur571/files/2026-06/7.1.26%20UI%20%26%20TDI%20Quick%20Reference.pdf",
+            "text": "1.1% of first $100,000 earned"
+          }
+        ]
+      }
+    ],
     "california": [
       {
         "key": "ca_sdi",
@@ -1126,6 +1152,68 @@
   },
   "state_withholding": {
     "note": "State income tax withheld per paycheck, from each state's 2026 employer withholding publication. Wages = pay minus pre-tax 401(k) and section 125 health (same as federal income tax wages; our assumption).",
+    "north-dakota": {
+      "method": "nd_annual",
+      "name": "North Dakota income tax withholding (annual percentage method for 2020+ Forms W-4, 2026)",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2026-iit/2026-income-tax-withholding-rates-booklet.pdf",
+      "source_name": "North Dakota Office of State Tax Commissioner, Income Tax Withholding Rates and Instructions, 2026 Calendar Year (Section 2: Forms W-4 for 2020 and after)",
+      "page": "https://www.tax.nd.gov/income-tax-withholding",
+      "verified": "2026-12-11",
+      "annual_tables": {
+        "single": [[0, 0.0, 0.0], [57625, 0.0195, 0.0], [258450, 0.025, 3916.09]],
+        "married": [[0, 0.0, 0.0], [57500, 0.0195, 0.0], [168525, 0.025, 2164.99]],
+        "hoh": [[0, 0.0, 0.0], [78475, 0.0195, 0.0], [289675, 0.025, 4118.4]]
+      },
+      "table_note": "How it works: North Dakota uses the filing status on your federal Form W-4 (Step 1(c)) and has no allowances. Your check is multiplied by the number of pay periods, the yearly table gives the year's withholding, and that is divided back over the year's checks and rounded to the nearest dollar (the booklet's worksheet). The 0% part of each table is the state's 0% bracket plus half the federal standard deduction ($8,050 single, $16,100 married, $12,075 head of household). The married table's 1.95% band ($57,500 to $168,525) is half as wide as the joint tax brackets, so a married couple with one earner may get some back at tax time. The booklet's own Section 2 example shows $14 for $1,800 a week single; its table math gives $13.49, which rounds to $13 (its wage-bracket table also shows $13 at $1,800), so we follow the table. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: Forms W-4 from before 2020 (Section 1, with North Dakota allowances) and bonus withholding at the 1.5% supplemental rate.",
+      "quotes": [
+        {
+          "url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2026-iit/2026-income-tax-withholding-rates-booklet.pdf",
+          "text": "Withholding Rates & Instructions for wages paid in 2026"
+        },
+        {
+          "url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2026-iit/2026-income-tax-withholding-rates-booklet.pdf",
+          "text": "filing status from the Form W-4, Step 1(c)"
+        },
+        {
+          "url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2026-iit/2026-income-tax-withholding-rates-booklet.pdf",
+          "text": "Divide line 4 by line 2. Round to nearest dollar."
+        }
+      ]
+    },
+    "rhode-island": {
+      "method": "ri_percentage",
+      "name": "Rhode Island income tax withholding (percentage method, 2026)",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2026%20Withholding%20Tax%20Booklet.pdf",
+      "source_name": "Rhode Island Division of Taxation, 2026 Rhode Island Employer's Income Tax Withholding Tables (percentage method for wages paid on or after January 1, 2026)",
+      "page": "https://tax.ri.gov/",
+      "verified": "2026-12-11",
+      "exemption": {
+        "weekly": 19.23,
+        "biweekly": 38.46,
+        "semimonthly": 41.67,
+        "monthly": 83.33,
+        "annual": 1000
+      },
+      "exemption_phaseout_wages": 290800,
+      "rate_tables": {
+        "weekly": [[0, 0.0375, 0.0], [1578, 0.0475, 59.18], [3586, 0.0599, 154.56]],
+        "biweekly": [[0, 0.0375, 0.0], [3156, 0.0475, 118.35], [7171, 0.0599, 309.06]],
+        "semimonthly": [[0, 0.0375, 0.0], [3419, 0.0475, 128.21], [7769, 0.0599, 334.84]],
+        "monthly": [[0, 0.0375, 0.0], [6838, 0.0475, 256.43], [15538, 0.0599, 669.68]]
+      },
+      "annual_table": [[0, 0.0375, 0.0], [82050, 0.0475, 3076.88], [186450, 0.0599, 8035.88]],
+      "table_note": "How it works: each exemption on your Form RI W-4 takes $1,000 a year off your taxed wages (the booklet's per-check amount, e.g. $38.46 every two weeks). If your yearly wages are over $290,800, the exemptions drop to zero. One table is used for every filing status; it is the 3.75% / 4.75% / 5.99% tax schedule split over the year's checks. The tax is the row's base amount plus its rate on the rest, to the cent (the booklet's worked example: $2,195 weekly with one exemption = $87.57). Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: extra withholding you ask for on the RI W-4 and bonus withholding at the 5.99% supplemental rate.",
+      "quotes": [
+        {
+          "url": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2026%20Withholding%20Tax%20Booklet.pdf",
+          "text": "TABLES FOR PERCENTAGE METHOD OF WITHHOLDING FOR WAGES PAID ON OR AFTER JANUARY 1, 2026"
+        },
+        {
+          "url": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2026%20Withholding%20Tax%20Booklet.pdf",
+          "text": "if your annual wages exceed $290,800, your exemption amount will be phased out and be equal to zero."
+        }
+      ]
+    },
     "west-virginia": {
       "method": "wv_percentage",
       "name": "West Virginia income tax withholding (percentage method, March 2026 tables)",

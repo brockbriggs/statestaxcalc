@@ -878,7 +878,10 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     Connecticut: TPG-211 2026 tables (CT-W4 code from filing status;
     both_working = married with a working spouse, Code A).
     Mississippi: DOR 2026 computer payroll formula (allowances = 89-350
-    dependents, extra_allowances = age 65/blind boxes, both_working)."""
+    dependents, extra_allowances = age 65/blind boxes, both_working).
+    North Dakota: 2026 booklet Section 2 annual method (W-4 status, no
+    allowances). Rhode Island: 2026 percentage method (allowances = RI W-4
+    exemptions)."""
     rule = RULES.get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -1202,6 +1205,35 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'allowance_total': _r(allow), 'extra_lump_sum': rule['extra_lump_sum'],
                 'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'annual_tax': _r(annual_tax), 'withholding': _r(annual_tax / periods)}
+    if rule['method'] == 'nd_annual':
+        # ND 2026 withholding booklet, Section 2 (Forms W-4 2020+): wages x
+        # periods, annual table for the W-4 Step 1(c) status, / periods,
+        # rounded to the nearest dollar. No allowances.
+        col = filing if filing in ('single', 'married', 'hoh') else 'single'
+        rows = rule['annual_tables'][col]
+        annual = wages * periods
+        row = [r for r in rows if annual > r[0] or r[0] == 0][-1]
+        annual_tax = row[2] + (annual - row[0]) * row[1] if annual > row[0] else 0.0
+        exact = annual_tax / periods
+        return {'method': 'nd_annual', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'annual_wages': _r(annual), 'row_over': row[0], 'row_rate': row[1],
+                'row_plus': row[2], 'zero_up_to': rows[1][0], 'annual_tax': _r(annual_tax),
+                'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
+    if rule['method'] == 'ri_percentage':
+        # RI 2026 withholding booklet, percentage method: wages - RI W-4
+        # exemptions x per-period amount (none if yearly wages > $290,800),
+        # one table for all filing statuses, base + rate x excess, to the cent.
+        each = rule['exemption'][frequency]
+        phased_out = wages * periods > rule['exemption_phaseout_wages']
+        allow = 0.0 if phased_out else allowances * each
+        net = max(0.0, wages - allow)
+        rows = rule['rate_tables'][frequency]
+        row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+        exact = row[2] + (net - row[0]) * row[1]
+        return {'method': 'ri_percentage', 'wages': _r(wages), 'periods': periods,
+                'exemption_each': each, 'exemption_total': _r(allow), 'phased_out': phased_out,
+                'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'withholding': _r(exact)}
     if rule['method'] == 'ky_formula':
         # KY 2026 Withholding Formula: wages x periods - $3,360 standard
         # deduction, x 3.5%, / periods (to the cent, as the monthly example).
