@@ -1126,6 +1126,43 @@
   },
   "state_withholding": {
     "note": "State income tax withheld per paycheck, from each state's 2026 employer withholding publication. Wages = pay minus pre-tax 401(k) and section 125 health (same as federal income tax wages; our assumption).",
+    "delaware": {
+      "method": "de_formula",
+      "name": "Delaware income tax withholding (annualized wages method)",
+      "source": "https://revenue.delaware.gov/services/wit_folder/section1.shtml",
+      "source_name": "Delaware Division of Revenue, Employer's Guide, Section 17: Computing Withholding Taxes, Withholding Methods Based on Annualized Wages (Tax Computation Table Effective January 1, 2025)",
+      "page": "https://revenue.delaware.gov/frequently-asked-questions/delaware-w-4-employees-withholding-allowance-certificate",
+      "verified": "2026-12-10",
+      "standard_deduction": {
+        "single": 3250,
+        "married": 6500
+      },
+      "brackets": [
+        [0, 0, 0],
+        [2000, 0.022, 0],
+        [5000, 0.039, 66],
+        [10000, 0.048, 261],
+        [20000, 0.052, 741],
+        [25000, 0.0555, 1001],
+        [60000, 0.066, 2943.5]
+      ],
+      "personal_credit": 110,
+      "table_note": "How it works: your check is multiplied by the number of paychecks in a year, the standard deduction comes off ($6,500 if married filing jointly, $3,250 otherwise), Delaware's tax table is applied, $110 comes off for each allowance on your Delaware W-4, and the rest is divided back over the year's checks (to the cent, as the guide's examples are). The guide's table is dated January 1, 2025; its rates match Delaware law (30 Del. C. § 1102, unchanged since 2014), and the 2025 bill to change them (HB 13) did not pass. Delaware needs its own W-4 if your federal W-4 is from 2020 or later. Head of household uses the $3,250 deduction (Delaware's form has only single and married). Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out (the guide does not say; our assumption). Not included: Delaware Paid Leave (employers with 25 or more workers may take up to half of the 0.8% premium, 0.4%, from pay; smaller employers less or none), Wilmington's 1.25% city wage tax, extra withholding, and bonuses.",
+      "quotes": [
+        {
+          "url": "https://revenue.delaware.gov/services/wit_folder/section1.shtml",
+          "text": "Multiply the Number of Personal Exemptions by $110.00"
+        },
+        {
+          "url": "https://revenue.delaware.gov/frequently-asked-questions/delaware-w-4-employees-withholding-allowance-certificate",
+          "text": "Delaware has created a new form, a Delaware-specific W-4"
+        },
+        {
+          "url": "https://delcode.delaware.gov/title30/c011/sc01/index.shtml",
+          "text": "6.6% of taxable income in excess of $60,000."
+        }
+      ]
+    },
     "new-mexico": {
       "method": "nm_percentage",
       "name": "New Mexico income tax withholding (FYI-104 percentage method, 2026)",

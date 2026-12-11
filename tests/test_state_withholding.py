@@ -898,3 +898,44 @@ def test_new_mexico_paycheck_page():
     assert '$1,598' in html and '$44.83' in html and '$56.49' in html
     assert '/paycheck-calculator/new-mexico' in client.get('/paycheck-calculator').get_data(as_text=True)
     assert '/paycheck-calculator/new-mexico<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_de_matches_guide_examples_and_statute_table():
+    sw = taxcalc.state_withholding
+    periods = taxcalc.RULES['withholding_pub15t']['pay_periods']
+    # Employer's Guide sec. 17 examples, $25,000 a year: single 1 allowance
+    # $722; married joint 3 allowances $339; married separate ($3,250) 2
+    # allowances $612; per-period amounts as printed.
+    want = {('single', 1): (722, {'weekly': 13.88, 'biweekly': 27.77, 'semimonthly': 30.08, 'monthly': 60.17}),
+            ('married', 3): (339, {'weekly': 6.52, 'biweekly': 13.04, 'semimonthly': 14.13, 'monthly': 28.25}),
+            ('single', 2): (612, {'weekly': 11.77, 'biweekly': 23.54, 'semimonthly': 25.50, 'monthly': 51.00})}
+    for (filing, allow), (annual, per) in want.items():
+        for freq, amt in per.items():
+            r = sw('delaware', 25000 / periods[freq], freq, filing, allow)
+            assert r['annual_tax'] == annual and r['withholding'] == amt, (filing, allow, freq, r)
+    r = sw('delaware', 25000 / 52, 'weekly', 'single', 1)
+    assert r['taxable'] == 21750 and r['tax'] == 832.0
+    assert sw('delaware', 25000 / 52, 'weekly', 'married', 3)['tax'] == 669.0
+    assert sw('delaware', 100, 'weekly', 'single', 5)['withholding'] == 0.0
+    assert sw('delaware', 1000, 'weekly', 'hoh', 1)['standard_deduction'] == 3250
+    # Table = Delaware law as stored for the state tax engine (data/states.json,
+    # 30 Del. C. 1102(a)(14), 1108, 1110): starts, rates, cumulative bases.
+    de = taxcalc.RULES['state_withholding']['delaware']
+    st = next(s for s in json.load(open('data/states.json'))['states'] if s['slug'] == 'delaware')
+    assert [(b[0], b[1]) for b in de['brackets']] == [(lo, rate) for lo, hi, rate in st['brackets']['single']]
+    for a, b in zip(de['brackets'], de['brackets'][1:]):
+        assert abs(a[2] + a[1] * (b[0] - a[0]) - b[2]) < 0.01
+    assert de['standard_deduction'] == {'single': st['std_deduction']['single'], 'married': st['std_deduction']['married']}
+    assert de['personal_credit'] == st['personal_credit']['single']
+
+
+def test_delaware_paycheck_page():
+    html = client.get('/paycheck-calculator/delaware').get_data(as_text=True)
+    assert 'section1.shtml' in html and 'Delaware W-4' in html and 'name="allowances"' in html
+    assert 'name="extra_allowances"' not in html and 'Wilmington' in html
+    # Example: $55,000 biweekly single, 1 allowance: $2,115.38 x 26 = $54,999.88;
+    # - $3,250 = $51,749.88; $1,001 + 5.55% x $26,749.88 = $2,485.62; - $110 =
+    # $2,375.62; / 26 = $91.37.
+    assert '$51,749.88' in html and '$2,375.62' in html and '$91.37' in html
+    assert '/paycheck-calculator/delaware' in client.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/delaware<' in client.get('/sitemap.xml').get_data(as_text=True)

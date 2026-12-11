@@ -1081,6 +1081,24 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
         return {'method': 'nm_percentage', 'wages': _r(wages), 'periods': periods, 'column': col,
                 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'zero_up_to': rows[1][0], 'withholding': _r(exact)}
+    if rule['method'] == 'de_formula':
+        # DE Employer's Guide sec. 17 (annualized wages): wages x periods -
+        # standard deduction ($6,500 married filing jointly, else $3,250);
+        # tax table; - $110 x allowances (not below $0); / periods, to the cent.
+        col = 'married' if filing == 'married' else 'single'
+        annual = wages * periods
+        std = rule['standard_deduction'][col]
+        taxable = max(0.0, annual - std)
+        row = [b for b in rule['brackets'] if taxable > b[0] or b[0] == 0][-1]
+        tax = row[2] + (taxable - row[0]) * row[1]
+        credit = allowances * rule['personal_credit']
+        annual_tax = max(0.0, tax - credit)
+        return {'method': 'de_formula', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'annual_wages': _r(annual), 'standard_deduction': std, 'taxable': _r(taxable),
+                'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2], 'tax': _r(tax),
+                'credit_each': rule['personal_credit'], 'credit': _r(credit),
+                'annual_tax': _r(annual_tax),
+                'withholding': math.floor(_r(annual_tax) / periods * 100 + 0.5) / 100}
     if rule['method'] == 'ks_percentage':
         # KW-100 percentage method: wages - (single/joint exemption + $2,320
         # head of household + $2,320 x dependents) / periods (guide's per-period
