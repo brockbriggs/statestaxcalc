@@ -970,7 +970,12 @@ def tips_calculator(slug=None):
     if not is_example:
         f = a.get('filing', 'single')
         inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
-               'wages': _num(a, 'wages', 0.0), 'tips': _num(a, 'tips', 0.0)}
+               'wages': _num(a, 'wages', 0.0), 'tips': _num(a, 'tips', 0.0),
+               'tp': _num(a, 'tp', 0.0)}
+    # R40: W-2 box 12 code TP, when entered, replaces the tips estimate.
+    inp.setdefault('tp', 0.0)
+    if inp['tp'] > 0:
+        inp['tips_estimate'], inp['tips'] = inp['tips'], inp['tp']
     r = taxcalc.calculate(inp['wages'], inp['filing'], tips=inp['tips'])
     rules = taxcalc.RULES
     t = rules['no_tax_on_tips']

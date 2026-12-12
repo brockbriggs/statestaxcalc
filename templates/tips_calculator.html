@@ -51,6 +51,11 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                     <input id="tips" name="tips" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.tips }}">
                     <div class="form-text">Cash and card tips you reported to your employer.</div>
                 </div>
+                <div class="mb-4">
+                    <label for="tp" class="form-label">Or: W-2 box 12, code TP amount ($)</label>
+                    <input id="tp" name="tp" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.tp if inp.tp else '' }}" placeholder="optional">
+                    <div class="form-text">On 2026 W-2s. If filled in, it replaces the tips amount above. <a href="#w2">What code TP is</a>.</div>
+                </div>
                 <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
             </form>
         </div>
@@ -77,7 +82,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
                 <table class="table ot-table">
                     <tbody>
-                        <tr><td>1. Tips received</td><td class="text-end">{{ usd(s.tips) }}</td></tr>
+                        <tr><td>1. Tips received{% if inp.tp %} (W-2 box 12, code TP, entered){% endif %}</td><td class="text-end">{{ usd(s.tips) }}</td></tr>
                         <tr><td>2. Capped at {{ usd(s.cap) }}</td><td class="text-end">{{ usd(s.capped) }}</td></tr>
                         <tr><td>3. Income phase-out: MAGI {{ usd(r.agi) }} vs. {{ usd(s.phaseout_start) }} start</td>
                             <td class="text-end">{% if s.excess > 0 %}−{{ usd(s.reduction) }} ($100 per full $1,000 over){% else %}no reduction{% endif %}</td></tr>
@@ -122,6 +127,16 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
     {% include "_state_conformity.html" %}
     <p class="ot-src mt-3">Run a payroll, HR or restaurant site? <a href="/embed/">Put this calculator on your site</a> for free.</p>
+
+    {% set w2 = rules.no_tax_on_tips.w2_2026 %}
+    <h2 class="fw-bold text-white mt-5" id="w2">What your 2026 W-2 shows: box 12, code {{ w2.code }} and box 14b</h2>
+    <ul>
+        <li><strong>Box 12, code {{ w2.code }}:</strong> &ldquo;{{ w2.quotes.code }}&rdquo; The form adds: &ldquo;{{ w2.quotes.form }}&rdquo; Enter that amount in the code {{ w2.code }} box above.</li>
+        <li><strong>Box 14b, your job code:</strong> &ldquo;{{ w2.quotes.box14b }}&rdquo; Only tips in an occupation on the Treasury list can qualify.</li>
+        <li><strong>If box 14b shows 000.</strong> IRS: &ldquo;{{ w2.quotes.nonqualifying }}&rdquo; Then part of your code {{ w2.code }} amount came from a job that does not qualify. Enter only the tips from your listed tipped job.</li>
+        <li>Box 12 code {{ w2.code }} holds cash tips you reported. Tips you did not report to your employer are not in it; see the rules above.</li>
+    </ul>
+    <p class="ot-src">Sources: <a href="{{ w2.form_url }}" rel="nofollow">{{ w2.form_name }}</a>; <a href="{{ w2.url }}" rel="nofollow">{{ w2.name }}</a>. Read {{ w2.read }}.</p>
 
     <h2 class="fw-bold text-white mt-5">Good to know</h2>
     <ul>

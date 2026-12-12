@@ -132,6 +132,21 @@
     "note": "Traditional (pre-tax) money only. Roth distributions, after-tax basis, 457(b) plans, required minimum distributions and state tax are not modeled."
   },
   "no_tax_on_tips": {
+    "w2_2026": {
+      "code": "TP",
+      "form_url": "https://www.irs.gov/pub/irs-pdf/fw2.pdf",
+      "form_name": "IRS Form W-2 (2026), employee instructions for box 12 and box 14b (Created 1/7/26)",
+      "url": "https://www.irs.gov/instructions/iw2w3",
+      "name": "IRS General Instructions for Forms W-2 and W-3 (2026)",
+      "read": "2026-12-11",
+      "quotes": {
+        "code": "TP—Total amount of cash tips reported to the employer.",
+        "form": "Use this amount when determining the qualified tip deduction in Part II of Schedule 1-A (Form 1040).",
+        "box14b": "Employers use this box to report up to two Treasury Tipped Occupation Code(s) for your tipped occupation(s).",
+        "nonqualifying": "If any tips were received in a nonqualifying occupation, then \u201c000\u201d must be input as one of the occupation code(s)."
+      },
+      "quote_sources": {"code": "form_url", "form": "form_url", "box14b": "form_url", "nonqualifying": "url"}
+    },
     "source": "https://www.law.cornell.edu/uscode/text/26/224",
     "source_name": "26 U.S.C. 224; IRS Schedule 1-A Part II",
     "years": [2025, 2028],
@@ -238,8 +253,11 @@
         "half": "For example, only the \"half\" portion of \"time-and-a-half\" compensation would be reported using code TT.",
         "required": "Starting in tax year 2026, payors and employers are required to separately report qualified overtime compensation on Form 1099-MISC (box 14), Form 1099-NEC (box 1d), or, more commonly, Form W-2 (box 12, code TT).",
         "not_final": "may not be the amount ultimately deductible by the employee",
-        "limit": "employees may not consider any amount of qualified overtime compensation in excess of what is reported on Form(s) W-2, box 12, code TT"
+        "limit": "employees may not consider any amount of qualified overtime compensation in excess of what is reported on Form(s) W-2, box 12, code TT",
+        "form": "Use this amount when determining the qualified overtime compensation deduction in Part III of Schedule 1-A (Form 1040)."
       },
+      "form_url": "https://www.irs.gov/pub/irs-pdf/fw2.pdf",
+      "form_name": "IRS Form W-2 (2026), employee instructions for box 12 (Created 1/7/26)",
       "quote_sources": {
         "code": "url",
         "half": "url",
