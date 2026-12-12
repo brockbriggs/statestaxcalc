@@ -5,7 +5,7 @@ Read this BEFORE any Ahrefs, GSC, SERP or WebSearch research. Append to it in th
 1. Before pulling a seed, grep this file and data/raw/ for it. If the seed (or a close variant) is in the Ledger, do not pull it again within 60 days unless the entry says "not done" for that angle. Read the saved file instead.
 2. Every pull gets a Ledger row the moment it is saved: date | source (Ahrefs UI / Ahrefs API / GSC / SERP / WebSearch) | seed or query | filters | result file | verdict (used, thin, noise).
 3. Pulls that returned nothing or noise are logged too ("no results at vol>=100, KD<=10"). Dead ends are the most expensive thing to repeat.
-4. Content tasks done (pages built, sources read) live in BACKLOG.md and DECISIONS.md; this file is for demand and SERP research only.
+4. Content tasks done (pages built, sources read) live in BACKLOG.md and DECISIONS.md; this file is for demand and SERP research only. Agents find this file through the header line in BACKLOG.md.
 5. A refill starts by reading this file, listing the angles NOT yet covered, and sourcing from those first.
 
 ## Ledger
