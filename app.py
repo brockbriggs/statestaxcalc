@@ -1,4 +1,5 @@
 from flask import Flask, render_template, request, jsonify, abort, redirect
+from markupsafe import Markup
 import json
 import math
 from config import SECRET_KEY
@@ -351,6 +352,20 @@ def state_is_verified(state):
 
 
 app.jinja_env.globals['state_is_verified'] = state_is_verified
+
+TITLE_MAX = 65  # Google shows ~60 characters; R43 keeps every <title> at or under 65.
+
+
+def fit_title(t):
+    """Drop the ' | StatesTaxCalc' brand suffix when it pushes a title past
+    TITLE_MAX; the page's own words stay as written."""
+    t = ' '.join(str(t).split())
+    if len(t) > TITLE_MAX and t.endswith(' | StatesTaxCalc'):
+        t = t[:-len(' | StatesTaxCalc')]
+    return Markup(t)
+
+
+app.jinja_env.filters['fit_title'] = fit_title
 
 
 def pct_str(rate):

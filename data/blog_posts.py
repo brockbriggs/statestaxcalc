@@ -298,6 +298,7 @@ At these incomes, the [SALT deduction calculator](/salt-deduction-calculator) an
     },
     {
         "title": "Illinois Income Tax 2026: Flat 4.95% Rate, Exemptions and Examples",
+        "seo_title": "Illinois Income Tax 2026: Flat 4.95% Rate and Examples",
         "slug": "illinois-tax-calculator-2026",
         "meta_description": "Illinois income tax for 2026: the flat 4.95% rate, the $2,925 personal exemption, the income limit, and the tax at five income levels with the math shown.",
         "date": "2026-12-10",
@@ -411,6 +412,7 @@ For what comes out of each check, see the [paycheck calculators](/paycheck-calcu
     },
     {
         "title": "Washington Taxes 2026: No Wage Income Tax, Payroll Premiums and Capital Gains",
+        "seo_title": "Washington Taxes 2026: No Income Tax, Payroll Premiums",
         "slug": "washington-tax-guide-2026",
         "meta_description": "Washington in 2026: no income tax on wages, the employee premiums for paid family leave and WA Cares, and the capital gains tax our calculators don't model.",
         "date": "2026-12-10",

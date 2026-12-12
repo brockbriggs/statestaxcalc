@@ -709,9 +709,9 @@ def test_overtime_and_tips_title_h1_tuning():
     import re
     for url, title, extra in [
         ('/no-tax-on-overtime-calculator',
-         'No Tax on Overtime Calculator (2026): Overtime Tax Calculator | StatesTaxCalc', 'Overtime Tax Calculator'),
+         'No Tax on Overtime Calculator (2026): Overtime Tax Calculator', 'Overtime Tax Calculator'),
         ('/no-tax-on-tips-calculator',
-         'No Tax on Tips Calculator (2026): Tip Tax Calculator | StatesTaxCalc', 'Tip Tax Calculator')]:
+         'No Tax on Tips Calculator (2026): Tip Tax Calculator', 'Tip Tax Calculator')]:
         html = client.get(url).get_data(as_text=True)
         assert f'<title>{title}</title>' in re.sub(r'<title>\s*', '<title>', html).replace('\n</title>', '</title>')
         assert html.count('<h1') == 1

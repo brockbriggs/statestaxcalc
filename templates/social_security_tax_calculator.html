@@ -7,7 +7,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% set sd = rules.senior_deduction %}
 {% set fs = rules.filing_status_keys %}
 
-{% block title %}Social Security Tax Calculator (2026): How Much of Your Benefits Is Taxable | StatesTaxCalc{% endblock %}
+{% block title %}Social Security Tax Calculator 2026: Taxable Benefits | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
 <meta name="description" content="2026 Social Security tax calculator: how much of your benefits is taxable (0%, up to 50% or up to 85%) and the federal income tax on it. Example: {{ usd(r.taxable_ss) }} of {{ usd(inp.ss) }} taxable. IRS Pub. 915 worksheet shown line by line.">
