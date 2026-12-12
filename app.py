@@ -2109,6 +2109,29 @@ def paycheck_hub():
                            ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES)
 
 
+# R36: "Is overtime taxed in Texas?" on /paycheck-calculator/texas.
+# Fictional hourly worker: single, $25/hour, 40 regular + 5 overtime hours a
+# week, paid every two weeks, all year (52 weeks).
+TX_OT_EXAMPLE = {'rate': 25.0, 'hours': 40.0, 'ot_hours': 5.0, 'frequency': 'biweekly',
+                 'filing': 'single', 'weeks': 52}
+
+
+def texas_overtime_example():
+    e = TX_OT_EXAMPLE
+    with_ot = taxcalc.paycheck(e['frequency'], e['filing'], None, e['rate'], e['hours'], e['ot_hours'])
+    no_ot = taxcalc.paycheck(e['frequency'], e['filing'], None, e['rate'], e['hours'], 0.0)
+    week = taxcalc.overtime_pay(e['rate'], e['hours'], e['ot_hours'])
+    premium = round(week['qualified_premium'] * e['weeks'], 2)
+    wages = round(week['total'] * e['weeks'], 2)
+    yr = taxcalc.calculate(wages, e['filing'], overtime_premium=premium)
+    d = lambda k: round(with_ot[k] - no_ot[k], 2)
+    return {'e': e, 'week': week, 'with': with_ot, 'without': no_ot,
+            'ot_gross': d('gross'), 'ot_fed': d('federal_withholding'),
+            'ot_ss': d('social_security'), 'ot_medicare': d('medicare'), 'ot_net': d('net'),
+            'premium': premium, 'wages': wages, 'deduction': yr['overtime_deduction'],
+            'savings': yr['new_law_savings']}
+
+
 @app.route('/paycheck-calculator/<slug>')
 def paycheck_calculator(slug):
     # /paycheck-calculator/new-york-city = the New York page plus New York City
@@ -2153,7 +2176,8 @@ def paycheck_calculator(slug):
     return render_template('paycheck_calculator.html', state=state, p=p, inp=inp, city=city,
                            state_payroll=taxcalc.RULES['state_payroll'].get(slug, []),
                            swr=taxcalc.RULES.get('state_withholding', {}).get(slug),
-                           is_example=is_example, rules=taxcalc.RULES, others=others)
+                           is_example=is_example, rules=taxcalc.RULES, others=others,
+                           tx_ot=texas_overtime_example() if slug == 'texas' else None)
 
 
 @app.route('/sitemap.xml')

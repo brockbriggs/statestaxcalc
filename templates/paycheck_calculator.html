@@ -739,6 +739,24 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     <p class="pc-src">Checked {{ rules.state_payroll.verified }}. Wages here are your pay minus pre-tax health premiums, the same amount Social Security uses; that is our assumption, so check your pay stub.</p>
     {% endif %}
 
+
+    {% if tx_ot %}{% set x = tx_ot %}
+    <h2 class="fw-bold text-white h3 mt-5" id="overtime">Is overtime taxed in Texas?</h2>
+    <p>Not by Texas: the state has no income tax on wages (Texas Constitution, quoted below). The federal government still taxes overtime in each paycheck. The new federal overtime deduction comes later, on your {{ rules.tax_year }} return.</p>
+    <p>Example (fictional): single, ${{ "%g" % x.e.rate }}/hour, {{ "%g" % x.e.hours }} regular hours and {{ "%g" % x.e.ot_hours }} overtime hours a week at time-and-a-half (${{ "%.2f" % x.week.ot_rate }}/hour), paid every two weeks.</p>
+    <div class="table-responsive"><table class="table ot-table" data-tx-overtime>
+        <thead><tr><th>Each paycheck</th><th class="text-end">Without overtime</th><th class="text-end">With overtime</th><th class="text-end">Overtime part</th></tr></thead>
+        <tbody>
+            <tr><td>Gross pay</td><td class="text-end">{{ usd(x.without.gross) }}</td><td class="text-end">{{ usd(x.with.gross) }}</td><td class="text-end">{{ usd(x.ot_gross) }}</td></tr>
+            <tr><td>Federal income tax withheld</td><td class="text-end">{{ usd(x.without.federal_withholding) }}</td><td class="text-end">{{ usd(x.with.federal_withholding) }}</td><td class="text-end">{{ usd(x.ot_fed) }}</td></tr>
+            <tr><td>Social Security (6.2%)</td><td class="text-end">{{ usd(x.without.social_security) }}</td><td class="text-end">{{ usd(x.with.social_security) }}</td><td class="text-end">{{ usd(x.ot_ss) }}</td></tr>
+            <tr><td>Medicare (1.45%)</td><td class="text-end">{{ usd(x.without.medicare) }}</td><td class="text-end">{{ usd(x.with.medicare) }}</td><td class="text-end">{{ usd(x.ot_medicare) }}</td></tr>
+            <tr><td>Texas income tax</td><td class="text-end">$0.00</td><td class="text-end">$0.00</td><td class="text-end">$0.00</td></tr>
+            <tr class="fw-bold"><td>Take-home pay</td><td class="text-end">{{ usd(x.without.net) }}</td><td class="text-end">{{ usd(x.with.net) }}</td><td class="text-end">{{ usd(x.ot_net) }}</td></tr>
+        </tbody>
+    </table></div>
+    <p>At tax time: over a year this worker earns {{ usd(x.premium, False) }} of qualified overtime (the extra "half" only). That is the federal overtime deduction ({{ usd(x.deduction, False) }}), which lowers federal income tax by about {{ usd(x.savings, False) }} on the {{ rules.tax_year }} return. Social Security and Medicare are not reduced. Withholding uses IRS Pub. 15-T Worksheet 1A; it lowers withholding for the deduction only if you list it on your W-4, Step 4(b). Run your own numbers with the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a> or the form at the top of this page (choose hourly and enter overtime hours).</p>
+    {% endif %}
     {% if not swr %}
     <h2 class="fw-bold text-white h3 mt-5">Why {{ state.name }} takes no income tax</h2>
     {% for s in state.sources %}
