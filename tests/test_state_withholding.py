@@ -1074,3 +1074,30 @@ def test_rhode_island_paycheck_page():
     # TDI 1.1% of $2,000 = $22.00
     assert 'Temporary Disability Insurance' in html and '$22.00' in html
     assert '/paycheck-calculator/rhode-island<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_ma_circular_m_matches_wage_brackets_and_page():
+    # Circular M (Rev. 12/25) wage-bracket cells, as printed; bracket midpoint.
+    sw = taxcalc.state_withholding
+    cells = [('weekly', 150, 160, [7.16, 2.93, 1.96, 1.00, .04, 0]),
+             ('weekly', 500, 510, [23.33, 19.10, 18.13, 17.17, 16.21, 15.25]),
+             ('weekly', 1000, 1010, [48.33, 44.10, 43.13, 42.17, 41.21, 40.25]),
+             ('weekly', 1160, 1170, [56.33, 52.10, 51.13, 50.17, 49.21, 48.25]),
+             ('biweekly', 2000, 2020, [96.65, 88.19, 86.27, 84.35, 82.42, 80.50, 78.58, 76.65, 74.73, 72.81, 70.88]),
+             ('semimonthly', 2000, 2020, [96.33, 87.17, 85.08, 83.00, 80.92, 78.83, 76.75, 74.67, 72.58, 70.50, 68.42]),
+             ('monthly', 2000, 2040, [93.27, 74.94, 70.77, 66.61, 62.44, 58.27, 54.11, 49.94, 45.77, 41.61, 37.44]),
+             ('monthly', 4000, 4040, [192.67, 174.33, 170.17, 166.00, 161.83, 157.67, 153.50, 149.33, 145.17, 141.00, 136.83])]
+    for freq, lo, hi, row in cells:
+        for n, want in enumerate(row):
+            assert sw('massachusetts', (lo + hi) / 2, freq, 'single', n)['withholding'] == want, (freq, lo, n)
+    # Steps 6-7: HOH $2.31 and blind $2.12 a week come off the tax (weekly table notes)
+    assert sw('massachusetts', 1005, 'weekly', 'hoh', 1, 1)['withholding'] == round(44.10 - 2.31 - 2.12, 2)
+    # floor: 1+ exemption and under $308 biweekly -> nothing withheld
+    assert sw('massachusetts', 300, 'biweekly', 'single', 1)['withholding'] == 0.0
+    assert sw('massachusetts', 300, 'biweekly', 'single', 0)['withholding'] > 0
+    # 4% surtax line: 9% on yearly amount over $1,107,750
+    r = sw('massachusetts', 50000, 'biweekly', 'single', 1)
+    annual = (50000 - 2000 / 26) * 26 - 4400
+    assert r['surtax'] and r['annual_tax'] == round(1107750 * 0.05 + (annual - 1107750) * 0.09, 2)
+    h = client.get('/paycheck-calculator/massachusetts').get_data(as_text=True)
+    assert 'Circular M' in h and '$112.69' in h and 'Massachusetts Paid Family and Medical Leave' in h

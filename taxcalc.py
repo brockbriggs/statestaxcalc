@@ -1117,6 +1117,30 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
             out.update(city=city, state_tax=out['withholding'], city_tax=city['withholding'],
                        withholding=_r(out['withholding'] + city['withholding']))
         return out
+    if rule['method'] == 'ma_formula':
+        # Circular M (Rev. 12/25) percentage method. Step 1 FICA subtraction,
+        # capped at $2,000 a year: min(7.65% of wages, $2,000 / periods), the
+        # way DOR's wage-bracket tables are built (matches every cell checked).
+        # Step 2 exemptions at the annual amounts ($4,400; $1,000 x n + $3,400).
+        # Steps 3-5: x periods, 5% (9% over the surtax line), / periods.
+        # Steps 6-7: head of household and blind amounts off the tax
+        # (extra_allowances = blind persons). No withholding under the floor.
+        fica = min(wages * rule['fica_rate_for_subtraction'], rule['fica_subtraction_cap'] / periods)
+        ex = rule['exemption_annual']
+        exempt = 0 if allowances == 0 else ex['first'] + (allowances - 1) * ex['each_additional']
+        annual = max(0.0, (wages - fica) * periods - exempt)
+        thr = rule['surtax_threshold']
+        annual_tax = min(annual, thr) * rule['rate'] + max(0.0, annual - thr) * rule['surtax_rate']
+        per = annual_tax / periods
+        hoh = rule['hoh_credit'][frequency] if filing == 'hoh' else 0.0
+        blind = extra_allowances * rule['blind_credit'][frequency]
+        below = allowances >= 1 and wages < rule['no_withholding_below'][frequency]
+        wh = 0.0 if below else max(0.0, _r(per) - hoh - blind)
+        return {'method': 'ma_formula', 'wages': _r(wages), 'periods': periods,
+                'fica_sub': _r(fica), 'exemption_annual': exempt, 'annual_wages': _r(annual),
+                'annual_tax': _r(annual_tax), 'surtax': annual > thr, 'per_check': _r(per),
+                'hoh_credit': hoh, 'blind_credit': _r(blind), 'below_floor': below,
+                'floor': rule['no_withholding_below'][frequency], 'withholding': _r(wh)}
     if rule['method'] == 'mi_flat':
         # Form 446 (2026): 4.25% of compensation after the personal and
         # dependency exemption allowance ($5,900 each, split over the year's checks).

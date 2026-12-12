@@ -877,6 +877,41 @@
     "note": "Pre-tax health premiums are modeled as paid through a section 125 plan (no income tax withholding, no FICA). 401(k) deferrals lower income tax withholding only. Withholding is a prepayment; the tax on the return can differ."
   },
   "state_payroll": {
+    "massachusetts": [
+      {
+        "key": "ma_pfml",
+        "short": "paid family and medical leave",
+        "name": "Massachusetts Paid Family and Medical Leave (PFML) contribution",
+        "rate": 0.0046,
+        "employee_share": 1.0,
+        "wage_cap": 184500,
+        "source": "https://www.mass.gov/info-details/family-and-medical-leave-contribution-rates-for-employers",
+        "source_name": "Massachusetts Department of Family and Medical Leave, contribution rates for employers (updated Oct. 1, 2026); cap = 2026 Social Security wage base (SSA)",
+        "note": "The most an employer may withhold: 0.18% family + 0.28% medical (40% of 0.70%) = 0.46% of wages for employers with 25 or more workers; employers with fewer than 25 have an effective 0.46% rate, all of which can be withheld. Some employers pay part of the worker share; the page shows the maximum.",
+        "quotes": [
+          {
+            "url": "https://www.mass.gov/info-details/family-and-medical-leave-contribution-rates-for-employers",
+            "text": "Up to 100% of the family leave contribution can be withheld"
+          },
+          {
+            "url": "https://www.mass.gov/info-details/family-and-medical-leave-contribution-rates-for-employers",
+            "text": "Up to 40% of the medical leave contribution can be withheld"
+          },
+          {
+            "url": "https://www.mass.gov/info-details/family-and-medical-leave-contribution-rates-for-employers",
+            "text": "an effective contribution rate of 0.46% of eligible wages"
+          },
+          {
+            "url": "https://www.mass.gov/info-details/family-and-medical-leave-contribution-rates-for-employers",
+            "text": "capped by the Social Security taxable maximum"
+          },
+          {
+            "url": "https://www.ssa.gov/oact/COLA/cbb.html",
+            "text": "2026 contribution and benefit base: $184,500"
+          }
+        ]
+      }
+    ],
     "note": "Employee-paid state payroll premiums on paycheck pages. Per check = wages x rate x employee share (wages = gross minus section 125 health premiums, same base as Social Security; our assumption). Yearly amount stops at the wage cap, if any.",
     "verified": "2026-12-09",
     "rhode-island": [
@@ -1186,6 +1221,93 @@
     ]
   },
   "state_withholding": {
+    "massachusetts": {
+      "method": "ma_formula",
+      "name": "Massachusetts income tax withholding (Circular M percentage method, 2026)",
+      "source": "https://www.mass.gov/doc/massachusetts-circular-m-income-tax-withholding-tables-at-50-effective-january-1-2026/download",
+      "source_name": "Massachusetts DOR, Circular M: Income Tax Withholding Tables at 5.0%, Effective January 1, 2026 (Rev. 12/25), percentage method p. 12 and wage-bracket tables",
+      "page": "https://www.mass.gov/lists/massachusetts-dor-withholding-tax-forms",
+      "verified": "2026-12-12",
+      "rate": 0.05,
+      "surtax_threshold": 1107750,
+      "surtax_rate": 0.09,
+      "fica_subtraction_cap": 2000,
+      "fica_rate_for_subtraction": 0.0765,
+      "exemption_annual": {
+        "first": 4400,
+        "each_additional": 1000
+      },
+      "hoh_credit": {
+        "weekly": 2.31,
+        "biweekly": 4.62,
+        "semimonthly": 5.0,
+        "monthly": 10.0,
+        "annual": 120.0
+      },
+      "blind_credit": {
+        "weekly": 2.12,
+        "biweekly": 4.23,
+        "semimonthly": 4.58,
+        "monthly": 9.17,
+        "annual": 110.0
+      },
+      "no_withholding_below": {
+        "weekly": 154,
+        "biweekly": 308,
+        "semimonthly": 333,
+        "monthly": 667,
+        "annual": 8000
+      },
+      "table_note": "How it works: from this check's wages, Massachusetts takes off what you pay into Social Security and Medicare (7.65%), but never more than $2,000 a year in total; this page spreads that $2,000 evenly over the year's checks, which is how DOR's own Circular M wage tables are built (our reading: every table cell we checked matches it). Then it takes off your M-4 exemptions ($4,400 a year for the first, $1,000 for each one after), multiplies by the number of checks in a year, applies 5% (9% on any yearly amount over $1,107,750, the 2026 surtax line) and divides back by the number of checks. Head of household takes a fixed amount off the tax ($4.62 every two weeks); so does each blind person. No tax is withheld if you claim at least one exemption and earn under $308 every two weeks ($154 a week). Wages here follow the federal rule, so pre-tax 401(k) contributions are left out (DOR Letter Ruling 83-37: such contributions 'are not subject to Massachusetts income tax withholding' to the extent they are not subject to federal withholding); pre-tax health premiums are treated the federal way too (assumed). Not included: bonus pay and extra withholding you ask for on Form M-4.",
+      "quotes": [
+        {
+          "url": "https://www.mass.gov/doc/massachusetts-circular-m-income-tax-withholding-tables-at-50-effective-january-1-2026/download",
+          "text": "The total amount subtracted may not exceed $2,000.",
+          "note": "Percentage method step 1 (FICA, Medicare and Massachusetts/U.S./Railroad retirement)"
+        },
+        {
+          "url": "https://www.mass.gov/doc/massachusetts-circular-m-income-tax-withholding-tables-at-50-effective-january-1-2026/download",
+          "text": "If the result from step 3 is more than $1,107,750*, multiply that portion of the result in excess of $1,107,750 by 9%.",
+          "note": "Step 4; footnote: '* This is the 2026 inflation-adjusted threshold for the 4% surtax.'"
+        },
+        {
+          "url": "https://www.mass.gov/doc/massachusetts-circular-m-income-tax-withholding-tables-at-50-effective-january-1-2026/download",
+          "text": "Then multiply that portion of the result from step 3 that does not exceed $1,107,750 by 5%.",
+          "note": "Step 4"
+        },
+        {
+          "url": "https://www.mass.gov/doc/massachusetts-circular-m-income-tax-withholding-tables-at-50-effective-january-1-2026/download",
+          "text": "Divide the result from step 4 by the number of pay periods in the year and withhold that amount.",
+          "note": "Step 5"
+        },
+        {
+          "url": "https://www.mass.gov/doc/massachusetts-circular-m-income-tax-withholding-tables-at-50-effective-january-1-2026/download",
+          "text": "If employee is head of household, withhold $2.31 less than the amount shown in the tax column.",
+          "note": "Weekly table note; biweekly $4.62, semimonthly $5.00, monthly $10.00, annual $120"
+        },
+        {
+          "url": "https://www.mass.gov/doc/massachusetts-circular-m-income-tax-withholding-tables-at-50-effective-january-1-2026/download",
+          "text": "If employee (and/or spouse) is blind, withhold $2.12 less than amount shown in the tax column",
+          "note": "Weekly table note; biweekly $4.23, semimonthly $4.58, monthly $9.17, annual $110"
+        },
+        {
+          "url": "https://www.mass.gov/doc/massachusetts-circular-m-income-tax-withholding-tables-at-50-effective-january-1-2026/download",
+          "text": "Do not withhold from employees who claim one or more exemptions if their wages are less than:",
+          "note": "weekly $154; biweekly $308; semimonthly $333; monthly $667; annually $8,000"
+        },
+        {
+          "url": "https://www.mass.gov/doc/massachusetts-circular-m-income-tax-withholding-tables-at-50-effective-january-1-2026/download",
+          "text": "Exemption factors: 1 exemption $4,400 annual ($169 biweekly); more than 1: $1,000 x number claimed + $3,400 annual ($38 x n + $131 biweekly)",
+          "note": "Percentage method exemption table, p. 12 (numbers as printed; the wage tables use the annual amounts divided by the checks, e.g. $84.62 a week, not the rounded $85)"
+        },
+        {
+          "url": "https://www.mass.gov/letter-ruling/letter-ruling-83-37-contributions-to-a-section-401k-plan",
+          "text": "are not subject to Massachusetts income tax withholding ... to the extent that they are not subject to federal income tax withholding.",
+          "note": "DOR Letter Ruling 83-37 (May 12, 1983), ruling 2, on 401(k) cash-or-deferred contributions"
+        }
+      ],
+      "test_cells_note": "Wage-bracket cells read 2026-12-12 from Circular M via a fetch tool (numbers as printed): weekly 150-160 0..5 ex 7.16/2.93/1.96/1.00/.04/.00; weekly 500-510 23.33/19.10/18.13/17.17/16.21/15.25; weekly 1000-1010 48.33/44.10/43.13/42.17/41.21/40.25; biweekly 2000-2020 96.65/88.19/86.27; semimonthly 2000-2020 96.33/87.17/85.08; monthly 2000-2040 93.27/74.94/70.77; monthly 4000-4040 192.67/174.33/170.17."
+    },
     "alabama": {
       "method": "al_formula",
       "name": "Alabama income tax withholding (formula, booklet revised January 2026)",
