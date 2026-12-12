@@ -193,6 +193,8 @@ CALCULATORS = [
      'blurb': 'New 2026 $7,500 FSA limit vs. the bigger child care credit: which saves more.'},
     {'url': '/salt-deduction-calculator', 'name': 'SALT Deduction Calculator (2026)',
      'blurb': 'The new $40,400 cap, the phase-down over $505,000, and whether to itemize.'},
+    {'url': '/charitable-deduction-calculator', 'name': 'Charitable Deduction Calculator (2026)',
+     'blurb': 'New $1,000 / $2,000 deduction without itemizing, the 0.5% floor if you itemize, and tax saved.'},
     {'url': '/underpayment-penalty-calculator', 'name': 'Underpayment Penalty Calculator (2026)',
      'blurb': 'IRS penalty for paying quarterly taxes late or short, quarter by quarter.'},
     {'url': '/schedule-1-a', 'name': 'Schedule 1-A Guide (2026)',
@@ -813,6 +815,29 @@ def salt_calculator():
     ladder = [taxcalc.salt_deduction('married', m, 10**7) for m in
               (505000, 550000, 600000, 606334, 1000000)]
     return render_template('salt_calculator.html', r=r, inp=inp, s=s, ladder=ladder,
+                           is_example=is_example, rules=taxcalc.RULES)
+
+
+# Charitable deduction. Fictional single filer: $60,000 AGI, gives $1,500 in
+# cash to charities, $5,000 of other itemized deductions.
+CHARITY_EXAMPLE = {'filing': 'single', 'agi': 60000.0, 'gifts': 1500.0, 'other': 5000.0}
+
+
+@app.route('/charitable-deduction-calculator')
+def charitable_calculator():
+    a = request.args
+    is_example = 'agi' not in a
+    inp = dict(CHARITY_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'agi': _num(a, 'agi', 0.0), 'gifts': _num(a, 'gifts', 0.0),
+               'other': _num(a, 'other', 0.0)}
+    r = taxcalc.charitable_deduction(inp['filing'], inp['agi'], inp['gifts'], inp['other'])
+    c = taxcalc.RULES['charitable']
+    big = taxcalc.charitable_deduction('married', 400000, 20000, 40000)
+    return render_template('charitable_calculator.html', r=r, inp=inp, c=c,
+                           q={x['key']: x for x in c['quotes']}, big=big,
                            is_example=is_example, rules=taxcalc.RULES)
 
 

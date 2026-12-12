@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
+{% set fs = {'single': 'single', 'hoh': 'head of household', 'married': 'married filing jointly'} %}
+
+{% block title %}Charitable Deduction Calculator (2026): $1,000 Without Itemizing | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 charitable deduction calculator: the new $1,000 ($2,000 joint) deduction for people who don't itemize, the 0.5% floor if you do, and the tax you save.">
+<link rel="canonical" href="https://statestaxcalc.com/charitable-deduction-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+    @media (max-width: 576px) { .ot-big { font-size: 2.4rem; } .ot-card { padding: 1.1rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-4 ot-body">
+    <h1 class="fw-bold text-white">Charitable Deduction Calculator (2026)</h1>
+    <p>Starting with 2026, you can deduct up to {{ usd(c.non_itemizer_cap.single) }} of cash gifts to charity ({{ usd(c.non_itemizer_cap.married) }} married filing jointly) even if you take the standard deduction. See which way saves more and by how much.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/charitable-deduction-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k in ['single', 'married', 'hoh'] %}<option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ fs[k]|capitalize }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="agi" class="form-label">Income for 2026 (AGI) ($)</label>
+                    <input id="agi" name="agi" type="number" min="0" step="1000" class="form-control form-control-lg" value="{{ '%.0f' % inp.agi }}">
+                </div>
+                <div class="mb-3">
+                    <label for="gifts" class="form-label">Cash gifts to charity in 2026 ($)</label>
+                    <input id="gifts" name="gifts" type="number" min="0" step="50" class="form-control form-control-lg" value="{{ '%.0f' % inp.gifts }}">
+                    <div class="form-text">Cash, check or card to a public charity, church or school. Not donated goods, not a donor-advised fund.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="other" class="form-label">Other itemized deductions ($)</label>
+                    <input id="other" name="other" type="number" min="0" step="100" class="form-control form-control-lg" value="{{ '%.0f' % inp.other }}">
+                    <div class="form-text">Mortgage interest, state and local taxes (after the cap), large medical bills. Leave 0 if you never itemize.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Example:</strong> single, {{ usd(inp.agi) }} income, gives {{ usd(inp.gifts) }} in cash <span class="text-secondary">(fictional)</span></p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate:</strong> {{ fs[r.filing] }}, {{ usd(r.agi) }} income, {{ usd(r.gifts) }} given</p>
+                {% endif %}
+                <div class="text-light">Federal income tax your gifts save</div>
+                <div class="ot-big" id="charity_saved">{{ usd(r.saved) }}</div>
+                <div class="text-light mt-3">{% if r.itemize %}Best way: itemize ({{ usd(r.itemized_net) }} of deductions beats the {{ usd(r.standard) }} standard deduction){% else %}Best way: standard deduction plus the new {{ usd(r.nonitem) }} charity deduction{% endif %}</div>
+            </div>
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td colspan="2"><strong>Way 1: standard deduction</strong></td></tr>
+                        <tr><td>Charity deduction: smaller of {{ usd(r.gifts) }} and the {{ usd(r.cap) }} limit</td><td class="text-end">{{ usd(r.nonitem) }}</td></tr>
+                        <tr><td>Taxable income: {{ usd(r.agi) }} − {{ usd(r.standard) }} − {{ usd(r.nonitem) }}</td><td class="text-end">{{ usd([r.agi - r.standard - r.nonitem, 0]|max) }}</td></tr>
+                        <tr><td>Federal income tax</td><td class="text-end">{{ usd(r.tax_std) }}</td></tr>
+                        <tr><td colspan="2"><strong>Way 2: itemize</strong></td></tr>
+                        <tr><td>Gifts above 0.5% of income ({{ usd(r.floor) }}): {{ usd(r.gifts) }} − {{ usd(r.floor) }}</td><td class="text-end">{{ usd(r.charity_itemized) }}</td></tr>
+                        <tr><td>+ Other itemized deductions</td><td class="text-end">{{ usd(r.other) }}</td></tr>
+                        {% if r.cut68 %}<tr><td>37% bracket trim: 2/37 of the smaller of {{ usd(r.itemized) }} and income over {{ usd(r.top_start) }}</td><td class="text-end">−{{ usd(r.cut68) }}</td></tr>{% endif %}
+                        <tr><td>Itemized total</td><td class="text-end">{{ usd(r.itemized_net) }}</td></tr>
+                        <tr><td>Federal income tax</td><td class="text-end">{{ usd(r.tax_item) }}</td></tr>
+                        <tr><td colspan="2"><strong>Result</strong></td></tr>
+                        <tr><td>Tax the better way, with your gifts</td><td class="text-end">{{ usd(r.tax) }}</td></tr>
+                        <tr><td>Tax the better way, with no gifts</td><td class="text-end">{{ usd(r.tax_without) }}</td></tr>
+                        <tr><td><strong>Saved by giving</strong></td><td class="text-end"><strong>{{ usd(r.saved) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Estimate only, not tax advice. Federal income tax only, no credits; income treated as ordinary income. Other 2026 deductions (senior, tips, overtime, car loan) not included.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Tax your gifts save' %}{% set mb_value = usd(r.saved) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">The 2026 charity rules, from the law and the IRS</h2>
+    <table class="table ot-table mt-3">
+        <tbody>
+            <tr><td>If you don't itemize</td><td>New for {{ q.irs_year.text|replace('Beginning with tax year ', '') }} and later, with no end date: up to {{ usd(c.non_itemizer_cap.single) }}, or {{ usd(c.non_itemizer_cap.married) }} on a joint return. The law: &ldquo;{{ q.p_cap.text }}&rdquo;. It lowers taxable income, not AGI.</td></tr>
+            <tr><td>What counts</td><td>Cash gifts to public charities only: &ldquo;{{ q.p_what.text }}&rdquo;. IRS: &ldquo;{{ q.irs_noncash.text }}&rdquo;</td></tr>
+            <tr><td>If you itemize</td><td>Only gifts above 0.5% of your income count. The law: gifts are allowed &ldquo;{{ q.floor.text }}&rdquo; At {{ usd(100000) }} of income, the first {{ usd(500) }} of gifts does not count.</td></tr>
+            <tr><td>37% bracket</td><td>All itemized deductions are trimmed by 2/37 of the smaller of your itemized total or your income above where the 37% bracket starts ({{ usd(rules.federal_brackets.single[-2][0]) }} single, {{ usd(rules.federal_brackets.married[-2][0]) }} joint). This caps their value near 35 cents per dollar.</td></tr>
+            <tr><td>Records</td><td>Keep a bank record or receipt showing &ldquo;{{ q.irs_records.text }}&rdquo;. Gifts of $250 or more need a written acknowledgment from the charity.</td></tr>
+        </tbody>
+    </table>
+    <p class="ot-src">Section 68, in full: &ldquo;{{ q.sec68.text }}&rdquo; (<a href="{{ c.sec68 }}" rel="nofollow">{{ c.sec68_name }}</a>)</p>
+    <p class="ot-src">Sources: <a href="{{ c.source }}" rel="nofollow">{{ c.source_name }}</a>; <a href="{{ c.irs }}" rel="nofollow">{{ c.irs_name }}</a>. Standard deduction and brackets: <a href="{{ rules.standard_deduction.source }}" rel="nofollow">{{ rules.standard_deduction.source_name }}</a>. Checked {{ c.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">Example: a couple who itemizes</h2>
+    <p>A fictional married couple with {{ usd(big.agi) }} of income gives {{ usd(big.gifts) }} in cash and has {{ usd(big.other) }} of other itemized deductions. The 0.5% floor is {{ usd(big.floor) }}, so {{ usd(big.charity_itemized) }} of the gifts count. Itemizing gives {{ usd(big.itemized_net) }}, more than the {{ usd(big.standard) }} standard deduction. Their gifts save {{ usd(big.saved) }} of federal income tax.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>Gifts of goods, stock or property; the 60%, 30% and 20% of income limits and carryovers; gifts to private foundations; married filing separately; credits; and state tax. Your contribution base is taken to be your AGI.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

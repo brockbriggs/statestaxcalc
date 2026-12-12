@@ -1781,6 +1781,52 @@ def dependent_care(filing, wages, children, expenses, fsa=0.0):
             'best': best, 'difference': _r(abs(b['saved'] - a['saved']))}
 
 
+def charitable_deduction(filing, agi, cash_gifts, other_itemized=0.0):
+    """2026 charitable deduction (P.L. 119-21), cash gifts to public charities.
+    Standard-deduction path: 26 U.S.C. 170(p), up to $1,000 ($2,000 joint),
+    taken after AGI. Itemizing path: gifts count only above 0.5% of AGI
+    (170(b)(1)(I)); then 26 U.S.C. 68 cuts total itemized deductions by 2/37
+    of the lesser of the itemized total or income over where the 37% bracket
+    starts. Federal income tax each way, with and without the gifts."""
+    c = RULES['charitable']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    agi = max(0.0, float(agi or 0))
+    gifts = max(0.0, float(cash_gifts or 0))
+    other = max(0.0, float(other_itemized or 0))
+    std = RULES['standard_deduction'][filing]
+    brackets = RULES['federal_brackets'][filing]
+    top_start = brackets[-2][0]
+    num, den = c['sec68_fraction']
+
+    def itemized_after_68(total):
+        cut = num / den * min(total, max(0.0, agi - top_start))
+        return total - cut, cut
+
+    def best(g):
+        nonitem = min(g, c['non_itemizer_cap'][filing])
+        tax_std = bracket_tax(max(0.0, agi - std - nonitem), brackets)
+        floor = c['floor_rate'] * agi
+        charity = max(0.0, g - floor)
+        net, cut = itemized_after_68(other + charity)
+        tax_item = bracket_tax(max(0.0, agi - net), brackets)
+        return {'nonitem': nonitem, 'tax_std': tax_std, 'floor': floor, 'charity': charity,
+                'itemized': other + charity, 'cut68': cut, 'itemized_net': net,
+                'tax_item': tax_item, 'itemize': tax_item < tax_std,
+                'tax': min(tax_std, tax_item)}
+
+    w, wo = best(gifts), best(0.0)
+    return {'filing': filing, 'agi': _r(agi), 'gifts': _r(gifts), 'other': _r(other),
+            'standard': std, 'cap': c['non_itemizer_cap'][filing], 'top_start': top_start,
+            'nonitem': _r(w['nonitem']), 'tax_std': _r(w['tax_std']),
+            'floor': _r(w['floor']), 'charity_itemized': _r(w['charity']),
+            'itemized': _r(w['itemized']), 'cut68': _r(w['cut68']),
+            'itemized_net': _r(w['itemized_net']), 'tax_item': _r(w['tax_item']),
+            'itemize': w['itemize'], 'tax': _r(w['tax']), 'tax_without': _r(wo['tax']),
+            'itemize_without': wo['itemize'], 'saved': _r(max(0.0, wo['tax'] - w['tax'])),
+            'deduction_used': _r(w['itemized_net'] if w['itemize'] else w['nonitem'])}
+
+
 def salt_deduction(filing, magi, salt_paid, other_itemized=0.0):
     """2026 SALT deduction (26 U.S.C. 164(b)(6)-(7), P.L. 119-21): cap
     $40,400, reduced by 30% of MAGI over $505,000, never below $10,000.

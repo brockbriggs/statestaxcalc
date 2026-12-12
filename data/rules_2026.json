@@ -7398,6 +7398,29 @@
       }
     ]
   },
+  "charitable": {
+    "source": "https://uscode.house.gov/us/usc/t26/s170/",
+    "source_name": "26 U.S.C. 170(p) and 170(b)(1)(I) (as amended by P.L. 119-21, secs. 70424-70425)",
+    "sec68": "https://www.law.cornell.edu/uscode/text/26/68",
+    "sec68_name": "26 U.S.C. 68 (as amended by P.L. 119-21, sec. 70111)",
+    "irs": "https://irs.gov/newsroom/irs-reminder-permanent-charitable-contribution-deduction-begins-for-returns-filed-next-year-for-taxpayers-who-do-not-itemize",
+    "irs_name": "IRS IR-2026-135 (Nov. 10, 2026), permanent charitable deduction for taxpayers who do not itemize",
+    "verified": "2026-12-11",
+    "non_itemizer_cap": {"single": 1000, "hoh": 1000, "married": 2000},
+    "floor_rate": 0.005,
+    "sec68_fraction": [2, 37],
+    "quotes": [
+      {"key": "p_title", "url": "https://www.law.cornell.edu/uscode/26/170.html", "text": "Special rule for taxpayers who do not elect to itemize deductions."},
+      {"key": "p_cap", "url": "https://uscode.house.gov/us/usc/t26/s170/", "text": "$1,000 ($2,000 in the case of a joint return)"},
+      {"key": "p_what", "url": "https://www.law.cornell.edu/uscode/26/170.html", "text": "contributions made in cash during such taxable year ... to an organization described in section 170(b)(1)(A) and not\u2014 (1) to an organization described in section 509(a)(3), or (2) for the establishment of a new, or maintenance of an existing, donor advised fund"},
+      {"key": "floor", "url": "https://www.law.cornell.edu/uscode/26/170.html", "text": "shall be allowed only to the extent that the aggregate of such contributions exceeds ... 0.5 percent of the taxpayer's contribution base for the taxable year."},
+      {"key": "sec68", "url": "https://www.law.cornell.edu/uscode/text/26/68", "text": "the amount of the itemized deductions otherwise allowable for the taxable year (determined without regard to this section) shall be reduced by 2/37 of the lesser of\u2014 (1) such amount of itemized deductions, or (2) so much of the taxable income of the taxpayer for the taxable year (determined without regard to this section and increased by such amount of itemized deductions) as exceeds the dollar amount at which the 37 percent rate bracket under section 1 begins with respect to the taxpayer."},
+      {"key": "irs_year", "url": "https://irs.gov/newsroom/irs-reminder-permanent-charitable-contribution-deduction-begins-for-returns-filed-next-year-for-taxpayers-who-do-not-itemize", "text": "Beginning with tax year 2026"},
+      {"key": "irs_noncash", "url": "https://irs.gov/newsroom/irs-reminder-permanent-charitable-contribution-deduction-begins-for-returns-filed-next-year-for-taxpayers-who-do-not-itemize", "text": "Noncash contributions do not qualify."},
+      {"key": "irs_records", "url": "https://irs.gov/newsroom/irs-reminder-permanent-charitable-contribution-deduction-begins-for-returns-filed-next-year-for-taxpayers-who-do-not-itemize", "text": "the organization's name, the date, and the amount of the contribution"}
+    ],
+    "note": "Quotes read 2026-12-11 through a fetch tool that returns short excerpts; ellipses mark skipped words. Effective for taxable years beginning after Dec. 31, 2025 (P.L. 119-21 secs. 70424(b), 70425(c), 70111(c)). Contribution base treated as AGI. Not modeled: 60%/30%/20% AGI limits and carryforwards, noncash gifts, married filing separately."
+  },
   "salt": {
     "source": "https://uscode.house.gov/us/usc/119-118/t26/s164/",
     "source_name": "26 U.S.C. 164(b)(6)–(7) (as amended by P.L. 119-21, sec. 70120)",
