@@ -624,7 +624,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     <p>{{ swr.table_note }}</p>
     {% endif %}
     <ul>{% for q in swr.quotes %}<li>"{{ q.text }}" (<a href="{{ q.url }}" rel="nofollow">source</a>)</li>{% endfor %}</ul>
-    <p class="pc-src">Source: <a href="{{ swr.source }}" rel="nofollow">{{ swr.source_name }}</a>. Checked {{ swr.verified }}. {% if swr.taxes_401k %}Wages here are your pay minus pre-tax health premiums only (401(k) stays taxed), as the rules above say; check your pay stub.{% else %}Wages here are your pay minus pre-tax 401(k) and health premiums, the same amount used for federal withholding; that is our assumption, so check your pay stub.{% endif %} For your full-year {{ state.name }} tax, see the <a href="/tax-calculator/{{ state.slug }}">{{ state.name }} income tax calculator</a>.</p>
+    <p class="pc-src">Source: <a href="{{ swr.source }}" rel="nofollow">{{ swr.source_name }}</a>. Checked {{ swr.verified }}. {% if swr.taxes_401k %}Wages here are your pay minus pre-tax health premiums only (401(k) stays taxed), as the rules above say; check your pay stub.{% else %}Wages here are your pay minus pre-tax 401(k) and health premiums, the same amount used for federal withholding; that is our assumption, so check your pay stub.{% endif %} For your full-year {{ state.name }} tax, see the <a href="/tax-calculator/{{ state.slug }}">{{ state.name }} income tax calculator{% if not state_is_verified(state) %}: not verified yet{% endif %}</a>.</p>
     {% endif %}
 
     {% if state_payroll %}

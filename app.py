@@ -257,7 +257,8 @@ def next_steps(page, state=None):
         return [
             {'title': 'Check your whole-year tax',
              'text': 'Withholding is a guess at your tax. See what you may owe or get back for 2026.',
-             'url': f"/tax-calculator/{state['slug']}", 'link': f"{state['name']} income tax calculator"},
+             'url': f"/tax-calculator/{state['slug']}",
+             'link': f"{state['name']} income tax calculator" + ('' if state_is_verified(state) else ': not verified yet')},
             {'title': 'Paid overtime or tips?',
              'text': 'If you qualify for the new deductions, list them on your W-4 (Step 4(b)) so less is withheld.',
              'url': '/no-tax-on-overtime-calculator', 'link': 'Overtime',
@@ -1982,11 +1983,24 @@ def paycheck_for(slug, inp):
                             state_wh=state_wh)
 
 
+def withholding_sourced(slug):
+    """True when rules_2026.json has this state's employer withholding method
+    with a source URL and at least one quote (backlog R14)."""
+    rule = taxcalc.RULES.get('state_withholding', {}).get(slug) or {}
+    return bool(rule.get('source') and rule.get('quotes'))
+
+
 def paycheck_page_ok(state):
-    """Paycheck page only for verified states with no wage tax, or with a
-    sourced 2026 state withholding method."""
-    return bool(state) and state['slug'] in PAYCHECK_EXAMPLES and state_is_verified(state) \
-        and (not state['has_income_tax'] or state['slug'] in taxcalc.RULES.get('state_withholding', {}))
+    """Paycheck page for verified states with no wage tax, and for income-tax
+    states whose 2026 withholding method is sourced (rules_2026.json
+    state_withholding with source + quote). Annual state-tax verification is
+    not required (R14, DECISIONS 2026-12-11 e): withholding tables are a
+    separate employer publication."""
+    if not state or state['slug'] not in PAYCHECK_EXAMPLES:
+        return False
+    if not state['has_income_tax']:
+        return state_is_verified(state)
+    return withholding_sourced(state['slug'])
 
 
 @app.route('/paycheck-calculator')
