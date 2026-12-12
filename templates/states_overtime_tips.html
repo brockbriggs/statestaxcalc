@@ -22,7 +22,13 @@
     .ot-src a, .ot-body a { color: #22d3ee; }
     .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
     .tr-sum { max-width: 640px; table-layout: fixed; }
-    .tr-sum .tr-n { width: 6.5rem; }
+    .tr-sum .tr-n { width: 5rem; }
+    .tr-sum td, .tr-sum th { padding: .4rem .5rem; }
+    .tr-lead { font-size: 1.15rem; }
+    .tr-jump { max-width: 640px; margin: .75rem 0 1rem; }
+    .tr-jump label { display: block; font-weight: 700; color: #fff; margin-bottom: .35rem; }
+    .tr-jump select { min-height: 48px; font-size: 1.05rem; }
+    .tr-row:target { outline: 3px solid #22d3ee; }
     .tr-sum td, .tr-sum th { white-space: normal; color: #e2e8f0; background: transparent; border-color: #334155; }
     .tr-row { background: #1e2937; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: .75rem;
               display: grid; grid-template-columns: 11rem 1fr 1fr; gap: 1rem; }
@@ -48,8 +54,14 @@
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
     <h1 class="fw-bold text-white">Which States Tax Overtime and Tips? (2026)</h1>
-    <p>The new federal deductions for tips (up to ${{ '{:,}'.format(rules.no_tax_on_tips.cap) }}) and overtime (up to ${{ '{:,}'.format(rules.no_tax_on_overtime.cap.single) }}) only lower <strong>federal</strong> income tax. Each state decides on its own. This table shows every state and DC for tax year 2026, with the official state source we read for each answer. States we could not confirm say &ldquo;not yet verified.&rdquo;</p>
-
+    <p class="tr-lead">The tips and overtime deductions cut <strong>federal</strong> tax only. Your state&rsquo;s 2026 rule:</p>
+    <form class="tr-jump" action="#table" onsubmit="return false">
+        <label for="tr-jump-sel">Jump to your state</label>
+        <select id="tr-jump-sel" class="form-select" onchange="if(this.value){location.hash=this.value;}">
+            <option value="">Choose a state</option>
+            {% for r in rows %}<option value="{{ r.slug }}">{{ r.state }}</option>{% endfor %}
+        </select>
+    </form>
     <table class="table tr-sum mt-3">
         <thead><tr><th>For 2026</th><th class="tr-n">Tips</th><th class="tr-n">Overtime</th></tr></thead>
         <tbody>
@@ -60,6 +72,7 @@
             <tr><td>Not yet verified</td><td class="tr-n">{{ counts.tips['unverified'] }}</td><td class="tr-n">{{ counts.overtime['unverified'] }}</td></tr>
         </tbody>
     </table>
+    <p>The new federal deductions for tips (up to ${{ '{:,}'.format(rules.no_tax_on_tips.cap) }}) and overtime (up to ${{ '{:,}'.format(rules.no_tax_on_overtime.cap.single) }}) only lower <strong>federal</strong> income tax. Each state decides on its own. This table shows every state and DC for tax year 2026, with the official state source we read for each answer. States we could not confirm say &ldquo;not yet verified.&rdquo;</p>
     <p>Want your federal number first? Use the <a href="/no-tax-on-tips-calculator">no tax on tips calculator</a> or the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a>.</p>
 
     <h2 class="fw-bold text-white mt-5" id="table">State-by-state table</h2>
