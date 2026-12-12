@@ -81,3 +81,12 @@ def test_2027_nj_and_ny_payroll_rates():
     h = client.get('/paycheck-calculator/new-york?year=2027').get_data(as_text=True)
     assert 'caps the year at $451.81' in h
     assert 'caps the year at $411.91' in client.get('/paycheck-calculator/new-york?year=2026').get_data(as_text=True)
+
+
+def test_2027_washington_pfml():
+    # ESD: 1.2% premium, employees pay 70.7% -> 0.8484% of wages; cap = 2027 SS wage base.
+    p = paycheck_for('washington', dict(PAYCHECK_EXAMPLES['washington'], pay_type='salary', salary=52000,
+                                        frequency='biweekly'), 2027)
+    pf = next(l for l in p['state_lines'] if l['key'] == 'wa_pfml')
+    assert pf['rate'] == 0.012 and pf['annual'] == round(52000 * 0.012 * 0.707, 2)
+    assert pf['wage_cap'] == 192300

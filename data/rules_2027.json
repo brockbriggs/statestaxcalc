@@ -1517,6 +1517,65 @@
         ],
         "note": "The WCB page states the employee rate (one-half of one percent) and the sixty-cents-a-week cap with no year attached; same source as 2026."
       }
+    ],
+    "washington": [
+      {
+        "key": "wa_pfml",
+        "short": "paid family and medical leave",
+        "name": "Washington Paid Family & Medical Leave premium",
+        "rate": 0.012,
+        "employee_share": 0.707,
+        "wage_cap": 192300,
+        "source": "https://esd.wa.gov/node/3525",
+        "source_name": "Washington Employment Security Department news release (Oct. 16, 2026): 2027 Paid Leave premium",
+        "quotes": [
+          {
+            "url": "https://esd.wa.gov/node/3525",
+            "text": "The premium rate will be 1.2%."
+          },
+          {
+            "url": "https://esd.wa.gov/node/3525",
+            "text": "Employers will pay 29.3% of the total premium and employees will pay 70.7%."
+          },
+          {
+            "url": "https://paidleave.wa.gov/updates",
+            "text": "Starting Jan. 1, 2027: The premium rate will be 1.2%."
+          }
+        ],
+        "verified": "2026-12-12",
+        "note": "Wage cap = the 2027 Social Security wage base ($192,300, rules_2027.json fica), following the 2026 page's rule 'up to the ... Social Security cap'; the 2027 release does not restate the cap."
+      },
+      {
+        "key": "wa_cares",
+        "short": "WA Cares long-term care",
+        "name": "WA Cares Fund (long-term care) premium",
+        "rate": 0.0058,
+        "employee_share": 1.0,
+        "wage_cap": null,
+        "source": "https://wacaresfund.wa.gov/employers",
+        "source_name": "WA Cares Fund, Employer Information",
+        "exempt_note": "Veterans with a 70% service-connected disability rating or higher; spouses and registered domestic partners of active-duty service members; people who live outside Washington; workers with a non-immigrant work visa.",
+        "quotes": [
+          {
+            "url": "https://wacaresfund.wa.gov/employers",
+            "text": "The premium is 0.58% of an employee's gross wages"
+          },
+          {
+            "url": "https://wacaresfund.wa.gov/employers",
+            "text": "Note that unlike Paid Leave, premium contributions are not capped at the taxable maximum for social security."
+          },
+          {
+            "url": "https://paidleave.wa.gov/estimate-your-paid-leave-payments/",
+            "text": "The WA Cares premium is paid by the employee."
+          },
+          {
+            "url": "https://wacaresfund.wa.gov/news/employers-role-wa-cares",
+            "text": "Those who can currently apply for an exemption include: Veterans with a 70% service-connected disability rating or higher; Spouses and registered domestic partners of active-duty service members in the US armed forces; People who live outside of Washington; Workers with a non-immigrant work visa."
+          }
+        ],
+        "verified": "2026-12-12",
+        "note": "WA Cares page states 'The premium is 0.58% of an employee's gross wages' with no year and no planned change (checked 2026-12-12); same rate kept for 2027."
+      }
     ]
   },
   "eitc": {
