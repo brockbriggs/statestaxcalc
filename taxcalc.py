@@ -899,6 +899,20 @@ def _indiana_county_rule():
 _IN_COUNTY = None
 
 
+def nyc_withholding(wages, frequency, col, allowances, rule):
+    """NYS-50-T-NYC (1/26) Method II: wages - (Table B deduction + allowances
+    x Table C) = net wages; row of the pay-period table: (net - over) x rate,
+    rounded to the cent (as in the p. 27 examples), + add."""
+    allow = rule['table_b_deduction'][frequency][col] + allowances * rule['table_c_exemption'][frequency]
+    net = max(0.0, wages - allow)
+    rows = rule['rate_tables'][frequency]
+    row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+    step = _r((net - row[0]) * row[1] + 1e-9)  # half-cents round up (p. 27: 95.625 -> 95.63)
+    return {'table_a': _r(allow), 'net': _r(net), 'row_over': row[0], 'row_rate': row[1],
+            'row_plus': row[2], 'step3': _r(net - row[0]), 'step4': step,
+            'withholding': _r(step + row[2])}
+
+
 def state_withholding(slug, wages, frequency='biweekly', filing='single',
                       allowances=0, extra_allowances=0, both_working=False, county=None):
     """State income tax withheld from one paycheck (rules_2026.json
@@ -1051,12 +1065,17 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
         net = max(0.0, wages - allow)
         rows = rule['rate_tables'][col][frequency]
         row = [r for r in rows if net > r[0] or r[0] == 0][-1]
-        return {'method': 'ny_exact', 'wages': _r(wages), 'periods': periods, 'column': col,
-                'table_a': _r(allow), 'net': _r(net), 'row_over': row[0], 'row_rate': row[1],
-                'row_plus': row[2], 'step3': _r(net - row[0]),
-                'step4': _r((net - row[0]) * row[1]),
-                'method_iii': net >= rule['method_iii_start'][col][frequency],
-                'withholding': _r((net - row[0]) * row[1] + row[2])}
+        out = {'method': 'ny_exact', 'wages': _r(wages), 'periods': periods, 'column': col,
+               'table_a': _r(allow), 'net': _r(net), 'row_over': row[0], 'row_rate': row[1],
+               'row_plus': row[2], 'step3': _r(net - row[0]),
+               'step4': _r((net - row[0]) * row[1]),
+               'method_iii': net >= rule['method_iii_start'][col][frequency],
+               'withholding': _r((net - row[0]) * row[1] + row[2])}
+        if county == 'nyc':  # New York City resident: NYS-50-T-NYC (1/26) Method II
+            city = nyc_withholding(wages, frequency, col, allowances, rule['nyc'])
+            out.update(city=city, state_tax=out['withholding'], city_tax=city['withholding'],
+                       withholding=_r(out['withholding'] + city['withholding']))
+        return out
     if rule['method'] == 'mi_flat':
         # Form 446 (2026): 4.25% of compensation after the personal and
         # dependency exemption allowance ($5,900 each, split over the year's checks).

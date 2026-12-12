@@ -1899,12 +1899,18 @@ def paycheck_page_ok(state):
 def paycheck_hub():
     pages = [s for s in STATES if paycheck_page_ok(s)]
     examples = {s['slug']: paycheck_for(s['slug'], PAYCHECK_EXAMPLES[s['slug']]) for s in pages}
-    return render_template('paycheck_hub.html', pages=pages, examples=examples,
+    nyc_example = paycheck_for('new-york', dict(PAYCHECK_EXAMPLES['new-york'], county='nyc'))
+    return render_template('paycheck_hub.html', pages=pages, examples=examples, nyc_example=nyc_example,
                            ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES)
 
 
 @app.route('/paycheck-calculator/<slug>')
 def paycheck_calculator(slug):
+    # /paycheck-calculator/new-york-city = the New York page plus New York City
+    # withholding (NYS-50-T-NYC), shown for NYC residents.
+    city = slug == 'new-york-city'
+    if city:
+        slug = 'new-york'
     state = next((s for s in STATES if s['slug'] == slug), None)
     if not paycheck_page_ok(state):
         abort(404)
@@ -1931,11 +1937,13 @@ def paycheck_calculator(slug):
                'extra_allowances': int(_num(a, 'extra_allowances', 0.0, hi=99.0)),
                'both_working': a.get('both_working') == '1',
                'county': a.get('county')}
+    if city:
+        inp['county'] = 'nyc'
     p = paycheck_for(slug, inp)
     others = [s for s in STATES if paycheck_page_ok(s) and s['slug'] != slug]
     if p['state_withholding'] and p['state_withholding'].get('county'):
         inp['county'] = p['state_withholding']['county']
-    return render_template('paycheck_calculator.html', state=state, p=p, inp=inp,
+    return render_template('paycheck_calculator.html', state=state, p=p, inp=inp, city=city,
                            state_payroll=taxcalc.RULES['state_payroll'].get(slug, []),
                            swr=taxcalc.RULES.get('state_withholding', {}).get(slug),
                            is_example=is_example, rules=taxcalc.RULES, others=others)
@@ -1969,6 +1977,8 @@ def sitemap():
     for slug in PAYCHECK_EXAMPLES:
         if f'/paycheck-calculator/{slug}' not in {c['url'] for c in CALCULATORS}:
             xml += f'  <url><loc>{domain}/paycheck-calculator/{slug}</loc><priority>0.8</priority></url>\n'
+        if slug == 'new-york':  # NYC residents: same engine + NYS-50-T-NYC
+            xml += f'  <url><loc>{domain}/paycheck-calculator/new-york-city</loc><priority>0.8</priority></url>\n'
     for slug in TEN99_STATES:
         st = next((s for s in STATES if s['slug'] == slug), None)
         if st and state_is_verified(st):
