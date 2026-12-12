@@ -14,7 +14,7 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - 2026-12-06/07 Ahrefs US (data/raw/): capital gains calc 15k/KD5; no tax on overtime calc 13k/KD2; overtime calculator 17k/KD2; SE tax calc 8.4k; 1099 calc 7.3k; schedule 1-a 6.3k/KD3; social security tax calc 2.4k/KD8.
 - 2026-12-08 Ahrefs (data/raw/ahrefs_paycheck_us_2026-12-08.csv): state paycheck calculators 157 kw, 579K/mo at KD<=20; missouri 7.8k, virginia 7.4k, wisconsin 6.8k, utah 5.9k.
 - 2026-12-10 Ahrefs US (data/raw/ahrefs_paycheck_states2_us_2026-12-10.csv): sc 2.1k+1.7k, ct 2.6k+0.7k, kansas 2.5k, hawaii 1.8k, mississippi 1.2k, montana 1.1k, new mexico 900, dc 900 paycheck calculator (KD 0–2).
-- Ahrefs units: 2026-12-11 refill 0 (workspace 176,526/200,000 = 88% → keyword tools skipped, resets 2026-12-29); 12-11 nightly 0; 12-10 runs: k 0, j 465, others 0. 
+- Ahrefs units: 2026-12-11 refill #2 0 (88% used, keyword tools skipped); 2026-12-11 refill 0 (workspace 176,526/200,000 = 88% → keyword tools skipped, resets 2026-12-29); 12-11 nightly 0; 12-10 runs: k 0, j 465, others 0. 
 
 ## Code state (2026-12-11)
 - main @ PR #41 (2026-12-11 nightly). Agent PRs self-merge when checks pass and the diff has no major change (authorized 2026-12-10; DECISIONS.md). Hourly PA task deploys main within the hour.
@@ -35,7 +35,7 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 
 
 ## Backlog
-Refill 2026-12-11: 47 new Agent items (R1–R53, 19 P1) + 7 Design items; unblocked depth Agent 48 (47 new + paycheck P2), Design 7. Next up: R1 www/apex canonical, R2 NYC tax, R3 NYC paycheck, R4–R6 2027 withholding for January, R7 /2026-tax-brackets. Design audit 2026-12-11 b: 14/16 (line 2 next step, line 4 visuals). Still blocked: T8 + CO (2026 state forms ~Jan), affiliate (TaxAct), dated items (02-15, 03-01).
+Refill 2026-12-11 #2 (triggered after #1 merged): depth already 47 unblocked → added only R54 (education credits, new SSN rule per IR-2026-149); unblocked depth Agent 48, Design 8 (audit 2026-12-11, trigger not fired). Refill 2026-12-11 #1: 47 new Agent items (R1–R53, 19 P1) + 7 Design items; unblocked depth Agent 48 (47 new + paycheck P2), Design 7. Next up: R1 www/apex canonical, R2 NYC tax, R3 NYC paycheck, R4–R6 2027 withholding for January, R7 /2026-tax-brackets. Design audit 2026-12-11 b: 14/16 (line 2 next step, line 4 visuals). Still blocked: T8 + CO (2026 state forms ~Jan), affiliate (TaxAct), dated items (02-15, 03-01).
 ## Blocked
 - Affiliate links: FreeTaxUSA declined 2026-12-09; TaxAct pending (Inbox #29 item 1). Reapply FreeTaxUSA after 2027-02-15 with traffic numbers.
 - Noindex of still-unverified state pages: not before 2027-02-15.
@@ -50,8 +50,8 @@ Refill 2026-12-11: 47 new Agent items (R1–R53, 19 P1) + 7 Design items; unbloc
 ## Chain
 chain_date: 2026-12-11
 chain_count: 0
-last_refill_fired: 2026-12-11T09:54Z
-decision: CHAIN (48 unchecked, unblocked Agent items after the 2026-12-11 refill)
+last_refill_fired: 2026-12-12T01:09Z
+decision: CHAIN (48 unchecked, unblocked Agent items after refill #2)
 
 ## Waiting on Brock
 1. TaxAct approval email from CJ (Inbox #29 item 1); optional TurboTax application.
