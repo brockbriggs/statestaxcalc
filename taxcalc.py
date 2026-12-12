@@ -915,7 +915,8 @@ def nyc_withholding(wages, frequency, col, allowances, rule):
 
 def state_withholding(slug, wages, frequency='biweekly', filing='single',
                       allowances=0, extra_allowances=0, both_working=False, county=None,
-                      year=2026, elected_rate=None, allowance_amount=None):
+                      year=2026, elected_rate=None, allowance_amount=None,
+                      federal_wh=0.0):
     """State income tax withheld from one paycheck (rules_2026.json
     state_withholding). wages = this check's wages after pre-tax 401(k) and
     section 125 health. Returns None for states without a withholding rule.
@@ -939,7 +940,8 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     dependents, extra_allowances = age 65/blind boxes, both_working).
     North Dakota: 2026 booklet Section 2 annual method (W-4 status, no
     allowances). Rhode Island: 2026 percentage method (allowances = RI W-4
-    exemptions). Iowa: 2026 formula (allowance_amount = IA W-4 dollars;
+    exemptions). Alabama: yearly formula with federal withholding subtracted
+    (federal_wh = this check's federal withholding; allowances = dependents). Iowa: 2026 formula (allowance_amount = IA W-4 dollars;
     both_working = married, spouse has earned income). Arizona: Form A-4 elected % of wages (elected_rate, default
     2.0%). Maryland: 2026 Withholding Guide percentage method, state +
     local (allowances = MW507 exemptions, county = rules counties key).
@@ -1303,6 +1305,35 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'exemption_each': each, 'exemption_total': _r(allow), 'phased_out': phased_out,
                 'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'withholding': _r(exact)}
+    if rule['method'] == 'al_formula':
+        # Alabama booklet (rev. Jan 2026) formula: yearly gross - standard
+        # deduction (status, income steps) - yearly federal withholding
+        # (federal_wh this check x periods) - personal exemption - dependents;
+        # 2% / 4% / 5%; / periods, to the cent. allowances = dependents.
+        st = 'M' if filing == 'married' else ('H' if filing == 'hoh' else 'S')
+        gi = wages * periods
+        sd = rule['standard_deduction'][st]
+        if gi < sd['start']:
+            std = sd['max']
+        else:
+            steps = int((gi - sd['start']) // sd['step']) + 1
+            std = max(sd['min'], sd['max'] - steps * sd['cut'])
+        fed = max(0.0, federal_wh) * periods
+        pers = rule['personal_exemption'][st]
+        per_dep = next(v for lim, v in rule['dependent_exemption'] if lim is None or gi <= lim)
+        deps = allowances * per_dep
+        taxable = max(0.0, gi - std - fed - pers - deps)
+        rows = rule['brackets'][st]
+        tax = 0.0
+        for i, (lo, rate) in enumerate(rows):
+            hi = rows[i + 1][0] if i + 1 < len(rows) else float('inf')
+            if taxable > lo:
+                tax += (min(taxable, hi) - lo) * rate
+        return {'method': 'al_formula', 'wages': _r(wages), 'periods': periods, 'status': st,
+                'gross_annual': _r(gi), 'standard_deduction': std, 'federal_annual': _r(fed),
+                'personal_exemption': pers, 'dependents': allowances, 'dependent_each': per_dep,
+                'dependent_total': deps, 'taxable': _r(taxable), 'annual_tax': _r(tax),
+                'withholding': _r(tax / periods + 1e-9)}
     if rule['method'] == 'ia_formula':
         # Iowa 2026 formula, per pay period: T1 = wages - deduction (column
         # A/B/C by status); T2 = T1 x 3.8% (cents); T3 = T2 - W / P (cents).
@@ -1507,7 +1538,8 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
                                 state_wh.get('allowances', 0), state_wh.get('extra_allowances', 0),
                                 state_wh.get('both_working', False), state_wh.get('county'),
                                 elected_rate=state_wh.get('elected_rate'),
-                                allowance_amount=state_wh.get('allowance_amount'))
+                                allowance_amount=state_wh.get('allowance_amount'),
+                                federal_wh=wh['withholding'])
     state_income_tax = swh['withholding'] if swh else 0.0
     net = _r(gross - wh['withholding'] - ss - med - k401 - health - state_total - state_income_tax)
     thr = pd['additional_medicare_withholding_threshold']

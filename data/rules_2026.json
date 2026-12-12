@@ -1155,6 +1155,146 @@
     ]
   },
   "state_withholding": {
+    "alabama": {
+      "method": "al_formula",
+      "name": "Alabama income tax withholding (formula, booklet revised January 2026)",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+      "source_name": "Alabama Department of Revenue, Withholding Tax Tables and Instructions for Employers and Withholding Agents (revised January 2026), formula p. 7",
+      "verified": "2026-12-11",
+      "standard_deduction": {
+        "S": {
+          "max": 3000,
+          "min": 2500,
+          "start": 26000,
+          "step": 500,
+          "cut": 25
+        },
+        "M": {
+          "max": 8500,
+          "min": 5000,
+          "start": 26000,
+          "step": 500,
+          "cut": 175
+        },
+        "H": {
+          "max": 5200,
+          "min": 2500,
+          "start": 26000,
+          "step": 500,
+          "cut": 135
+        }
+      },
+      "standard_deduction_note": "Full amount at gross income of $25,999 or less; minimum at $35,500 or more; in between, the amount is cut once for each $500 step of income from $26,000 (S: $25, M: $175, H: $135). Married filing separately is not offered here.",
+      "personal_exemption": {
+        "S": 1500,
+        "M": 3000,
+        "H": 3000
+      },
+      "dependent_exemption": [
+        [
+          50000,
+          1000
+        ],
+        [
+          100000,
+          500
+        ],
+        [
+          null,
+          300
+        ]
+      ],
+      "brackets": {
+        "S": [
+          [
+            0,
+            0.02
+          ],
+          [
+            500,
+            0.04
+          ],
+          [
+            3000,
+            0.05
+          ]
+        ],
+        "H": [
+          [
+            0,
+            0.02
+          ],
+          [
+            500,
+            0.04
+          ],
+          [
+            3000,
+            0.05
+          ]
+        ],
+        "M": [
+          [
+            0,
+            0.02
+          ],
+          [
+            1000,
+            0.04
+          ],
+          [
+            6000,
+            0.05
+          ]
+        ]
+      },
+      "table_note": "How it works: Alabama's formula is yearly. Your check times the number of pay periods is your yearly gross income; from it come the standard deduction (by filing status and income), the federal income tax withheld from you this year (this check's federal withholding times the pay periods), your personal exemption and $1,000 / $500 / $300 per dependent (by income). The rest is taxed at 2%, 4% and 5%, and the year's tax is divided back over your checks. Head of household here means Alabama's \"head of family\" (H). Not included: married filing separately (\"MS\"), the \"0\" exemption choice, and local occupational taxes (for example Birmingham's).",
+      "quotes": [
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "Multiply employee's gross wages for current payroll period by number of such payroll periods in a year."
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "GI of $25,999 or less deduct $3,000"
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "GI of $35,500 or more deduct $2,500"
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "deduct $3,000 less $25 for each $500 increment"
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "deduct $8,500 less $175 for each $500 increment"
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "deduct $5,200 less $135 for each $500 increment"
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "$3,000 if employee claims \"M\" or \"H\""
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "$1,000 if gross income less than or equal to $50,000"
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "1st $1,000 2%; Next $5,000 4%; Over $6,000 5% (M). 1st $500 2%; Next $2,500 4%; Over $3,000 5% (0, S, H, MS)",
+          "note": "Rate lines as read through the fetch tool."
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "Example M-2, weekly $850: $44,200 gross; deductions $5,000 + $1,830 + $3,000 + $2,000 = $11,830; taxable $32,370; tax $1,538.50; $29.59 a week",
+          "note": "Booklet worked example, read through the fetch tool."
+        }
+      ],
+      "verification_note": "Read 2026-12-11 through a fetch tool. The page-8 standard deduction table did not extract; the step rule reproduces both quoted end points for S, M and H (20 steps from $26,000 to $35,500). The booklet example is reproduced to the cent."
+    },
     "iowa": {
       "method": "ia_formula",
       "name": "Iowa income tax withholding (2026 formula, 3.8%)",
