@@ -10,8 +10,8 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block title %}{% if state %}{{ state.name }} 1099 Tax Calculator (2026): Federal + State | StatesTaxCalc{% else %}1099 Tax Calculator (2026): How Much to Set Aside | StatesTaxCalc{% endif %}{% endblock %}
 
 {% block head_extra %}
-{% if state %}<meta name="description" content="2026 {{ state.name }} 1099 tax calculator: self-employment tax, federal income tax and {{ state.name }} income tax on freelance and contract income, and how much to set aside. Example: {{ usd(inp.earnings) }} of 1099 pay → {{ usd(stx.total) }} total tax. Every step and source shown.">
-<link rel="canonical" href="https://statestaxcalc.com/1099-tax-calculator/{{ state.slug }}">{% else %}<meta name="description" content="Free 2026 1099 tax calculator for freelancers and contractors. Enter your 1099 income and business expenses to estimate self-employment tax, federal income tax, how much to set aside and your quarterly payments, with every step and IRS source shown.">
+{% if state %}<meta name="description" content="2026 {{ state.name }} 1099 tax calculator: self-employment, federal and {{ state.name }} income tax on contract pay. Example: {{ usd(inp.earnings) }} of 1099 pay → {{ usd(stx.total) }} total tax.">
+<link rel="canonical" href="https://statestaxcalc.com/1099-tax-calculator/{{ state.slug }}">{% else %}<meta name="description" content="2026 1099 tax calculator for freelancers: self-employment tax, federal income tax, what to set aside and your quarterly payments, with every IRS source shown.">
 <link rel="canonical" href="https://statestaxcalc.com/1099-tax-calculator">{% endif %}
 <style>
     .ot-wrap { max-width: 980px; }

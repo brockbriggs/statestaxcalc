@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ post.title }}{% endblock %}
+{% block title %}{{ post.seo_title or post.title }}{% endblock %}
 
 {% block head_extra %}
 <meta name="description" content="{{ post.meta_description }}">

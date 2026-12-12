@@ -709,14 +709,17 @@ def test_overtime_and_tips_title_h1_tuning():
     import re
     for url, title, extra in [
         ('/no-tax-on-overtime-calculator',
-         'No Tax on Overtime Calculator (2026): Overtime Tax Calculator | StatesTaxCalc', 'Overtime Tax Calculator'),
+         'No Tax on Overtime Calculator (2026): Overtime Tax Calculator', 'Overtime Tax Calculator'),
         ('/no-tax-on-tips-calculator',
-         'No Tax on Tips Calculator (2026): Tip Tax Calculator | StatesTaxCalc', 'Tip Tax Calculator')]:
+         'No Tax on Tips Calculator (2026): Tip Tax Calculator', 'Tip Tax Calculator')]:
         html = client.get(url).get_data(as_text=True)
         assert f'<title>{title}</title>' in re.sub(r'<title>\s*', '<title>', html).replace('\n</title>', '</title>')
         assert html.count('<h1') == 1
         h1 = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.S).group(1)
-        assert h1.startswith('No Tax on') and extra in h1  # primary phrase stays first
+        assert h1.startswith('No Tax on')  # primary phrase stays first
+        # secondary phrase: in the H1 (tips) or the intro sentence right under it (overtime, design 2026-12-11)
+        intro = html.split('</h1>', 1)[1][:400]
+        assert extra in h1 or extra.lower() in intro.lower()
 
 
 def test_tips_page_cites_final_regulations():

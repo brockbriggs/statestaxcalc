@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-11 (nightly run f) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-11 (nightly run g, chain run 2) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Thesis
@@ -14,12 +14,13 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - 2026-12-06/07 Ahrefs US (data/raw/): capital gains calc 15k/KD5; no tax on overtime calc 13k/KD2; overtime calculator 17k/KD2; SE tax calc 8.4k; 1099 calc 7.3k; schedule 1-a 6.3k/KD3; social security tax calc 2.4k/KD8.
 - 2026-12-08 Ahrefs (data/raw/ahrefs_paycheck_us_2026-12-08.csv): state paycheck calculators 157 kw, 579K/mo at KD<=20; missouri 7.8k, virginia 7.4k, wisconsin 6.8k, utah 5.9k.
 - 2026-12-10 Ahrefs US (data/raw/ahrefs_paycheck_states2_us_2026-12-10.csv): sc 2.1k+1.7k, ct 2.6k+0.7k, kansas 2.5k, hawaii 1.8k, mississippi 1.2k, montana 1.1k, new mexico 900, dc 900 paycheck calculator (KD 0–2).
-- Ahrefs units: 2026-12-11 nightly f 0; nightly e 0; nightly c 0; refill #3 0 (no API keyword calls, Brock's request); refill #2 0 (88% used, keyword tools skipped); 2026-12-11 refill 0 (workspace 176,526/200,000 = 88% → keyword tools skipped, resets 2026-12-29); 12-11 nightly 0; 12-10 runs: k 0, j 465, others 0. 
+- Ahrefs units: 2026-12-11 nightly g 0; nightly f 0; nightly e 0; nightly c 0; refill #3 0 (no API keyword calls, Brock's request); refill #2 0 (88% used, keyword tools skipped); 2026-12-11 refill 0 (workspace 176,526/200,000 = 88% → keyword tools skipped, resets 2026-12-29); 12-11 nightly 0; 12-10 runs: k 0, j 465, others 0. 
 
 ## Code state (2026-12-11)
 - main @ PR #47 before this run. Agent PRs self-merge when checks pass and the diff has no major change (authorized 2026-12-10; DECISIONS.md). Hourly PA task deploys main within the hour.
 - Run e (PR #47, merged): next-step button; CA 2027 Method B + SDI 1.4% (rules_2027.json); 2027 status logs (NY 1/27, NJ 2027 labor rates, MO 2027 formula, IA 2027 formula out → R11/R12/R13); /mileage-deduction-calculator; no-income-tax answer block; state rate tables; Illinois depth; R14 gate; OH + MD paycheck pages.
-- Run f (agent/2026-12-11-f): compare page H1/title name both states (design); AZ (A-4 %), IA (2026 formula, 6 official examples), AL (booklet formula, example reproduced) paycheck pages. R19 MA held (no regular-wage example; paraphrased exemption table). 416 tests pass.
+- Run f (PR #48, merged): compare page H1/title name both states (design); AZ (A-4 %), IA (2026 formula, 6 official examples), AL (booklet formula, example reproduced) paycheck pages. R19 MA held (no regular-wage example; paraphrased exemption table). 416 tests pass.
+- Run g (agent/2026-12-11-g): overtime H1 subtitle removed (design); /no-tax-on-overtime-calculator/california + /no-tax-on-tips-calculator/california (app.state_ot_tips: CA tax with vs without the amount, SDI; OT_TIPS_STATE_PAGES); Texas overtime H2; overtime/tips row on all 51 state pages; titles ≤65 (app.fit_title) + metas ≤165; JSON-LD on every page (app.jsonld); NY recapture explainer; CA BHST/SDI note. 433 tests pass. R38: 2027 mileage rate not out (checked 12-11).
 - 31 standalone calculators/guides (+ /2026-tax-brackets) + tracker + /about + /mileage-deduction-calculator + paycheck hub + 39 state paycheck pages (now incl. OH, MD, AZ, IA, AL; gate = sourced withholding, R14) + NYC paycheck page (all verified income-tax states except DC, SC) + /1099-tax-calculator/california; 37 of 51 state tax pages verified.
 - Blog: app.blog_helpers renders posts marked live=True through Jinja (numbers from taxcalc/rules at request time; unverified states raise). 19 of 20 posts live; Illinois post has an engine-checked static table.
 - Live results: static/js/live.js fetches the same GET URL and swaps #results, [data-live-steps] and the mini-bar; server stays the only place math runs. Used on overtime, tips, senior, car-loan, Trump account, Social Security, 1099 threshold.
@@ -34,7 +35,7 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Not modeled: most credits (EITC outside its own page, CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
 ## Backlog
-Nightly f 2026-12-11: done Design compare H1, R18, R20, R21 (4 items; stopped early to keep context for the chain). Next up: R11/R12/R13 (store NY 1/27, NJ labor, MO + IA 2027), R6 (after final 15-T), R31–R35, R40–R48, R55–R56, R19 MA (retry verbatim). Still blocked: R1 (Inbox item 2), R16 (no primary OR 2026 formula), T8 + CO (2026 state forms ~Jan), affiliate (TaxAct), dated items (02-15, 03-01).
+Nightly g 2026-12-11: done Design overtime subtitle, R31, R32, R33, R34, R35, R36, R43, R44, R45 (10). R38 logged (not out; recheck 12-15). Next up: R11/R12/R13 (2027 state withholding), R6 (after final 15-T), R39, R40, R41, R42, R46–R48, R55–R56, R19 MA (retry verbatim), Design: tracker intro, gig stacked bar, re-audit. Still blocked: R1 (Inbox item 2), R16 (no primary OR 2026 formula), T8 + CO (2026 state forms ~Jan), affiliate (TaxAct), dated items (02-15, 03-01).
 ## Blocked
 - Affiliate links: FreeTaxUSA declined 2026-12-09; TaxAct pending (Inbox #29 item 1). Reapply FreeTaxUSA after 2027-02-15 with traffic numbers.
 - Noindex of still-unverified state pages: not before 2027-02-15.
@@ -42,14 +43,13 @@ Nightly f 2026-12-11: done Design compare H1, R18, R20, R21 (4 items; stopped ea
 ## Decisions (newest first, keep)
 - 2026-12-11 e: paycheck pages gate on sourced withholding (R14); MD uses guide table-rate round-up for local rates, AA/Frederick not modeled; OH uses Aug 2026 tables; CA 2027 tables verified cell-by-cell via fetch tool.
 - 2026-12-11: Tracker lists a state only with an official source (revenue dept, legislature, fiscal office); AGI starting point alone is not proof. MT rests on the Legislative Fiscal Division estimate. Embeds noindex/out of sitemap. ND follows table math over its one printed example ($13 vs $14). Self-merge rule logged.
-- 2026-12-10 i: IN/KY/OK/MN paycheck pages; OK and MN use single for head of household (guides list only single/married); KY keeps cents; IN adopted-child exemptions not modeled.
 
 ## Chain
 chain_date: 2026-12-11
-chain_count: 1
+chain_count: 2
 chain_cap_today: 3 runs total (Brock request 2026-12-11 20:23 PT, passed with this run's trigger)
 last_refill_fired: 2026-12-12T01:11Z
-decision: CHAIN (run f finished 4 items; ~37 Agent + 4 Design unblocked remain; run 1 of up to 3)
+decision: CHAIN (run g finished 10 items; ~30 Agent + 3 Design unblocked remain; run 2 of up to 3)
 
 ## Waiting on Brock
 1. TaxAct approval email from CJ (Inbox #29 item 1); optional TurboTax application.

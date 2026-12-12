@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
 
-{% block title %}Trump Account Calculator (2026): $1,000 Seed + Yearly Deposits to Age 18 | StatesTaxCalc{% endblock %}
+{% block title %}Trump Account Calculator 2026: $1,000 Seed to Age 18 | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="Trump account calculator: the $1,000 federal deposit for children born 2025–2028, up to $5,000 a year of family and employer money ($2,500 employer limit), grown at the return you choose until the year before age 18. Example: {{ usd(r.balance) }} from {{ usd(r.total_in) }} put in.">
+<meta name="description" content="Trump account calculator: the $1,000 federal deposit, up to $5,000 a year of contributions, grown to age 18. Example: {{ usd(r.balance) }} from {{ usd(r.total_in) }} put in.">
 <link rel="canonical" href="https://statestaxcalc.com/trump-account-calculator">
 <style>
     .ot-wrap { max-width: 980px; }

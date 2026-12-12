@@ -1,0 +1,25 @@
+{# State page block for the federal overtime/tips deduction. Expects stp = app.state_ot_tips(...). #}
+{% set word = 'overtime' if stp.kind == 'overtime' else 'tips' %}
+{% set amt_label = 'qualified overtime (the extra "half" of time-and-a-half)' if stp.kind == 'overtime' else 'qualified tips' %}
+<div class="ot-card mb-4" id="state-tax">
+    <h2 class="h4 fw-bold text-white mt-0">{{ "Is overtime" if stp.kind == "overtime" else "Are tips" }} taxed in {{ stp.name }}? Yes, by the state</h2>
+    <p>{{ stp.short }} The {{ stp.name }} Franchise Tax Board says: &ldquo;{{ stp.quote }}&rdquo; (<a href="{{ stp.source }}" rel="nofollow">{{ stp.source_name }}</a>, checked {{ stp.checked }}).</p>
+    <table class="table ot-table" data-state-ot-tips>
+        <tbody>
+            <tr><td>Your {{ amt_label }}</td><td class="text-end">{{ usd(stp.amount) }}</td></tr>
+            <tr><td>Federal income tax saved by the deduction</td><td class="text-end">{{ usd(stp.federal_savings) }}</td></tr>
+            <tr><td>{{ stp.name }} income tax with the {{ word }}</td><td class="text-end">{{ usd(stp.with.tax) }}</td></tr>
+            <tr><td>{{ stp.name }} income tax if the {{ word }} were left out</td><td class="text-end">{{ usd(stp.without.tax) }}</td></tr>
+            <tr class="fw-bold"><td>{{ stp.name }} income tax still owed on the {{ word }}</td><td class="text-end" data-state-on-amount>{{ usd(stp.on_amount) }}</td></tr>
+            <tr><td>That is this share of the {{ word }}</td><td class="text-end">{{ stp.rate }}%</td></tr>
+            {% for it in stp['items'] %}
+            <tr><td>{{ it.name }} on the {{ word }} ({{ "%g" % (it.rate * 100) }}%, withheld from pay)</td><td class="text-end">{{ usd(it.tax) }}</td></tr>
+            {% endfor %}
+            <tr class="fw-bold"><td>Federal saving minus {{ stp.name }} income tax on the {{ word }}</td><td class="text-end">{{ usd(stp.net) }}</td></tr>
+        </tbody>
+    </table>
+    <p class="ot-src">How: {{ stp.name }} tax on your total pay ({{ usd(stp.with.agi) }}) minus {{ stp.name }} tax on your pay without the {{ word }} ({{ usd(stp.without.agi) }}). Each uses the 2026 {{ stp.name }} standard deduction, brackets and personal exemption credit (<a href="{{ stp.state_source }}" rel="nofollow">Franchise Tax Board</a>, verified {{ stp.state_verified }}).
+    {% for it in stp['items'] %} {{ it.name }}: &ldquo;{{ it.quote }}&rdquo; (<a href="{{ it.source }}" rel="nofollow">{{ it.source_name }}</a>).{% endfor %}
+    Social Security and Medicare (7.65%) also still apply to {{ word }}; the federal deduction does not change them.</p>
+    <p class="mb-0">Full {{ stp.name }} take-home pay: <a href="/paycheck-calculator/{{ stp.slug }}">{{ stp.name }} paycheck calculator</a>. Full {{ stp.name }} income tax: <a href="/tax-calculator/{{ stp.slug }}">{{ stp.name }} income tax calculator</a>. Other states: <a href="/states-that-tax-overtime-and-tips">which states tax overtime and tips</a>.</p>
+</div>

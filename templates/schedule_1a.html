@@ -2,10 +2,10 @@
 {% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
 {% set q2 = parts['II'].quotes %}{% set q3 = parts['III'].quotes %}{% set q4 = parts['IV'].quotes %}{% set q5 = parts['V'].quotes %}
 
-{% block title %}Schedule 1-A (2026): How to Fill Out the New Deductions Form, Line by Line | StatesTaxCalc{% endblock %}
+{% block title %}Schedule 1-A 2026: How to Fill Out the New Form | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="Schedule 1-A (Form 1040) for 2026, line by line: no tax on tips (lines 4–15), overtime (16–27), car loan interest (28–36) and the $6,000 senior deduction (37–43), with a worked example totaling {{ usd(L['44']) }} on line 44.">
+<meta name="description" content="Schedule 1-A (Form 1040) for 2026, line by line: tips, overtime, car loan interest and the $6,000 senior deduction, with a worked example totaling {{ usd(L['44']) }}.">
 <link rel="canonical" href="https://statestaxcalc.com/schedule-1-a">
 <style>
     .ot-wrap { max-width: 980px; }

@@ -1,4 +1,6 @@
 from flask import Flask, render_template, request, jsonify, abort, redirect
+from markupsafe import Markup
+import html as html_lib
 import json
 import math
 from config import SECRET_KEY
@@ -36,6 +38,48 @@ def state_conformity(kind):
     return {'rows': rows, 'no_tax': no_tax, 'verified': CONFORMITY['verified'], 'kind': kind,
             'flow_quote': CONFORMITY['flow_through']['quote'],
             'flow_source': CONFORMITY['flow_through']['source']}
+
+
+# State pages for the federal overtime/tips deduction: only states whose
+# conformity row is sourced AND whose state tax engine is verified.
+OT_TIPS_STATE_PAGES = ('california',)
+
+
+def state_ot_tips(kind, slug, r, amount, filing):
+    """State tax still owed on the amount the federal deduction covers
+    (kind 'overtime': the qualified premium; 'tips': qualified tips).
+    State tax with the amount minus state tax without it, from the verified
+    state engine; payroll items (e.g. CA SDI) at their sourced rate.
+    Returns None when the page should 404."""
+    if slug not in OT_TIPS_STATE_PAGES:
+        return None
+    state = next((s for s in STATES if s['slug'] == slug), None)
+    conf = next((c for c in CONFORMITY['states'] if c['slug'] == slug), None)
+    if not state or not conf or not conf.get(kind) or not state_is_verified(state):
+        return None
+    amount = max(0.0, min(amount, r['agi']))
+    with_amt = taxcalc.state_income_tax(r['agi'], filing, state)
+    without = taxcalc.state_income_tax(r['agi'] - amount, filing, state)
+    on_amount = round(with_amt['tax'] - without['tax'], 2)
+    items = []
+    for it in taxcalc.RULES.get('state_payroll', {}).get(slug, []) or []:
+        base = amount if it.get('wage_cap') is None else 0.0
+        if it.get('wage_cap') is None:
+            items.append({'name': it['name'], 'rate': it['rate'],
+                          'tax': round(base * it['rate'] * it.get('employee_share', 1.0), 2),
+                          'source': it['source'], 'source_name': it['source_name'],
+                          'quote': it['quotes'][0]['text'] if it.get('quotes') else ''})
+    k = conf[kind]
+    return {'slug': slug, 'name': state['name'], 'kind': kind, 'amount': amount,
+            'answer': k['answer'], 'short': k['short'], 'quote': k['quote'],
+            'source': k.get('source', conf['source']),
+            'source_name': k.get('source_name', conf['source_name']), 'checked': conf['checked'],
+            'with': with_amt, 'without': without, 'on_amount': on_amount,
+            'rate': round(on_amount / amount * 100, 2) if amount > 0 else 0.0,
+            'items': items, 'items_total': round(sum(i['tax'] for i in items), 2),
+            'federal_savings': r['new_law_savings'],
+            'net': round(r['new_law_savings'] - on_amount, 2),
+            'state_source': state.get('source'), 'state_verified': state.get('verified')}
 
 
 TRACKER_URL = '/states-that-tax-overtime-and-tips'
@@ -310,6 +354,59 @@ def state_is_verified(state):
 
 app.jinja_env.globals['state_is_verified'] = state_is_verified
 
+TITLE_MAX = 65  # Google shows ~60 characters; R43 keeps every <title> at or under 65.
+
+
+def fit_title(t):
+    """Drop the ' | StatesTaxCalc' brand suffix when it pushes a title past
+    TITLE_MAX; the page's own words stay as written."""
+    t = ' '.join(str(t).split())
+    if len(t) > TITLE_MAX and t.endswith(' | StatesTaxCalc'):
+        t = t[:-len(' | StatesTaxCalc')]
+    return Markup(t)
+
+
+app.jinja_env.filters['fit_title'] = fit_title
+
+# R45: JSON-LD on every page (base.html). BreadcrumbList everywhere,
+# WebApplication on calculator pages, Organization on /about. No ratings.
+SITE_URL = 'https://statestaxcalc.com'
+JSONLD_PARENTS = {
+    'tax-calculator': ('State tax calculators', '/all-calculators'),
+    'paycheck-calculator': ('Paycheck calculators', '/paycheck-calculator'),
+    'blog': ('Tax guides', '/blog'),
+    'no-tax-on-overtime-calculator': ('No tax on overtime calculator', '/no-tax-on-overtime-calculator'),
+    'no-tax-on-tips-calculator': ('No tax on tips calculator', '/no-tax-on-tips-calculator'),
+    '1099-tax-calculator': ('1099 tax calculator', '/1099-tax-calculator'),
+}
+
+
+def jsonld(title):
+    """<script type="application/ld+json"> for the current request path."""
+    path = request.path.rstrip('/') or '/'
+    name = html_lib.unescape(' '.join(str(title).split())).replace(' | StatesTaxCalc', '')
+    crumbs = [('Home', '/')]
+    parts = [p for p in path.split('/') if p]
+    if len(parts) > 1 and parts[0] in JSONLD_PARENTS:
+        crumbs.append(JSONLD_PARENTS[parts[0]])
+    if path != '/':
+        crumbs.append((name, path))
+    graph = [{'@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE_URL + (u if u != '/' else '/')}
+        for i, (n, u) in enumerate(crumbs)]}]
+    if 'calculator' in path:
+        graph.append({'@type': 'WebApplication', 'name': name, 'url': SITE_URL + path,
+                      'applicationCategory': 'FinanceApplication', 'operatingSystem': 'Any',
+                      'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}})
+    if path == '/about':
+        graph.append({'@type': 'Organization', 'name': 'StatesTaxCalc', 'url': SITE_URL + '/'})
+    data = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False)
+    data = data.replace('</', '<\\/')
+    return Markup('<script type="application/ld+json">' + data + '</script>')
+
+
+app.jinja_env.globals['jsonld'] = jsonld
+
 
 def pct_str(rate):
     """0.0202 -> '2.02%', 0.025234 -> '2.5234%' (no rounding of the state's rate)."""
@@ -396,6 +493,37 @@ def salary_table(state):
     return rows
 
 
+def ny_recapture_example(state, income, filing):
+    """R31: the New York tax computation worksheet (Tax Law 601(d-5), 2026
+    IT-2105-I) for the page example, step by step, from the same engine."""
+    rule = state['ny_recapture']
+    d = taxcalc.state_income_tax(income, filing, state)
+    taxable = d['taxable']
+    table = (taxcalc.state_table_tax(taxable, state['tax_table'][filing]) if state.get('tax_table')
+             else taxcalc.state_bracket_tax(taxable, state['brackets'][filing]))
+    total = taxcalc.ny_recapture_tax(income, taxable, filing, table, rule)
+    out = {'agi': income, 'filing': filing, 'taxable': taxable, 'table': round(table, 2),
+           'total': round(total, 2), 'recapture': round(total - table, 2),
+           'start': rule['agi_start'], 'window': rule['window'],
+           'bands': {f: rule['bands'][f] for f in ('single', 'married', 'hoh') if f in rule['bands']},
+           'first_rate': rule['first_rate'][filing], 'flat_over': rule['flat_over_agi'],
+           'flat_rate': rule['flat_rate'], 'branch': None}
+    band = next(((st, b, inc) for st, b, inc in reversed(rule['bands'][filing]) if taxable > st), None)
+    if income <= rule['agi_start']:
+        out['branch'] = 'none'
+    elif band:
+        st, b, inc = band
+        out.update(branch='band', band_start=st, base=b, incremental=inc,
+                   frac=round(min(income - st, rule['window']) / rule['window'], 4))
+    else:
+        flat = taxable * rule['first_rate'][filing]
+        out.update(branch='first', excess=income - rule['agi_start'], flat=round(flat, 2),
+                   diff=round(flat - table, 2),
+                   frac=min(1.0, round((income - rule['agi_start']) / rule['window'], 4)))
+    out['source'] = next((x for x in state['sources'] if x['what'].startswith('Worksheets')), state['sources'][0])
+    return out
+
+
 @app.route('/tax-calculator/<slug>')
 def state_page(slug):
     state = next((s for s in STATES if s['slug'] == slug), None)
@@ -438,6 +566,9 @@ def state_page(slug):
         salary_table=salary_table(state) if verified and slug in SALARY_TABLE_STATES else None,
         state_payroll=taxcalc.RULES['state_payroll'].get(slug, []) if isinstance(taxcalc.RULES['state_payroll'].get(slug), list) else [],
         tt=tax_table(example, state, verified),
+        conf_row=next((r for r in tracker_rows() if r['slug'] == slug), None),
+        nyr=ny_recapture_example(state, STATE_EXAMPLE['income'], STATE_EXAMPLE['filing']) if verified and state.get('ny_recapture') else None,
+        ot_tips_pages=OT_TIPS_STATE_PAGES,
     )
 
 @app.route('/calculate', methods=['POST'])
@@ -764,7 +895,10 @@ def underpayment_penalty_calculator():
 
 
 @app.route('/no-tax-on-overtime-calculator')
-def overtime_calculator():
+@app.route('/no-tax-on-overtime-calculator/<slug>')
+def overtime_calculator(slug=None):
+    if slug is not None and slug not in OT_TIPS_STATE_PAGES:
+        abort(404)
     a = request.args
     is_example = 'wages' not in a
     inp = dict(OT_EXAMPLE)
@@ -814,16 +948,22 @@ def overtime_calculator():
     }
     fq['reduction'] = fq['steps'] * o['phaseout_per_1000']
     st = stat_row(r, 'Overtime deduction', r['overtime_deduction'], o['cap'][f])
+    stp = state_ot_tips('overtime', slug, r, premium, f) if slug else None
+    if slug and not stp:
+        abort(404)
     return render_template('overtime_calculator.html', r=r, inp=inp, s=steps,
                            rules=rules, is_example=is_example, fq=fq, st=st,
-                           conf=state_conformity('overtime'))
+                           conf=state_conformity('overtime'), stp=stp)
 
 
 TIPS_EXAMPLE = {'filing': 'single', 'wages': 38000.0, 'tips': 16000.0}
 
 
 @app.route('/no-tax-on-tips-calculator')
-def tips_calculator():
+@app.route('/no-tax-on-tips-calculator/<slug>')
+def tips_calculator(slug=None):
+    if slug is not None and slug not in OT_TIPS_STATE_PAGES:
+        abort(404)
     a = request.args
     is_example = 'wages' not in a
     inp = dict(TIPS_EXAMPLE)
@@ -847,9 +987,12 @@ def tips_calculator():
         'tax_without': round(r['federal_income_tax'] + r['new_law_savings'], 2),
     }
     st = stat_row(r, 'Tips deduction', r['tips_deduction'], t['cap'])
+    stp = state_ot_tips('tips', slug, r, min(inp['tips'], inp['wages']), f) if slug else None
+    if slug and not stp:
+        abort(404)
     return render_template('tips_calculator.html', r=r, inp=inp, s=steps,
                            rules=rules, is_example=is_example, st=st,
-                           conf=state_conformity('tips'))
+                           conf=state_conformity('tips'), stp=stp)
 
 
 # Fictional buyer: single, $108,500 of W-2 pay, $4,000 of interest in 2026 on
@@ -1495,7 +1638,7 @@ def states_tax_overtime_tips():
             c[r[kind]['answer'] if r[kind] else 'unverified'] += 1
         counts[kind] = c
     return render_template('states_overtime_tips.html', rows=rows, counts=counts,
-                           verified=CONFORMITY['verified'],
+                           verified=CONFORMITY['verified'], state_pages=OT_TIPS_STATE_PAGES,
                            flow_quote=CONFORMITY['flow_through']['quote'],
                            flow_source=CONFORMITY['flow_through']['source'],
                            rules=taxcalc.RULES)
@@ -2055,6 +2198,29 @@ def paycheck_hub():
                            ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES)
 
 
+# R36: "Is overtime taxed in Texas?" on /paycheck-calculator/texas.
+# Fictional hourly worker: single, $25/hour, 40 regular + 5 overtime hours a
+# week, paid every two weeks, all year (52 weeks).
+TX_OT_EXAMPLE = {'rate': 25.0, 'hours': 40.0, 'ot_hours': 5.0, 'frequency': 'biweekly',
+                 'filing': 'single', 'weeks': 52}
+
+
+def texas_overtime_example():
+    e = TX_OT_EXAMPLE
+    with_ot = taxcalc.paycheck(e['frequency'], e['filing'], None, e['rate'], e['hours'], e['ot_hours'])
+    no_ot = taxcalc.paycheck(e['frequency'], e['filing'], None, e['rate'], e['hours'], 0.0)
+    week = taxcalc.overtime_pay(e['rate'], e['hours'], e['ot_hours'])
+    premium = round(week['qualified_premium'] * e['weeks'], 2)
+    wages = round(week['total'] * e['weeks'], 2)
+    yr = taxcalc.calculate(wages, e['filing'], overtime_premium=premium)
+    d = lambda k: round(with_ot[k] - no_ot[k], 2)
+    return {'e': e, 'week': week, 'with': with_ot, 'without': no_ot,
+            'ot_gross': d('gross'), 'ot_fed': d('federal_withholding'),
+            'ot_ss': d('social_security'), 'ot_medicare': d('medicare'), 'ot_net': d('net'),
+            'premium': premium, 'wages': wages, 'deduction': yr['overtime_deduction'],
+            'savings': yr['new_law_savings']}
+
+
 @app.route('/paycheck-calculator/<slug>')
 def paycheck_calculator(slug):
     # /paycheck-calculator/new-york-city = the New York page plus New York City
@@ -2099,7 +2265,8 @@ def paycheck_calculator(slug):
     return render_template('paycheck_calculator.html', state=state, p=p, inp=inp, city=city,
                            state_payroll=taxcalc.RULES['state_payroll'].get(slug, []),
                            swr=taxcalc.RULES.get('state_withholding', {}).get(slug),
-                           is_example=is_example, rules=taxcalc.RULES, others=others)
+                           is_example=is_example, rules=taxcalc.RULES, others=others,
+                           tx_ot=texas_overtime_example() if slug == 'texas' else None)
 
 
 @app.route('/sitemap.xml')
@@ -2132,6 +2299,9 @@ def sitemap():
             xml += f'  <url><loc>{domain}/paycheck-calculator/{slug}</loc><priority>0.8</priority></url>\n'
         if slug == 'new-york':  # NYC residents: same engine + NYS-50-T-NYC
             xml += f'  <url><loc>{domain}/paycheck-calculator/new-york-city</loc><priority>0.8</priority></url>\n'
+    for slug in OT_TIPS_STATE_PAGES:
+        xml += f'  <url><loc>{domain}/no-tax-on-overtime-calculator/{slug}</loc><priority>0.7</priority></url>\n'
+        xml += f'  <url><loc>{domain}/no-tax-on-tips-calculator/{slug}</loc><priority>0.7</priority></url>\n'
     for slug in TEN99_STATES:
         st = next((s for s in STATES if s['slug'] == slug), None)
         if st and state_is_verified(st):
