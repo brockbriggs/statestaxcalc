@@ -193,6 +193,8 @@ CALCULATORS = [
      'blurb': 'New 2026 $7,500 FSA limit vs. the bigger child care credit: which saves more.'},
     {'url': '/salt-deduction-calculator', 'name': 'SALT Deduction Calculator (2026)',
      'blurb': 'The new $40,400 cap, the phase-down over $505,000, and whether to itemize.'},
+    {'url': '/w4-calculator', 'name': 'W-4 Calculator (2026)',
+     'blurb': 'Will your withholding cover your tax? The Step 4(c) or Step 4(b) change that hits your refund target.'},
     {'url': '/charitable-deduction-calculator', 'name': 'Charitable Deduction Calculator (2026)',
      'blurb': 'New $1,000 / $2,000 deduction without itemizing, the 0.5% floor if you itemize, and tax saved.'},
     {'url': '/underpayment-penalty-calculator', 'name': 'Underpayment Penalty Calculator (2026)',
@@ -854,6 +856,42 @@ def charitable_calculator():
     return render_template('charitable_calculator.html', r=r, inp=inp, c=c,
                            q={x['key']: x for x in c['quotes']}, big=big,
                            is_example=is_example, rules=taxcalc.RULES)
+
+
+# W-4 check-up (R41). Fictional single worker paid $2,000 every two weeks,
+# $10,000 of side income with no withholding, W-4 with no other entries.
+W4_EXAMPLE = {'frequency': 'biweekly', 'filing': 'single', 'pay': 2000.0, 'pretax': 0.0,
+              'step2': False, 'step3': 0.0, 'step4a': 0.0, 'step4b': 0.0, 'step4c': 0.0,
+              'overtime': 0.0, 'tips': 0.0, 'seniors': 0, 'other': 10000.0,
+              'children': 0, 'others': 0, 'target': 0.0}
+
+
+@app.route('/w4-calculator')
+def w4_calculator():
+    a = request.args
+    is_example = 'pay' not in a
+    inp = dict(W4_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        fr = a.get('frequency', 'biweekly')
+        inp = {'frequency': fr if fr in taxcalc.PAY_FREQUENCIES else 'biweekly',
+               'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'pay': _num(a, 'pay', 0.0), 'pretax': _num(a, 'pretax', 0.0),
+               'step2': a.get('step2') == '1', 'step3': _num(a, 'step3', 0.0),
+               'step4a': _num(a, 'step4a', 0.0), 'step4b': _num(a, 'step4b', 0.0),
+               'step4c': _num(a, 'step4c', 0.0), 'overtime': _num(a, 'overtime', 0.0),
+               'tips': _num(a, 'tips', 0.0), 'seniors': int(_num(a, 'seniors', 0.0, hi=2.0)),
+               'other': _num(a, 'other', 0.0), 'children': int(_num(a, 'children', 0.0, hi=20.0)),
+               'others': int(_num(a, 'others', 0.0, hi=20.0)), 'target': _num(a, 'target', 0.0)}
+    p = taxcalc.w4_plan(inp['frequency'], inp['filing'], inp['pay'], inp['pretax'], inp['step2'],
+                        inp['step3'], inp['step4a'], inp['step4b'], inp['step4c'],
+                        overtime_premium=inp['overtime'], tips=inp['tips'], seniors=inp['seniors'],
+                        other_income=inp['other'], children=inp['children'],
+                        other_dependents=inp['others'], target_refund=inp['target'])
+    e = W4_EXAMPLE
+    ex = taxcalc.w4_plan(e['frequency'], e['filing'], e['pay'], other_income=e['other'])
+    return render_template('w4_calculator.html', p=p, inp=inp, is_example=is_example, ex=ex,
+                           rules=taxcalc.RULES, w=taxcalc.RULES['withholding_pub15t'])
 
 
 # Roth conversion. Fictional married couple, both 66: $40,000 Social Security,

@@ -2132,3 +2132,76 @@ def roth_conversion(conversion, filing='single', wages=0.0, other_income=0.0,
             'lost_senior': _r(base['senior_deduction'] - conv['senior_deduction']),
             'agi_increase': _r(conv['agi'] - base['agi']),
             'marginal_after': marginal_rate(conv['taxable_income'], base['filing_status'])}
+
+
+def w4_plan(frequency='biweekly', filing='single', pay=0.0, pretax=0.0,
+            step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0,
+            overtime_premium=0.0, tips=0.0, seniors=0, other_income=0.0,
+            children=0, other_dependents=0, target_refund=0.0):
+    """W-4 check-up for a full 2026 year of equal paychecks (R41).
+    pay = gross pay per check; pretax = 401(k) + section 125 health per check
+    (not in income tax wages). Current withholding = Pub. 15-T Worksheet 1A
+    with the W-4 entries given (step2..step4c). Tax = calculate() on the year's
+    income tax wages (+ other_income, overtime/tips/senior deductions), minus
+    the child tax credit (nonrefundable part; refundable part adds to the
+    refund). Recommendation: if the projected refund is below target_refund,
+    raise Step 4(c) by the gap / checks, rounded up to the dollar; if above,
+    first lower Step 4(c), then add expected child/dependent credits
+    to Step 3, then add a Step 4(b) deduction amount (rounded down
+    to $100 so the refund stays at or above the target). Not modeled: EITC
+    and other credits, Additional Medicare Tax, itemizing, MFS."""
+    w = RULES['withholding_pub15t']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    periods = w['pay_periods'][frequency]
+    pay, pretax = max(0.0, float(pay)), max(0.0, float(pretax))
+    wh_wages = max(0.0, pay - pretax)
+    wages = wh_wages * periods
+    r = calculate(wages, filing, overtime_premium=overtime_premium, tips=tips,
+                  seniors=seniors, other_income=other_income)
+    ctc = child_tax_credit(filing, r['agi'], children, other_dependents, earned_income=wages,
+                           tax_before_credits=r['federal_income_tax'])
+    liability = r['federal_income_tax'] - ctc['nonrefundable'] - ctc['refundable']
+
+    def year_wh(s4b, s4c, s3=step3):
+        return withholding_per_period(wh_wages, frequency, filing, step2, s3, step4a,
+                                      s4b, s4c)['withholding'] * periods
+
+    withheld = year_wh(step4b, step4c)
+    refund_now = withheld - liability
+    gap = float(target_refund) - refund_now
+    new3, new4b, new4c = float(step3), float(step4b), float(step4c)
+    if gap > 0.005:
+        new4c = step4c + math.ceil(gap / periods)
+    elif gap < -0.005:
+        cut = -gap
+        lower_c = min(step4c, math.floor(cut / periods))
+        new4c = step4c - lower_c
+        # then claim credits not yet on Step 3 (the child/other dependent
+        # credit this plan expects), whole dollars
+        room = max(0.0, ctc['total'] - step3)
+        if room > 0:
+            new3 = step3 + math.floor(min(room, cut - lower_c * periods))
+        left = cut - (withheld - year_wh(step4b, new4c, new3))
+        if left > 0 and year_wh(step4b, new4c, new3) > 0:
+            lo, hi = float(step4b), float(step4b) + 2_000_000.0
+            for _ in range(60):   # bisection: withholding falls as 4(b) rises
+                mid = (lo + hi) / 2
+                if year_wh(step4b, new4c, new3) - year_wh(mid, new4c, new3) > left:
+                    hi = mid
+                else:
+                    lo = mid
+            new4b = float(math.floor(lo / 100) * 100)
+    withheld_new = year_wh(new4b, new4c, new3)
+    return {
+        'frequency': frequency, 'filing': filing, 'periods': periods, 'pay': _r(pay),
+        'wh_wages': _r(wh_wages), 'wages': _r(wages), 'calc': r, 'ctc': ctc,
+        'income_tax': r['federal_income_tax'], 'liability': _r(liability),
+        'withheld': _r(withheld), 'per_check': _r(withheld / periods),
+        'refund_now': _r(refund_now), 'target': _r(target_refund), 'gap': _r(gap),
+        'step3': _r(step3), 'new3': _r(new3),
+        'step4b': _r(step4b), 'step4c': _r(step4c), 'new4b': _r(new4b), 'new4c': _r(new4c),
+        'withheld_new': _r(withheld_new), 'per_check_new': _r(withheld_new / periods),
+        'refund_new': _r(withheld_new - liability),
+        'change': 'more' if new4c > step4c else ('less' if (new4b > step4b or new4c < step4c or new3 > step3) else 'none'),
+    }
