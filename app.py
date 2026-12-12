@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, jsonify, abort, redirect
 from markupsafe import Markup
+import html as html_lib
 import json
 import math
 from config import SECRET_KEY
@@ -366,6 +367,45 @@ def fit_title(t):
 
 
 app.jinja_env.filters['fit_title'] = fit_title
+
+# R45: JSON-LD on every page (base.html). BreadcrumbList everywhere,
+# WebApplication on calculator pages, Organization on /about. No ratings.
+SITE_URL = 'https://statestaxcalc.com'
+JSONLD_PARENTS = {
+    'tax-calculator': ('State tax calculators', '/all-calculators'),
+    'paycheck-calculator': ('Paycheck calculators', '/paycheck-calculator'),
+    'blog': ('Tax guides', '/blog'),
+    'no-tax-on-overtime-calculator': ('No tax on overtime calculator', '/no-tax-on-overtime-calculator'),
+    'no-tax-on-tips-calculator': ('No tax on tips calculator', '/no-tax-on-tips-calculator'),
+    '1099-tax-calculator': ('1099 tax calculator', '/1099-tax-calculator'),
+}
+
+
+def jsonld(title):
+    """<script type="application/ld+json"> for the current request path."""
+    path = request.path.rstrip('/') or '/'
+    name = html_lib.unescape(' '.join(str(title).split())).replace(' | StatesTaxCalc', '')
+    crumbs = [('Home', '/')]
+    parts = [p for p in path.split('/') if p]
+    if len(parts) > 1 and parts[0] in JSONLD_PARENTS:
+        crumbs.append(JSONLD_PARENTS[parts[0]])
+    if path != '/':
+        crumbs.append((name, path))
+    graph = [{'@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE_URL + (u if u != '/' else '/')}
+        for i, (n, u) in enumerate(crumbs)]}]
+    if 'calculator' in path:
+        graph.append({'@type': 'WebApplication', 'name': name, 'url': SITE_URL + path,
+                      'applicationCategory': 'FinanceApplication', 'operatingSystem': 'Any',
+                      'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}})
+    if path == '/about':
+        graph.append({'@type': 'Organization', 'name': 'StatesTaxCalc', 'url': SITE_URL + '/'})
+    data = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False)
+    data = data.replace('</', '<\\/')
+    return Markup('<script type="application/ld+json">' + data + '</script>')
+
+
+app.jinja_env.globals['jsonld'] = jsonld
 
 
 def pct_str(rate):
