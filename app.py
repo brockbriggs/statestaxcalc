@@ -113,6 +113,7 @@ def tracker_rows():
                     'source_name': k.get('source_name', c['source_name'])}
             row['checked'] = c.get('checked', CONFORMITY['verified'])
             row['note'] = c.get('year_note', '')
+            row['note_source'], row['note_source_name'] = c['source'], c['source_name']
         else:
             row['tips'] = row['overtime'] = None
         rows.append(row)

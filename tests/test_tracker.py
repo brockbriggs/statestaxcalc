@@ -87,3 +87,14 @@ def test_linked_from_overtime_tips_and_directory_and_in_sitemap():
     for u in ('/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator', '/all-calculators'):
         assert 'href="/states-that-tax-overtime-and-tips"' in client.get(u).get_data(as_text=True), u
     assert 'https://statestaxcalc.com/states-that-tax-overtime-and-tips<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_r46_searched_states_show_dated_note_not_a_guess():
+    rows = {r['slug']: r for r in tracker_rows()}
+    from app import app
+    for slug in ('arkansas', 'connecticut', 'illinois', 'kansas'):
+        r = rows[slug]
+        assert r['tips'] is None and r['overtime'] is None
+        assert r['note'].startswith('Searched 2026-12-11') and r['note_source'].startswith('https://')
+        html = app.test_client().get(f'/tax-calculator/{slug}').get_data(as_text=True)
+        assert r['note'][:40] in html.replace('&#39;', "'").replace('&amp;', '&')

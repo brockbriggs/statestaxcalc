@@ -39,6 +39,16 @@
       "checked": "2026-12-11"
     },
     {
+      "slug": "arkansas",
+      "name": "Arkansas",
+      "tips": null,
+      "overtime": null,
+      "source": "https://www.dfa.arkansas.gov/office/taxes/income-tax-administration/individual-income-tax/forms/2025-tax-forms/",
+      "source_name": "Arkansas DFA, 2025 individual income tax forms page (no mention of the tips or overtime deductions)",
+      "checked": "2026-12-11",
+      "year_note": "Searched 2026-12-11: no Arkansas DFA guidance or Arkansas law on these deductions found yet."
+    },
+    {
       "slug": "california",
       "name": "California",
       "tips": {
@@ -71,6 +81,16 @@
       "source": "https://tax.colorado.gov/sites/tax/files/documents/Individual_Income_Tax_Guide_January_2026.pdf",
       "source_name": "Colorado Department of Revenue, Individual Income Tax Guide (January 2026), addbacks",
       "checked": "2026-12-11"
+    },
+    {
+      "slug": "connecticut",
+      "name": "Connecticut",
+      "tips": null,
+      "overtime": null,
+      "source": "https://prdext3.cga.ct.gov/2026/fna/pdf/2026SB-00083-R00LCO00676-FNA.PDF",
+      "source_name": "Connecticut Office of Fiscal Analysis, fiscal note on a 2026 amendment to SB 83",
+      "checked": "2026-12-11",
+      "year_note": "Searched 2026-12-11: no DRS guidance found. A 2026 amendment to SB 83 would have matched both federal deductions (fiscal note: $128 million revenue loss FY 27–FY 29); we found no proof it passed."
     },
     {
       "slug": "delaware",
@@ -160,6 +180,16 @@
       "checked": "2026-12-11"
     },
     {
+      "slug": "illinois",
+      "name": "Illinois",
+      "tips": null,
+      "overtime": null,
+      "source": "https://ilga.gov/ftp/legislation/104/BillStatus/HTML/10400HB1750.html",
+      "source_name": "Illinois General Assembly, HB1750 bill status",
+      "checked": "2026-12-11",
+      "year_note": "Searched 2026-12-11: no IDOR guidance naming these deductions. HB1750, a bill to create both, was in the House Rules Committee with no vote."
+    },
+    {
       "slug": "indiana",
       "name": "Indiana",
       "tips": {
@@ -192,6 +222,16 @@
       "source": "https://revenue.iowa.gov/taxes/tax-guidance/withholding-tax/impact-one-big-beautiful-bill-act-employee-withholding",
       "source_name": "Iowa Department of Revenue, Impact of One Big Beautiful Bill Act on Employee Withholding",
       "checked": "2026-12-11"
+    },
+    {
+      "slug": "kansas",
+      "name": "Kansas",
+      "tips": null,
+      "overtime": null,
+      "source": "https://kslegislature.gov/li/b2025_26/measures/sb277/",
+      "source_name": "Kansas Legislature, SB 277 (exempting certain qualified tips) — status: died",
+      "checked": "2026-12-11",
+      "year_note": "Searched 2026-12-11: SB 277, a bill to exempt tips from Kansas tax, died. No KDOR guidance on either deduction found."
     },
     {
       "slug": "kentucky",

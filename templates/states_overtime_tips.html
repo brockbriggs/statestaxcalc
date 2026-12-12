@@ -81,7 +81,7 @@
     <div class="tr-row" id="{{ r.slug }}" data-tracker-state="{{ r.slug }}">
         <div class="tr-state"><a href="/tax-calculator/{{ r.slug }}" class="text-white">{{ r.state }}</a>
             {% if r.checked %}<div class="ot-src">Checked {{ r.checked }}</div>{% endif %}
-            {% if r.note %}<div class="ot-src">{{ r.note }}</div>{% endif %}
+            {% if r.note %}<div class="ot-src">{{ r.note }}{% if not r.tips and not r.overtime %} (<a href="{{ r.note_source }}" rel="nofollow">{{ r.note_source_name }}</a>){% endif %}</div>{% endif %}
             {% if r.slug in state_pages %}<div class="ot-src"><a href="/no-tax-on-overtime-calculator/{{ r.slug }}">{{ r.state }} overtime tax calculator</a> · <a href="/no-tax-on-tips-calculator/{{ r.slug }}">{{ r.state }} tips tax calculator</a></div>{% endif %}</div>
         <div><div class="tr-kind">Tips</div>{{ cell(r.tips, 'tips') }}</div>
         <div><div class="tr-kind">Overtime</div>{{ cell(r.overtime, 'overtime') }}</div>
