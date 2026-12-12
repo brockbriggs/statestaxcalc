@@ -943,3 +943,24 @@ def test_compare_pair_h1_and_single_not_included_line():
     assert '<title>Idaho vs Utah Taxes (2026): Take-Home Pay</title>' in html
     assert html.count('tax: not included yet') + html.count('tax not included') <= 1
     assert 'Compare Tax Burdens' in client.get('/compare').get_data(as_text=True)
+
+
+def test_compare_summary_shows_both_take_home_numbers_first():
+    # Design 2026-12-12 e: both take-home numbers above the salary box; the
+    # gap line only when both states' tax is verified.
+    import re
+    from app import STATES, compare_rows, state_is_verified
+    html = client.get('/compare/idaho-vs-utah').get_data(as_text=True)
+    assert html.index('id="compare_summary"') < html.index('id="compareIncome"')
+    by = {s['slug']: s for s in STATES}
+    for row in compare_rows([by['idaho'], by['utah']]):
+        assert '${:,.0f}'.format(row['r']['take_home']) in html.split('id="compareIncome"')[0]
+    # Idaho unverified -> no "keeps $X more" claim
+    if not state_is_verified(by['idaho']):
+        assert 'keeps $' not in html and 'gap is not shown' in html
+    ver = [s for s in STATES if state_is_verified(s)][:2]
+    h2 = client.get('/compare/%s-vs-%s' % (ver[0]['slug'], ver[1]['slug'])).get_data(as_text=True)
+    rows = compare_rows(ver)
+    d = abs(rows[0]['r']['take_home'] - rows[1]['r']['take_home'])
+    if d >= 1:
+        assert 'keeps ${:,.0f} more a year.'.format(d) in h2
