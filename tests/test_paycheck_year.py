@@ -63,3 +63,21 @@ def test_frozen_date_2027_01_02_defaults_to_2027(monkeypatch):
 def test_every_paycheck_page_renders_2027():
     for s in list(PAYCHECK_EXAMPLES) + ['new-york-city']:
         assert client.get(f'/paycheck-calculator/{s}?year=2027').status_code == 200, s
+
+
+def test_2027_nj_and_ny_payroll_rates():
+    # NJ DOL 2027 worker rates: UI+WF 0.425% to $46,400; TDI 0.24% and FLI 0.24% to $177,100.
+    p = paycheck_for('new-jersey', dict(PAYCHECK_EXAMPLES['new-jersey'], pay_type='salary', salary=200000), 2027)
+    lines = {l['key']: l for l in p['state_lines']}
+    assert lines['nj_ui']['annual'] == round(46400 * 0.00425, 2) == 197.2
+    assert lines['nj_tdi']['annual'] == lines['nj_fli']['annual'] == round(177100 * 0.0024, 2) == 425.04
+    assert p['state_wh_year'] == 2026  # NJ withholding tables: no 2027 edition stored
+    # NY PFL 2027: 0.452% to 52 x $1,922.25 = $99,957 -> $451.81 max (WCB release)
+    p = paycheck_for('new-york', dict(PAYCHECK_EXAMPLES['new-york'], pay_type='salary', salary=150000), 2027)
+    pfl = next(l for l in p['state_lines'] if l['key'] == 'ny_pfl')
+    assert pfl['annual'] == 451.81 and pfl['rate'] == 0.00452
+    h = client.get('/paycheck-calculator/new-jersey?year=2027').get_data(as_text=True)
+    assert 'payroll-year-note' not in h and 'New Jersey 2027 withholding tables not published yet' in h
+    h = client.get('/paycheck-calculator/new-york?year=2027').get_data(as_text=True)
+    assert 'caps the year at $451.81' in h
+    assert 'caps the year at $411.91' in client.get('/paycheck-calculator/new-york?year=2026').get_data(as_text=True)

@@ -1389,6 +1389,134 @@
           }
         ]
       }
+    ],
+    "new-jersey": [
+      {
+        "key": "nj_ui",
+        "name": "New Jersey unemployment and workforce funds (UI + WF/SWF)",
+        "short": "unemployment insurance",
+        "rate": 0.00425,
+        "employee_share": 1.0,
+        "wage_cap": 46400,
+        "source": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+        "source_name": "NJ Department of Labor, Rate information, contributions, and due dates (2027 rows)",
+        "quotes": [
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "U.I. 0.003825 | D.I. 0.0024 | W.F./S.W.F. 0.000425 | F.L.I 0.0024 (2027 worker rates, January 1, 2027 to December 31, 2027)",
+            "note": "Worker table, 2027, read 2026-12-12 via the fetch tool (table cells; recheck on the live page). UI 0.3825% + WF/SWF 0.0425% = 0.425% (our sum)."
+          },
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "2027 Taxable Wage Base ( UI and WF/SWF - workers and employers, TDI – employers ): $46,400"
+          }
+        ],
+        "verified": "2026-12-12"
+      },
+      {
+        "key": "nj_tdi",
+        "name": "New Jersey temporary disability insurance (TDI)",
+        "short": "disability insurance",
+        "rate": 0.0024,
+        "employee_share": 1.0,
+        "wage_cap": 177100,
+        "source": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+        "source_name": "NJ Department of Labor, Rate information, contributions, and due dates (2027 rows)",
+        "quotes": [
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "U.I. 0.003825 | D.I. 0.0024 | W.F./S.W.F. 0.000425 | F.L.I 0.0024 (2027 worker rates, January 1, 2027 to December 31, 2027)",
+            "note": "Worker table, 2027, read 2026-12-12 via the fetch tool (table cells; recheck on the live page). UI 0.3825% + WF/SWF 0.0425% = 0.425% (our sum)."
+          },
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "2027 Taxable Wage Base (TDI , FLI – workers only): $177,100"
+          },
+          {
+            "url": "https://www.nfp.com/insights/new-jersey-announces-2027-temporary-disability-and-family-leave-contribution-rates/",
+            "text": "TDI worker rate 0.24% (up from 0.19%), FLI worker rate 0.24% (up from 0.23%) for 2027",
+            "note": "Secondary source (paraphrase), agrees with the NJ DOL table."
+          }
+        ],
+        "verified": "2026-12-12"
+      },
+      {
+        "key": "nj_fli",
+        "name": "New Jersey family leave insurance (FLI)",
+        "short": "family leave insurance",
+        "rate": 0.0024,
+        "employee_share": 1.0,
+        "wage_cap": 177100,
+        "source": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+        "source_name": "NJ Department of Labor, Rate information, contributions, and due dates (2027 rows)",
+        "quotes": [
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "U.I. 0.003825 | D.I. 0.0024 | W.F./S.W.F. 0.000425 | F.L.I 0.0024 (2027 worker rates, January 1, 2027 to December 31, 2027)",
+            "note": "Worker table, 2027, read 2026-12-12 via the fetch tool (table cells; recheck on the live page). UI 0.3825% + WF/SWF 0.0425% = 0.425% (our sum)."
+          },
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "2027 Taxable Wage Base (TDI , FLI – workers only): $177,100"
+          },
+          {
+            "url": "https://www.nfp.com/insights/new-jersey-announces-2027-temporary-disability-and-family-leave-contribution-rates/",
+            "text": "TDI worker rate 0.24% (up from 0.19%), FLI worker rate 0.24% (up from 0.23%) for 2027",
+            "note": "Secondary source (paraphrase), agrees with the NJ DOL table."
+          }
+        ],
+        "verified": "2026-12-12"
+      }
+    ],
+    "new-york": [
+      {
+        "key": "ny_pfl",
+        "name": "New York Paid Family Leave contribution",
+        "short": "paid family leave",
+        "rate": 0.00452,
+        "employee_share": 1.0,
+        "wage_cap": 99957.0,
+        "source": "https://www.wcb.ny.gov/content/main/PressRe/paid-family-leave-2027.jsp",
+        "source_name": "NYS Workers' Compensation Board press release, Paid Family Leave 2027 (Dec. 2, 2026); DFS 2027 PFL rate decision",
+        "quotes": [
+          {
+            "url": "https://www.wcb.ny.gov/content/main/PressRe/paid-family-leave-2027.jsp",
+            "text": "employees will contribute 0.452% of their gross wages each pay period"
+          },
+          {
+            "url": "https://www.wcb.ny.gov/content/main/PressRe/paid-family-leave-2027.jsp",
+            "text": "up to a maximum annual contribution of $451.81 (0.452% of the NYSAWW)."
+          },
+          {
+            "url": "https://www.dfs.ny.gov/apps-and-licensing/health-insurers/pfl-rate-decision-2027-page",
+            "text": "The 2027 Paid Family Leave rate will be set at 0.452% of an employee's wages each pay period."
+          }
+        ],
+        "verified": "2026-12-12",
+        "note": "Wage cap = 2027 NYSAWW $1,922.25 (named in the WCB release; read as paraphrase) x 52 = $99,957.00; 0.452% of that = $451.81, the quoted maximum."
+      },
+      {
+        "key": "ny_dbl",
+        "name": "New York disability (DBL) contribution",
+        "short": "disability insurance",
+        "rate": 0.005,
+        "employee_share": 1.0,
+        "wage_cap": null,
+        "weekly_max": 0.6,
+        "source": "https://www.wcb.ny.gov/content/main/DisabilityBenefits/employer-disability-benefits.jsp",
+        "source_name": "NYS Workers' Compensation Board, Disability and Paid Family Leave benefits for employers",
+        "quotes": [
+          {
+            "url": "https://www.wcb.ny.gov/content/main/DisabilityBenefits/employer-disability-benefits.jsp",
+            "text": "An employee's contribution is computed at the rate of one-half of one percent of their wages"
+          },
+          {
+            "url": "https://www.wcb.ny.gov/content/main/DisabilityBenefits/employer-disability-benefits.jsp",
+            "text": "no more than sixty cents a week."
+          }
+        ],
+        "note": "The WCB page states the employee rate (one-half of one percent) and the sixty-cents-a-week cap with no year attached; same source as 2026."
+      }
     ]
   },
   "eitc": {
