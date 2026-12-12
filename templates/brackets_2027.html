@@ -113,6 +113,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         <thead><tr><th>Item</th><th class="text-end">2026</th><th class="text-end">2027</th></tr></thead>
         <tbody>
             <tr><td>401(k) employee contribution limit</td><td class="text-end">{{ usd(r27.elective_deferral_401k.amount_2026) }}</td><td class="text-end">{{ usd(r27.elective_deferral_401k.amount) }}</td></tr>
+            <tr><td>Social Security wage base (<a href="{{ r27.fica.source }}" rel="nofollow">SSA</a>)</td><td class="text-end">{{ usd(r26.fica.social_security_wage_base) }}</td><td class="text-end">{{ usd(r27.fica.social_security_wage_base) }}</td></tr>
             <tr><td>Gift tax annual exclusion (per person you give to)</td><td class="text-end">{{ usd(r27.gift_annual_exclusion.amount_2026) }}</td><td class="text-end">{{ usd(r27.gift_annual_exclusion.amount) }}</td></tr>
             <tr><td>No tax on tips: deduction limit</td><td class="text-end">{{ usd(r26.no_tax_on_tips.cap) }}</td><td class="text-end">{{ usd(r26.no_tax_on_tips.cap) }}</td></tr>
             <tr><td>No tax on overtime: limit (single / joint)</td><td class="text-end">{{ usd(r26.no_tax_on_overtime.cap.single) }} / {{ usd(r26.no_tax_on_overtime.cap.married) }}</td><td class="text-end">{{ usd(r26.no_tax_on_overtime.cap.single) }} / {{ usd(r26.no_tax_on_overtime.cap.married) }}</td></tr>

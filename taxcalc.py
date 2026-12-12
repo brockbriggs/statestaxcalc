@@ -805,11 +805,23 @@ def s_corp_compare(profit, salary, filing='single', extra_costs=0.0):
 PAY_FREQUENCIES = ('weekly', 'biweekly', 'semimonthly', 'monthly')
 
 
+def _year_rules(year):
+    """Rules file for a payroll year: 2026 (final) or 2027 (rules_2027.json;
+    Pub. 15-T 2027 is a draft until marked final there)."""
+    if int(year) == 2027:
+        return RULES_2027
+    if int(year) == 2026:
+        return RULES
+    raise ValueError(f'no payroll rules for {year}')
+
+
 def withholding_per_period(taxable_wages, frequency='biweekly', filing='single',
-                           step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0):
+                           step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0,
+                           year=2026):
     """Pub. 15-T Worksheet 1A for one pay period. taxable_wages = wages this
-    period after pre-tax deductions that are exempt from income tax withholding."""
-    w = RULES['withholding_pub15t']
+    period after pre-tax deductions that are exempt from income tax withholding.
+    year=2027 uses the 2027 tables in rules_2027.json."""
+    w = _year_rules(year)['withholding_pub15t']
     periods = w['pay_periods'][frequency]
     line_1c = max(0.0, taxable_wages) * periods
     line_1e = line_1c + max(0.0, step4a)
@@ -1308,14 +1320,16 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
 def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0,
              hours=40.0, overtime_hours=0.0, pretax_401k=0.0, pretax_health=0.0,
              step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0,
-             state_items=None, state_wh=None):
-    """One paycheck. state_wh = {'slug', 'allowances', 'extra_allowances'}
+             state_items=None, state_wh=None, year=2026):
+    """One paycheck. year=2027 uses 2027 federal withholding tables and the
+    2027 Social Security wage base (rules_2027.json); state items stay 2026. state_wh = {'slug', 'allowances', 'extra_allowances'}
     adds state income tax withholding (state_withholding). Either salary (yearly) or hourly_rate x weekly hours
     (+ overtime at 1.5x, FLSA). Deductions are per paycheck.
     401(k) deferrals: exempt from income tax withholding, subject to FICA.
     Health premiums (section 125): exempt from both (Pub. 15 section 15)."""
-    w = RULES['withholding_pub15t']
-    fica = RULES['fica']
+    yr = _year_rules(year)
+    w = yr['withholding_pub15t']
+    fica = yr['fica']
     pd = RULES['payroll_deductions']
     periods = w['pay_periods'][frequency]
     if salary is not None:
@@ -1330,7 +1344,7 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
     income_tax_wages = gross - k401 - health
     fica_wages = gross - health
     wh = withholding_per_period(income_tax_wages, frequency, filing, step2,
-                                step3, step4a, step4b, step4c)
+                                step3, step4a, step4b, step4c, year=year)
     ss = _r(fica_wages * fica['social_security_rate'])
     med = _r(fica_wages * fica['medicare_rate'])
     annual_fica_wages = fica_wages * periods
@@ -1367,7 +1381,7 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
     net = _r(gross - wh['withholding'] - ss - med - k401 - health - state_total - state_income_tax)
     thr = pd['additional_medicare_withholding_threshold']
     return {
-        'frequency': frequency, 'periods': periods, 'gross': gross,
+        'year': int(year), 'frequency': frequency, 'periods': periods, 'gross': gross,
         'weekly': weekly, 'pretax_401k': _r(k401), 'pretax_health': _r(health),
         'income_tax_wages': _r(income_tax_wages), 'fica_wages': _r(fica_wages),
         'federal_withholding': wh['withholding'], 'worksheet': wh,
