@@ -188,6 +188,8 @@
                 </table>
                 </div>
                 {% if state.std_deduction and state.std_deduction.values()|select|list %}<p>Standard deduction used in the math: {{ usd(state.std_deduction.single) }} single, {{ usd(state.std_deduction.married) }} married filing jointly, {{ usd(state.std_deduction.hoh) }} head of household.{% if state.exemption_per_person %} Personal exemption: {{ usd(state.exemption_per_person) }} per person.{% endif %}</p>{% elif state.exemption_per_person %}<p>Personal exemption used in the math: {{ usd(state.exemption_per_person) }} per person.</p>{% endif %}
+                {% for x in state.sources if 'Behavioral Health Services Tax' in x.what %}<p data-bhst>The rows above $1,000,000 include California's extra 1% Behavioral Health Services Tax (formerly the Mental Health Services Tax): &ldquo;{{ x.quote }}&rdquo; (<a href="{{ x.url }}" rel="nofollow">FTB Form 540 booklet</a>). It applies to every filing status, which is why each status has a 12.3% row that stops at $1,000,000.</p>{% endfor %}
+                {% if state.slug == 'california' and paycheck_ok and state_payroll %}<p>Paychecks also lose {{ '%g' % (state_payroll[0].rate * 100) }}% to {{ state_payroll[0].name }} (<a href="{{ state_payroll[0].source }}" rel="nofollow">EDD</a>), which is not income tax. See it per check on the <a href="/paycheck-calculator/california">California paycheck calculator</a>.</p>{% endif %}
                 <p class="small">Source: <a href="{{ state.source }}" rel="nofollow">{{ state.source_name }}</a>, checked {{ state.verified }}.</p>
             </div>
         </section>
