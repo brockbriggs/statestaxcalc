@@ -2416,8 +2416,9 @@ def paycheck_page_ok(state):
 @app.route('/paycheck-calculator')
 def paycheck_hub():
     pages = [s for s in STATES if paycheck_page_ok(s)]
-    examples = {s['slug']: paycheck_for(s['slug'], PAYCHECK_EXAMPLES[s['slug']]) for s in pages}
-    nyc_example = paycheck_for('new-york', dict(PAYCHECK_EXAMPLES['new-york'], county='nyc'))
+    year = paycheck_year(request.args)  # R57: same year rule as the state pages
+    examples = {s['slug']: paycheck_for(s['slug'], PAYCHECK_EXAMPLES[s['slug']], year) for s in pages}
+    nyc_example = paycheck_for('new-york', dict(PAYCHECK_EXAMPLES['new-york'], county='nyc'), year)
     # R56 hourly form: same inputs and engine as the state pages, so the
     # result matches /paycheck-calculator/<state>?<same query>.
     a = request.args
@@ -2426,14 +2427,18 @@ def paycheck_hub():
     h_slug = a.get('state') if a.get('state') in slugs else HOURLY_EXAMPLE['state']
     h_inp = dict(HOURLY_EXAMPLE['inp']) if h_example else dict(paycheck_inputs(a), pay_type='hourly')
     h_state = next(s for s in pages if s['slug'] == h_slug)
-    hourly = paycheck_for(h_slug, h_inp)
+    hourly = paycheck_for(h_slug, h_inp, year)
     from urllib.parse import urlencode
     q = {'pay_type': 'hourly', 'rate': h_inp['rate'], 'hours': h_inp['hours'],
          'overtime': h_inp['overtime'], 'frequency': h_inp['frequency'], 'filing': h_inp['filing']}
+    if year != paycheck_default_year():
+        q['year'] = year
     h_link = f"/paycheck-calculator/{h_slug}?{urlencode(q)}"
     return render_template('paycheck_hub.html', pages=pages, examples=examples, nyc_example=nyc_example,
                            ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES, hourly=hourly,
-                           h_inp=h_inp, h_state=h_state, h_example=h_example, h_link=h_link)
+                           h_inp=h_inp, h_state=h_state, h_example=h_example, h_link=h_link,
+                           yr=year, default_year=paycheck_default_year(),
+                           yr_rules=taxcalc.RULES_2027 if year == 2027 else taxcalc.RULES)
 
 
 # Fictional hourly worker for the hub form: Texas, $20/hour, 40 regular +

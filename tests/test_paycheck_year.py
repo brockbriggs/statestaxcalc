@@ -90,3 +90,13 @@ def test_2027_washington_pfml():
     pf = next(l for l in p['state_lines'] if l['key'] == 'wa_pfml')
     assert pf['rate'] == 0.012 and pf['annual'] == round(52000 * 0.012 * 0.707, 2)
     assert pf['wage_cap'] == 192300
+
+
+def test_hub_follows_default_year(monkeypatch):
+    h = client.get('/paycheck-calculator').get_data(as_text=True)
+    assert 'Hourly Paycheck Calculator by State (2026)' in h
+    monkeypatch.setattr(appmod, '_today', lambda: datetime.date(2027, 1, 2))
+    h = client.get('/paycheck-calculator').get_data(as_text=True)
+    assert 'Hourly Paycheck Calculator by State (2027)' in h and 'IRS 2027 withholding tables' in h
+    h = client.get('/paycheck-calculator?year=2026&state=texas&rate=20&hours=40&frequency=biweekly&filing=single').get_data(as_text=True)
+    assert '(2026)' in h and 'name="year" value="2026"' in h and 'year=2026' in h
