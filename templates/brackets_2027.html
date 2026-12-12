@@ -122,6 +122,25 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     </table>
     <p class="ot-src">IRS: &ldquo;{{ r27.elective_deferral_401k.quote }}&rdquo; (<a href="{{ r27.elective_deferral_401k.source }}" rel="nofollow">IR-2026-136</a>). &ldquo;{{ r27.gift_annual_exclusion.quote }}&rdquo; (<a href="{{ r27.gift_annual_exclusion.source }}" rel="nofollow">IR-2026-133</a>). The tips, overtime and senior amounts are written into the law as fixed dollar amounts for {{ r26.no_tax_on_tips.years[0] }} through {{ r26.no_tax_on_tips.years[1] }}, with no inflation adjustment (<a href="{{ r26.no_tax_on_tips.source }}" rel="nofollow">26 U.S.C. 224</a>, <a href="{{ r26.no_tax_on_overtime.source }}" rel="nofollow">225</a>, <a href="{{ r26.senior_deduction.source }}" rel="nofollow">151(d)(5)</a>).</p>
 
+    <h2 class="fw-bold text-white mt-5" id="eitc-2027">2027 earned income credit (EITC)</h2>
+    <p>The most the credit can be, and where it starts and stops shrinking. 2026 amounts in brackets.</p>
+    <div class="table-responsive">
+    <table class="table ot-table mt-3">
+        <thead><tr><th>Children</th><th class="text-end">Largest credit</th><th class="text-end">Shrinks from (not joint)</th><th class="text-end">Gone at (not joint)</th><th class="text-end">Gone at (joint)</th></tr></thead>
+        <tbody>
+            {% for k in ['0', '1', '2', '3'] %}{% set a = r27.eitc.by_children[k] %}{% set b = r26.eitc.by_children[k] %}
+            <tr><td>{{ '3 or more' if k == '3' else k }}</td>
+                <td class="text-end">{{ usd(a.max_credit) }} <span class="text-light">({{ usd(b.max_credit) }})</span></td>
+                <td class="text-end">{{ usd(a.phaseout_start.other) }}</td>
+                <td class="text-end">{{ usd(a.phaseout_end.other) }} <span class="text-light">({{ usd(b.phaseout_end.other) }})</span></td>
+                <td class="text-end">{{ usd(a.phaseout_end.married) }} <span class="text-light">({{ usd(b.phaseout_end.married) }})</span></td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <p>No credit in 2027 if your investment income is over {{ usd(r27.eitc.investment_income_limit) }} ({{ usd(r26.eitc.investment_income_limit) }} for 2026). Each largest credit equals the law's percentage (7.65%, 34%, 40%, 45%) times the earned income amount. Figure your 2026 credit with the <a href="/earned-income-credit-calculator">EITC calculator</a>.</p>
+    <p class="ot-src">IRS: &ldquo;{{ r27.eitc.quotes[0].text }}&rdquo; (<a href="{{ r27.eitc.source }}" rel="nofollow">Rev. Proc. 2026-35 sec. 3.06</a>). Percentages: <a href="{{ r27.eitc.quotes[2].url }}" rel="nofollow">26 U.S.C. 32(b)</a>.</p>
+
     <h2 class="fw-bold text-white mt-5">When these numbers apply</h2>
     <p>The 2027 brackets are for income you earn in 2027, on the return you file in early 2028. Your 2026 return, filed in early 2027, uses the <a href="/2026-tax-brackets">2026 tax brackets</a>: see also the <a href="/no-tax-on-overtime-calculator">overtime</a>, <a href="/no-tax-on-tips-calculator">tips</a> and <a href="/senior-tax-deduction-calculator">senior</a> calculators. Paying quarterly? The <a href="/quarterly-estimated-tax-calculator">quarterly estimated tax calculator</a> has a 2027 payment plan.</p>
 

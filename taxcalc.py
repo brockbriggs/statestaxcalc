@@ -2017,14 +2017,15 @@ def mileage_deduction(miles_h1, miles_h2, profit_before=0.0, filing='single'):
             'saved_total': _r(saved_income + saved_se), 'tax_before': base, 'tax_after': after}
 
 
-def eitc(earned, filing='single', children=0, other_income=0.0, investment_income=0.0):
-    """2026 earned income credit (26 USC 32; Rev. Proc. 2025-32 sec. 4.06).
+def eitc(earned, filing='single', children=0, other_income=0.0, investment_income=0.0, year=2026):
+    """Earned income credit (26 USC 32): 2026 from Rev. Proc. 2025-32 sec. 4.06,
+    year=2027 from Rev. Proc. 2026-35 sec. 3.06 (rules_2027.json).
     Credit = credit % x earned income up to the earned income amount (= the
     maximum credit), minus phaseout % x (the larger of AGI and earned income
     over the phaseout start). None if investment income is over the limit.
     Exact formula; the IRS EIC table uses $50 income bands, so a return can
     differ by a few dollars."""
-    e = RULES['eitc']
+    e = (RULES_2027 if int(year) == 2027 else RULES)['eitc']
     k = str(max(0, min(3, int(children or 0))))
     row = e['by_children'][k]
     col = 'married' if filing == 'married' else 'other'

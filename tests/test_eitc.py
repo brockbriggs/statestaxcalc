@@ -52,3 +52,23 @@ def test_page_example_in_raw_html():
     html = client.get('/earned-income-credit-calculator?filing=single&children=1'
                       '&earned=10000&other=0&investment=0').get_data(as_text=True)
     assert '$3,400.00' in html
+
+
+def test_2027_table_follows_the_statute_and_rev_proc_2026_35():
+    from taxcalc import RULES_2027
+    e = RULES_2027['eitc']
+    for k, r in e['by_children'].items():
+        assert abs(r['credit_pct'] * r['earned_income_amount'] - r['max_credit']) < 1, k
+        for col in ('other', 'married'):
+            end = r['phaseout_start'][col] + r['max_credit'] / r['phaseout_pct']
+            assert abs(end - r['phaseout_end'][col]) < 1, (k, col)
+        # joint start = other start + the indexed joint amount (each indexed and rounded separately)
+        assert r['phaseout_start']['married'] - r['phaseout_start']['other'] in (7510, 7520)
+    assert [e['by_children'][k]['max_credit'] for k in '0123'] == [685, 4573, 7552, 8496]
+    assert e['investment_income_limit'] == 12600
+    # hand-checked 2027 points: 2 children HOH $40,000: 7,552 - 21.06% x 15,340 = 4,321.40
+    assert eitc(40000, 'hoh', 2, year=2027)['credit'] == 4321.4
+    # 2026 default unchanged
+    assert eitc(40000, 'hoh', 2)['credit'] == 3923.23
+    html = client.get('/2027-tax-brackets').get_data(as_text=True)
+    assert 'id="eitc-2027"' in html and '$8,496' in html and '$12,600' in html
