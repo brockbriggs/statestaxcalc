@@ -265,3 +265,6 @@ small, .small {
 .next-steps-link { display: inline-block; min-height: 44px; line-height: 44px; color: #34d399; font-weight: 600; text-decoration: underline; }
 .next-steps-link:hover { color: #6ee7b7; }
 .next-steps-link-2 { margin-left: 1.25rem; }
+/* Paycheck breakdown bar extras (design 2026-12-11 c) */
+.bd-payroll { background: #22d3ee; }
+.bd-pretax { background: #a3a3a3; }

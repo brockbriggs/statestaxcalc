@@ -1724,14 +1724,149 @@
       }
     ],
     "not_included": [
-      "New York City and Yonkers income tax",
+      "Yonkers income tax (New York City tax is added when you tick the NYC box)",
       "dependent exemptions ($1,000 each)",
       "New York itemized deductions",
       "New York credits (household credit, earned income credit, Empire State child credit)",
       "the New York deduction for tips (up to $25,000 from 2026)",
       "New York subtractions such as the pension and annuity exclusion and Social Security",
       "below $65,000 of taxable income the official New York tax table can differ from the rate schedule by a few dollars"
-    ]
+    ],
+    "nyc_tax": {
+      "label": "I live in New York City (all year)",
+      "source": "https://nystax.gov/pdf/current_forms/it/it2105i.pdf",
+      "source_name": "New York State Department of Taxation and Finance, Instructions for Form IT-2105 (2026), New York City tax rate schedules and NYC school tax credit (page 10)",
+      "verified": "2026-12-11",
+      "base": "New York City taxable income = New York State taxable income (IT-201-I 2025, line 47: \"If No, enter the line 38 amount on line 47\"; https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm). IT-2105-I (2026) line 7 points to those instructions.",
+      "schedule_note": "Rows are [over, base tax, rate]: tax = base + rate x (income - over), as printed. Same thresholds and rates as the 2025 IT-201-I NYC schedule.",
+      "schedule": {
+        "single": [
+          [
+            0,
+            0,
+            0.03078
+          ],
+          [
+            12000,
+            369,
+            0.03762
+          ],
+          [
+            25000,
+            858,
+            0.03819
+          ],
+          [
+            50000,
+            1813,
+            0.03876
+          ]
+        ],
+        "married": [
+          [
+            0,
+            0,
+            0.03078
+          ],
+          [
+            21600,
+            665,
+            0.03762
+          ],
+          [
+            45000,
+            1545,
+            0.03819
+          ],
+          [
+            90000,
+            3264,
+            0.03876
+          ]
+        ],
+        "hoh": [
+          [
+            0,
+            0,
+            0.03078
+          ],
+          [
+            14400,
+            443,
+            0.03762
+          ],
+          [
+            30000,
+            1030,
+            0.03819
+          ],
+          [
+            60000,
+            2176,
+            0.03876
+          ]
+        ]
+      },
+      "quotes": [
+        "Single and married filing separately: $0 to $12,000: 3.078% ... over $50,000: $1,813 plus 3.876% of the excess over $50,000",
+        "Married filing jointly: over $90,000: $3,264 plus 3.876% of the excess over $90,000",
+        "Head of household: over $60,000: $2,176 plus 3.876% of the excess over $60,000"
+      ],
+      "school_credit_fixed": {
+        "married": 125,
+        "single": 63,
+        "hoh": 63,
+        "income_limit": 250000,
+        "quote": "If your income* is $250,000 or less, and you are a married individual filing a joint return ... enter 125. All others with incomes* of $250,000 or less enter 63."
+      },
+      "school_rate_reduction": {
+        "income_limit": 500000,
+        "rows": {
+          "single": [
+            [
+              0,
+              0,
+              0.00171
+            ],
+            [
+              12000,
+              21,
+              0.00228
+            ]
+          ],
+          "married": [
+            [
+              0,
+              0,
+              0.00171
+            ],
+            [
+              21600,
+              37,
+              0.00228
+            ]
+          ],
+          "hoh": [
+            [
+              0,
+              0,
+              0.00171
+            ],
+            [
+              14400,
+              25,
+              0.00228
+            ]
+          ]
+        },
+        "quote": "If your income is over $500,000, you do not qualify for this credit. ... married filing jointly: 0.171% up to $21,600, then $37 plus .228% of the excess over $21,600"
+      },
+      "not_included": [
+        "NYC household credit ($15 to $30 per household member, only at incomes under $22,500)",
+        "the refundable part of the NYC school tax credit (the city tax stops at $0)",
+        "Yonkers tax"
+      ]
+    }
   },
   {
     "name": "North Carolina",

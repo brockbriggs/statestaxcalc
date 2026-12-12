@@ -18,6 +18,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (is1099Check) is1099Check.addEventListener('change', calculateTaxes);
     const countySelect = document.getElementById('county');
     if (countySelect) countySelect.addEventListener('change', calculateTaxes);
+    const nycCheck = document.getElementById('nyc');
+    if (nycCheck) nycCheck.addEventListener('change', calculateTaxes);
 });
 
 let latestRequest = 0;
@@ -48,7 +50,8 @@ async function calculateTaxes() {
                 filing_status: filingStatus,
                 state_slug: stateSlug,
                 is_1099: is1099,
-                county: document.getElementById('county') ? document.getElementById('county').value : null
+                county: document.getElementById('county') ? document.getElementById('county').value : null,
+                nyc: document.getElementById('nyc') ? document.getElementById('nyc').checked : false
             })
         });
 
@@ -90,6 +93,11 @@ function updateResults(data, income) {
             const el = document.getElementById(p[0]);
             if (el) el.textContent = formatCurrency(p[1]);
         });
+        const nw = document.getElementById('sm_nyc_wrap');
+        if (nw) {
+            nw.hidden = !sd.nyc;
+            document.getElementById('sm_nyc').textContent = formatCurrency(sd.nyc ? sd.nyc.tax : 0);
+        }
         const cn = document.getElementById('sm_county');
         if (cn && sd.county) cn.textContent = sd.county.name + ' County, ' + (sd.county.rate * 100).toFixed(4).replace(/0+$/, '').replace(/\.$/, '') + '%';
     }

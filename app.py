@@ -158,6 +158,8 @@ CALCULATORS = [
      'blurb': 'Extra federal tax from converting an IRA to a Roth, including Social Security and the senior deduction.'},
     {'url': '/2027-tax-brackets', 'name': '2027 Tax Brackets vs. 2026',
      'blurb': 'IRS 2027 brackets and standard deduction, and how much your tax changes.'},
+    {'url': '/2026-tax-brackets', 'name': '2026 Tax Brackets: Which Bracket Am I In?',
+     'blurb': 'IRS 2026 brackets and standard deduction, your bracket, tax and effective rate.'},
 ]
 
 
@@ -399,8 +401,13 @@ def state_page(slug):
     verified = state_is_verified(state)
     example = taxcalc.calculate(STATE_EXAMPLE['income'], STATE_EXAMPLE['filing'],
                                 state=state if verified else None)
+    ex_nyc = None
+    if verified and state.get('nyc_tax'):  # same example, living in New York City
+        ex_nyc = taxcalc.calculate(STATE_EXAMPLE['income'], STATE_EXAMPLE['filing'],
+                                   state=dict(state, nyc=True))['state_detail']['nyc']
     return render_template(
         'state_calculator.html',
+        ex_nyc=ex_nyc,
         state=state,
         states=STATES,
         related_blogs=related_blogs[:3],
@@ -425,6 +432,8 @@ def calculate():
     verified = bool(state) and state_is_verified(state)
     if verified and state.get('county_tax'):  # Indiana: county picked on the page
         state = dict(state, county=data.get('county'))
+    if verified and state.get('nyc_tax'):  # New York: NYC resident box on the page
+        state = dict(state, nyc=bool(data.get('nyc')))
     r = taxcalc.calculate(
         income,
         filing=data.get('filing_status', 'single'),
@@ -497,7 +506,8 @@ def tax_table(r, state=None, state_verified=False):
                 r['payroll']['total'], nxt['payroll']['total'])]
     state_name = state['name'] if state else 'State'
     if state_verified:
-        rows.append(row('state', f'{state_name} state + county tax' if state.get('county_tax') else f'{state_name} state tax',
+        rows.append(row('state', f'{state_name} state + county tax' if state.get('county_tax') else
+                        (f'{state_name} State + New York City tax' if state.get('nyc') else f'{state_name} state tax'),
                         r['state_tax'], nxt['state_tax']))
     total_now = r['federal_income_tax'] + r['payroll']['total'] + (r['state_tax'] if state_verified else 0.0)
     total_next = nxt['federal_income_tax'] + nxt['payroll']['total'] + (nxt['state_tax'] if state_verified else 0.0)
@@ -526,6 +536,35 @@ def breakdown(r, state_name=None, state_verified=False):
     if state_name and not state_verified:
         note = f'{state_name} tax: not included yet'
     return {'parts': out, 'state_note': note}
+
+
+def paycheck_breakdown(p, state_name):
+    """Display-only split of one paycheck for the breakdown bar (design
+    2026-12-11 c): every amount is already in the per-check table. Parts:
+    take-home, federal withholding, state income tax (when withheld), FICA,
+    state payroll premiums, and pre-tax 401(k)/health (money still yours or
+    spent on coverage). Shares are of gross pay."""
+    gross = p['gross']
+    parts = [('takehome', 'Take-home pay', p['net']),
+             ('federal', 'Federal income tax', p['federal_withholding'])]
+    if p.get('state_income_tax'):
+        parts.append(('state', f'{state_name} income tax', p['state_income_tax']))
+    parts.append(('fica', 'Social Security + Medicare', p['social_security'] + p['medicare']))
+    payroll = sum(l['amount'] for l in p.get('state_lines') or [])
+    if payroll:
+        parts.append(('payroll', f'{state_name} payroll premiums', payroll))
+    pretax = (p.get('pretax_401k') or 0) + (p.get('pretax_health') or 0)
+    if pretax:
+        parts.append(('pretax', '401(k) + pre-tax health', pretax))
+    out = []
+    for key, label, amt in parts:
+        share = max(0.0, amt) / gross * 100 if gross else 0.0
+        out.append({'key': key, 'label': label, 'amount': amt,
+                    'pct': f'{share + 1e-9:.1f}', 'width': f'{share:.2f}'})
+    return {'parts': out, 'state_note': None}
+
+
+app.jinja_env.globals['paycheck_breakdown'] = paycheck_breakdown
 
 
 # Schedule 1-A guide. Fictional filer: single, born 1960, MAGI $108,400,
@@ -1461,6 +1500,57 @@ GAMBLING_EXAMPLE = {'filing': 'single', 'wages': 60000.0, 'winnings': 10000.0,
 
 
 # Fictional worker for the 2027 brackets page: single, $75,000 of wages.
+# 2026 brackets page example: single, $75,000 of wages (fictional).
+BRACKETS_2026_EXAMPLE = {'filing': 'single', 'income': 75000.0}
+
+
+def brackets_2026_result(income, filing):
+    """Which 2026 bracket: income - standard deduction = taxable income,
+    tax by bracket (Rev. Proc. 2025-32), top rate, effective rate. Ordinary
+    income only; no other deductions or credits."""
+    r = taxcalc.RULES
+    std = float(r['standard_deduction'][filing])
+    taxable = max(0.0, income - std)
+    parts, lower = [], 0.0
+    for upper, rate in r['federal_brackets'][filing]:
+        top = taxable if upper is None else min(taxable, upper)
+        if top > lower:
+            parts.append({'rate': rate, 'lo': lower, 'hi': top, 'amount': top - lower,
+                          'tax': (top - lower) * rate})
+        if upper is None or taxable <= upper:
+            break
+        lower = upper
+    tax = taxcalc.bracket_tax(taxable, r['federal_brackets'][filing])
+    return {'income': income, 'filing': filing, 'std': std, 'taxable': taxable,
+            'tax': tax, 'parts': parts,
+            'marginal': taxcalc.marginal_rate(taxable, filing),
+            'effective_taxable': tax / taxable if taxable else 0.0,
+            'effective_income': tax / income if income else 0.0}
+
+
+@app.route('/2026-tax-brackets')
+def brackets_2026():
+    a = request.args
+    is_example = 'income' not in a
+    inp = dict(BRACKETS_2026_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'income': _num(a, 'income', 0.0)}
+    c = brackets_2026_result(inp['income'], inp['filing'])
+    r26 = taxcalc.RULES
+    rows = {}
+    for f in taxcalc.FILING_STATUSES:
+        out, lo = [], 0
+        for u, rate in r26['federal_brackets'][f]:
+            out.append({'rate': rate, 'lo': lo, 'hi': u,
+                        'base': taxcalc.bracket_tax(lo, r26['federal_brackets'][f])})
+            lo = u
+        rows[f] = out
+    return render_template('brackets_2026.html', c=c, inp=inp, is_example=is_example,
+                           rows=rows, r26=r26, fs=r26['filing_status_keys'])
+
+
 BRACKETS_2027_EXAMPLE = {'filing': 'single', 'income': 75000.0}
 
 
@@ -1862,12 +1952,18 @@ def paycheck_page_ok(state):
 def paycheck_hub():
     pages = [s for s in STATES if paycheck_page_ok(s)]
     examples = {s['slug']: paycheck_for(s['slug'], PAYCHECK_EXAMPLES[s['slug']]) for s in pages}
-    return render_template('paycheck_hub.html', pages=pages, examples=examples,
+    nyc_example = paycheck_for('new-york', dict(PAYCHECK_EXAMPLES['new-york'], county='nyc'))
+    return render_template('paycheck_hub.html', pages=pages, examples=examples, nyc_example=nyc_example,
                            ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES)
 
 
 @app.route('/paycheck-calculator/<slug>')
 def paycheck_calculator(slug):
+    # /paycheck-calculator/new-york-city = the New York page plus New York City
+    # withholding (NYS-50-T-NYC), shown for NYC residents.
+    city = slug == 'new-york-city'
+    if city:
+        slug = 'new-york'
     state = next((s for s in STATES if s['slug'] == slug), None)
     if not paycheck_page_ok(state):
         abort(404)
@@ -1894,11 +1990,13 @@ def paycheck_calculator(slug):
                'extra_allowances': int(_num(a, 'extra_allowances', 0.0, hi=99.0)),
                'both_working': a.get('both_working') == '1',
                'county': a.get('county')}
+    if city:
+        inp['county'] = 'nyc'
     p = paycheck_for(slug, inp)
     others = [s for s in STATES if paycheck_page_ok(s) and s['slug'] != slug]
     if p['state_withholding'] and p['state_withholding'].get('county'):
         inp['county'] = p['state_withholding']['county']
-    return render_template('paycheck_calculator.html', state=state, p=p, inp=inp,
+    return render_template('paycheck_calculator.html', state=state, p=p, inp=inp, city=city,
                            state_payroll=taxcalc.RULES['state_payroll'].get(slug, []),
                            swr=taxcalc.RULES.get('state_withholding', {}).get(slug),
                            is_example=is_example, rules=taxcalc.RULES, others=others)
@@ -1932,6 +2030,8 @@ def sitemap():
     for slug in PAYCHECK_EXAMPLES:
         if f'/paycheck-calculator/{slug}' not in {c['url'] for c in CALCULATORS}:
             xml += f'  <url><loc>{domain}/paycheck-calculator/{slug}</loc><priority>0.8</priority></url>\n'
+        if slug == 'new-york':  # NYC residents: same engine + NYS-50-T-NYC
+            xml += f'  <url><loc>{domain}/paycheck-calculator/new-york-city</loc><priority>0.8</priority></url>\n'
     for slug in TEN99_STATES:
         st = next((s for s in STATES if s['slug'] == slug), None)
         if st and state_is_verified(st):

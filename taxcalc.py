@@ -206,10 +206,41 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0,
         credit = max(0.0, fed_std * rule['rate']
                      - max(0.0, taxable - rule['phaseout_start'][filing]) * rule['phaseout_rate'])
         credit = min(before, credit)
+    nyc = None
+    if state.get('nyc_tax') and state.get('nyc'):  # New York City resident tax (IT-2105-I 2026)
+        nyc = nyc_tax(taxable, agi, filing, state['nyc_tax'])
     return {'agi': agi, 'deduction': deduction, 'exemptions': exemptions,
             'federal_tax_deduction': fed_ded, 'exclusion': exclusion,
             'taxable': taxable, 'addbacks': addbacks, 'tax_before_credits': before,
-            'credits': credit, 'tax': before - credit, 'county': county}
+            'credits': credit, 'state_only_tax': before - credit,
+            'tax': before - credit + (nyc['tax'] if nyc else 0.0),
+            'county': county, 'nyc': nyc}
+
+
+def _printed_rows_tax(x, rows):
+    """[[over, base, rate], ...] as printed: base + rate x (x - over)."""
+    if x <= 0:
+        return 0.0
+    over, base, rate = [r for r in rows if x > r[0]][-1]
+    return base + rate * (x - over)
+
+
+def nyc_tax(nyc_taxable, income, filing, rule):
+    """New York City resident tax (IT-2105-I 2026 page 10) on NYC taxable
+    income (= NYS taxable income), minus the NYC school tax credit: rate
+    reduction amount (income $500,000 or less) and fixed amount ($125 joint /
+    $63 others, income $250,000 or less). income = federal AGI. The city tax
+    stops at $0 (the refundable part of the fixed credit is not shown)."""
+    f = filing if filing in rule['schedule'] else 'single'
+    gross = _printed_rows_tax(nyc_taxable, rule['schedule'][f])
+    rr = rule['school_rate_reduction']
+    reduction = _printed_rows_tax(nyc_taxable, rr['rows'][f]) if income <= rr['income_limit'] else 0.0
+    fx = rule['school_credit_fixed']
+    fixed = float(fx[f]) if income <= fx['income_limit'] else 0.0
+    credits = min(gross, reduction + fixed)
+    return {'taxable': nyc_taxable, 'tax_before_credits': gross,
+            'rate_reduction': reduction, 'fixed_credit': fixed,
+            'credits': credits, 'tax': gross - credits}
 
 
 def ny_recapture_tax(agi, taxable, filing, table_tax, rule):
@@ -805,11 +836,23 @@ def s_corp_compare(profit, salary, filing='single', extra_costs=0.0):
 PAY_FREQUENCIES = ('weekly', 'biweekly', 'semimonthly', 'monthly')
 
 
+def _year_rules(year):
+    """Rules file for a payroll year: 2026 (final) or 2027 (rules_2027.json;
+    Pub. 15-T 2027 is a draft until marked final there)."""
+    if int(year) == 2027:
+        return RULES_2027
+    if int(year) == 2026:
+        return RULES
+    raise ValueError(f'no payroll rules for {year}')
+
+
 def withholding_per_period(taxable_wages, frequency='biweekly', filing='single',
-                           step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0):
+                           step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0,
+                           year=2026):
     """Pub. 15-T Worksheet 1A for one pay period. taxable_wages = wages this
-    period after pre-tax deductions that are exempt from income tax withholding."""
-    w = RULES['withholding_pub15t']
+    period after pre-tax deductions that are exempt from income tax withholding.
+    year=2027 uses the 2027 tables in rules_2027.json."""
+    w = _year_rules(year)['withholding_pub15t']
     periods = w['pay_periods'][frequency]
     line_1c = max(0.0, taxable_wages) * periods
     line_1e = line_1c + max(0.0, step4a)
@@ -854,6 +897,20 @@ def _indiana_county_rule():
 
 
 _IN_COUNTY = None
+
+
+def nyc_withholding(wages, frequency, col, allowances, rule):
+    """NYS-50-T-NYC (1/26) Method II: wages - (Table B deduction + allowances
+    x Table C) = net wages; row of the pay-period table: (net - over) x rate,
+    rounded to the cent (as in the p. 27 examples), + add."""
+    allow = rule['table_b_deduction'][frequency][col] + allowances * rule['table_c_exemption'][frequency]
+    net = max(0.0, wages - allow)
+    rows = rule['rate_tables'][frequency]
+    row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+    step = _r((net - row[0]) * row[1] + 1e-9)  # half-cents round up (p. 27: 95.625 -> 95.63)
+    return {'table_a': _r(allow), 'net': _r(net), 'row_over': row[0], 'row_rate': row[1],
+            'row_plus': row[2], 'step3': _r(net - row[0]), 'step4': step,
+            'withholding': _r(step + row[2])}
 
 
 def state_withholding(slug, wages, frequency='biweekly', filing='single',
@@ -1008,12 +1065,17 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
         net = max(0.0, wages - allow)
         rows = rule['rate_tables'][col][frequency]
         row = [r for r in rows if net > r[0] or r[0] == 0][-1]
-        return {'method': 'ny_exact', 'wages': _r(wages), 'periods': periods, 'column': col,
-                'table_a': _r(allow), 'net': _r(net), 'row_over': row[0], 'row_rate': row[1],
-                'row_plus': row[2], 'step3': _r(net - row[0]),
-                'step4': _r((net - row[0]) * row[1]),
-                'method_iii': net >= rule['method_iii_start'][col][frequency],
-                'withholding': _r((net - row[0]) * row[1] + row[2])}
+        out = {'method': 'ny_exact', 'wages': _r(wages), 'periods': periods, 'column': col,
+               'table_a': _r(allow), 'net': _r(net), 'row_over': row[0], 'row_rate': row[1],
+               'row_plus': row[2], 'step3': _r(net - row[0]),
+               'step4': _r((net - row[0]) * row[1]),
+               'method_iii': net >= rule['method_iii_start'][col][frequency],
+               'withholding': _r((net - row[0]) * row[1] + row[2])}
+        if county == 'nyc':  # New York City resident: NYS-50-T-NYC (1/26) Method II
+            city = nyc_withholding(wages, frequency, col, allowances, rule['nyc'])
+            out.update(city=city, state_tax=out['withholding'], city_tax=city['withholding'],
+                       withholding=_r(out['withholding'] + city['withholding']))
+        return out
     if rule['method'] == 'mi_flat':
         # Form 446 (2026): 4.25% of compensation after the personal and
         # dependency exemption allowance ($5,900 each, split over the year's checks).
@@ -1308,14 +1370,16 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
 def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0,
              hours=40.0, overtime_hours=0.0, pretax_401k=0.0, pretax_health=0.0,
              step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0,
-             state_items=None, state_wh=None):
-    """One paycheck. state_wh = {'slug', 'allowances', 'extra_allowances'}
+             state_items=None, state_wh=None, year=2026):
+    """One paycheck. year=2027 uses 2027 federal withholding tables and the
+    2027 Social Security wage base (rules_2027.json); state items stay 2026. state_wh = {'slug', 'allowances', 'extra_allowances'}
     adds state income tax withholding (state_withholding). Either salary (yearly) or hourly_rate x weekly hours
     (+ overtime at 1.5x, FLSA). Deductions are per paycheck.
     401(k) deferrals: exempt from income tax withholding, subject to FICA.
     Health premiums (section 125): exempt from both (Pub. 15 section 15)."""
-    w = RULES['withholding_pub15t']
-    fica = RULES['fica']
+    yr = _year_rules(year)
+    w = yr['withholding_pub15t']
+    fica = yr['fica']
     pd = RULES['payroll_deductions']
     periods = w['pay_periods'][frequency]
     if salary is not None:
@@ -1330,7 +1394,7 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
     income_tax_wages = gross - k401 - health
     fica_wages = gross - health
     wh = withholding_per_period(income_tax_wages, frequency, filing, step2,
-                                step3, step4a, step4b, step4c)
+                                step3, step4a, step4b, step4c, year=year)
     ss = _r(fica_wages * fica['social_security_rate'])
     med = _r(fica_wages * fica['medicare_rate'])
     annual_fica_wages = fica_wages * periods
@@ -1367,7 +1431,7 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
     net = _r(gross - wh['withholding'] - ss - med - k401 - health - state_total - state_income_tax)
     thr = pd['additional_medicare_withholding_threshold']
     return {
-        'frequency': frequency, 'periods': periods, 'gross': gross,
+        'year': int(year), 'frequency': frequency, 'periods': periods, 'gross': gross,
         'weekly': weekly, 'pretax_401k': _r(k401), 'pretax_health': _r(health),
         'income_tax_wages': _r(income_tax_wages), 'fica_wages': _r(fica_wages),
         'federal_withholding': wh['withholding'], 'worksheet': wh,

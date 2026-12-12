@@ -17,12 +17,14 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% set freq_names = {'weekly': 'Weekly', 'biweekly': 'Every 2 weeks (biweekly)', 'semimonthly': 'Twice a month (semimonthly)', 'monthly': 'Monthly'} %}
 {% set freq_word = {'weekly': 'week', 'biweekly': 'two weeks', 'semimonthly': 'half month', 'monthly': 'month'} %}
 
-{% block title %}{{ state.name }} Paycheck Calculator (2026): Take-Home Pay | StatesTaxCalc{% endblock %}
+{% set page_slug = 'new-york-city' if city else state.slug %}{% set page_name = 'NYC' if city else state.name %}
+{% block title %}{% if city %}NYC Paycheck Calculator (2026): New York City Take-Home Pay | StatesTaxCalc{% else %}{{ state.name }} Paycheck Calculator (2026): Take-Home Pay | StatesTaxCalc{% endif %}{% endblock %}
 
 {% block head_extra %}
-{% if swr %}<meta name="description" content="2026 {{ state.name }} paycheck calculator: take-home pay after federal and {{ state.name }} income tax withholding{% if p.state_lines %}, {% for l in p.state_lines %}{{ l.short if l.short else l.name }}{% endfor %}{% endif %}, Social Security and Medicare. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home. Official 2026 tables and math shown.">
+{% if city %}<meta name="description" content="2026 NYC paycheck calculator: take-home pay after federal, New York State and New York City income tax withholding (NYS-50-T-NYC), PFL, disability, Social Security and Medicare. Example: {{ usd(p.gross) }} gross → {{ usd(sw.city_tax) }} NYC withholding, {{ usd(p.net) }} take-home.">
+{% elif swr %}<meta name="description" content="2026 {{ state.name }} paycheck calculator: take-home pay after federal and {{ state.name }} income tax withholding{% if p.state_lines %}, {% for l in p.state_lines %}{{ l.short if l.short else l.name }}{% endfor %}{% endif %}, Social Security and Medicare. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home. Official 2026 tables and math shown.">
 {% else %}<meta name="description" content="2026 {{ state.name }} paycheck calculator. {{ state.name }} has no state income tax, so your take-home pay is gross pay minus federal withholding, Social Security and Medicare{% if p.state_lines %}, plus {{ state.name }}'s employee payroll premiums{% endif %}. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home. IRS tables and math shown.">{% endif %}
-<link rel="canonical" href="https://statestaxcalc.com/paycheck-calculator/{{ state.slug }}">
+<link rel="canonical" href="https://statestaxcalc.com/paycheck-calculator/{{ page_slug }}">
 <style>
     .pc-wrap { max-width: 980px; }
     .pc-card { background: #1e2937; border-radius: 16px; padding: 1.5rem; }
@@ -39,8 +41,10 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
 {% block content %}
 <div class="container pc-wrap py-4 pc-body">
-    <h1 class="fw-bold text-white h2">{{ state.name }} Paycheck Calculator (2026)</h1>
-    {% if swr %}
+    <h1 class="fw-bold text-white h2">{% if city %}NYC Paycheck Calculator (2026){% else %}{{ state.name }} Paycheck Calculator (2026){% endif %}</h1>
+    {% if city %}
+    <p class="mb-3">Take-home pay for New York City residents: federal, New York State and New York City income tax withholding, {% for it in state_payroll %}{{ it.short }}, {% endfor %}Social Security and Medicare, from official 2026 tables. Working in NYC but living outside the city? Use the <a href="/paycheck-calculator/new-york">New York paycheck calculator</a> (no city tax).</p>
+    {% elif swr %}
     <p class="mb-3">Take-home pay after federal and {{ state.name }} income tax{% if state.slug == 'indiana' %} (state and county){% endif %}{% for it in state_payroll %}, {{ it.short }}{% endfor %}, Social Security and Medicare, from official 2026 tables.</p>
     {% elif state_payroll %}
     <p class="mb-3">{{ state.name }} has no state income tax on wages, but {% if state_payroll|length > 1 %}two state premiums come{% else %}one state premium comes{% endif %} out of your check: {% for it in state_payroll %}{{ it.short }}{% if not loop.last %} and {% endif %}{% endfor %}.</p>
@@ -57,6 +61,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         <div class="text-light">Take-home pay per check</div>
         <div class="pc-big" id="net">{{ usd(p.net) }}</div>
         <div class="text-light">from {{ usd(p.gross) }} gross · about {{ usd(p.annual.net, False) }} a year</div>
+        <div class="mt-3">{% set bd = paycheck_breakdown(p, state.name) %}{% set bd_id = "paycheck_breakdown" %}{% include "_breakdown_bar.html" %}</div>
         {% if is_example %}<div class="small text-secondary mt-1">Assumes 2026 Form W-4 with no other entries{% if swr and state.slug == 'missouri' %}, {{ st_form }} {{ 'married, spouse works' if inp.filing == 'married' and inp.both_working else ('married, spouse does not work' if inp.filing == 'married' else fs[inp.filing]|lower) }}, no extra withholding{% elif swr and state.slug == 'utah' %} (Utah uses the same form){% elif swr and state.slug == 'new-mexico' %} (New Mexico uses the same form and no allowances){% elif swr and state.slug == 'north-dakota' %} (North Dakota uses the same form and no allowances){% elif swr and state.slug == 'connecticut' %}; {{ st_form }} Code {{ sw.code }}{% elif swr and state.slug == 'kentucky' %}; Kentucky uses no allowances{% elif swr and state.slug == 'montana' %}; {{ st_form }} {{ 'married, both spouses working' if inp.filing == 'married' and inp.both_working else fs[inp.filing]|lower }} (Montana uses no allowances){% elif swr and state.slug == 'pennsylvania' %}; Pennsylvania uses no allowances{% if inp.k401 %}; the {{ usd(inp.k401) }} 401(k) deferral is still taxed by Pennsylvania{% endif %}{% elif swr %}, {{ st_form }} with {{ inp.allowances }} {{ allow_word[:-1] if inp.allowances == 1 else allow_word }}{% if state.slug == 'west-virginia' %}{{ ', one earner/one job table' if inp.both_working else ', two earner/two jobs table (the default)' }}{% endif %}{% if state.slug == 'georgia' and inp.filing == 'married' %}{{ ', both spouses working' if inp.both_working else ', one spouse working' }}{% endif %}{% if inp.extra_allowances %} and {{ inp.extra_allowances }} {{ extra_label }}{% endif %}{% if sw and sw.county_name %}, living in {{ sw.county_name }} County on January 1{% endif %}{% endif %}.</div>{% endif %}
 
         <table class="table pc-table mt-3 mb-1" id="breakdown">
@@ -66,7 +71,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <tr><td>Federal income tax withheld <span class="d-block small text-secondary">top withholding rate {{ "%.0f" % (ws.row_rate * 100) }}%</span></td><td class="text-end">−{{ usd(p.federal_withholding) }}</td><td class="text-end">{{ pct(p.federal_withholding, p.gross) }}</td></tr>
                 <tr><td>Social Security ({{ "%.1f" % (fica.social_security_rate * 100) }}%)</td><td class="text-end">−{{ usd(p.social_security) }}</td><td class="text-end">{{ pct(p.social_security, p.gross) }}</td></tr>
                 <tr><td>Medicare ({{ "%.2f" % (fica.medicare_rate * 100) }}%)</td><td class="text-end">−{{ usd(p.medicare) }}</td><td class="text-end">{{ pct(p.medicare, p.gross) }}</td></tr>
-                {% if sw %}<tr><td>{{ state.name }} income tax withheld{% if sw.county_name %} (state {{ usd(sw.state_tax) }} + {{ sw.county_name }} County {{ usd(sw.county_tax) }}){% endif %}</td><td class="text-end">−{{ usd(p.state_income_tax) }}</td><td class="text-end">{{ pct(p.state_income_tax, p.gross) }}</td></tr>
+                {% if sw %}<tr><td>{{ state.name }} income tax withheld{% if sw.county_name %} (state {{ usd(sw.state_tax) }} + {{ sw.county_name }} County {{ usd(sw.county_tax) }}){% endif %}{% if sw.city %} (state {{ usd(sw.state_tax) }} + New York City {{ usd(sw.city_tax) }}){% endif %}</td><td class="text-end">−{{ usd(p.state_income_tax) }}</td><td class="text-end">{{ pct(p.state_income_tax, p.gross) }}</td></tr>
                 {% else %}<tr><td>{{ state.name }} income tax</td><td class="text-end">$0.00</td><td class="text-end">0%</td></tr>{% endif %}
                 {% for l in p.state_lines %}<tr><td>{{ l.name }} ({{ "%.4g" % (l.effective_rate * 100) }}%)</td><td class="text-end">−{{ usd(l.amount) }}</td><td class="text-end">{{ pct(l.amount, p.gross) }}</td></tr>{% endfor %}
                 {% if p.pretax_401k %}<tr><td>401(k) (you keep it, in your account)</td><td class="text-end">−{{ usd(p.pretax_401k) }}</td><td class="text-end">{{ pct(p.pretax_401k, p.gross) }}</td></tr>{% endif %}
@@ -80,7 +85,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     </div>
     {% set ns = next_steps("paycheck", state) %}<div class="mb-4">{% include "_next_steps.html" %}</div>
 
-    <form class="pc-card mb-4" method="get" action="/paycheck-calculator/{{ state.slug }}">
+    <form class="pc-card mb-4" method="get" action="/paycheck-calculator/{{ page_slug }}">
         <h2 class="h5 fw-bold text-white mb-3">Your pay</h2>
         <div class="row g-3">
             <div class="col-sm-6">
@@ -532,12 +537,28 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             <tr><td>Net wages</td><td class="text-end">{{ usd(sw.net) }}</td></tr>
             <tr><td>Step 3: minus the row's starting amount, {{ usd(sw.row_over, False) }}</td><td class="text-end">{{ usd(sw.step3) }}</td></tr>
             <tr><td>Step 4: × {{ "%g" % (sw.row_rate * 100) }}%</td><td class="text-end">{{ usd(sw.step4) }}</td></tr>
-            <tr><td><strong>Step 5: + {{ usd(sw.row_plus) }} = New York State income tax withheld per check</strong></td><td class="text-end"><strong>{{ usd(sw.withholding) }}</strong></td></tr>
+            <tr><td><strong>Step 5: + {{ usd(sw.row_plus) }} = New York State income tax withheld per check</strong></td><td class="text-end"><strong>{{ usd(sw.state_tax if sw.city else sw.withholding) }}</strong></td></tr>
         </tbody>
     </table>
     {% if sw.method_iii %}<p><strong>Your pay is above the Method II limit.</strong> New York requires Method III at this pay level, which this page does not model; the line above is only a rough estimate.</p>{% endif %}
     <p>{{ swr.table_note }}</p>
-    <p>If you live in New York City or Yonkers, your employer also withholds city tax (line 2 of Form IT-2104 for New York City), which this page does not show.</p>
+    {% if sw.city %}{% set cw = sw.city %}{% set nr = swr.nyc %}
+    <h3 class="h5 text-white mt-4" id="nyc-withholding">New York City withholding</h3>
+    <p>New York City residents also have city tax withheld (Form IT-2104 line 2 uses the same allowances). Your employer uses Method II in Publication NYS-50-T-NYC. The city's deduction is smaller than the state's ({{ usd(nr.annual.deduction.single, False) }} single, {{ usd(nr.annual.deduction.married, False) }} married a year, plus {{ usd(nr.annual.exemption, False) }} per allowance) and its rates run from {{ "%g" % (nr.annual_rate_table[0][1] * 100) }}% to {{ "%g" % (nr.annual_rate_table[-1][1] * 100) }}%.</p>
+    <table class="table pc-table" id="city-worksheet">
+        <tbody>
+            <tr><td>Wages this check</td><td class="text-end">{{ usd(sw.wages) }}</td></tr>
+            <tr><td>Table B deduction ({{ sw.column }}) + {{ inp.allowances }} × {{ usd(nr.table_c_exemption[inp.frequency]) }} (Table C)</td><td class="text-end">−{{ usd(cw.table_a) }}</td></tr>
+            <tr><td>Net wages</td><td class="text-end">{{ usd(cw.net) }}</td></tr>
+            <tr><td>Minus the row's starting amount, {{ usd(cw.row_over, False) }}</td><td class="text-end">{{ usd(cw.step3) }}</td></tr>
+            <tr><td>× {{ "%g" % (cw.row_rate * 100) }}%</td><td class="text-end">{{ usd(cw.step4) }}</td></tr>
+            <tr><td><strong>+ {{ usd(cw.row_plus) }} = New York City income tax withheld per check</strong></td><td class="text-end"><strong>{{ usd(cw.withholding) }}</strong></td></tr>
+        </tbody>
+    </table>
+    <p>Source: <a href="{{ nr.source }}" rel="nofollow">{{ nr.source_name }}</a>, checked {{ nr.verified }}. Withholding is a prepayment; your real NYC tax is figured on your return (<a href="/tax-calculator/new-york">New York State + NYC income tax calculator</a>). Yonkers is not included.</p>
+    {% else %}
+    <p>If you live in New York City, your employer also withholds city tax: see the <a href="/paycheck-calculator/new-york-city">NYC paycheck calculator</a>. Yonkers tax is not shown.</p>
+    {% endif %}
     {% elif sw.method == 'pa_flat' %}
     <p>Pennsylvania employers withhold one flat rate from compensation, with no allowances. Your {{ freq_names[inp.frequency]|lower }} pay:</p>
     <table class="table pc-table" id="state-worksheet">

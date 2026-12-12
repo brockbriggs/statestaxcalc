@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-11 (weekly refill) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-11 (nightly run c) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Thesis
@@ -14,12 +14,12 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - 2026-12-06/07 Ahrefs US (data/raw/): capital gains calc 15k/KD5; no tax on overtime calc 13k/KD2; overtime calculator 17k/KD2; SE tax calc 8.4k; 1099 calc 7.3k; schedule 1-a 6.3k/KD3; social security tax calc 2.4k/KD8.
 - 2026-12-08 Ahrefs (data/raw/ahrefs_paycheck_us_2026-12-08.csv): state paycheck calculators 157 kw, 579K/mo at KD<=20; missouri 7.8k, virginia 7.4k, wisconsin 6.8k, utah 5.9k.
 - 2026-12-10 Ahrefs US (data/raw/ahrefs_paycheck_states2_us_2026-12-10.csv): sc 2.1k+1.7k, ct 2.6k+0.7k, kansas 2.5k, hawaii 1.8k, mississippi 1.2k, montana 1.1k, new mexico 900, dc 900 paycheck calculator (KD 0–2).
-- Ahrefs units: 2026-12-11 refill #3 0 (no API keyword calls, Brock's request); refill #2 0 (88% used, keyword tools skipped); 2026-12-11 refill 0 (workspace 176,526/200,000 = 88% → keyword tools skipped, resets 2026-12-29); 12-11 nightly 0; 12-10 runs: k 0, j 465, others 0. 
+- Ahrefs units: 2026-12-11 nightly c 0; refill #3 0 (no API keyword calls, Brock's request); refill #2 0 (88% used, keyword tools skipped); 2026-12-11 refill 0 (workspace 176,526/200,000 = 88% → keyword tools skipped, resets 2026-12-29); 12-11 nightly 0; 12-10 runs: k 0, j 465, others 0. 
 
 ## Code state (2026-12-11)
-- main @ PR #41 (2026-12-11 nightly). Agent PRs self-merge when checks pass and the diff has no major change (authorized 2026-12-10; DECISIONS.md). Hourly PA task deploys main within the hour.
-- This run (agent/2026-12-11): /states-that-tax-overtime-and-tips (+ .csv/.json; 31 sourced states + 9 no-tax + 11 unverified, data/state_conformity.json), /embed/ + /embed/no-tax-on-overtime-calculator + /embed/no-tax-on-tips-calculator (noindex, no cookies, no JS), paycheck pages ND + RI (taxcalc nd_annual, ri_percentage; RI TDI 1.1% to $100k). 349 tests pass. docs/LINK_TARGETS.md started (10 outreach candidates).
-- 30 standalone calculators/guides + tracker + /about + paycheck hub + 34 state paycheck pages (all verified income-tax states except DC, SC) + /1099-tax-calculator/california; 37 of 51 state tax pages verified.
+- main @ PR #44 (refill #3). Agent PRs self-merge when checks pass and the diff has no major change (authorized 2026-12-10; DECISIONS.md). Hourly PA task deploys main within the hour.
+- This run (agent/2026-12-11-c): paycheck breakdown bar (design); 2027 draft Pub. 15-T tables + 2027 SS wage base $192,300 (taxcalc paycheck/withholding_per_period year=2027; pages still default 2026, R6 waits for final 15-T); NYC resident tax box on /tax-calculator/new-york (taxcalc.nyc_tax, IT-2105-I 2026) + /paycheck-calculator/new-york-city (taxcalc.nyc_withholding, NYS-50-T-NYC 1/26, 6 publication examples); /2026-tax-brackets. 380 tests pass. R1 blocked (Inbox #29 item 2). R38: no 2027 IRS mileage rate yet (site:irs.gov search 2026-12-11), recheck next run. R8: EDD 2027 tables appear announced (Bloomberg headline) — next run.
+- 31 standalone calculators/guides (+ /2026-tax-brackets) + tracker + /about + paycheck hub + 34 state paycheck pages + NYC paycheck page (all verified income-tax states except DC, SC) + /1099-tax-calculator/california; 37 of 51 state tax pages verified.
 - Blog: app.blog_helpers renders posts marked live=True through Jinja (numbers from taxcalc/rules at request time; unverified states raise). 19 of 20 posts live; Illinois post has an engine-checked static table.
 - Live results: static/js/live.js fetches the same GET URL and swaps #results, [data-live-steps] and the mini-bar; server stays the only place math runs. Used on overtime, tips, senior, car-loan, Trump account, Social Security, 1099 threshold.
 - Page weight: base.html loads static/vendor/bootstrap.purged.css (36 KB; scripts/purgecss.config.cjs, PurgeCSS 6.0.0) and no Bootstrap JS; tests/test_page_weight.py guards missing classes. static/vendor/bootstrap.min.css stays as the purge source; bootstrap.bundle.min.js and chart.umd.js are unused files.
@@ -32,10 +32,8 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - 2027: data/rules_2027.json (Rev. Proc. 2026-35 brackets/std deduction/65+ extra, gift $20k, 401(k) $25.5k); taxcalc.brackets_2027_compare. 2027 EITC + SS wage base not stored yet. Home office: taxcalc.home_office (simplified vs Form 8829, tax via 1099 engine). EITC: taxcalc.eitc (Rev. Proc. 2025-32 via IRB 2025-45; not wired into calculate()). Gift: taxcalc.transfer_tax/gift_tax (2001(c), $19k/$15M). Roth: taxcalc.roth_conversion (engine with/without; no basis).
 - Not modeled: most credits (EITC outside its own page, CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
-
-
 ## Backlog
-Refill 2026-12-11 #3: added R55 weighted overtime (1.3K) + R56 hourly paycheck on hub (16K) from the 12-11 UI pull; no other justified work found without new data; unblocked depth Agent 50, Design 8. Refill 2026-12-11 #2 (triggered after #1 merged): depth already 47 unblocked → added only R54 (education credits, new SSN rule per IR-2026-149); unblocked depth Agent 48, Design 8 (audit 2026-12-11, trigger not fired). Refill 2026-12-11 #1: 47 new Agent items (R1–R53, 19 P1) + 7 Design items; unblocked depth Agent 48 (47 new + paycheck P2), Design 7. Next up: R1 www/apex canonical, R2 NYC tax, R3 NYC paycheck, R4–R6 2027 withholding for January, R7 /2026-tax-brackets. Design audit 2026-12-11 b: 14/16 (line 2 next step, line 4 visuals). Still blocked: T8 + CO (2026 state forms ~Jan), affiliate (TaxAct), dated items (02-15, 03-01).
+Nightly c 2026-12-11: done Design paycheck bar, R2, R3, R4, R5, R7 (6 items); R1 blocked. Unblocked depth after run: Agent 44, Design 6. Next up: R6 (after final 15-T), R8 CA 2027 (EDD published?), R9–R13 2027 state withholding, R14 paycheck gating, R15–R17 OH/OR/MD paycheck, R28–R30 state page answers. Refill #3 note: Design audit 2026-12-11 b 14/16. Still blocked: R1 (Inbox item 2), T8 + CO (2026 state forms ~Jan), affiliate (TaxAct), dated items (02-15, 03-01).
 ## Blocked
 - Affiliate links: FreeTaxUSA declined 2026-12-09; TaxAct pending (Inbox #29 item 1). Reapply FreeTaxUSA after 2027-02-15 with traffic numbers.
 - Noindex of still-unverified state pages: not before 2027-02-15.
@@ -51,10 +49,11 @@ Refill 2026-12-11 #3: added R55 weighted overtime (1.3K) + R56 hourly paycheck o
 chain_date: 2026-12-11
 chain_count: 0
 last_refill_fired: 2026-12-12T01:11Z
-decision: CHAIN (50 unchecked, unblocked Agent items) — not fired: Brock runs nightlies himself (request 2026-12-11)
+decision: HALT (44 Agent + 6 Design unblocked remain) — chain halted: Brock runs nightlies himself (request 2026-12-11, recorded by refill #3)
 
 ## Waiting on Brock
 1. TaxAct approval email from CJ (Inbox #29 item 1); optional TurboTax application.
+2. 1-minute check: does www.statestaxcalc.com redirect to statestaxcalc.com? (Inbox #29 item 2; unblocks R1).
 
 ## Links
 Site: statestaxcalc.com | Repo: github.com/brockbriggs/statestaxcalc | GSC: in Ahrefs project 10840874

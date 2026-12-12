@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 
 {% set ab = STATE_ABBR.get(state.slug) %}
-{% block title %}{{ state.name }}{% if ab %} ({{ STATE_ABBR[state.slug] }}){% endif %} Income Tax Calculator 2026 | StatesTaxCalc{% endblock %}
+{% macro usd(x, cents=False) -%}${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}{%- endmacro %}
+{% block title %}{% if ex_nyc %}New York State + NYC Income Tax Calculator 2026 | StatesTaxCalc{% else %}{{ state.name }}{% if ab %} ({{ STATE_ABBR[state.slug] }}){% endif %} Income Tax Calculator 2026 | StatesTaxCalc{% endif %}{% endblock %}
 
 {% block head_extra %}
 <link rel="canonical" href="https://statestaxcalc.com/tax-calculator/{{ state.slug }}">
 {% if state_verified and not state.has_income_tax %}
 <meta name="description" content="{{ state.name }} has no state income tax on wages. Estimate your 2026 take-home pay in {{ state.name }} after federal income tax and FICA (example: ${{ '{:,.0f}'.format(ex_inp.income) }} married → ${{ '{:,.0f}'.format(ex.take_home) }}), with the math and sources shown.">
+{% elif ex_nyc %}
+<meta name="description" content="2026 New York State and New York City income tax calculator. Example: ${{ '{:,.0f}'.format(ex_inp.income) }} {{ 'married' if ex_inp.filing == 'married' else ex_inp.filing }} → ${{ '{:,.0f}'.format(ex.state_tax) }} NY State tax + ${{ '{:,.0f}'.format(ex_nyc.tax) }} NYC tax. Official 2026 rate schedules, math shown.">
 {% elif state_verified %}
 <meta name="description" content="2026 {{ state.name }} ({{ STATE_ABBR.get(state.slug, '') }}) income tax calculator. Example: ${{ '{:,.0f}'.format(ex_inp.income) }} {{ 'married' if ex_inp.filing == 'married' else ex_inp.filing }} → ${{ '{:,.0f}'.format(ex.state_tax) }} {{ state.name }} tax, ${{ '{:,.0f}'.format(ex.take_home) }} take-home after federal tax and FICA. Math and official sources shown.">
 {% else %}
@@ -108,6 +111,12 @@
                             </select>
                         </div>
                         {% endif %}
+                        {% if state.nyc_tax and state_verified %}
+                        <div class="d-flex align-items-start gap-2 mb-4 nyc-check">
+                            <input class="form-check-input mt-1" type="checkbox" id="nyc" style="width:1.6em;height:1.6em;flex:none">
+                            <label class="fw-semibold text-light" for="nyc">{{ state.nyc_tax.label }} <span class="d-block small text-secondary fw-normal">Adds New York City resident income tax (3.078%–3.876%)</span></label>
+                        </div>
+                        {% endif %}
                         <details class="mb-4 more-options">
                             <summary class="fw-semibold text-light py-2">More options</summary>
                         <div class="form-check form-switch mt-2 mb-0">
@@ -140,6 +149,28 @@
             </div>
         </div>
         {% set mb_label = "Take-home pay" if state_verified else "Take-home pay (" ~ state.name ~ " tax not included)" %}{% set mb_value = "${:,.0f}".format(ex.take_home) %}{% set mb_source = "takehome" %}{% include "_minibar.html" %}
+
+        {% if ex_nyc %}{% set nt = state.nyc_tax %}{% set fsn = {'single': 'Single / married filing separately', 'married': 'Married filing jointly', 'hoh': 'Head of household'} %}
+        <section class="row mt-5" id="nyc-tax">
+            <div class="col-12 text-light">
+                <h2 class="h4 fw-bold text-white mb-3">New York City income tax 2026</h2>
+                <p>If you live in New York City, you pay city income tax on top of New York State tax. The city uses the same taxable income as the state, then its own four rates, from 3.078% to 3.876%. Tick "{{ nt.label }}" above to add it.</p>
+                <p><strong>Example ({{ usd(ex_inp.income, False) }}, married filing jointly, fictional):</strong> New York taxable income {{ usd(ex.state_detail.taxable) }} → NYC tax {{ usd(ex_nyc.tax_before_credits) }} − school tax credit {{ usd(ex_nyc.rate_reduction) }} (rate reduction) − {{ usd(ex_nyc.fixed_credit) }} (fixed amount) = <strong>{{ usd(ex_nyc.tax) }} NYC tax</strong>, on top of {{ usd(ex.state_tax) }} New York State tax.</p>
+                <div class="table-responsive">
+                <table class="table table-dark table-sm">
+                    <thead><tr><th>Filing status</th><th>NYC taxable income</th><th>Tax</th></tr></thead>
+                    <tbody>
+                    {% for f in ['single', 'married', 'hoh'] %}{% for over, base, rate in nt.schedule[f] %}
+                    <tr><td>{% if loop.first %}{{ fsn[f] }}{% endif %}</td><td>{% if loop.last %}Over {{ usd(over, False) }}{% else %}{{ usd(over, False) }} – {{ usd(nt.schedule[f][loop.index][0], False) }}{% endif %}</td><td>{% if base %}{{ usd(base, False) }} + {% endif %}{{ "%.3f" % (rate * 100) }}%{% if over %} of the amount over {{ usd(over, False) }}{% endif %}</td></tr>
+                    {% endfor %}{% endfor %}
+                    </tbody>
+                </table>
+                </div>
+                <p><strong>NYC school tax credit</strong> (subtracted above): a fixed {{ usd(nt.school_credit_fixed.married, False) }} for married filing jointly or {{ usd(nt.school_credit_fixed.single, False) }} for everyone else when income is {{ usd(nt.school_credit_fixed.income_limit, False) }} or less, plus a rate reduction of 0.171% of NYC taxable income (0.228% above the first bracket) when income is {{ usd(nt.school_rate_reduction.income_limit, False) }} or less. Income here means federal adjusted gross income.</p>
+                <p class="small">Not included: {{ nt.not_included|join('; ') }}. Source: <a href="{{ nt.source }}" rel="nofollow">{{ nt.source_name }}</a>, checked {{ nt.verified }}. NYC paycheck withholding: <a href="/paycheck-calculator/new-york">New York paycheck calculator</a>.</p>
+            </div>
+        </section>
+        {% endif %}
 
         <div class="row mt-5">
             <div class="col-12">
