@@ -528,6 +528,35 @@ def breakdown(r, state_name=None, state_verified=False):
     return {'parts': out, 'state_note': note}
 
 
+def paycheck_breakdown(p, state_name):
+    """Display-only split of one paycheck for the breakdown bar (design
+    2026-12-11 c): every amount is already in the per-check table. Parts:
+    take-home, federal withholding, state income tax (when withheld), FICA,
+    state payroll premiums, and pre-tax 401(k)/health (money still yours or
+    spent on coverage). Shares are of gross pay."""
+    gross = p['gross']
+    parts = [('takehome', 'Take-home pay', p['net']),
+             ('federal', 'Federal income tax', p['federal_withholding'])]
+    if p.get('state_income_tax'):
+        parts.append(('state', f'{state_name} income tax', p['state_income_tax']))
+    parts.append(('fica', 'Social Security + Medicare', p['social_security'] + p['medicare']))
+    payroll = sum(l['amount'] for l in p.get('state_lines') or [])
+    if payroll:
+        parts.append(('payroll', f'{state_name} payroll premiums', payroll))
+    pretax = (p.get('pretax_401k') or 0) + (p.get('pretax_health') or 0)
+    if pretax:
+        parts.append(('pretax', '401(k) + pre-tax health', pretax))
+    out = []
+    for key, label, amt in parts:
+        share = max(0.0, amt) / gross * 100 if gross else 0.0
+        out.append({'key': key, 'label': label, 'amount': amt,
+                    'pct': f'{share + 1e-9:.1f}', 'width': f'{share:.2f}'})
+    return {'parts': out, 'state_note': None}
+
+
+app.jinja_env.globals['paycheck_breakdown'] = paycheck_breakdown
+
+
 # Schedule 1-A guide. Fictional filer: single, born 1960, MAGI $108,400,
 # $3,200 tips (W-2 code TP), $6,000 overtime premium (W-2 code TT),
 # $2,400 interest on a new U.S.-assembled car loan.
