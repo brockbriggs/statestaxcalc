@@ -444,5 +444,854 @@
     "additional_medicare_rate": 0.009,
     "additional_medicare_note": "0.9% over $200,000 (not inflation-indexed), 26 U.S.C. 3101(b)(2); same as 2026.",
     "rates_source": "https://www.law.cornell.edu/uscode/text/26/3101"
+  },
+  "state_withholding": {
+    "california": {
+      "method": "ca_method_b",
+      "name": "California personal income tax withholding (EDD Method B, Exact Calculation), 2027",
+      "source": "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/27methb.pdf",
+      "source_name": "EDD, California Withholding Schedules for 2027, Method B",
+      "verified": "2026-12-11",
+      "quotes": [
+        {
+          "url": "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/27methb.pdf",
+          "text": "California Withholding Schedules for 2027"
+        },
+        {
+          "url": "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/27methb.pdf",
+          "text": "2027 Withholding Schedules - Method B (INTERNET)"
+        },
+        {
+          "url": "https://edd.ca.gov/en/payroll_taxes/rates_and_withholding",
+          "text": "2027 is the current section of the EDD Rates and Withholding page (checked 2026-12-11)."
+        }
+      ],
+      "verification_note": "Read 2026-12-11 through a fetch tool (stored copy of 27methb.pdf retrieved 2026-12-10). Annual Tables 5-7 rows: every \"plus\" amount re-derived from the bracket rows to the cent. Per-period Tables 17-28: bracket starts checked against the PDF row by row; every \"plus\" recomputed (cumulative, rounded half up to the cent) and matched to the PDF last-row plus of all 12 tables and the full plus columns of Tables 19 and 24. Tables 1 and 3 read per cell. Table 2 (1 and 10 allowances) equals 2026 ($1,000 per allowance). Table 4 = allowances x $173.80 / pay periods, matched to the PDF at 1 and 10 allowances for every period and at 3 weekly (10.03, Example D).",
+      "annual_note": "Annual amounts: low income exemption $19,528 / $39,056; standard deduction $5,900 / $11,800; estimated deduction $1,000 per allowance; exemption allowance credit $173.80 per allowance.",
+      "steps_note": "Step 1: no withholding if wages are at or below Table 1 (low income exemption). Step 2: subtract Table 2 for DE 4 additional allowances for estimated deductions. Step 3: subtract Table 3 (standard deduction) = taxable income. Step 4: tax from the Tax Rate Table for the pay period and marital status. Step 5: subtract Table 4 (exemption allowance credit).",
+      "columns_note": "Tables 1 and 3 columns: 'single' = Single, Dual Income Married or Married with Multiple Employers; 'married_01' = Married, 0 or 1 allowance; 'married_2' = Married, 2 or more allowances; 'hoh' = Unmarried Head of Household.",
+      "low_income": {
+        "weekly": {
+          "single": 376,
+          "married_01": 376,
+          "married_2": 751,
+          "hoh": 751
+        },
+        "biweekly": {
+          "single": 751,
+          "married_01": 751,
+          "married_2": 1502,
+          "hoh": 1502
+        },
+        "semimonthly": {
+          "single": 814,
+          "married_01": 814,
+          "married_2": 1627,
+          "hoh": 1627
+        },
+        "monthly": {
+          "single": 1627,
+          "married_01": 1627,
+          "married_2": 3255,
+          "hoh": 3255
+        }
+      },
+      "standard_deduction": {
+        "weekly": {
+          "single": 113,
+          "married_01": 113,
+          "married_2": 227,
+          "hoh": 227
+        },
+        "biweekly": {
+          "single": 227,
+          "married_01": 227,
+          "married_2": 454,
+          "hoh": 454
+        },
+        "semimonthly": {
+          "single": 246,
+          "married_01": 246,
+          "married_2": 492,
+          "hoh": 492
+        },
+        "monthly": {
+          "single": 492,
+          "married_01": 492,
+          "married_2": 983,
+          "hoh": 983
+        }
+      },
+      "estimated_deduction_note": "Table 2, allowances 1-10; more than 10: one-allowance amount x number claimed.",
+      "estimated_deduction": {
+        "weekly": [
+          19,
+          38,
+          58,
+          77,
+          96,
+          115,
+          135,
+          154,
+          173,
+          192
+        ],
+        "biweekly": [
+          38,
+          77,
+          115,
+          154,
+          192,
+          231,
+          269,
+          308,
+          346,
+          385
+        ],
+        "semimonthly": [
+          42,
+          83,
+          125,
+          167,
+          208,
+          250,
+          292,
+          333,
+          375,
+          417
+        ],
+        "monthly": [
+          83,
+          167,
+          250,
+          333,
+          417,
+          500,
+          583,
+          667,
+          750,
+          833
+        ]
+      },
+      "exemption_allowance_note": "Table 4, allowances 0-10; more than 10: one-allowance amount x number claimed.",
+      "exemption_allowance": {
+        "weekly": [
+          0.0,
+          3.34,
+          6.68,
+          10.03,
+          13.37,
+          16.71,
+          20.05,
+          23.4,
+          26.74,
+          30.08,
+          33.42
+        ],
+        "biweekly": [
+          0.0,
+          6.68,
+          13.37,
+          20.05,
+          26.74,
+          33.42,
+          40.11,
+          46.79,
+          53.48,
+          60.16,
+          66.85
+        ],
+        "semimonthly": [
+          0.0,
+          7.24,
+          14.48,
+          21.73,
+          28.97,
+          36.21,
+          43.45,
+          50.69,
+          57.93,
+          65.18,
+          72.42
+        ],
+        "monthly": [
+          0.0,
+          14.48,
+          28.97,
+          43.45,
+          57.93,
+          72.42,
+          86.9,
+          101.38,
+          115.87,
+          130.35,
+          144.83
+        ]
+      },
+      "rate_tables_note": "Rows: [taxable income over, rate, plus]. Tables 23-28 (weekly, biweekly), 17-22 (semi-monthly, monthly).",
+      "rate_tables": {
+        "weekly": {
+          "single": [
+            [
+              0,
+              0.011,
+              0
+            ],
+            [
+              220,
+              0.022,
+              2.42
+            ],
+            [
+              522,
+              0.044,
+              9.06
+            ],
+            [
+              824,
+              0.066,
+              22.35
+            ],
+            [
+              1144,
+              0.088,
+              43.47
+            ],
+            [
+              1446,
+              0.1023,
+              70.05
+            ],
+            [
+              7387,
+              0.1133,
+              677.81
+            ],
+            [
+              8864,
+              0.1243,
+              845.15
+            ],
+            [
+              14773,
+              0.1353,
+              1579.64
+            ],
+            [
+              19231,
+              0.1463,
+              2182.81
+            ]
+          ],
+          "married": [
+            [
+              0,
+              0.011,
+              0
+            ],
+            [
+              440,
+              0.022,
+              4.84
+            ],
+            [
+              1044,
+              0.044,
+              18.13
+            ],
+            [
+              1648,
+              0.066,
+              44.71
+            ],
+            [
+              2288,
+              0.088,
+              86.95
+            ],
+            [
+              2892,
+              0.1023,
+              140.1
+            ],
+            [
+              14774,
+              0.1133,
+              1355.63
+            ],
+            [
+              17728,
+              0.1243,
+              1690.32
+            ],
+            [
+              19231,
+              0.1353,
+              1877.14
+            ],
+            [
+              29547,
+              0.1463,
+              3272.89
+            ]
+          ],
+          "hoh": [
+            [
+              0,
+              0.011,
+              0
+            ],
+            [
+              441,
+              0.022,
+              4.85
+            ],
+            [
+              1045,
+              0.044,
+              18.14
+            ],
+            [
+              1347,
+              0.066,
+              31.43
+            ],
+            [
+              1666,
+              0.088,
+              52.48
+            ],
+            [
+              1968,
+              0.1023,
+              79.06
+            ],
+            [
+              10046,
+              0.1133,
+              905.44
+            ],
+            [
+              12055,
+              0.1243,
+              1133.06
+            ],
+            [
+              19231,
+              0.1353,
+              2025.04
+            ],
+            [
+              19885,
+              0.1463,
+              2113.53
+            ]
+          ]
+        },
+        "biweekly": {
+          "single": [
+            [
+              0,
+              0.011,
+              0
+            ],
+            [
+              440,
+              0.022,
+              4.84
+            ],
+            [
+              1044,
+              0.044,
+              18.13
+            ],
+            [
+              1648,
+              0.066,
+              44.71
+            ],
+            [
+              2288,
+              0.088,
+              86.95
+            ],
+            [
+              2892,
+              0.1023,
+              140.1
+            ],
+            [
+              14774,
+              0.1133,
+              1355.63
+            ],
+            [
+              17728,
+              0.1243,
+              1690.32
+            ],
+            [
+              29546,
+              0.1353,
+              3159.3
+            ],
+            [
+              38462,
+              0.1463,
+              4365.63
+            ]
+          ],
+          "married": [
+            [
+              0,
+              0.011,
+              0
+            ],
+            [
+              880,
+              0.022,
+              9.68
+            ],
+            [
+              2088,
+              0.044,
+              36.26
+            ],
+            [
+              3296,
+              0.066,
+              89.41
+            ],
+            [
+              4576,
+              0.088,
+              173.89
+            ],
+            [
+              5784,
+              0.1023,
+              280.19
+            ],
+            [
+              29548,
+              0.1133,
+              2711.25
+            ],
+            [
+              35456,
+              0.1243,
+              3380.63
+            ],
+            [
+              38462,
+              0.1353,
+              3754.28
+            ],
+            [
+              59094,
+              0.1463,
+              6545.79
+            ]
+          ],
+          "hoh": [
+            [
+              0,
+              0.011,
+              0
+            ],
+            [
+              882,
+              0.022,
+              9.7
+            ],
+            [
+              2090,
+              0.044,
+              36.28
+            ],
+            [
+              2694,
+              0.066,
+              62.86
+            ],
+            [
+              3332,
+              0.088,
+              104.97
+            ],
+            [
+              3936,
+              0.1023,
+              158.12
+            ],
+            [
+              20092,
+              0.1133,
+              1810.88
+            ],
+            [
+              24110,
+              0.1243,
+              2266.12
+            ],
+            [
+              38462,
+              0.1353,
+              4050.07
+            ],
+            [
+              39770,
+              0.1463,
+              4227.04
+            ]
+          ]
+        },
+        "semimonthly": {
+          "single": [
+            [
+              0,
+              0.011,
+              0
+            ],
+            [
+              477,
+              0.022,
+              5.25
+            ],
+            [
+              1132,
+              0.044,
+              19.66
+            ],
+            [
+              1786,
+              0.066,
+              48.44
+            ],
+            [
+              2479,
+              0.088,
+              94.18
+            ],
+            [
+              3133,
+              0.1023,
+              151.73
+            ],
+            [
+              16005,
+              0.1133,
+              1468.54
+            ],
+            [
+              19205,
+              0.1243,
+              1831.1
+            ],
+            [
+              32009,
+              0.1353,
+              3422.64
+            ],
+            [
+              41667,
+              0.1463,
+              4729.37
+            ]
+          ],
+          "married": [
+            [
+              0,
+              0.011,
+              0
+            ],
+            [
+              954,
+              0.022,
+              10.49
+            ],
+            [
+              2264,
+              0.044,
+              39.31
+            ],
+            [
+              3572,
+              0.066,
+              96.86
+            ],
+            [
+              4958,
+              0.088,
+              188.34
+            ],
+            [
+              6266,
+              0.1023,
+              303.44
+            ],
+            [
+              32010,
+              0.1133,
+              2937.05
+            ],
+            [
+              38410,
+              0.1243,
+              3662.17
+            ],
+            [
+              41667,
+              0.1353,
+              4067.02
+            ],
+            [
+              64018,
+              0.1463,
+              7091.11
+            ]
+          ],
+          "hoh": [
+            [
+              0,
+              0.011,
+              0
+            ],
+            [
+              955,
+              0.022,
+              10.51
+            ],
+            [
+              2263,
+              0.044,
+              39.29
+            ],
+            [
+              2917,
+              0.066,
+              68.07
+            ],
+            [
+              3611,
+              0.088,
+              113.87
+            ],
+            [
+              4265,
+              0.1023,
+              171.42
+            ],
+            [
+              21766,
+              0.1133,
+              1961.77
+            ],
+            [
+              26119,
+              0.1243,
+              2454.96
+            ],
+            [
+              41667,
+              0.1353,
+              4387.58
+            ],
+            [
+              43083,
+              0.1463,
+              4579.16
+            ]
+          ]
+        },
+        "monthly": {
+          "single": [
+            [
+              0,
+              0.011,
+              0
+            ],
+            [
+              954,
+              0.022,
+              10.49
+            ],
+            [
+              2264,
+              0.044,
+              39.31
+            ],
+            [
+              3572,
+              0.066,
+              96.86
+            ],
+            [
+              4958,
+              0.088,
+              188.34
+            ],
+            [
+              6266,
+              0.1023,
+              303.44
+            ],
+            [
+              32010,
+              0.1133,
+              2937.05
+            ],
+            [
+              38410,
+              0.1243,
+              3662.17
+            ],
+            [
+              64018,
+              0.1353,
+              6845.24
+            ],
+            [
+              83334,
+              0.1463,
+              9458.69
+            ]
+          ],
+          "married": [
+            [
+              0,
+              0.011,
+              0
+            ],
+            [
+              1908,
+              0.022,
+              20.99
+            ],
+            [
+              4528,
+              0.044,
+              78.63
+            ],
+            [
+              7144,
+              0.066,
+              193.73
+            ],
+            [
+              9916,
+              0.088,
+              376.68
+            ],
+            [
+              12532,
+              0.1023,
+              606.89
+            ],
+            [
+              64020,
+              0.1133,
+              5874.11
+            ],
+            [
+              76820,
+              0.1243,
+              7324.35
+            ],
+            [
+              83334,
+              0.1353,
+              8134.04
+            ],
+            [
+              128036,
+              0.1463,
+              14182.22
+            ]
+          ],
+          "hoh": [
+            [
+              0,
+              0.011,
+              0
+            ],
+            [
+              1910,
+              0.022,
+              21.01
+            ],
+            [
+              4526,
+              0.044,
+              78.56
+            ],
+            [
+              5834,
+              0.066,
+              136.11
+            ],
+            [
+              7222,
+              0.088,
+              227.72
+            ],
+            [
+              8530,
+              0.1023,
+              342.82
+            ],
+            [
+              43532,
+              0.1133,
+              3923.52
+            ],
+            [
+              52238,
+              0.1243,
+              4909.91
+            ],
+            [
+              83334,
+              0.1353,
+              8775.14
+            ],
+            [
+              86166,
+              0.1463,
+              9158.31
+            ]
+          ]
+        }
+      },
+      "example": {
+        "text": "Example D (weekly, head of household, 3 allowances, $950): standard deduction 227, taxable 723, tax 4.85 + 2.2% x 282 = 11.05, less 10.03 credit = 1.02.",
+        "url": "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/27methb.pdf"
+      }
+    }
+  },
+  "state_payroll": {
+    "california": [
+      {
+        "key": "ca_sdi",
+        "short": "State Disability Insurance (SDI)",
+        "name": "California State Disability Insurance (SDI)",
+        "rate": 0.014,
+        "employee_share": 1.0,
+        "wage_cap": null,
+        "source": "https://edd.ca.gov/en/payroll_taxes/rates_and_withholding",
+        "source_name": "EDD, Contribution Rates, Withholding Schedules, and Meals and Lodging Values (2027 section)",
+        "verified": "2026-12-11",
+        "quotes": [
+          {
+            "url": "https://edd.ca.gov/en/payroll_taxes/rates_and_withholding",
+            "text": "The SDI withholding rate for 2027 is 1.4 percent."
+          },
+          {
+            "url": "https://edd.ca.gov/en/payroll_taxes/rates_and_withholding",
+            "text": "Effective January 1, 2024, all wages are subject to SDI contributions."
+          }
+        ]
+      }
+    ]
   }
 }

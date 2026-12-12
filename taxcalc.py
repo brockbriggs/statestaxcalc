@@ -914,7 +914,8 @@ def nyc_withholding(wages, frequency, col, allowances, rule):
 
 
 def state_withholding(slug, wages, frequency='biweekly', filing='single',
-                      allowances=0, extra_allowances=0, both_working=False, county=None):
+                      allowances=0, extra_allowances=0, both_working=False, county=None,
+                      year=2026):
     """State income tax withheld from one paycheck (rules_2026.json
     state_withholding). wages = this check's wages after pre-tax 401(k) and
     section 125 health. Returns None for states without a withholding rule.
@@ -938,8 +939,9 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     dependents, extra_allowances = age 65/blind boxes, both_working).
     North Dakota: 2026 booklet Section 2 annual method (W-4 status, no
     allowances). Rhode Island: 2026 percentage method (allowances = RI W-4
-    exemptions)."""
-    rule = RULES.get('state_withholding', {}).get(slug)
+    exemptions). year=2027 uses rules_2027.json state_withholding (California
+    EDD 2027 Method B only so far); other states return None for 2027."""
+    rule = _year_rules(year).get('state_withholding', {}).get(slug)
     if not rule:
         return None
     wages = max(0.0, wages)
