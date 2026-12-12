@@ -693,6 +693,20 @@ def breakdown(r, state_name=None, state_verified=False):
     return {'parts': out, 'state_note': note}
 
 
+def gig_breakdown(payout, parts, keep_label):
+    """Display-only split of gig pay for the bar under the hero numbers (design
+    2026-12-12): what is left plus each tax already shown on the page, each as a
+    share of `payout` (pay minus app fees). parts = [(key, label, amount)]."""
+    taxes = sum(max(0.0, a) for _, _, a in parts)
+    rows = [('takehome', keep_label, max(0.0, payout - taxes))] + list(parts)
+    out = []
+    for key, label, amt in rows:
+        share = max(0.0, amt) / payout * 100 if payout > 0 else 0.0
+        out.append({'key': key, 'label': label, 'amount': amt,
+                    'pct': f'{share + 1e-9:.1f}', 'width': f'{share:.2f}'})
+    return {'parts': out, 'state_note': None}
+
+
 def paycheck_breakdown(p, state_name):
     """Display-only split of one paycheck for the breakdown bar (design
     2026-12-11 c): every amount is already in the per-check table. Parts:
@@ -720,6 +734,7 @@ def paycheck_breakdown(p, state_name):
 
 
 app.jinja_env.globals['paycheck_breakdown'] = paycheck_breakdown
+app.jinja_env.globals['gig_breakdown'] = gig_breakdown
 
 
 # Schedule 1-A guide. Fictional filer: single, born 1960, MAGI $108,400,

@@ -66,6 +66,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="text-light">Self-employment tax</div>
                 <div class="ot-big" id="se_total">{{ usd(c.total, True) }}</div>
                 <div class="text-light mt-3">You deduct half of it ({{ usd(c.line13, True) }}) from your income.</div>
+                {% set bd = gig_breakdown(c.line3, [('fica', 'Self-employment tax', c.total)], 'Left before income tax') %}<div class="text-light mt-3 mb-1">Share of your profit</div>{% include "_breakdown_bar.html" %}
 
             </div>
             {% set ns = next_steps("gig") %}{% include "_next_steps.html" %}
