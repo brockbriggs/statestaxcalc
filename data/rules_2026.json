@@ -7844,5 +7844,24 @@
       }
     ],
     "not_included": "After-tax money (basis) in your traditional IRAs, which makes part of a conversion tax-free (Form 8606); Medicare IRMAA premium increases two years later; state income tax; the 5-year rules for withdrawing converted money; credits; capital gains rates."
+  },
+  "supplemental_wages": {
+    "flat_rate": 0.22,
+    "mandatory_rate": 0.37,
+    "mandatory_threshold": 1000000,
+    "source": "https://www.irs.gov/publications/p15",
+    "source_name": "IRS Publication 15 (2026), Employer's Tax Guide, section 7 (Supplemental Wages)",
+    "verified": "2026-12-12",
+    "quotes": [
+      {
+        "url": "https://www.irs.gov/publications/p15",
+        "text": "Withhold a flat 22% (no other percentage allowed)."
+      },
+      {
+        "url": "https://www.irs.gov/publications/p15",
+        "text": "the excess is subject to withholding at 37% (or the highest rate of income tax for the year)."
+      }
+    ],
+    "note": "Read through the fetch tool 2026-12-12 ('For use in 2026'). 37% applies to supplemental wages over $1 million paid to an employee in the calendar year (mandatory); 22% is the optional flat-rate method when the bonus is paid or identified separately from regular wages."
   }
 }

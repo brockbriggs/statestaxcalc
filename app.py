@@ -193,6 +193,8 @@ CALCULATORS = [
      'blurb': 'New 2026 $7,500 FSA limit vs. the bigger child care credit: which saves more.'},
     {'url': '/salt-deduction-calculator', 'name': 'SALT Deduction Calculator (2026)',
      'blurb': 'The new $40,400 cap, the phase-down over $505,000, and whether to itemize.'},
+    {'url': '/bonus-tax-calculator', 'name': 'Bonus Tax Calculator (2026)',
+     'blurb': 'The 22% federal withholding on a bonus (37% over $1 million) vs. the tax you really owe on it.'},
     {'url': '/tax-refund-calculator', 'name': 'Tax Refund Calculator (2026)',
      'blurb': 'Your 2026 federal refund or amount owed from your W-2, kids, and the new overtime, tips and senior deductions.'},
     {'url': '/w4-calculator', 'name': 'W-4 Calculator (2026)',
@@ -857,6 +859,28 @@ def charitable_calculator():
     big = taxcalc.charitable_deduction('married', 400000, 20000, 40000)
     return render_template('charitable_calculator.html', r=r, inp=inp, c=c,
                            q={x['key']: x for x in c['quotes']}, big=big,
+                           is_example=is_example, rules=taxcalc.RULES)
+
+
+# Bonus (R49). Fictional single worker: $60,000 salary, $5,000 bonus paid as
+# its own check.
+BONUS_EXAMPLE = {'bonus': 5000.0, 'salary': 60000.0, 'filing': 'single', 'prior': 0.0}
+
+
+@app.route('/bonus-tax-calculator')
+def bonus_tax_calculator():
+    a = request.args
+    is_example = 'bonus' not in a
+    inp = dict(BONUS_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'bonus': _num(a, 'bonus', 0.0), 'salary': _num(a, 'salary', 0.0),
+               'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'prior': _num(a, 'prior', 0.0)}
+    b = taxcalc.bonus_tax(inp['bonus'], inp['salary'], inp['filing'], inp['prior'])
+    lo = taxcalc.bonus_tax(5000, 60000, 'single')
+    hi = taxcalc.bonus_tax(5000, 250000, 'single')
+    return render_template('bonus_tax_calculator.html', b=b, inp=inp, lo=lo, hi=hi,
                            is_example=is_example, rules=taxcalc.RULES)
 
 
