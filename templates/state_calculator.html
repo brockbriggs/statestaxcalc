@@ -193,6 +193,31 @@
         </section>
         {% endif %}
 
+        {% if state.slug == 'illinois' and state_verified %}{% set srcs = state.sources %}
+        <section class="row mt-5" id="illinois-details">
+            <div class="col-12 text-light">
+                <h2 class="h4 fw-bold text-white mb-3">Illinois exemption and income limit (2026)</h2>
+                <p>Illinois has no standard deduction. You (and your spouse on a joint return) each subtract a {{ usd(state.exemption_per_person) }} exemption ({{ usd(state.exemption_per_person * 2) }} for a married couple filing jointly); dependents add more, which this calculator leaves out. The exemption is not allowed when federal adjusted gross income is over {{ usd(state.exemption_agi_limit.single) }} ({{ usd(state.exemption_agi_limit.married) }} married filing jointly).</p>
+                <p class="small">Sources: &ldquo;{{ srcs[1].quote }}&rdquo; (<a href="{{ srcs[1].url }}" rel="nofollow">IDOR Bulletin FY 2026-15</a>); &ldquo;{{ srcs[2].quote }}&rdquo; (<a href="{{ srcs[2].url }}" rel="nofollow">35 ILCS 5/204</a>).</p>
+                <h2 class="h4 fw-bold text-white mt-4 mb-3">What Illinois does not tax</h2>
+                <p>Retirement income and Social Security: Illinois subtracts the part your federal return taxes, so pension, IRA and 401(k) payouts and Social Security benefits end up untaxed by Illinois. IDOR: &ldquo;{{ srcs[3].quote }}&rdquo; (<a href="{{ srcs[3].url }}" rel="nofollow">IDOR Q&amp;A: pension, Social Security and retirement income</a>; also <a href="{{ srcs[4].url }}" rel="nofollow">Publication 120</a>). This calculator does not take that subtraction yet, so enter wages only.</p>
+                {% if salary_table %}
+                <h2 class="h4 fw-bold text-white mt-4 mb-3">Illinois take-home pay at five salaries (2026, single)</h2>
+                <div class="table-responsive">
+                <table class="table table-dark table-sm" id="salary-table">
+                    <thead><tr><th>Salary</th><th class="text-end">Federal income tax</th><th class="text-end">Social Security + Medicare</th><th class="text-end">Illinois tax</th><th class="text-end">Take-home</th></tr></thead>
+                    <tbody>
+                    {% for r in salary_table %}<tr><td>{{ usd(r.income) }}</td><td class="text-end">{{ usd(r.federal) }}</td><td class="text-end">{{ usd(r.fica) }}</td><td class="text-end">{{ usd(r.state) }}</td><td class="text-end">{{ usd(r.take_home) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+                <p class="small">Single filer, W-2 wages only, 2026 federal standard deduction, Illinois 4.95% after one {{ usd(state.exemption_per_person) }} exemption. Same engine as the calculator above.</p>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
         {% if state_verified and not state.has_income_tax %}{% set src = state.sources[0] %}{% set fica = rules.fica %}
         <section class="row mt-5" id="no-income-tax">
             <div class="col-12 text-light">

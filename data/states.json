@@ -824,6 +824,16 @@
         "what": "No exemption above AGI $250,000 ($500,000 joint)",
         "url": "https://ilga.gov/legislation/ilcs/documents/003500050K204.htm",
         "quote": "no taxpayer may claim an exemption ... if the taxpayer's adjusted gross income for the taxable year exceeds (i) $500,000, in the case of spouses filing a joint federal tax return ... (ii) $250,000, in the case of all other taxpayers"
+      },
+      {
+        "what": "Retirement income and Social Security: the federally taxed part is subtracted",
+        "url": "https://tax.illinois.gov/questionsandanswers/answer.99.html",
+        "quote": "Illinois does not tax the amount of any federally taxed portion (not the gross amount)."
+      },
+      {
+        "what": "Retirement income subtraction includes 401(k) plans and Social Security (Publication 120, Dec. 2025)",
+        "url": "https://tax.illinois.gov/research/publications/pubs/retirement-income.html",
+        "quote": "You may subtract the amount of any federally taxed portion (not the gross amount)"
       }
     ],
     "not_included": ["Illinois subtractions such as retirement income and Social Security", "exemptions for dependents", "Illinois credits"]

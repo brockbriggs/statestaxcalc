@@ -380,6 +380,21 @@ def robots():
     return body, 200, {'Content-Type': 'text/plain; charset=utf-8'}
 
 
+# States whose page shows a take-home table at five salaries (single filer),
+# computed by the engine (backlog R30).
+SALARY_TABLE_STATES = {'illinois'}
+SALARY_TABLE_INCOMES = [40000.0, 60000.0, 80000.0, 120000.0, 200000.0]
+
+
+def salary_table(state):
+    rows = []
+    for inc in SALARY_TABLE_INCOMES:
+        r = taxcalc.calculate(inc, 'single', state=state)
+        rows.append({'income': inc, 'federal': r['federal_income_tax'], 'fica': r['payroll']['total'],
+                     'state': r['state_tax'], 'take_home': r['take_home']})
+    return rows
+
+
 @app.route('/tax-calculator/<slug>')
 def state_page(slug):
     state = next((s for s in STATES if s['slug'] == slug), None)
@@ -419,6 +434,7 @@ def state_page(slug):
         rules=taxcalc.RULES,
         bd=breakdown(example, state['name'], verified),
         paycheck_ok=paycheck_page_ok(state),
+        salary_table=salary_table(state) if verified and slug in SALARY_TABLE_STATES else None,
         state_payroll=taxcalc.RULES['state_payroll'].get(slug, []) if isinstance(taxcalc.RULES['state_payroll'].get(slug), list) else [],
         tt=tax_table(example, state, verified),
     )

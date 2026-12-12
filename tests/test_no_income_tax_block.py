@@ -52,3 +52,15 @@ def test_oklahoma_rate_table_matches_states_json():
     assert rows == expect
     assert 'Standard deduction used in the math: $6,350 single' in t
     assert st['source'] in t
+
+
+def test_illinois_details_and_salary_row():
+    # R30: exemption + limit from states.json, retirement quote, engine salary table.
+    t = app.app.test_client().get('/tax-calculator/illinois').get_data(as_text=True)
+    assert 'The personal exemption amount for tax year 2026 will increase to $2,925.' in t
+    assert 'over $250,000 ($500,000 married filing jointly)' in t
+    assert 'Illinois does not tax the amount of any federally taxed portion' in t
+    # $60,000 single by hand: IL (60,000 - 2,925) x 4.95% = 2,825.21; federal
+    # 60,000 - 16,100 = 43,900 -> 1,240 + 12% x 31,500 = 5,020; FICA 4,590.
+    row = '<tr><td>$60,000</td><td class="text-end">$5,020</td><td class="text-end">$4,590</td><td class="text-end">$2,825</td><td class="text-end">$47,565</td></tr>'
+    assert row in t
