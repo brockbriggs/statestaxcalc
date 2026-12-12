@@ -193,6 +193,8 @@ CALCULATORS = [
      'blurb': 'New 2026 $7,500 FSA limit vs. the bigger child care credit: which saves more.'},
     {'url': '/salt-deduction-calculator', 'name': 'SALT Deduction Calculator (2026)',
      'blurb': 'The new $40,400 cap, the phase-down over $505,000, and whether to itemize.'},
+    {'url': '/amt-calculator', 'name': 'AMT Calculator (2026)',
+     'blurb': 'Alternative minimum tax with the new 50% exemption phase-out, SALT add-back and stock options.'},
     {'url': '/bonus-tax-calculator', 'name': 'Bonus Tax Calculator (2026)',
      'blurb': 'The 22% federal withholding on a bonus (37% over $1 million) vs. the tax you really owe on it.'},
     {'url': '/tax-refund-calculator', 'name': 'Tax Refund Calculator (2026)',
@@ -860,6 +862,26 @@ def charitable_calculator():
     return render_template('charitable_calculator.html', r=r, inp=inp, c=c,
                            q={x['key']: x for x in c['quotes']}, big=big,
                            is_example=is_example, rules=taxcalc.RULES)
+
+
+# AMT (R53). Fictional single filer: $250,000 of income (AGI), standard
+# deduction, $150,000 incentive stock option spread on shares kept.
+AMT_EXAMPLE = {'filing': 'single', 'income': 250000.0, 'itemized': 0.0, 'salt': 0.0,
+               'iso': 150000.0, 'other': 0.0}
+
+
+@app.route('/amt-calculator')
+def amt_calculator():
+    a = request.args
+    is_example = 'income' not in a
+    inp = dict(AMT_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'income': _num(a, 'income', 0.0), 'itemized': _num(a, 'itemized', 0.0),
+               'salt': _num(a, 'salt', 0.0), 'iso': _num(a, 'iso', 0.0), 'other': _num(a, 'other', 0.0)}
+    m = taxcalc.amt(inp['filing'], inp['income'], inp['itemized'], inp['salt'], inp['iso'], inp['other'])
+    return render_template('amt_calculator.html', m=m, inp=inp, is_example=is_example, rules=taxcalc.RULES)
 
 
 # Bonus (R49). Fictional single worker: $60,000 salary, $5,000 bonus paid as

@@ -2274,3 +2274,38 @@ def bonus_tax(bonus, salary=0.0, filing='single', prior_supplemental=0.0):
             'actual_tax': _r(actual), 'difference': _r(fed - actual),
             'marginal': next(r for up, r in RULES['federal_brackets'][filing]
                              if up is None or with_b['taxable_income'] <= up)}
+
+
+def amt(filing='single', income=0.0, itemized=0.0, salt=0.0, iso_spread=0.0, other_adjustments=0.0):
+    """2026 alternative minimum tax (R53), Form 6251 order, all income ordinary.
+    income = AGI. itemized = itemized deductions (0 = standard deduction);
+    salt = state and local taxes inside them (Form 6251 line 2a adds them back;
+    with the standard deduction, line 2a adds the standard deduction back).
+    iso_spread = incentive stock option bargain element (line 2i).
+    Exemption shrinks 50 cents per $1 of AMTI over the phase-out start
+    (55(d)(2) after P.L. 119-21); 26% up to $244,500, 28% above (55(b)(1)).
+    AMT = tentative minimum tax - regular tax, not below 0."""
+    a = RULES['amt']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    income = max(0.0, float(income or 0))
+    std = RULES['standard_deduction'][filing]
+    itemized = max(0.0, float(itemized or 0))
+    use_item = itemized > std
+    ded = itemized if use_item else std
+    taxable = max(0.0, income - ded)
+    regular = bracket_tax(taxable, RULES['federal_brackets'][filing])
+    addback = min(max(0.0, float(salt or 0)), itemized) if use_item else std
+    amti = taxable + addback + max(0.0, float(iso_spread or 0)) + max(0.0, float(other_adjustments or 0))
+    start = a['phaseout_start'][filing]
+    reduction = max(0.0, amti - start) * a['phaseout_rate']
+    exemption = max(0.0, a['exemption'][filing] - reduction)
+    base = max(0.0, amti - exemption)
+    brk = a['rate_break']
+    tmt = min(base, brk) * a['rate_low'] + max(0.0, base - brk) * a['rate_high']
+    return {'filing': filing, 'income': _r(income), 'itemize': use_item, 'deduction': _r(ded),
+            'taxable': _r(taxable), 'regular_tax': _r(regular), 'addback': _r(addback),
+            'iso': _r(max(0.0, float(iso_spread or 0))), 'other': _r(max(0.0, float(other_adjustments or 0))),
+            'amti': _r(amti), 'phaseout_start': start, 'reduction': _r(reduction),
+            'exemption_full': a['exemption'][filing], 'exemption': _r(exemption), 'base': _r(base),
+            'tmt': _r(tmt), 'amt': _r(max(0.0, tmt - regular)), 'total': _r(max(tmt, regular))}
