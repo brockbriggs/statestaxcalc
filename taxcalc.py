@@ -939,7 +939,9 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     dependents, extra_allowances = age 65/blind boxes, both_working).
     North Dakota: 2026 booklet Section 2 annual method (W-4 status, no
     allowances). Rhode Island: 2026 percentage method (allowances = RI W-4
-    exemptions). Ohio: percentage method from Aug. 1, 2026 (allowances = IT-4
+    exemptions). Maryland: 2026 Withholding Guide percentage method, state +
+    local (allowances = MW507 exemptions, county = rules counties key).
+    Ohio: percentage method from Aug. 1, 2026 (allowances = IT-4
     exemptions). year=2027 uses rules_2027.json state_withholding (California
     EDD 2027 Method B only so far); other states return None for 2027."""
     rule = _year_rules(year).get('state_withholding', {}).get(slug)
@@ -1299,6 +1301,43 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'exemption_each': each, 'exemption_total': _r(allow), 'phased_out': phased_out,
                 'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'withholding': _r(exact)}
+    if rule['method'] == 'md_percentage':
+        # 2026 Maryland Withholding Guide percentage method: wages - standard
+        # deduction - MW507 exemptions (per-period amounts), x periods = yearly
+        # taxable wages; table = state rate + local table rate on every row
+        # (local rate rounded up to the next table rate, as the guide says);
+        # yearly tax / periods, to the cent. No withholding under $5,000 a year.
+        c = county if county in rule['counties'] else rule['default_county']
+        local = rule['counties'][c]['rate']
+        table_local = min(t for t in rule['table_local_rates'] if t >= local - 1e-9)
+        std = rule['standard_deduction'][frequency]
+        each = rule['exemption'][frequency]
+        out = {'method': 'md_percentage', 'wages': _r(wages), 'periods': periods,
+               'county': c, 'county_label': rule['counties'][c]['name'], 'local_rate': local,
+               'table_local_rate': table_local, 'standard_deduction': std,
+               'exemption_each': each, 'exemption_total': _r(allowances * each),
+               'threshold': rule['no_withholding_under'][frequency]}
+        if wages < rule['no_withholding_under'][frequency]:
+            out.update({'exempt': True, 'net': 0.0, 'annual_taxable': 0.0, 'annual_tax': 0.0,
+                        'state_tax': 0.0, 'county_tax': 0.0, 'withholding': 0.0})
+            return out
+        net = max(0.0, wages - std - allowances * each)
+        annual = net * periods
+        rows = rule['state_rates']['married' if filing in ('married', 'hoh') else 'single']
+        state_annual, local_annual = 0.0, annual * table_local
+        for i, (lo, rate) in enumerate(rows):
+            hi = rows[i + 1][0] if i + 1 < len(rows) else float('inf')
+            if annual > lo:
+                state_annual += (min(annual, hi) - lo) * rate
+        top = [r for r in rows if annual > r[0] or r[0] == 0][-1]
+        state_tax = _r(state_annual / periods)
+        county_tax = _r(local_annual / periods)
+        out.update({'exempt': False, 'net': _r(net), 'annual_taxable': _r(annual),
+                    'row_rate': top[1] + table_local, 'state_annual': _r(state_annual),
+                    'local_annual': _r(local_annual), 'annual_tax': _r(state_annual + local_annual),
+                    'state_tax': state_tax, 'county_tax': county_tax,
+                    'withholding': _r((state_annual + local_annual) / periods)})
+        return out
     if rule['method'] == 'oh_percentage':
         # Ohio percentage method (Rev. 07/26, wages paid from Aug. 1, 2026):
         # wages - IT-4 exemptions x per-period amount; row plus + rate x

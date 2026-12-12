@@ -1155,6 +1155,236 @@
     ]
   },
   "state_withholding": {
+    "maryland": {
+      "method": "md_percentage",
+      "name": "Maryland state + local income tax withholding (2026 percentage method)",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/withholding/2026/withholding-guide.pdf",
+      "source_name": "Comptroller of Maryland, 2026 Maryland Withholding Guide (percentage method)",
+      "rates_source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf",
+      "rates_source_name": "Comptroller of Maryland, 2026 Maryland State and Local Withholding Information (memo)",
+      "verified": "2026-12-11",
+      "standard_deduction_annual": 3400,
+      "standard_deduction": {
+        "weekly": 65.38,
+        "biweekly": 130.76,
+        "semimonthly": 141.66,
+        "monthly": 283.33
+      },
+      "exemption_annual": 3200,
+      "exemption": {
+        "weekly": 61.54,
+        "biweekly": 123.08,
+        "semimonthly": 133.33,
+        "monthly": 266.67
+      },
+      "no_withholding_under": {
+        "weekly": 96,
+        "biweekly": 192,
+        "semimonthly": 208,
+        "monthly": 417
+      },
+      "state_rates_note": "Annual taxable income rows [over, state rate]; the withholding tables add the local rate to every row (the 2%, 3% and 4% rates on the first $3,000 are not used for withholding).",
+      "state_rates": {
+        "single": [
+          [
+            0,
+            0.0475
+          ],
+          [
+            100000,
+            0.05
+          ],
+          [
+            125000,
+            0.0525
+          ],
+          [
+            150000,
+            0.055
+          ],
+          [
+            250000,
+            0.0575
+          ],
+          [
+            500000,
+            0.0625
+          ],
+          [
+            1000000,
+            0.065
+          ]
+        ],
+        "married": [
+          [
+            0,
+            0.0475
+          ],
+          [
+            150000,
+            0.05
+          ],
+          [
+            175000,
+            0.0525
+          ],
+          [
+            225000,
+            0.055
+          ],
+          [
+            300000,
+            0.0575
+          ],
+          [
+            600000,
+            0.0625
+          ],
+          [
+            1200000,
+            0.065
+          ]
+        ]
+      },
+      "table_local_rates": [
+        0.0225,
+        0.024,
+        0.0265,
+        0.0275,
+        0.0285,
+        0.03,
+        0.0305,
+        0.031,
+        0.032,
+        0.033
+      ],
+      "counties": {
+        "allegany": {
+          "name": "Allegany County",
+          "rate": 0.032
+        },
+        "baltimore-county": {
+          "name": "Baltimore County",
+          "rate": 0.032
+        },
+        "baltimore-city": {
+          "name": "Baltimore City",
+          "rate": 0.032
+        },
+        "calvert": {
+          "name": "Calvert County",
+          "rate": 0.032
+        },
+        "caroline": {
+          "name": "Caroline County",
+          "rate": 0.032
+        },
+        "carroll": {
+          "name": "Carroll County",
+          "rate": 0.0303
+        },
+        "cecil": {
+          "name": "Cecil County",
+          "rate": 0.0274
+        },
+        "charles": {
+          "name": "Charles County",
+          "rate": 0.0303
+        },
+        "dorchester": {
+          "name": "Dorchester County",
+          "rate": 0.033
+        },
+        "garrett": {
+          "name": "Garrett County",
+          "rate": 0.0265
+        },
+        "harford": {
+          "name": "Harford County",
+          "rate": 0.0306
+        },
+        "howard": {
+          "name": "Howard County",
+          "rate": 0.032
+        },
+        "kent": {
+          "name": "Kent County",
+          "rate": 0.033
+        },
+        "montgomery": {
+          "name": "Montgomery County",
+          "rate": 0.032
+        },
+        "prince-georges": {
+          "name": "Prince George's County",
+          "rate": 0.032
+        },
+        "queen-annes": {
+          "name": "Queen Anne's County",
+          "rate": 0.032
+        },
+        "st-marys": {
+          "name": "St. Mary's County",
+          "rate": 0.032
+        },
+        "somerset": {
+          "name": "Somerset County",
+          "rate": 0.032
+        },
+        "talbot": {
+          "name": "Talbot County",
+          "rate": 0.024
+        },
+        "washington": {
+          "name": "Washington County",
+          "rate": 0.0295
+        },
+        "wicomico": {
+          "name": "Wicomico County",
+          "rate": 0.032
+        },
+        "worcester": {
+          "name": "Worcester County",
+          "rate": 0.0225
+        },
+        "nonresident": {
+          "name": "Live in a state with no Maryland agreement (special nonresident rate)",
+          "rate": 0.0225
+        }
+      },
+      "default_county": "montgomery",
+      "counties_not_modeled": "Anne Arundel and Frederick counties use income-tiered local rates for 2026 (memo); not modeled here.",
+      "table_note": "How it works: Maryland withholding uses one percentage table that already combines the state rate and your local (county or Baltimore City) rate. The guide says to use the table rate \"that equals or slightly exceeds\" your local rate, so Carroll and Charles (3.03%) use 3.05%, Harford (3.06%) 3.10%, Cecil (2.74%) 2.75% and Washington (2.95%) 3.00%. Single and married filing separately use the single table; married filing jointly and head of household use the joint table. The per-check amount is figured on yearly taxable wages (wages minus the $3,400 standard deduction and $3,200 per MW507 exemption) and divided back over the year. Not included: Anne Arundel and Frederick counties (tiered local rates), the reduced exemption value when income is over $100,000 ($150,000 joint) (MW507 page 2), and the separate table for Delaware residents who work in Maryland.",
+      "quotes": [
+        {
+          "url": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/withholding/2026/withholding-guide.pdf",
+          "text": "For the purpose of the percentage method calculation the Standard Deduction is $3,400."
+        },
+        {
+          "url": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/withholding/2026/withholding-guide.pdf",
+          "text": "LESS Value of exemptions (number of exemptions times the allowable amount for one exemption as shown for the applicable payroll period)"
+        },
+        {
+          "url": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/withholding/2026/withholding-guide.pdf",
+          "text": "Use the rate that equals or slightly exceeds the actual local income tax rate."
+        },
+        {
+          "url": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/withholding/2026/withholding-guide.pdf",
+          "text": "DO NOT WITHHOLD ON GROSS WAGES LESS THAN $5,000.00"
+        },
+        {
+          "url": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/withholding/2026/withholding-guide.pdf",
+          "text": "3.20% table, single: $0 to $100,000 7.95%; 100,000-125,000 7,950.00 plus 8.20%; 1,000,000 and over 90,437.50 plus 9.70%",
+          "note": "Rows read from the guide table (fetch tool)."
+        },
+        {
+          "url": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf",
+          "text": "County rates (percent of MD taxable wage): Montgomery 3.20, Baltimore City 3.20, Howard 3.20, Talbot 2.40, Worcester 2.25",
+          "note": "Selected rows of the memo list; all 23 stored."
+        }
+      ],
+      "verification_note": "Read 2026-12-11 through a fetch tool. State rate rows = combined table rate minus local rate, identical across the 2.25% and 3.20% tables; every printed base amount of both tables re-derived from the rows (e.g. single 3.20%: 7,950 / 10,000 / 12,112.50 / 20,812.50 / 43,187.50 / 90,437.50; joint: 11,925 / 13,975 / 18,200 / 24,725 / 51,575 / 108,275). No worked example in the guide; rounding not stated (cents kept)."
+    },
     "ohio": {
       "method": "oh_percentage",
       "name": "Ohio income tax withholding (percentage method, wages paid on or after Aug. 1, 2026)",
