@@ -348,13 +348,17 @@ def car_loan_interest_deduction(interest, magi, filing):
 
 
 def child_tax_credit(filing, magi, children, other_dependents=0, earned_income=0.0,
-                     tax_before_credits=0.0):
+                     tax_before_credits=0.0, social_security_taxes=None, eic=0.0):
     """2026 child tax credit + $500 credit for other dependents (26 U.S.C. 24,
     Rev. Proc. 2025-32 sec. 4.05), in Schedule 8812 order: phase-out, then the
     part that cuts tax, then the refundable part (additional child tax credit) =
     the smallest of the unused credit, $1,700 per qualifying child, and 15% of
-    earned income over $2,500. The 3+ children Social Security alternative is
-    not modeled (it can only raise the refundable part)."""
+    earned income over $2,500. With 3 or more qualifying children the
+    earned-income amount is the larger of that 15% figure and the alternative
+    in 26 U.S.C. 24(d)(1)(B)(ii) / Schedule 8812 Part II-B: social security
+    taxes (employee Social Security + Medicare withheld, plus half of any
+    self-employment tax; 24(d)(2)) minus the earned income credit. Pass
+    social_security_taxes (and eic) to use it; None skips it."""
     c = RULES['child_tax_credit']
     if filing not in FILING_STATUSES:
         filing = 'single'
@@ -371,7 +375,11 @@ def child_tax_credit(filing, magi, children, other_dependents=0, earned_income=0
     refundable_cap = children * c['refundable_max_per_child']
     earned_formula = max(0.0, float(earned_income or 0) - c['earned_income_threshold']) \
         * c['refundable_rate']
-    refundable = min(unused, refundable_cap, earned_formula)
+    alt = None
+    if children >= 3 and social_security_taxes is not None:
+        alt = max(0.0, float(social_security_taxes) - max(0.0, float(eic or 0)))
+    earned_amount = max(earned_formula, alt) if alt is not None else earned_formula
+    refundable = min(unused, refundable_cap, earned_amount)
     return {
         'children': children, 'other_dependents': other_dependents,
         'full': _r(full), 'phaseout_start': start, 'excess': _r(excess),
@@ -383,6 +391,10 @@ def child_tax_credit(filing, magi, children, other_dependents=0, earned_income=0
         'lost': _r(unused - refundable),
         'tax_after_credits': _r(max(0.0, float(tax_before_credits or 0)) - nonrefundable),
         'three_plus': children >= 3,
+        'alt_amount': _r(alt) if alt is not None else None,
+        'social_security_taxes': _r(social_security_taxes) if social_security_taxes is not None else None,
+        'eic': _r(eic or 0), 'earned_amount': _r(earned_amount),
+        'alt_used': alt is not None and alt > earned_formula,
     }
 
 

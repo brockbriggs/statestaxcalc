@@ -90,12 +90,13 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                         <tr><td>5. Credit left over</td><td class="text-end">{{ usd(ctc.unused) }}</td></tr>
                         <tr><td>6. Refund limit: {{ ctc.children }} × {{ usd(c.refundable_max_per_child) }} per child under {{ c.child_age_under }}</td><td class="text-end">{{ usd(ctc.refundable_cap) }}</td></tr>
                         <tr><td>7. Earned-income limit: 15% × ({{ usd(inp.wages) }} − {{ usd(c.earned_income_threshold) }})</td><td class="text-end">{{ usd(ctc.earned_formula) }}</td></tr>
-                        <tr><td>8. Refundable part = smallest of lines 5, 6 and 7</td><td class="text-end">{{ usd(ctc.refundable) }}</td></tr>
+                        {% if ctc.alt_amount is not none %}<tr id="ctc-alt"><td>7b. 3 or more children, second method: Social Security + Medicare tax {{ usd(ctc.social_security_taxes) }} − earned income credit {{ usd(ctc.eic) }}{% if ctc.alt_used %} (larger, used){% endif %}</td><td class="text-end">{{ usd(ctc.alt_amount) }}</td></tr>{% endif %}
+                        <tr><td>8. Refundable part = smallest of lines 5, 6 and {{ 'the larger of 7 and 7b' if ctc.alt_amount is not none else '7' }}</td><td class="text-end">{{ usd(ctc.refundable) }}</td></tr>
                         <tr><td><strong>Total credit (line 4 + line 8)</strong></td><td class="text-end"><strong>{{ usd(ctc.total) }}</strong></td></tr>
                         <tr><td>Federal income tax after the credit</td><td class="text-end">{{ usd(ctc.tax_after_credits) }}{% if ctc.refundable %}, plus {{ usd(ctc.refundable) }} refunded{% endif %}</td></tr>
                     </tbody>
                 </table>
-                <p class="small text-light mb-0">{% if ctc.three_plus %}With 3 or more children, the law offers a second way to figure the refundable part (your Social Security and Medicare tax minus any earned income credit); it can only raise line 7 and is not included here. {% endif %}Estimate only, not tax advice. Federal only; income here is W-2 pay with the standard deduction.</p>
+                <p class="small text-light mb-0">{% if ctc.three_plus %}With 3 or more children, the law offers a second way to figure the refundable part (line 7b: your Social Security and Medicare tax minus any earned income credit, 26 U.S.C. 24(d)(1)(B)(ii); Schedule 8812 Part II-B). The larger of 7 and 7b is used. {% endif %}Estimate only, not tax advice. Federal only; income here is W-2 pay with the standard deduction.</p>
             </div>
         </div>
     </div>
@@ -126,7 +127,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     <p>The credit first lowers your federal income tax. If the credit is bigger than your tax, the leftover can come back as a refund (the IRS calls it the additional child tax credit), but only up to {{ usd(c.refundable_max_per_child) }} per child and only 15 cents for each dollar you earned over {{ usd(c.earned_income_threshold) }}. That is why a family with low income may get less than the full {{ usd(c.per_child) }} per child. You figure it on Schedule 8812 with your Form 1040.</p>
 
     <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
-    <p>The second refund method for 3 or more children, the earned income credit, other credits that are used before this one, married filing separately, the overtime, tips, senior and car loan deductions (they lower your tax, which can shift the credit toward the refundable part), and itemized deductions. State child credits are not included. Lower your tax another way? Try the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a> or the <a href="/no-tax-on-tips-calculator">no tax on tips calculator</a>.</p>
+    <p>The earned income credit as a refund of its own (it is used only inside line 7b), other credits that are used before this one, married filing separately, the overtime, tips, senior and car loan deductions (they lower your tax, which can shift the credit toward the refundable part), and itemized deductions. State child credits are not included. Lower your tax another way? Try the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a> or the <a href="/no-tax-on-tips-calculator">no tax on tips calculator</a>.</p>
     {% include "_related_calculators.html" %}
 </div>
 {% endblock %}

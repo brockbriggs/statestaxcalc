@@ -1090,9 +1090,15 @@ def child_tax_credit_calculator():
                'children': int(_num(a, 'children', 0.0, hi=20.0)),
                'others': int(_num(a, 'others', 0.0, hi=20.0))}
     r = taxcalc.calculate(inp['wages'], inp['filing'])
+    # 3+ children: Schedule 8812 Part II-B alternative = Social Security +
+    # Medicare withheld (W-2 wages: the employee FICA figured by the engine)
+    # minus the earned income credit (taxcalc.eitc on the same wages).
+    eic = taxcalc.eitc(inp['wages'], inp['filing'], inp['children'])['credit'] if inp['children'] >= 3 else 0.0
     ctc = taxcalc.child_tax_credit(inp['filing'], r['agi'], inp['children'], inp['others'],
                                    earned_income=inp['wages'],
-                                   tax_before_credits=r['federal_income_tax'])
+                                   tax_before_credits=r['federal_income_tax'],
+                                   social_security_taxes=r['payroll']['total'] if inp['children'] >= 3 else None,
+                                   eic=eic)
     return render_template('child_tax_credit_calculator.html', r=r, ctc=ctc, inp=inp,
                            rules=taxcalc.RULES, c=taxcalc.RULES['child_tax_credit'],
                            is_example=is_example)
