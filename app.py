@@ -399,8 +399,13 @@ def state_page(slug):
     verified = state_is_verified(state)
     example = taxcalc.calculate(STATE_EXAMPLE['income'], STATE_EXAMPLE['filing'],
                                 state=state if verified else None)
+    ex_nyc = None
+    if verified and state.get('nyc_tax'):  # same example, living in New York City
+        ex_nyc = taxcalc.calculate(STATE_EXAMPLE['income'], STATE_EXAMPLE['filing'],
+                                   state=dict(state, nyc=True))['state_detail']['nyc']
     return render_template(
         'state_calculator.html',
+        ex_nyc=ex_nyc,
         state=state,
         states=STATES,
         related_blogs=related_blogs[:3],
@@ -425,6 +430,8 @@ def calculate():
     verified = bool(state) and state_is_verified(state)
     if verified and state.get('county_tax'):  # Indiana: county picked on the page
         state = dict(state, county=data.get('county'))
+    if verified and state.get('nyc_tax'):  # New York: NYC resident box on the page
+        state = dict(state, nyc=bool(data.get('nyc')))
     r = taxcalc.calculate(
         income,
         filing=data.get('filing_status', 'single'),
@@ -497,7 +504,8 @@ def tax_table(r, state=None, state_verified=False):
                 r['payroll']['total'], nxt['payroll']['total'])]
     state_name = state['name'] if state else 'State'
     if state_verified:
-        rows.append(row('state', f'{state_name} state + county tax' if state.get('county_tax') else f'{state_name} state tax',
+        rows.append(row('state', f'{state_name} state + county tax' if state.get('county_tax') else
+                        (f'{state_name} State + New York City tax' if state.get('nyc') else f'{state_name} state tax'),
                         r['state_tax'], nxt['state_tax']))
     total_now = r['federal_income_tax'] + r['payroll']['total'] + (r['state_tax'] if state_verified else 0.0)
     total_next = nxt['federal_income_tax'] + nxt['payroll']['total'] + (nxt['state_tax'] if state_verified else 0.0)

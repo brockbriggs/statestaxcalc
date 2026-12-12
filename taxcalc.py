@@ -206,10 +206,41 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0,
         credit = max(0.0, fed_std * rule['rate']
                      - max(0.0, taxable - rule['phaseout_start'][filing]) * rule['phaseout_rate'])
         credit = min(before, credit)
+    nyc = None
+    if state.get('nyc_tax') and state.get('nyc'):  # New York City resident tax (IT-2105-I 2026)
+        nyc = nyc_tax(taxable, agi, filing, state['nyc_tax'])
     return {'agi': agi, 'deduction': deduction, 'exemptions': exemptions,
             'federal_tax_deduction': fed_ded, 'exclusion': exclusion,
             'taxable': taxable, 'addbacks': addbacks, 'tax_before_credits': before,
-            'credits': credit, 'tax': before - credit, 'county': county}
+            'credits': credit, 'state_only_tax': before - credit,
+            'tax': before - credit + (nyc['tax'] if nyc else 0.0),
+            'county': county, 'nyc': nyc}
+
+
+def _printed_rows_tax(x, rows):
+    """[[over, base, rate], ...] as printed: base + rate x (x - over)."""
+    if x <= 0:
+        return 0.0
+    over, base, rate = [r for r in rows if x > r[0]][-1]
+    return base + rate * (x - over)
+
+
+def nyc_tax(nyc_taxable, income, filing, rule):
+    """New York City resident tax (IT-2105-I 2026 page 10) on NYC taxable
+    income (= NYS taxable income), minus the NYC school tax credit: rate
+    reduction amount (income $500,000 or less) and fixed amount ($125 joint /
+    $63 others, income $250,000 or less). income = federal AGI. The city tax
+    stops at $0 (the refundable part of the fixed credit is not shown)."""
+    f = filing if filing in rule['schedule'] else 'single'
+    gross = _printed_rows_tax(nyc_taxable, rule['schedule'][f])
+    rr = rule['school_rate_reduction']
+    reduction = _printed_rows_tax(nyc_taxable, rr['rows'][f]) if income <= rr['income_limit'] else 0.0
+    fx = rule['school_credit_fixed']
+    fixed = float(fx[f]) if income <= fx['income_limit'] else 0.0
+    credits = min(gross, reduction + fixed)
+    return {'taxable': nyc_taxable, 'tax_before_credits': gross,
+            'rate_reduction': reduction, 'fixed_credit': fixed,
+            'credits': credits, 'tax': gross - credits}
 
 
 def ny_recapture_tax(agi, taxable, filing, table_tax, rule):
