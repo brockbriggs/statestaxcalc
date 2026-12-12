@@ -16,6 +16,24 @@
     <h1 class="text-white fw-bold text-center mb-2">{% if pair %}{{ pair[0] }} vs {{ pair[1] }} taxes (2026){% else %}Compare Tax Burdens{% endif %}</h1>
     <p class="text-light text-center mb-4" id="compare_note_top">Example: {{ usd(ex_inp.income) }} in W-2 wages, single. Change the salary and every state updates.</p>
 
+    {% if rows %}
+    <div class="row justify-content-center mb-3" id="compare_summary">
+        <div class="col-md-6">
+            <div class="d-flex gap-2">
+                {% for row in rows %}
+                <div class="flex-fill text-center bg-dark border border-secondary rounded-3 cmp-summary-box" data-summary-state="{{ row.state.slug }}">
+                    <div class="small text-light">{{ row.state.name }} take-home</div>
+                    <div class="cmp-summary-num" data-field="take_home">{{ usd(row.r.take_home) }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% if rows|length == 2 %}{% set a = rows[0] %}{% set b = rows[1] %}{% set diff = (a.r.take_home - b.r.take_home)|abs %}
+            <p class="text-light text-center small mt-2 mb-0" id="compare_diff"{% if not (a.verified and b.verified) %} data-unverified="1"{% endif %}>{% if not (a.verified and b.verified) %}{{ (a if not a.verified else b).state.name }} state tax is not included yet, so the gap is not shown.{% elif diff < 1 %}Same take-home pay in both states.{% else %}{{ (a if a.r.take_home > b.r.take_home else b).state.name }} keeps {{ usd(diff) }} more a year.{% endif %}</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
     <div class="row justify-content-center mb-4">
         <div class="col-md-6 bg-dark p-4 rounded-3 border border-secondary">
             <form id="compareForm" onsubmit="return false;">
@@ -90,7 +108,15 @@
                 card.querySelector('[data-field="take_home"]').textContent = fmt(data.take_home);
                 card.querySelector('[data-field="total_tax"]').textContent = fmt(data.total_tax);
                 window.updateBreakdown(card.querySelector('[data-breakdown]'), data);
+                const sum = document.querySelector('[data-summary-state="' + card.dataset.compareState + '"] [data-field="take_home"]');
+                if (sum) sum.textContent = fmt(data.take_home);
             });
+            const diffEl = document.getElementById('compare_diff');
+            if (diffEl && !diffEl.dataset.unverified && results.length === 2) {
+                const d = Math.abs(results[0].take_home - results[1].take_home);
+                const names = Array.from(cards).map(function (c) { return c.querySelector('h2').textContent.trim(); });
+                diffEl.textContent = d < 1 ? 'Same take-home pay in both states.' : (results[0].take_home > results[1].take_home ? names[0] : names[1]) + ' keeps ' + fmt(d) + ' more a year.';
+            }
             document.getElementById('compare_note_top').textContent = 'Your estimate: ' + fmt(income) + (is1099El.checked ? ' self-employment income, single.' : ' in W-2 wages, single.');
             live.textContent = 'The results update as you type.';
         } catch (e) {
