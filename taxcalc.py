@@ -1813,6 +1813,33 @@ def home_office(net_profit, office_sqft, home_sqft, home_expenses, filing='singl
             'tax_before': base, 'tax_after': after}
 
 
+def mileage_deduction(miles_h1, miles_h2, profit_before=0.0, filing='single'):
+    """2026 business standard mileage deduction for the self-employed
+    (rules_2026.json standard_mileage_rate): miles driven Jan. 1-June 30 x
+    72.5 cents + miles driven July 1-Dec. 31 x 76 cents. Tax saved is figured
+    through the engine (income tax + self-employment tax, 1099 mode) on
+    profit_before (Schedule C profit before car costs); the deduction is not
+    capped at profit here (a Schedule C loss is allowed), but tax saved can't
+    go below zero tax."""
+    m = RULES['standard_mileage_rate']
+    h1 = max(0.0, float(miles_h1 or 0))
+    h2 = max(0.0, float(miles_h2 or 0))
+    d1 = _r(h1 * m['business_jan_jun'])
+    d2 = _r(h2 * m['business_jul_dec'])
+    deduction = _r(d1 + d2)
+    profit_before = max(0.0, float(profit_before or 0))
+    base = calculate(profit_before, filing, is_1099=True)
+    after = calculate(max(0.0, profit_before - deduction), filing, is_1099=True)
+    saved_income = base['federal_income_tax'] - after['federal_income_tax']
+    saved_se = base['payroll']['total'] - after['payroll']['total']
+    return {'miles_h1': h1, 'miles_h2': h2, 'miles': h1 + h2,
+            'rate_h1': m['business_jan_jun'], 'rate_h2': m['business_jul_dec'],
+            'deduction_h1': d1, 'deduction_h2': d2, 'deduction': deduction,
+            'profit_before': _r(profit_before), 'profit_after': _r(max(0.0, profit_before - deduction)),
+            'saved_income_tax': _r(saved_income), 'saved_se_tax': _r(saved_se),
+            'saved_total': _r(saved_income + saved_se), 'tax_before': base, 'tax_after': after}
+
+
 def eitc(earned, filing='single', children=0, other_income=0.0, investment_income=0.0):
     """2026 earned income credit (26 USC 32; Rev. Proc. 2025-32 sec. 4.06).
     Credit = credit % x earned income up to the earned income amount (= the

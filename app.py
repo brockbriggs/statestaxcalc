@@ -156,6 +156,8 @@ CALCULATORS = [
      'blurb': 'Whether a gift needs Form 709, how much of the $15 million lifetime amount it uses, and any tax.'},
     {'url': '/roth-conversion-tax-calculator', 'name': 'Roth Conversion Tax Calculator (2026)',
      'blurb': 'Extra federal tax from converting an IRA to a Roth, including Social Security and the senior deduction.'},
+    {'url': '/mileage-deduction-calculator', 'name': 'IRS Mileage Rate 2026 + Deduction Calculator',
+     'blurb': '72.5 cents a mile Jan.–June, 76 cents July–Dec.: your deduction and the tax it saves.'},
     {'url': '/2027-tax-brackets', 'name': '2027 Tax Brackets vs. 2026',
      'blurb': 'IRS 2027 brackets and standard deduction, and how much your tax changes.'},
     {'url': '/2026-tax-brackets', 'name': '2026 Tax Brackets: Which Bracket Am I In?',
@@ -174,7 +176,7 @@ CALC_GROUPS = [
         '/1099-tax-calculator', '/1099-threshold-2026', '/self-employment-tax-calculator',
         '/quarterly-estimated-tax-calculator', '/underpayment-penalty-calculator', '/doordash-tax-calculator',
         '/uber-tax-calculator', '/s-corp-tax-calculator', '/w2-vs-1099-calculator',
-        '/home-office-deduction-calculator']),
+        '/home-office-deduction-calculator', '/mileage-deduction-calculator']),
     ('Paycheck and state', [
         '/paycheck-calculator', '/paycheck-calculator/texas', '/paycheck-calculator/florida',
         '/paycheck-calculator/california']),
@@ -1279,6 +1281,27 @@ def home_office_calculator():
     return render_template('home_office_calculator.html', h=h, inp=inp, is_example=is_example,
                            rules=taxcalc.RULES, ho=taxcalc.RULES['home_office'],
                            q={x['key']: x for x in taxcalc.RULES['home_office']['quotes']})
+
+
+# Fictional delivery driver: $50,000 of 1099 profit before car costs,
+# 6,000 business miles Jan.-June and 6,000 July-Dec. 2026.
+MILEAGE_EXAMPLE = {'filing': 'single', 'profit': 50000.0, 'miles_h1': 6000.0, 'miles_h2': 6000.0}
+
+
+@app.route('/mileage-deduction-calculator')
+def mileage_calculator():
+    a = request.args
+    is_example = 'miles_h1' not in a and 'miles_h2' not in a
+    inp = dict(MILEAGE_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'profit': _num(a, 'profit', 0.0),
+               'miles_h1': _num(a, 'miles_h1', 0.0, hi=500_000.0),
+               'miles_h2': _num(a, 'miles_h2', 0.0, hi=500_000.0)}
+    m = taxcalc.mileage_deduction(inp['miles_h1'], inp['miles_h2'], inp['profit'], inp['filing'])
+    return render_template('mileage_calculator.html', m=m, inp=inp, is_example=is_example,
+                           rules=taxcalc.RULES, mr=taxcalc.RULES['standard_mileage_rate'])
 
 
 # Fictional freelancer: $60,000 of 1099 profit in 2026; 2025 return showed
