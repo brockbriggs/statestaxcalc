@@ -1,4 +1,4 @@
-{# "What to do with this number" (design 2026-12-10 c). Expects ns = app.next_steps(...). Links only; no tax numbers of its own. #}
+{# "What to do with this number" (design 2026-12-10 c). Expects ns = app.next_steps(...). Links only; no tax numbers of its own. First link is a full-width button (design 2026-12-11 e). #}
 <nav class="next-steps mt-3" aria-labelledby="next-steps-h">
     <h2 class="next-steps-h" id="next-steps-h">What to do with this number</h2>
     <ul class="next-steps-list">
@@ -6,7 +6,7 @@
         <li>
             <div class="next-steps-title">{{ st.title }}</div>
             <div class="next-steps-text">{{ st.text }}</div>
-            <a class="next-steps-link" href="{{ st.url }}">{{ st.link }} &rarr;</a>{% if st.url2 %}<a class="next-steps-link next-steps-link-2" href="{{ st.url2 }}">{{ st.link2 }} &rarr;</a>{% endif %}
+            <a class="next-steps-link{% if loop.first %} next-steps-btn{% endif %}" href="{{ st.url }}">{{ st.link }} &rarr;</a>{% if st.url2 %}<a class="next-steps-link next-steps-link-2" href="{{ st.url2 }}">{{ st.link2 }} &rarr;</a>{% endif %}
         </li>
         {% endfor %}
     </ul>

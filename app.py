@@ -156,6 +156,8 @@ CALCULATORS = [
      'blurb': 'Whether a gift needs Form 709, how much of the $15 million lifetime amount it uses, and any tax.'},
     {'url': '/roth-conversion-tax-calculator', 'name': 'Roth Conversion Tax Calculator (2026)',
      'blurb': 'Extra federal tax from converting an IRA to a Roth, including Social Security and the senior deduction.'},
+    {'url': '/mileage-deduction-calculator', 'name': 'IRS Mileage Rate 2026 + Deduction Calculator',
+     'blurb': '72.5 cents a mile Jan.–June, 76 cents July–Dec.: your deduction and the tax it saves.'},
     {'url': '/2027-tax-brackets', 'name': '2027 Tax Brackets vs. 2026',
      'blurb': 'IRS 2027 brackets and standard deduction, and how much your tax changes.'},
     {'url': '/2026-tax-brackets', 'name': '2026 Tax Brackets: Which Bracket Am I In?',
@@ -174,7 +176,7 @@ CALC_GROUPS = [
         '/1099-tax-calculator', '/1099-threshold-2026', '/self-employment-tax-calculator',
         '/quarterly-estimated-tax-calculator', '/underpayment-penalty-calculator', '/doordash-tax-calculator',
         '/uber-tax-calculator', '/s-corp-tax-calculator', '/w2-vs-1099-calculator',
-        '/home-office-deduction-calculator']),
+        '/home-office-deduction-calculator', '/mileage-deduction-calculator']),
     ('Paycheck and state', [
         '/paycheck-calculator', '/paycheck-calculator/texas', '/paycheck-calculator/florida',
         '/paycheck-calculator/california']),
@@ -255,7 +257,8 @@ def next_steps(page, state=None):
         return [
             {'title': 'Check your whole-year tax',
              'text': 'Withholding is a guess at your tax. See what you may owe or get back for 2026.',
-             'url': f"/tax-calculator/{state['slug']}", 'link': f"{state['name']} income tax calculator"},
+             'url': f"/tax-calculator/{state['slug']}",
+             'link': f"{state['name']} income tax calculator" + ('' if state_is_verified(state) else ': not verified yet')},
             {'title': 'Paid overtime or tips?',
              'text': 'If you qualify for the new deductions, list them on your W-4 (Step 4(b)) so less is withheld.',
              'url': '/no-tax-on-overtime-calculator', 'link': 'Overtime',
@@ -378,6 +381,21 @@ def robots():
     return body, 200, {'Content-Type': 'text/plain; charset=utf-8'}
 
 
+# States whose page shows a take-home table at five salaries (single filer),
+# computed by the engine (backlog R30).
+SALARY_TABLE_STATES = {'illinois'}
+SALARY_TABLE_INCOMES = [40000.0, 60000.0, 80000.0, 120000.0, 200000.0]
+
+
+def salary_table(state):
+    rows = []
+    for inc in SALARY_TABLE_INCOMES:
+        r = taxcalc.calculate(inc, 'single', state=state)
+        rows.append({'income': inc, 'federal': r['federal_income_tax'], 'fica': r['payroll']['total'],
+                     'state': r['state_tax'], 'take_home': r['take_home']})
+    return rows
+
+
 @app.route('/tax-calculator/<slug>')
 def state_page(slug):
     state = next((s for s in STATES if s['slug'] == slug), None)
@@ -416,6 +434,9 @@ def state_page(slug):
         state_verified=verified,
         rules=taxcalc.RULES,
         bd=breakdown(example, state['name'], verified),
+        paycheck_ok=paycheck_page_ok(state),
+        salary_table=salary_table(state) if verified and slug in SALARY_TABLE_STATES else None,
+        state_payroll=taxcalc.RULES['state_payroll'].get(slug, []) if isinstance(taxcalc.RULES['state_payroll'].get(slug), list) else [],
         tt=tax_table(example, state, verified),
     )
 
@@ -1281,6 +1302,27 @@ def home_office_calculator():
                            q={x['key']: x for x in taxcalc.RULES['home_office']['quotes']})
 
 
+# Fictional delivery driver: $50,000 of 1099 profit before car costs,
+# 6,000 business miles Jan.-June and 6,000 July-Dec. 2026.
+MILEAGE_EXAMPLE = {'filing': 'single', 'profit': 50000.0, 'miles_h1': 6000.0, 'miles_h2': 6000.0}
+
+
+@app.route('/mileage-deduction-calculator')
+def mileage_calculator():
+    a = request.args
+    is_example = 'miles_h1' not in a and 'miles_h2' not in a
+    inp = dict(MILEAGE_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'profit': _num(a, 'profit', 0.0),
+               'miles_h1': _num(a, 'miles_h1', 0.0, hi=500_000.0),
+               'miles_h2': _num(a, 'miles_h2', 0.0, hi=500_000.0)}
+    m = taxcalc.mileage_deduction(inp['miles_h1'], inp['miles_h2'], inp['profit'], inp['filing'])
+    return render_template('mileage_calculator.html', m=m, inp=inp, is_example=is_example,
+                           rules=taxcalc.RULES, mr=taxcalc.RULES['standard_mileage_rate'])
+
+
 # Fictional freelancer: $60,000 of 1099 profit in 2026; 2025 return showed
 # $8,000 of total tax and $52,000 AGI; no withholding.
 EST_EXAMPLE = {'filing': 'single', 'profit': 60000.0, 'tax_override': 0.0,
@@ -1841,6 +1883,17 @@ PAYCHECK_EXAMPLES = {
                 'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                 'allowances': 1, 'extra_allowances': 0, 'both_working': False,
                 'county': 'marion'},
+    # Maryland: allowances = MW507 line 1 exemptions; county = local rate (rules counties).
+    'maryland': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                 'salary': 60000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                 'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                 'allowances': 1, 'extra_allowances': 0, 'both_working': False,
+                 'county': 'montgomery'},
+    # Ohio: allowances = IT-4 exemptions ($650 each); filing status unused.
+    'ohio': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+             'salary': 52000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+             'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+             'allowances': 1, 'extra_allowances': 0, 'both_working': False},
     # Kentucky: no allowances (2026 Withholding Formula); filing status unused.
     'kentucky': {'frequency': 'weekly', 'filing': 'single', 'pay_type': 'hourly',
                  'salary': 0.0, 'rate': 21.0, 'hours': 40.0, 'overtime': 0.0,
@@ -1941,11 +1994,24 @@ def paycheck_for(slug, inp):
                             state_wh=state_wh)
 
 
+def withholding_sourced(slug):
+    """True when rules_2026.json has this state's employer withholding method
+    with a source URL and at least one quote (backlog R14)."""
+    rule = taxcalc.RULES.get('state_withholding', {}).get(slug) or {}
+    return bool(rule.get('source') and rule.get('quotes'))
+
+
 def paycheck_page_ok(state):
-    """Paycheck page only for verified states with no wage tax, or with a
-    sourced 2026 state withholding method."""
-    return bool(state) and state['slug'] in PAYCHECK_EXAMPLES and state_is_verified(state) \
-        and (not state['has_income_tax'] or state['slug'] in taxcalc.RULES.get('state_withholding', {}))
+    """Paycheck page for verified states with no wage tax, and for income-tax
+    states whose 2026 withholding method is sourced (rules_2026.json
+    state_withholding with source + quote). Annual state-tax verification is
+    not required (R14, DECISIONS 2026-12-11 e): withholding tables are a
+    separate employer publication."""
+    if not state or state['slug'] not in PAYCHECK_EXAMPLES:
+        return False
+    if not state['has_income_tax']:
+        return state_is_verified(state)
+    return withholding_sourced(state['slug'])
 
 
 @app.route('/paycheck-calculator')

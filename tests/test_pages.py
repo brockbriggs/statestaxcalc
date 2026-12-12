@@ -588,7 +588,7 @@ def test_paycheck_custom_input_and_404s():
                       '&filing=married&k401=500&health=100&step3=2000&step4c=10').get_data(as_text=True)
     assert '$1,443.83' in html and '$7,968.40' in html
     assert 'Social Security wage base' in html  # 260k is over $184,500
-    assert client.get('/paycheck-calculator/ohio').status_code == 404
+    assert client.get('/paycheck-calculator/oregon').status_code == 404
     assert client.get('/paycheck-calculator/idaho').status_code == 404
 
 

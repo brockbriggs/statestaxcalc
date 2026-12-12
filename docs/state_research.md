@@ -60,3 +60,20 @@ None (all 51 researched as of 2026-12-06).
 - **Nebraska** — rates 2.46/3.51/4.55% and $176 credit confirmed (DOR Tax Expenditure Report Oct 2026); brackets + std deduction only on drafts. Held.
 - **Vermont** — 2026 return bracket thresholds still not found. Held.
 - **New York** — §614 prints base amounts $7,500/$15,000/$10,500 adjusted only through 2017; tax.ny.gov shows $8,000/$16,050/$11,200 labeled 2025. Usable, but NY still needs the §601(d-5) recapture in the engine. Held for the engine work.
+
+## 2027 withholding checks (backlog R8–R13)
+| Checked | State | Finding |
+|---|---|---|
+| 2026-12-11 | California | PUBLISHED: EDD 27methb.pdf "California Withholding Schedules for 2027"; stored in rules_2027.json (R8), SDI 1.4% for 2027, no wage cap. |
+| 2026-12-11 | Illinois | NOT YET: tax.illinois.gov withholding draft forms page lists "2027 IL-700-T, Illinois Withholding Tax Tables" as "Coming soon" (https://tax.illinois.gov/taxprofessionals/draft-forms/withholding-tax-draft-forms.html). 2027 exemption allowance not found. Keep 2026. Recheck late December. |
+| 2026-12-11 | Michigan | NOT YET: michigan.gov calendar-year withholding page lists 2020–2026 only (2026: 4.25%, $5,900 personal exemption) (https://www.michigan.gov/taxes/business-taxes/withholding/calendar-year-tax-information). Recheck Dec–Jan. |
+| 2026-12-11 | Pennsylvania | No 2027 notice. PA Revenue tax-rates page: "Personal Income Tax … 3.07 percent" with no year (https://www.pa.gov/agencies/revenue/resources/tax-rates). Rate is statutory and flat; not stored as a "2027" value until a 2027 document says it. |
+| 2026-12-11 | Indiana | PARTIAL: state rate for 2027 published — "The Indiana Individual adjusted gross income tax rate for 2026 is 2.95% and will adjust in 2027 to 2.90%." (https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/). 2027 county rates NOT YET: latest DN #1 (R47/10-26) is "Effective Oct. 1, 2026" (https://www.in.gov/dor/files/dn01.pdf). Not stored: a 2027 withholding page needs both. Recheck when DN #1 for Jan 2027 is out. |
+| 2026-12-11 | Kentucky | PARTIAL: KY DOR employer withholding page: "The Kentucky Withholding Tax rate will be 3.5% for tax year 2027." (https://revenue.ky.gov/Business/Pages/Employer-Payroll-Withholding.aspx). DOR news lists "Kentucky DOR Announces 2027 Standard Deduction" but the page could not be read this run, so the amount is unknown; 2027 Withholding Formula PDF not found. Not stored. Recheck next run. |
+| 2026-12-11 | North Carolina | NOT YET: latest NC-30 is tax year 2026 ("NC-30 Web 11-25", 4.09%) (https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open). |
+| 2026-12-11 | Georgia | NOT YET: Employer's Tax Guide page lists 2023–2026 only (2026 updated Sept. 2026) (https://dor.georgia.gov/employers-tax-guide). |
+| 2026-12-11 | Virginia | NOT YET: Employer Withholding Instructions Rev. 10/26 still give the formula for wages paid after July 1, 2025; text says the higher standard deduction "is scheduled to sunset after Taxable Year 2026" (https://www.tax.virginia.gov/sites/default/files/vatax-pdf/employer-withholding-instructions.pdf). Recheck in January. |
+| 2026-12-11 | New York | PUBLISHED: NYS-50-T-NYS (1/27) and NYS-50-T-NYC (1/27) listed for payrolls from Jan. 1, 2027 (https://www.tax.ny.gov/pubs_and_bulls/publications/withholding/wt_pubs_and_bulls_by_number.htm). Not stored yet (R11 open). |
+| 2026-12-11 | New Jersey | NJ-WT: NOT YET (Sept. 2025 edition current, https://www.nj.gov/treasury/taxation/pdf/current/njwt.pdf). 2027 labor rates PUBLISHED on https://www.nj.gov/labor/ea/employer-services/rate-info/ (read from a cached copy; recheck live before storing). R11 open. |
+| 2026-12-11 | Missouri | PUBLISHED: 2027 Missouri Withholding Tax Formula (https://dor.mo.gov/forms/Withholding%20Formula_2027.pdf). Not stored yet (R12 open; next to do). |
+| 2026-12-11 | Wisconsin, Oklahoma, Minnesota, Utah, Kansas | NOT YET: WI W-166 (1/26); OK no 2027 OW-2; MN booklet wh-inst-26 (MN 2027 inflation-adjusted amounts posted Dec. 1, 2026, no tables); UT Pub 14 Rev. 04/26; KS KW-100 (July 2024 rates). |

@@ -914,7 +914,8 @@ def nyc_withholding(wages, frequency, col, allowances, rule):
 
 
 def state_withholding(slug, wages, frequency='biweekly', filing='single',
-                      allowances=0, extra_allowances=0, both_working=False, county=None):
+                      allowances=0, extra_allowances=0, both_working=False, county=None,
+                      year=2026):
     """State income tax withheld from one paycheck (rules_2026.json
     state_withholding). wages = this check's wages after pre-tax 401(k) and
     section 125 health. Returns None for states without a withholding rule.
@@ -938,8 +939,12 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     dependents, extra_allowances = age 65/blind boxes, both_working).
     North Dakota: 2026 booklet Section 2 annual method (W-4 status, no
     allowances). Rhode Island: 2026 percentage method (allowances = RI W-4
-    exemptions)."""
-    rule = RULES.get('state_withholding', {}).get(slug)
+    exemptions). Maryland: 2026 Withholding Guide percentage method, state +
+    local (allowances = MW507 exemptions, county = rules counties key).
+    Ohio: percentage method from Aug. 1, 2026 (allowances = IT-4
+    exemptions). year=2027 uses rules_2027.json state_withholding (California
+    EDD 2027 Method B only so far); other states return None for 2027."""
+    rule = _year_rules(year).get('state_withholding', {}).get(slug)
     if not rule:
         return None
     wages = max(0.0, wages)
@@ -1296,6 +1301,56 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'exemption_each': each, 'exemption_total': _r(allow), 'phased_out': phased_out,
                 'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'withholding': _r(exact)}
+    if rule['method'] == 'md_percentage':
+        # 2026 Maryland Withholding Guide percentage method: wages - standard
+        # deduction - MW507 exemptions (per-period amounts), x periods = yearly
+        # taxable wages; table = state rate + local table rate on every row
+        # (local rate rounded up to the next table rate, as the guide says);
+        # yearly tax / periods, to the cent. No withholding under $5,000 a year.
+        c = county if county in rule['counties'] else rule['default_county']
+        local = rule['counties'][c]['rate']
+        table_local = min(t for t in rule['table_local_rates'] if t >= local - 1e-9)
+        std = rule['standard_deduction'][frequency]
+        each = rule['exemption'][frequency]
+        out = {'method': 'md_percentage', 'wages': _r(wages), 'periods': periods,
+               'county': c, 'county_label': rule['counties'][c]['name'], 'local_rate': local,
+               'table_local_rate': table_local, 'standard_deduction': std,
+               'exemption_each': each, 'exemption_total': _r(allowances * each),
+               'threshold': rule['no_withholding_under'][frequency]}
+        if wages < rule['no_withholding_under'][frequency]:
+            out.update({'exempt': True, 'net': 0.0, 'annual_taxable': 0.0, 'annual_tax': 0.0,
+                        'state_tax': 0.0, 'county_tax': 0.0, 'withholding': 0.0})
+            return out
+        net = max(0.0, wages - std - allowances * each)
+        annual = net * periods
+        rows = rule['state_rates']['married' if filing in ('married', 'hoh') else 'single']
+        state_annual, local_annual = 0.0, annual * table_local
+        for i, (lo, rate) in enumerate(rows):
+            hi = rows[i + 1][0] if i + 1 < len(rows) else float('inf')
+            if annual > lo:
+                state_annual += (min(annual, hi) - lo) * rate
+        top = [r for r in rows if annual > r[0] or r[0] == 0][-1]
+        state_tax = _r(state_annual / periods)
+        county_tax = _r(local_annual / periods)
+        out.update({'exempt': False, 'net': _r(net), 'annual_taxable': _r(annual),
+                    'row_rate': top[1] + table_local, 'state_annual': _r(state_annual),
+                    'local_annual': _r(local_annual), 'annual_tax': _r(state_annual + local_annual),
+                    'state_tax': state_tax, 'county_tax': county_tax,
+                    'withholding': _r((state_annual + local_annual) / periods)})
+        return out
+    if rule['method'] == 'oh_percentage':
+        # Ohio percentage method (Rev. 07/26, wages paid from Aug. 1, 2026):
+        # wages - IT-4 exemptions x per-period amount; row plus + rate x
+        # (taxable - row start), to the cent. Filing status is not used.
+        each = rule['exemption'][frequency]
+        allow = allowances * each
+        net = max(0.0, wages - allow)
+        rows = rule['rate_tables'][frequency]
+        row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+        return {'method': 'oh_percentage', 'wages': _r(wages), 'periods': periods,
+                'exemption_each': each, 'exemption_total': _r(allow), 'net': _r(net),
+                'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'withholding': _r(row[2] + (net - row[0]) * row[1] + 1e-9)}
     if rule['method'] == 'ky_formula':
         # KY 2026 Withholding Formula: wages x periods - $3,360 standard
         # deduction, x 3.5%, / periods (to the cent, as the monthly example).
@@ -1809,6 +1864,33 @@ def home_office(net_profit, office_sqft, home_sqft, home_expenses, filing='singl
             'deduction': _r(deduction), 'saved_income_tax': _r(saved_income),
             'saved_se_tax': _r(saved_se), 'saved_total': _r(saved_income + saved_se),
             'tax_before': base, 'tax_after': after}
+
+
+def mileage_deduction(miles_h1, miles_h2, profit_before=0.0, filing='single'):
+    """2026 business standard mileage deduction for the self-employed
+    (rules_2026.json standard_mileage_rate): miles driven Jan. 1-June 30 x
+    72.5 cents + miles driven July 1-Dec. 31 x 76 cents. Tax saved is figured
+    through the engine (income tax + self-employment tax, 1099 mode) on
+    profit_before (Schedule C profit before car costs); the deduction is not
+    capped at profit here (a Schedule C loss is allowed), but tax saved can't
+    go below zero tax."""
+    m = RULES['standard_mileage_rate']
+    h1 = max(0.0, float(miles_h1 or 0))
+    h2 = max(0.0, float(miles_h2 or 0))
+    d1 = _r(h1 * m['business_jan_jun'])
+    d2 = _r(h2 * m['business_jul_dec'])
+    deduction = _r(d1 + d2)
+    profit_before = max(0.0, float(profit_before or 0))
+    base = calculate(profit_before, filing, is_1099=True)
+    after = calculate(max(0.0, profit_before - deduction), filing, is_1099=True)
+    saved_income = base['federal_income_tax'] - after['federal_income_tax']
+    saved_se = base['payroll']['total'] - after['payroll']['total']
+    return {'miles_h1': h1, 'miles_h2': h2, 'miles': h1 + h2,
+            'rate_h1': m['business_jan_jun'], 'rate_h2': m['business_jul_dec'],
+            'deduction_h1': d1, 'deduction_h2': d2, 'deduction': deduction,
+            'profit_before': _r(profit_before), 'profit_after': _r(max(0.0, profit_before - deduction)),
+            'saved_income_tax': _r(saved_income), 'saved_se_tax': _r(saved_se),
+            'saved_total': _r(saved_income + saved_se), 'tax_before': base, 'tax_after': after}
 
 
 def eitc(earned, filing='single', children=0, other_income=0.0, investment_income=0.0):

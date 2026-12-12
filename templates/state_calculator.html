@@ -2,7 +2,7 @@
 
 {% set ab = STATE_ABBR.get(state.slug) %}
 {% macro usd(x, cents=False) -%}${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}{%- endmacro %}
-{% block title %}{% if ex_nyc %}New York State + NYC Income Tax Calculator 2026 | StatesTaxCalc{% else %}{{ state.name }}{% if ab %} ({{ STATE_ABBR[state.slug] }}){% endif %} Income Tax Calculator 2026 | StatesTaxCalc{% endif %}{% endblock %}
+{% block title %}{% if ex_nyc %}New York State + NYC Income Tax Calculator 2026 | StatesTaxCalc{% elif state.slug == 'oklahoma' and state_verified %}Oklahoma Income Tax Calculator 2026 (Rates + Take-Home){% else %}{{ state.name }}{% if ab %} ({{ STATE_ABBR[state.slug] }}){% endif %} Income Tax Calculator 2026 | StatesTaxCalc{% endif %}{% endblock %}
 
 {% block head_extra %}
 <link rel="canonical" href="https://statestaxcalc.com/tax-calculator/{{ state.slug }}">
@@ -168,6 +168,70 @@
                 </div>
                 <p><strong>NYC school tax credit</strong> (subtracted above): a fixed {{ usd(nt.school_credit_fixed.married, False) }} for married filing jointly or {{ usd(nt.school_credit_fixed.single, False) }} for everyone else when income is {{ usd(nt.school_credit_fixed.income_limit, False) }} or less, plus a rate reduction of 0.171% of NYC taxable income (0.228% above the first bracket) when income is {{ usd(nt.school_rate_reduction.income_limit, False) }} or less. Income here means federal adjusted gross income.</p>
                 <p class="small">Not included: {{ nt.not_included|join('; ') }}. Source: <a href="{{ nt.source }}" rel="nofollow">{{ nt.source_name }}</a>, checked {{ nt.verified }}. NYC paycheck withholding: <a href="/paycheck-calculator/new-york">New York paycheck calculator</a>.</p>
+            </div>
+        </section>
+        {% endif %}
+
+        {% if state_verified and state.has_income_tax and state.brackets %}{% set fsr = {'single': 'Single', 'married': 'Married filing jointly', 'hoh': 'Head of household'} %}
+        <section class="row mt-5" id="state-rates">
+            <div class="col-12 text-light">
+                <h2 class="h4 fw-bold text-white mb-3">2026 {{ state.name }} income tax rates</h2>
+                <p>{% if state.starting_point == 'federal_taxable_income' %}{{ state.name }} starts from your federal taxable income, then applies these rates.{% else %}These rates apply to {{ state.name }} taxable income (after the deductions below).{% endif %} They are the rates this page's math uses.</p>
+                <div class="table-responsive">
+                <table class="table table-dark table-sm" id="state-rate-table">
+                    <thead><tr><th>Filing status</th><th>Taxable income</th><th class="text-end">Rate</th></tr></thead>
+                    <tbody>
+                    {% for f in ['single', 'married', 'hoh'] if state.brackets.get(f) %}{% for lo, hi, rate in state.brackets[f] %}
+                    <tr><td>{% if loop.first %}{{ fsr[f] }}{% endif %}</td><td>{% if hi >= 999999999 %}{% if lo == 0 %}All taxable income{% else %}Over {{ usd(lo) }}{% endif %}{% else %}{{ usd(lo) }} – {{ usd(hi) }}{% endif %}</td><td class="text-end">{{ ('%.3f' % (rate * 100)).rstrip('0').rstrip('.') }}%</td></tr>
+                    {% endfor %}{% endfor %}
+                    </tbody>
+                </table>
+                </div>
+                {% if state.std_deduction and state.std_deduction.values()|select|list %}<p>Standard deduction used in the math: {{ usd(state.std_deduction.single) }} single, {{ usd(state.std_deduction.married) }} married filing jointly, {{ usd(state.std_deduction.hoh) }} head of household.{% if state.exemption_per_person %} Personal exemption: {{ usd(state.exemption_per_person) }} per person.{% endif %}</p>{% elif state.exemption_per_person %}<p>Personal exemption used in the math: {{ usd(state.exemption_per_person) }} per person.</p>{% endif %}
+                <p class="small">Source: <a href="{{ state.source }}" rel="nofollow">{{ state.source_name }}</a>, checked {{ state.verified }}.</p>
+            </div>
+        </section>
+        {% endif %}
+
+        {% if state.slug == 'illinois' and state_verified %}{% set srcs = state.sources %}
+        <section class="row mt-5" id="illinois-details">
+            <div class="col-12 text-light">
+                <h2 class="h4 fw-bold text-white mb-3">Illinois exemption and income limit (2026)</h2>
+                <p>Illinois has no standard deduction. You (and your spouse on a joint return) each subtract a {{ usd(state.exemption_per_person) }} exemption ({{ usd(state.exemption_per_person * 2) }} for a married couple filing jointly); dependents add more, which this calculator leaves out. The exemption is not allowed when federal adjusted gross income is over {{ usd(state.exemption_agi_limit.single) }} ({{ usd(state.exemption_agi_limit.married) }} married filing jointly).</p>
+                <p class="small">Sources: &ldquo;{{ srcs[1].quote }}&rdquo; (<a href="{{ srcs[1].url }}" rel="nofollow">IDOR Bulletin FY 2026-15</a>); &ldquo;{{ srcs[2].quote }}&rdquo; (<a href="{{ srcs[2].url }}" rel="nofollow">35 ILCS 5/204</a>).</p>
+                <h2 class="h4 fw-bold text-white mt-4 mb-3">What Illinois does not tax</h2>
+                <p>Retirement income and Social Security: Illinois subtracts the part your federal return taxes, so pension, IRA and 401(k) payouts and Social Security benefits end up untaxed by Illinois. IDOR: &ldquo;{{ srcs[3].quote }}&rdquo; (<a href="{{ srcs[3].url }}" rel="nofollow">IDOR Q&amp;A: pension, Social Security and retirement income</a>; also <a href="{{ srcs[4].url }}" rel="nofollow">Publication 120</a>). This calculator does not take that subtraction yet, so enter wages only.</p>
+                {% if salary_table %}
+                <h2 class="h4 fw-bold text-white mt-4 mb-3">Illinois take-home pay at five salaries (2026, single)</h2>
+                <div class="table-responsive">
+                <table class="table table-dark table-sm" id="salary-table">
+                    <thead><tr><th>Salary</th><th class="text-end">Federal income tax</th><th class="text-end">Social Security + Medicare</th><th class="text-end">Illinois tax</th><th class="text-end">Take-home</th></tr></thead>
+                    <tbody>
+                    {% for r in salary_table %}<tr><td>{{ usd(r.income) }}</td><td class="text-end">{{ usd(r.federal) }}</td><td class="text-end">{{ usd(r.fica) }}</td><td class="text-end">{{ usd(r.state) }}</td><td class="text-end">{{ usd(r.take_home) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+                <p class="small">Single filer, W-2 wages only, 2026 federal standard deduction, Illinois 4.95% after one {{ usd(state.exemption_per_person) }} exemption. Same engine as the calculator above.</p>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if state_verified and not state.has_income_tax %}{% set src = state.sources[0] %}{% set fica = rules.fica %}
+        <section class="row mt-5" id="no-income-tax">
+            <div class="col-12 text-light">
+                <h2 class="h4 fw-bold text-white mb-3">Does {{ state.name }} have a state income tax in 2026?</h2>
+                <p><strong>No, {{ state.name }} has no state income tax on wages.</strong> The official source says: &ldquo;{{ src.quote }}&rdquo; (<a href="{{ src.url }}" rel="nofollow">{{ state.source_name }}</a>, checked {{ state.verified }}).</p>
+                {% if state.not_included %}<p>Notes: {{ state.not_included|join('; ') }}.</p>{% endif %}
+                <h3 class="h5 fw-bold text-white mt-4">What still comes out of a {{ state.name }} paycheck</h3>
+                <ul>
+                    <li>Federal income tax withholding (IRS Pub. 15-T tables, based on your W-4).</li>
+                    <li>Social Security: {{ '%.1f' % (fica.social_security_rate * 100) }}% of wages up to {{ usd(fica.social_security_wage_base) }} in 2026.</li>
+                    <li>Medicare: {{ '%.2f' % (fica.medicare_rate * 100) }}% of all wages, plus {{ '%.1f' % (fica.additional_medicare_rate * 100) }}% withheld on wages over {{ usd(rules.payroll_deductions.additional_medicare_withholding_threshold) }}.</li>
+                    {% for it in state_payroll %}<li>{{ it.name }}: {% if it.employee_share < 1 %}employees pay {{ '%g' % (it.employee_share * 100) }}% of the {{ '%g' % (it.rate * 100) }}% premium{% else %}{{ '%g' % (it.rate * 100) }}% of wages{% endif %}{% if it.wage_cap %} up to {{ usd(it.wage_cap) }} a year{% endif %} (<a href="{{ it.source }}" rel="nofollow">source</a>).</li>{% endfor %}
+                </ul>
+                <p class="small">Sources: <a href="{{ fica.source }}" rel="nofollow">{{ fica.source_name }}</a>.{% if paycheck_ok %} See each line for your own pay on the <a href="/paycheck-calculator/{{ state.slug }}">{{ state.name }} paycheck calculator</a>.{% endif %}</p>
             </div>
         </section>
         {% endif %}

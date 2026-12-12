@@ -98,7 +98,7 @@ def test_user_inputs_change_state_withholding():
 
 
 def test_income_tax_state_without_rule_has_no_paycheck_page():
-    assert client.get('/paycheck-calculator/ohio').status_code == 404
+    assert client.get('/paycheck-calculator/oregon').status_code == 404
 
 
 NC = taxcalc.RULES['state_withholding']['north-carolina']

@@ -1155,6 +1155,345 @@
     ]
   },
   "state_withholding": {
+    "maryland": {
+      "method": "md_percentage",
+      "name": "Maryland state + local income tax withholding (2026 percentage method)",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/withholding/2026/withholding-guide.pdf",
+      "source_name": "Comptroller of Maryland, 2026 Maryland Withholding Guide (percentage method)",
+      "rates_source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf",
+      "rates_source_name": "Comptroller of Maryland, 2026 Maryland State and Local Withholding Information (memo)",
+      "verified": "2026-12-11",
+      "standard_deduction_annual": 3400,
+      "standard_deduction": {
+        "weekly": 65.38,
+        "biweekly": 130.76,
+        "semimonthly": 141.66,
+        "monthly": 283.33
+      },
+      "exemption_annual": 3200,
+      "exemption": {
+        "weekly": 61.54,
+        "biweekly": 123.08,
+        "semimonthly": 133.33,
+        "monthly": 266.67
+      },
+      "no_withholding_under": {
+        "weekly": 96,
+        "biweekly": 192,
+        "semimonthly": 208,
+        "monthly": 417
+      },
+      "state_rates_note": "Annual taxable income rows [over, state rate]; the withholding tables add the local rate to every row (the 2%, 3% and 4% rates on the first $3,000 are not used for withholding).",
+      "state_rates": {
+        "single": [
+          [
+            0,
+            0.0475
+          ],
+          [
+            100000,
+            0.05
+          ],
+          [
+            125000,
+            0.0525
+          ],
+          [
+            150000,
+            0.055
+          ],
+          [
+            250000,
+            0.0575
+          ],
+          [
+            500000,
+            0.0625
+          ],
+          [
+            1000000,
+            0.065
+          ]
+        ],
+        "married": [
+          [
+            0,
+            0.0475
+          ],
+          [
+            150000,
+            0.05
+          ],
+          [
+            175000,
+            0.0525
+          ],
+          [
+            225000,
+            0.055
+          ],
+          [
+            300000,
+            0.0575
+          ],
+          [
+            600000,
+            0.0625
+          ],
+          [
+            1200000,
+            0.065
+          ]
+        ]
+      },
+      "table_local_rates": [
+        0.0225,
+        0.024,
+        0.0265,
+        0.0275,
+        0.0285,
+        0.03,
+        0.0305,
+        0.031,
+        0.032,
+        0.033
+      ],
+      "counties": {
+        "allegany": {
+          "name": "Allegany County",
+          "rate": 0.032
+        },
+        "baltimore-county": {
+          "name": "Baltimore County",
+          "rate": 0.032
+        },
+        "baltimore-city": {
+          "name": "Baltimore City",
+          "rate": 0.032
+        },
+        "calvert": {
+          "name": "Calvert County",
+          "rate": 0.032
+        },
+        "caroline": {
+          "name": "Caroline County",
+          "rate": 0.032
+        },
+        "carroll": {
+          "name": "Carroll County",
+          "rate": 0.0303
+        },
+        "cecil": {
+          "name": "Cecil County",
+          "rate": 0.0274
+        },
+        "charles": {
+          "name": "Charles County",
+          "rate": 0.0303
+        },
+        "dorchester": {
+          "name": "Dorchester County",
+          "rate": 0.033
+        },
+        "garrett": {
+          "name": "Garrett County",
+          "rate": 0.0265
+        },
+        "harford": {
+          "name": "Harford County",
+          "rate": 0.0306
+        },
+        "howard": {
+          "name": "Howard County",
+          "rate": 0.032
+        },
+        "kent": {
+          "name": "Kent County",
+          "rate": 0.033
+        },
+        "montgomery": {
+          "name": "Montgomery County",
+          "rate": 0.032
+        },
+        "prince-georges": {
+          "name": "Prince George's County",
+          "rate": 0.032
+        },
+        "queen-annes": {
+          "name": "Queen Anne's County",
+          "rate": 0.032
+        },
+        "st-marys": {
+          "name": "St. Mary's County",
+          "rate": 0.032
+        },
+        "somerset": {
+          "name": "Somerset County",
+          "rate": 0.032
+        },
+        "talbot": {
+          "name": "Talbot County",
+          "rate": 0.024
+        },
+        "washington": {
+          "name": "Washington County",
+          "rate": 0.0295
+        },
+        "wicomico": {
+          "name": "Wicomico County",
+          "rate": 0.032
+        },
+        "worcester": {
+          "name": "Worcester County",
+          "rate": 0.0225
+        },
+        "nonresident": {
+          "name": "Live in a state with no Maryland agreement (special nonresident rate)",
+          "rate": 0.0225
+        }
+      },
+      "default_county": "montgomery",
+      "counties_not_modeled": "Anne Arundel and Frederick counties use income-tiered local rates for 2026 (memo); not modeled here.",
+      "table_note": "How it works: Maryland withholding uses one percentage table that already combines the state rate and your local (county or Baltimore City) rate. The guide says to use the table rate \"that equals or slightly exceeds\" your local rate, so Carroll and Charles (3.03%) use 3.05%, Harford (3.06%) 3.10%, Cecil (2.74%) 2.75% and Washington (2.95%) 3.00%. Single and married filing separately use the single table; married filing jointly and head of household use the joint table. The per-check amount is figured on yearly taxable wages (wages minus the $3,400 standard deduction and $3,200 per MW507 exemption) and divided back over the year. Not included: Anne Arundel and Frederick counties (tiered local rates), the reduced exemption value when income is over $100,000 ($150,000 joint) (MW507 page 2), and the separate table for Delaware residents who work in Maryland.",
+      "quotes": [
+        {
+          "url": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/withholding/2026/withholding-guide.pdf",
+          "text": "For the purpose of the percentage method calculation the Standard Deduction is $3,400."
+        },
+        {
+          "url": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/withholding/2026/withholding-guide.pdf",
+          "text": "LESS Value of exemptions (number of exemptions times the allowable amount for one exemption as shown for the applicable payroll period)"
+        },
+        {
+          "url": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/withholding/2026/withholding-guide.pdf",
+          "text": "Use the rate that equals or slightly exceeds the actual local income tax rate."
+        },
+        {
+          "url": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/withholding/2026/withholding-guide.pdf",
+          "text": "DO NOT WITHHOLD ON GROSS WAGES LESS THAN $5,000.00"
+        },
+        {
+          "url": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/withholding/2026/withholding-guide.pdf",
+          "text": "3.20% table, single: $0 to $100,000 7.95%; 100,000-125,000 7,950.00 plus 8.20%; 1,000,000 and over 90,437.50 plus 9.70%",
+          "note": "Rows read from the guide table (fetch tool)."
+        },
+        {
+          "url": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf",
+          "text": "County rates (percent of MD taxable wage): Montgomery 3.20, Baltimore City 3.20, Howard 3.20, Talbot 2.40, Worcester 2.25",
+          "note": "Selected rows of the memo list; all 23 stored."
+        }
+      ],
+      "verification_note": "Read 2026-12-11 through a fetch tool. State rate rows = combined table rate minus local rate, identical across the 2.25% and 3.20% tables; every printed base amount of both tables re-derived from the rows (e.g. single 3.20%: 7,950 / 10,000 / 12,112.50 / 20,812.50 / 43,187.50 / 90,437.50; joint: 11,925 / 13,975 / 18,200 / 24,725 / 51,575 / 108,275). No worked example in the guide; rounding not stated (cents kept)."
+    },
+    "ohio": {
+      "method": "oh_percentage",
+      "name": "Ohio income tax withholding (percentage method, wages paid on or after Aug. 1, 2026)",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/employer_withholding/2026%20Withholding%20Tables/WHT_PercentageMethod_2026.pdf",
+      "source_name": "Ohio Department of Taxation, Employer Withholding Percentage Method (Rev. 07/26, effective Aug. 1, 2026)",
+      "formula_source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/employer_withholding/2026%20Withholding%20Tables/WHT_OptionalComputerFormula_2026.pdf",
+      "verified": "2026-12-11",
+      "effective": "2026-08-01",
+      "exemption_annual": 650,
+      "exemption": {
+        "weekly": 12.5,
+        "biweekly": 25.0,
+        "semimonthly": 27.08,
+        "monthly": 54.17
+      },
+      "rate_tables_note": "Rows: [taxable wage over, rate, plus] per pay period (percentage method). Taxable wage = wages - exemptions x per-period amount.",
+      "rate_tables": {
+        "weekly": [
+          [
+            0,
+            0.016,
+            0
+          ],
+          [
+            500.96,
+            0.0299,
+            8.02
+          ],
+          [
+            1923.08,
+            0.034,
+            50.54
+          ]
+        ],
+        "biweekly": [
+          [
+            0,
+            0.016,
+            0
+          ],
+          [
+            1001.92,
+            0.0299,
+            16.03
+          ],
+          [
+            3846.15,
+            0.034,
+            101.07
+          ]
+        ],
+        "semimonthly": [
+          [
+            0,
+            0.016,
+            0
+          ],
+          [
+            1085.42,
+            0.0299,
+            17.37
+          ],
+          [
+            4166.67,
+            0.034,
+            109.5
+          ]
+        ],
+        "monthly": [
+          [
+            0,
+            0.016,
+            0
+          ],
+          [
+            2170.83,
+            0.0299,
+            34.73
+          ],
+          [
+            8333.33,
+            0.034,
+            218.99
+          ]
+        ]
+      },
+      "prior_version": {
+        "effective": "2025-10-01 to 2026-07-31",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/employer_withholding/2025%20Withholding%20Tables/WHT_PercentageMethod_2025.pdf",
+        "rates": "1.775% / 2.99% / 3.64% (annual $26,050 and $100,000 breakpoints)"
+      },
+      "verification_note": "Read 2026-12-11 through a fetch tool (the cloud network blocks dam.assets.ohio.gov). Rates and per-period rows from the percentage-method PDF; each row's plus amount re-derived (e.g. 500.96 x 1.6% = 8.02; 8.02 + 1,422.12 x 2.99% = 50.54) and the annual computer-formula bases ($416.80 = 26,050 x 1.6%; $2,627.91) match the per-period plus amounts (2,627.91 / 52 = 50.54).",
+      "table_note": "How it works: each Ohio IT-4 exemption lowers taxed wages by $650 a year (shown per check above); the percentage-method row for your pay period gives the tax. Filing status does not matter in Ohio's method. These tables apply to wages paid on or after Aug. 1, 2026; checks paid Jan. 1-July 31, 2026 used the Oct. 2025 tables (1.775%, 2.99% and 3.64%). Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: school district income tax and city (municipal) income tax, which most Ohio workers also pay and which differ by where you live and work.",
+      "quotes": [
+        {
+          "url": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/employer_withholding/2026%20Withholding%20Tables/WHT_OptionalComputerFormula_2026.pdf",
+          "text": "TW = (pay per period × PP) − ($650 × number of exemptions)"
+        },
+        {
+          "url": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/employer_withholding/2026%20Withholding%20Tables/WHT_PercentageMethod_2026.pdf",
+          "text": "Weekly: exemption $12.50; $0 to $500.96 at 1.6%; $500.96 to $1,923.08: $8.02 plus 2.99%; over $1,923.08: $50.54 plus 3.4%",
+          "note": "Row read from the PDF table (fetch tool); not a sentence in the PDF."
+        },
+        {
+          "url": "https://taxnews.ey.com/news/2026-1619-ohio-releases-modified-2026-income-tax-withholding-formulas-and-tables-reflecting-scheduled-tax-cut",
+          "text": "apply to wages paid on and after August 1, 2026"
+        }
+      ]
+    },
     "note": "State income tax withheld per paycheck, from each state's 2026 employer withholding publication. Wages = pay minus pre-tax 401(k) and section 125 health (same as federal income tax wages; our assumption).",
     "north-dakota": {
       "method": "nd_annual",
