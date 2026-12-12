@@ -252,6 +252,16 @@
       "checked": "2026-12-11"
     },
     {
+      "slug": "louisiana",
+      "name": "Louisiana",
+      "tips": null,
+      "overtime": null,
+      "source": "https://legis.la.gov/LEGIS/BillInfo.aspx?i=248420",
+      "source_name": "Louisiana Legislature, HB414 (2025) bill status: pending House Ways and Means",
+      "checked": "2026-12-11",
+      "year_note": "Searched 2026-12-11: no Louisiana Department of Revenue statement found. HB414 (state tips and overtime deductions) never left committee, and LDR's 2025 and 2026 new-law summaries list no such break."
+    },
+    {
       "slug": "maine",
       "name": "Maine",
       "tips": {
@@ -354,6 +364,16 @@
       "checked": "2026-12-11"
     },
     {
+      "slug": "missouri",
+      "name": "Missouri",
+      "tips": null,
+      "overtime": null,
+      "source": "https://dor.mo.gov/taxation/individual/tax-types/income/year-changes/documents/2025-Tax-Legislative-Changes.pdf",
+      "source_name": "Missouri DOR, 2025 Tax Legislative Changes (no tips or overtime subtraction listed)",
+      "checked": "2026-12-11",
+      "year_note": "Searched 2026-12-11: no Missouri DOR statement found. Bills to subtract tips and overtime (HB860 in 2025, HB2173 in 2026) did not pass."
+    },
+    {
       "slug": "montana",
       "name": "Montana",
       "tips": {
@@ -372,6 +392,16 @@
       "checked": "2026-12-11"
     },
     {
+      "slug": "nebraska",
+      "name": "Nebraska",
+      "tips": null,
+      "overtime": null,
+      "source": "https://nebraskalegislature.gov/FloorDocs/109/PDF/Intro/LB932.pdf",
+      "source_name": "Nebraska Legislature, LB932 (2026) as introduced",
+      "checked": "2026-12-11",
+      "year_note": "Searched 2026-12-11: LB932, a 2026 bill to add state tips and overtime deductions, was not enacted. A Department of Revenue report says the federal deductions have “no automatic impact” on Nebraska tax, but we found it only on a non-state website, so we don't rely on it yet."
+    },
+    {
       "slug": "new-jersey",
       "name": "New Jersey",
       "tips": {
@@ -387,6 +417,24 @@
       "source": "https://www.nj.gov/treasury/taxation/individuals/obbba.shtml",
       "source_name": "NJ Division of Taxation, OBBBA information for individuals (Dec. 1, 2025)",
       "checked": "2026-12-11"
+    },
+    {
+      "slug": "new-mexico",
+      "name": "New Mexico",
+      "tips": {
+        "answer": "no",
+        "short": "Taxed. New Mexico does not follow the federal tips deduction.",
+        "quote": "New Mexico does not conform."
+      },
+      "overtime": {
+        "answer": "no",
+        "short": "Taxed. New Mexico does not follow the federal overtime deduction.",
+        "quote": "New Mexico does not conform."
+      },
+      "source": "https://www.nmlegis.gov/(X(1)S(2marf1yforedk15cc2qnbfrg))/handouts/ZFFSS%20073125%20Item%203%20OBBBA%20Tax%20Presentation.pdf",
+      "source_name": "NM Taxation and Revenue Department, OBBBA Tax Presentation to the Federal Funds Stabilization Subcommittee, July 31, 2025",
+      "checked": "2026-12-11",
+      "year_note": "A 2026 bill to add state tips and overtime deductions (HB264) did not pass."
     },
     {
       "slug": "new-york",

@@ -98,3 +98,12 @@ def test_r46_searched_states_show_dated_note_not_a_guess():
         assert r['note'].startswith('Searched 2026-12-11') and r['note_source'].startswith('https://')
         html = app.test_client().get(f'/tax-calculator/{slug}').get_data(as_text=True)
         assert r['note'][:40] in html.replace('&#39;', "'").replace('&amp;', '&')
+
+
+def test_r47_r48_rows():
+    rows = {r['slug']: r for r in tracker_rows()}
+    assert rows['new-mexico']['tips']['answer'] == 'no' and rows['new-mexico']['overtime']['answer'] == 'no'
+    assert 'nmlegis.gov' in rows['new-mexico']['tips']['source']
+    for slug in ('louisiana', 'missouri', 'nebraska'):
+        assert rows[slug]['tips'] is None and rows[slug]['overtime'] is None
+        assert rows[slug]['note'].startswith('Searched 2026-12-11')
