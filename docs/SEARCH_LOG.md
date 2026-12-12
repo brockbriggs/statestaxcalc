@@ -29,3 +29,4 @@ Rows 2026-12-11 and earlier were backfilled from data/raw file headers on 2026-1
 | 2026-12-12 | WebSearch | site:oregon.gov withholding tax formulas 2026 / 150-206-436 | (none) | formula found, held (2025 leftovers in examples) |
 | 2026-12-12 | WebSearch | site:irs.gov 2027 standard mileage rate | (none) | not out; 2026 midyear 76¢ already stored |
 
+| 2026-12-12 c | WebSearch | NYS-50-T-NYC (1/27) ... effective January 1, 2027 (tax.ny.gov) | (none saved; rules_2027.json new-york.nyc) | used: 1/27 NYC HTML edition found and stored |

@@ -116,8 +116,22 @@ def test_2027_ny_method_ii_matches_nys50_1_27_examples():
     assert p['state_wh_year'] == 2027
     h = client.get('/paycheck-calculator/new-york?year=2027').get_data(as_text=True)
     assert 'NYS-50-T-NYS (1/27)' in h and 'state-year-note' not in h
-    # NYC: no 2027 NYC edition yet -> whole city page stays on 2026 tables, and says so
+    # NYC: NYS-50-T-NYC (1/27) read 2026-12-12 -> city page uses 2027 state + city tables
     p = paycheck_for('new-york', dict(PAYCHECK_EXAMPLES['new-york'], county='nyc'), 2027)
-    assert p['state_wh_year'] == 2026
+    assert p['state_wh_year'] == 2027
     h = client.get('/paycheck-calculator/new-york-city?year=2027').get_data(as_text=True)
-    assert 'NYS-50-T-NYC) not published yet' in h
+    assert 'not published yet' not in h and 'NYS-50-T-NYC (1/27)' in h
+
+
+def test_nyc_2027_method_ii_matches_nys50_t_nyc_examples():
+    import json
+    from taxcalc import nyc_withholding, state_withholding
+    rule = json.load(open('data/rules_2027.json'))['state_withholding']['new-york']['nyc']
+    assert rule['source'].startswith('https://www.tax.ny.gov/') and rule['verified'] == '2026-12-12'
+    assert len(rule['examples']) == 6
+    for e in rule['examples']:  # printed Method 2 examples, NYS-50-T-NYC (1/27)
+        r = nyc_withholding(e['wages'], e['period'], e['status'], e['exemptions'], rule)
+        assert (r['table_a'], r['net'], r['withholding']) == (e['table_a'], e['net'], e['withholding']), e
+    # state + city on the same check, 2027 rules
+    r = state_withholding('new-york', 5000, 'semimonthly', 'single', 1, county='nyc', year=2027)
+    assert r['city_tax'] == 188.80 and r['withholding'] == round(r['state_tax'] + 188.80, 2)
