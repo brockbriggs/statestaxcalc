@@ -418,6 +418,8 @@ def state_page(slug):
         state_verified=verified,
         rules=taxcalc.RULES,
         bd=breakdown(example, state['name'], verified),
+        paycheck_ok=paycheck_page_ok(state),
+        state_payroll=taxcalc.RULES['state_payroll'].get(slug, []) if isinstance(taxcalc.RULES['state_payroll'].get(slug), list) else [],
         tt=tax_table(example, state, verified),
     )
 

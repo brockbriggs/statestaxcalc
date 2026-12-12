@@ -172,6 +172,24 @@
         </section>
         {% endif %}
 
+        {% if state_verified and not state.has_income_tax %}{% set src = state.sources[0] %}{% set fica = rules.fica %}
+        <section class="row mt-5" id="no-income-tax">
+            <div class="col-12 text-light">
+                <h2 class="h4 fw-bold text-white mb-3">Does {{ state.name }} have a state income tax in 2026?</h2>
+                <p><strong>No, {{ state.name }} has no state income tax on wages.</strong> The official source says: &ldquo;{{ src.quote }}&rdquo; (<a href="{{ src.url }}" rel="nofollow">{{ state.source_name }}</a>, checked {{ state.verified }}).</p>
+                {% if state.not_included %}<p>Notes: {{ state.not_included|join('; ') }}.</p>{% endif %}
+                <h3 class="h5 fw-bold text-white mt-4">What still comes out of a {{ state.name }} paycheck</h3>
+                <ul>
+                    <li>Federal income tax withholding (IRS Pub. 15-T tables, based on your W-4).</li>
+                    <li>Social Security: {{ '%.1f' % (fica.social_security_rate * 100) }}% of wages up to {{ usd(fica.social_security_wage_base) }} in 2026.</li>
+                    <li>Medicare: {{ '%.2f' % (fica.medicare_rate * 100) }}% of all wages, plus {{ '%.1f' % (fica.additional_medicare_rate * 100) }}% withheld on wages over {{ usd(rules.payroll_deductions.additional_medicare_withholding_threshold) }}.</li>
+                    {% for it in state_payroll %}<li>{{ it.name }}: {% if it.employee_share < 1 %}employees pay {{ '%g' % (it.employee_share * 100) }}% of the {{ '%g' % (it.rate * 100) }}% premium{% else %}{{ '%g' % (it.rate * 100) }}% of wages{% endif %}{% if it.wage_cap %} up to {{ usd(it.wage_cap) }} a year{% endif %} (<a href="{{ it.source }}" rel="nofollow">source</a>).</li>{% endfor %}
+                </ul>
+                <p class="small">Sources: <a href="{{ fica.source }}" rel="nofollow">{{ fica.source_name }}</a>.{% if paycheck_ok %} See each line for your own pay on the <a href="/paycheck-calculator/{{ state.slug }}">{{ state.name }} paycheck calculator</a>.{% endif %}</p>
+            </div>
+        </section>
+        {% endif %}
+
         <div class="row mt-5">
             <div class="col-12">
                 <h2 class="h4 fw-bold text-white mb-3">New-law and self-employed calculators</h2>
