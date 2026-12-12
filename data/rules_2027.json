@@ -154,13 +154,13 @@
     "amount_2026": 24500,
     "ira_limit": 7500
   },
-  "not_included": "2027 EITC amounts (table column order not double-checked). The tips, overtime and senior deduction amounts are set by statute for 2025-2028 and are not inflation-adjusted; their sources are in rules_2026.json.",
+  "not_included": "The tips, overtime and senior deduction amounts are set by statute for 2025-2028 and are not inflation-adjusted; their sources are in rules_2026.json.",
   "withholding_pub15t": {
-    "status": "draft",
-    "source": "https://www.irs.gov/pub/irs-dft/p15t--dft.pdf",
-    "source_name": "IRS Publication 15-T (2027), Federal Income Tax Withholding Methods, early-release DRAFT dated Dec 2, 2026 (\"Caution: DRAFT—NOT FOR FILING\"), Worksheet 1A Annual Percentage Method tables",
-    "verified": "2026-12-11",
-    "note": "Rows are [A: adjusted annual wage at least, C: tentative amount to withhold, D: plus this percentage of the amount over A]. Forms W-4 from 2020 or later. DRAFT: replace with the final Pub. 15-T (2027) when irs.gov/pub/irs-pdf/p15t.pdf shows 2027, then set status final.",
+    "status": "final",
+    "source": "https://www.irs.gov/pub/irs-pdf/p15t.pdf",
+    "source_name": "IRS Publication 15-T (2027), Federal Income Tax Withholding Methods, \"For use in 2027\" (final; also posted as irs.gov/pub/irs-prior/p15t--2027.pdf, Cat. No. 32112B), Worksheet 1A Annual Percentage Method tables",
+    "verified": "2026-12-12",
+    "note": "Rows are [A: adjusted annual wage at least, C: tentative amount to withhold, D: plus this percentage of the amount over A]. Forms W-4 from 2020 or later. Final Pub. 15-T (2027) checked 2026-12-12: Married filing jointly STANDARD rows and Single STANDARD first/top rows match the Dec 2, 2026 draft exactly; tables unchanged, status set final.",
     "pay_periods": {
       "weekly": 52,
       "biweekly": 26,
@@ -173,7 +173,7 @@
       "single": 8600,
       "hoh": 8600
     },
-    "step1g_quote": "Line 1g (2027 draft): enter $12,900 if the taxpayer is married filing jointly or $8,600 otherwise (enter -0- if the Step 2 box is checked).",
+    "step1g_quote": "Line 1g (2027): enter $12,900 if the taxpayer is married filing jointly or $8,600 otherwise (enter -0- if the Step 2 box is checked).",
     "worksheet_1a": "1c = wages this period x pay periods; 1e = 1c + Step 4(a); 1h = Step 4(b) + line 1g; 1i = 1e - 1h (not below 0) = Adjusted Annual Wage Amount. 2g = C + (1i - A) x D from the matching Annual table row; 2h = 2g / pay periods. 3b = Step 3 credits / pay periods; 3c = 2h - 3b (not below 0). 4b = 3c + Step 4(c) = withholding this period.",
     "standard": {
       "married": [
@@ -431,7 +431,8 @@
         ]
       ]
     },
-    "tables_check": "tests/test_paycheck_2027.py rebuilds every STANDARD row from the 2027 standard deduction (Rev. Proc. 2026-35) minus line 1g plus the 2027 brackets, and every checkbox row from half of each (within $0.50: the IRS rounds half-bracket edges); all match."
+    "tables_check": "tests/test_paycheck_2027.py rebuilds every STANDARD row from the 2027 standard deduction (Rev. Proc. 2026-35) minus line 1g plus the 2027 brackets, and every checkbox row from half of each (within $0.50: the IRS rounds half-bracket edges); all match.",
+    "draft_source": "https://www.irs.gov/pub/irs-dft/p15t--dft.pdf"
   },
   "fica": {
     "source": "https://www.ssa.gov/news/en/cola/factsheets/2027.html",
@@ -1387,6 +1388,275 @@
             "text": "Effective January 1, 2024, all wages are subject to SDI contributions."
           }
         ]
+      }
+    ],
+    "new-jersey": [
+      {
+        "key": "nj_ui",
+        "name": "New Jersey unemployment and workforce funds (UI + WF/SWF)",
+        "short": "unemployment insurance",
+        "rate": 0.00425,
+        "employee_share": 1.0,
+        "wage_cap": 46400,
+        "source": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+        "source_name": "NJ Department of Labor, Rate information, contributions, and due dates (2027 rows)",
+        "quotes": [
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "U.I. 0.003825 | D.I. 0.0024 | W.F./S.W.F. 0.000425 | F.L.I 0.0024 (2027 worker rates, January 1, 2027 to December 31, 2027)",
+            "note": "Worker table, 2027, read 2026-12-12 via the fetch tool (table cells; recheck on the live page). UI 0.3825% + WF/SWF 0.0425% = 0.425% (our sum)."
+          },
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "2027 Taxable Wage Base ( UI and WF/SWF - workers and employers, TDI – employers ): $46,400"
+          }
+        ],
+        "verified": "2026-12-12"
+      },
+      {
+        "key": "nj_tdi",
+        "name": "New Jersey temporary disability insurance (TDI)",
+        "short": "disability insurance",
+        "rate": 0.0024,
+        "employee_share": 1.0,
+        "wage_cap": 177100,
+        "source": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+        "source_name": "NJ Department of Labor, Rate information, contributions, and due dates (2027 rows)",
+        "quotes": [
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "U.I. 0.003825 | D.I. 0.0024 | W.F./S.W.F. 0.000425 | F.L.I 0.0024 (2027 worker rates, January 1, 2027 to December 31, 2027)",
+            "note": "Worker table, 2027, read 2026-12-12 via the fetch tool (table cells; recheck on the live page). UI 0.3825% + WF/SWF 0.0425% = 0.425% (our sum)."
+          },
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "2027 Taxable Wage Base (TDI , FLI – workers only): $177,100"
+          },
+          {
+            "url": "https://www.nfp.com/insights/new-jersey-announces-2027-temporary-disability-and-family-leave-contribution-rates/",
+            "text": "TDI worker rate 0.24% (up from 0.19%), FLI worker rate 0.24% (up from 0.23%) for 2027",
+            "note": "Secondary source (paraphrase), agrees with the NJ DOL table."
+          }
+        ],
+        "verified": "2026-12-12"
+      },
+      {
+        "key": "nj_fli",
+        "name": "New Jersey family leave insurance (FLI)",
+        "short": "family leave insurance",
+        "rate": 0.0024,
+        "employee_share": 1.0,
+        "wage_cap": 177100,
+        "source": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+        "source_name": "NJ Department of Labor, Rate information, contributions, and due dates (2027 rows)",
+        "quotes": [
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "U.I. 0.003825 | D.I. 0.0024 | W.F./S.W.F. 0.000425 | F.L.I 0.0024 (2027 worker rates, January 1, 2027 to December 31, 2027)",
+            "note": "Worker table, 2027, read 2026-12-12 via the fetch tool (table cells; recheck on the live page). UI 0.3825% + WF/SWF 0.0425% = 0.425% (our sum)."
+          },
+          {
+            "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
+            "text": "2027 Taxable Wage Base (TDI , FLI – workers only): $177,100"
+          },
+          {
+            "url": "https://www.nfp.com/insights/new-jersey-announces-2027-temporary-disability-and-family-leave-contribution-rates/",
+            "text": "TDI worker rate 0.24% (up from 0.19%), FLI worker rate 0.24% (up from 0.23%) for 2027",
+            "note": "Secondary source (paraphrase), agrees with the NJ DOL table."
+          }
+        ],
+        "verified": "2026-12-12"
+      }
+    ],
+    "new-york": [
+      {
+        "key": "ny_pfl",
+        "name": "New York Paid Family Leave contribution",
+        "short": "paid family leave",
+        "rate": 0.00452,
+        "employee_share": 1.0,
+        "wage_cap": 99957.0,
+        "source": "https://www.wcb.ny.gov/content/main/PressRe/paid-family-leave-2027.jsp",
+        "source_name": "NYS Workers' Compensation Board press release, Paid Family Leave 2027 (Dec. 2, 2026); DFS 2027 PFL rate decision",
+        "quotes": [
+          {
+            "url": "https://www.wcb.ny.gov/content/main/PressRe/paid-family-leave-2027.jsp",
+            "text": "employees will contribute 0.452% of their gross wages each pay period"
+          },
+          {
+            "url": "https://www.wcb.ny.gov/content/main/PressRe/paid-family-leave-2027.jsp",
+            "text": "up to a maximum annual contribution of $451.81 (0.452% of the NYSAWW)."
+          },
+          {
+            "url": "https://www.dfs.ny.gov/apps-and-licensing/health-insurers/pfl-rate-decision-2027-page",
+            "text": "The 2027 Paid Family Leave rate will be set at 0.452% of an employee's wages each pay period."
+          }
+        ],
+        "verified": "2026-12-12",
+        "note": "Wage cap = 2027 NYSAWW $1,922.25 (named in the WCB release; read as paraphrase) x 52 = $99,957.00; 0.452% of that = $451.81, the quoted maximum."
+      },
+      {
+        "key": "ny_dbl",
+        "name": "New York disability (DBL) contribution",
+        "short": "disability insurance",
+        "rate": 0.005,
+        "employee_share": 1.0,
+        "wage_cap": null,
+        "weekly_max": 0.6,
+        "source": "https://www.wcb.ny.gov/content/main/DisabilityBenefits/employer-disability-benefits.jsp",
+        "source_name": "NYS Workers' Compensation Board, Disability and Paid Family Leave benefits for employers",
+        "quotes": [
+          {
+            "url": "https://www.wcb.ny.gov/content/main/DisabilityBenefits/employer-disability-benefits.jsp",
+            "text": "An employee's contribution is computed at the rate of one-half of one percent of their wages"
+          },
+          {
+            "url": "https://www.wcb.ny.gov/content/main/DisabilityBenefits/employer-disability-benefits.jsp",
+            "text": "no more than sixty cents a week."
+          }
+        ],
+        "note": "The WCB page states the employee rate (one-half of one percent) and the sixty-cents-a-week cap with no year attached; same source as 2026."
+      }
+    ],
+    "washington": [
+      {
+        "key": "wa_pfml",
+        "short": "paid family and medical leave",
+        "name": "Washington Paid Family & Medical Leave premium",
+        "rate": 0.012,
+        "employee_share": 0.707,
+        "wage_cap": 192300,
+        "source": "https://esd.wa.gov/node/3525",
+        "source_name": "Washington Employment Security Department news release (Oct. 16, 2026): 2027 Paid Leave premium",
+        "quotes": [
+          {
+            "url": "https://esd.wa.gov/node/3525",
+            "text": "The premium rate will be 1.2%."
+          },
+          {
+            "url": "https://esd.wa.gov/node/3525",
+            "text": "Employers will pay 29.3% of the total premium and employees will pay 70.7%."
+          },
+          {
+            "url": "https://paidleave.wa.gov/updates",
+            "text": "Starting Jan. 1, 2027: The premium rate will be 1.2%."
+          }
+        ],
+        "verified": "2026-12-12",
+        "note": "Wage cap = the 2027 Social Security wage base ($192,300, rules_2027.json fica), following the 2026 page's rule 'up to the ... Social Security cap'; the 2027 release does not restate the cap."
+      },
+      {
+        "key": "wa_cares",
+        "short": "WA Cares long-term care",
+        "name": "WA Cares Fund (long-term care) premium",
+        "rate": 0.0058,
+        "employee_share": 1.0,
+        "wage_cap": null,
+        "source": "https://wacaresfund.wa.gov/employers",
+        "source_name": "WA Cares Fund, Employer Information",
+        "exempt_note": "Veterans with a 70% service-connected disability rating or higher; spouses and registered domestic partners of active-duty service members; people who live outside Washington; workers with a non-immigrant work visa.",
+        "quotes": [
+          {
+            "url": "https://wacaresfund.wa.gov/employers",
+            "text": "The premium is 0.58% of an employee's gross wages"
+          },
+          {
+            "url": "https://wacaresfund.wa.gov/employers",
+            "text": "Note that unlike Paid Leave, premium contributions are not capped at the taxable maximum for social security."
+          },
+          {
+            "url": "https://paidleave.wa.gov/estimate-your-paid-leave-payments/",
+            "text": "The WA Cares premium is paid by the employee."
+          },
+          {
+            "url": "https://wacaresfund.wa.gov/news/employers-role-wa-cares",
+            "text": "Those who can currently apply for an exemption include: Veterans with a 70% service-connected disability rating or higher; Spouses and registered domestic partners of active-duty service members in the US armed forces; People who live outside of Washington; Workers with a non-immigrant work visa."
+          }
+        ],
+        "verified": "2026-12-12",
+        "note": "WA Cares page states 'The premium is 0.58% of an employee's gross wages' with no year and no planned change (checked 2026-12-12); same rate kept for 2027."
+      }
+    ]
+  },
+  "eitc": {
+    "source": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+    "source_name": "IRS Rev. Proc. 2026-35 sec. 3.06 (Earned Income Credit); 26 U.S.C. 32",
+    "verified": "2026-12-12",
+    "by_children": {
+      "0": {
+        "earned_income_amount": 8960,
+        "max_credit": 685,
+        "credit_pct": 0.0765,
+        "phaseout_pct": 0.0765,
+        "phaseout_start": {
+          "other": 11210,
+          "married": 18730
+        },
+        "phaseout_end": {
+          "other": 20164,
+          "married": 27684
+        }
+      },
+      "1": {
+        "earned_income_amount": 13450,
+        "max_credit": 4573,
+        "credit_pct": 0.34,
+        "phaseout_pct": 0.1598,
+        "phaseout_start": {
+          "other": 24660,
+          "married": 32170
+        },
+        "phaseout_end": {
+          "other": 53277,
+          "married": 60787
+        }
+      },
+      "2": {
+        "earned_income_amount": 18880,
+        "max_credit": 7552,
+        "credit_pct": 0.4,
+        "phaseout_pct": 0.2106,
+        "phaseout_start": {
+          "other": 24660,
+          "married": 32170
+        },
+        "phaseout_end": {
+          "other": 60519,
+          "married": 68029
+        }
+      },
+      "3": {
+        "earned_income_amount": 18880,
+        "max_credit": 8496,
+        "credit_pct": 0.45,
+        "phaseout_pct": 0.2106,
+        "phaseout_start": {
+          "other": 24660,
+          "married": 32170
+        },
+        "phaseout_end": {
+          "other": 65002,
+          "married": 72512
+        }
+      }
+    },
+    "investment_income_limit": 12600,
+    "note": "Table restated from Rev. Proc. 2026-35 sec. 3.06(1). Column order in the Rev. Proc.: one, two, three or more, no qualifying children (zero children is the LAST column, as in earlier Rev. Procs); every cell checked against the 26 USC 32(b) percentages (tests/test_eitc.py). 'other' = all filing statuses other than married filing jointly.",
+    "quotes": [
+      {
+        "key": "intro",
+        "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+        "text": "For taxable years beginning in 2027, the following amounts are used to determine the earned income credit under § 32(b)."
+      },
+      {
+        "key": "invest",
+        "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+        "text": "For taxable years beginning in 2027, the earned income tax credit is not allowed under § 32(i) if the aggregate amount of certain investment income exceeds $12,600."
+      },
+      {
+        "key": "pcts",
+        "url": "https://www.law.cornell.edu/uscode/text/26/32",
+        "text": "1 qualifying child: 34 / 15.98; 2 qualifying children: 40 / 21.06; 3 or more qualifying children: 45 / 21.06; No qualifying children: 7.65 / 7.65 (credit percentage / phaseout percentage, 26 U.S.C. 32(b)(1))"
       }
     ]
   }

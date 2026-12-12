@@ -6,7 +6,7 @@ import math
 from config import SECRET_KEY
 import markdown
 from data.blog_posts import blogs
-from datetime import datetime
+from datetime import datetime, date as _date
 import taxcalc
 
 app = Flask(__name__)
@@ -193,6 +193,14 @@ CALCULATORS = [
      'blurb': 'New 2026 $7,500 FSA limit vs. the bigger child care credit: which saves more.'},
     {'url': '/salt-deduction-calculator', 'name': 'SALT Deduction Calculator (2026)',
      'blurb': 'The new $40,400 cap, the phase-down over $505,000, and whether to itemize.'},
+    {'url': '/amt-calculator', 'name': 'AMT Calculator (2026)',
+     'blurb': 'Alternative minimum tax with the new 50% exemption phase-out, SALT add-back and stock options.'},
+    {'url': '/bonus-tax-calculator', 'name': 'Bonus Tax Calculator (2026)',
+     'blurb': 'The 22% federal withholding on a bonus (37% over $1 million) vs. the tax you really owe on it.'},
+    {'url': '/tax-refund-calculator', 'name': 'Tax Refund Calculator (2026)',
+     'blurb': 'Your 2026 federal refund or amount owed from your W-2, kids, and the new overtime, tips and senior deductions.'},
+    {'url': '/w4-calculator', 'name': 'W-4 Calculator (2026)',
+     'blurb': 'Will your withholding cover your tax? The Step 4(c) or Step 4(b) change that hits your refund target.'},
     {'url': '/charitable-deduction-calculator', 'name': 'Charitable Deduction Calculator (2026)',
      'blurb': 'New $1,000 / $2,000 deduction without itemizing, the 0.5% floor if you itemize, and tax saved.'},
     {'url': '/underpayment-penalty-calculator', 'name': 'Underpayment Penalty Calculator (2026)',
@@ -693,6 +701,20 @@ def breakdown(r, state_name=None, state_verified=False):
     return {'parts': out, 'state_note': note}
 
 
+def gig_breakdown(payout, parts, keep_label):
+    """Display-only split of gig pay for the bar under the hero numbers (design
+    2026-12-12): what is left plus each tax already shown on the page, each as a
+    share of `payout` (pay minus app fees). parts = [(key, label, amount)]."""
+    taxes = sum(max(0.0, a) for _, _, a in parts)
+    rows = [('takehome', keep_label, max(0.0, payout - taxes))] + list(parts)
+    out = []
+    for key, label, amt in rows:
+        share = max(0.0, amt) / payout * 100 if payout > 0 else 0.0
+        out.append({'key': key, 'label': label, 'amount': amt,
+                    'pct': f'{share + 1e-9:.1f}', 'width': f'{share:.2f}'})
+    return {'parts': out, 'state_note': None}
+
+
 def paycheck_breakdown(p, state_name):
     """Display-only split of one paycheck for the breakdown bar (design
     2026-12-11 c): every amount is already in the per-check table. Parts:
@@ -720,6 +742,7 @@ def paycheck_breakdown(p, state_name):
 
 
 app.jinja_env.globals['paycheck_breakdown'] = paycheck_breakdown
+app.jinja_env.globals['gig_breakdown'] = gig_breakdown
 
 
 # Schedule 1-A guide. Fictional filer: single, born 1960, MAGI $108,400,
@@ -839,6 +862,110 @@ def charitable_calculator():
     return render_template('charitable_calculator.html', r=r, inp=inp, c=c,
                            q={x['key']: x for x in c['quotes']}, big=big,
                            is_example=is_example, rules=taxcalc.RULES)
+
+
+# AMT (R53). Fictional single filer: $250,000 of income (AGI), standard
+# deduction, $150,000 incentive stock option spread on shares kept.
+AMT_EXAMPLE = {'filing': 'single', 'income': 250000.0, 'itemized': 0.0, 'salt': 0.0,
+               'iso': 150000.0, 'other': 0.0}
+
+
+@app.route('/amt-calculator')
+def amt_calculator():
+    a = request.args
+    is_example = 'income' not in a
+    inp = dict(AMT_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'income': _num(a, 'income', 0.0), 'itemized': _num(a, 'itemized', 0.0),
+               'salt': _num(a, 'salt', 0.0), 'iso': _num(a, 'iso', 0.0), 'other': _num(a, 'other', 0.0)}
+    m = taxcalc.amt(inp['filing'], inp['income'], inp['itemized'], inp['salt'], inp['iso'], inp['other'])
+    return render_template('amt_calculator.html', m=m, inp=inp, is_example=is_example, rules=taxcalc.RULES)
+
+
+# Bonus (R49). Fictional single worker: $60,000 salary, $5,000 bonus paid as
+# its own check.
+BONUS_EXAMPLE = {'bonus': 5000.0, 'salary': 60000.0, 'filing': 'single', 'prior': 0.0}
+
+
+@app.route('/bonus-tax-calculator')
+def bonus_tax_calculator():
+    a = request.args
+    is_example = 'bonus' not in a
+    inp = dict(BONUS_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'bonus': _num(a, 'bonus', 0.0), 'salary': _num(a, 'salary', 0.0),
+               'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'prior': _num(a, 'prior', 0.0)}
+    b = taxcalc.bonus_tax(inp['bonus'], inp['salary'], inp['filing'], inp['prior'])
+    lo = taxcalc.bonus_tax(5000, 60000, 'single')
+    hi = taxcalc.bonus_tax(5000, 250000, 'single')
+    return render_template('bonus_tax_calculator.html', b=b, inp=inp, lo=lo, hi=hi,
+                           is_example=is_example, rules=taxcalc.RULES)
+
+
+# Tax refund (R42). Fictional single parent (head of household), two children
+# under 17, $35,000 of W-2 wages, $1,500 of federal tax withheld (box 2).
+REFUND_EXAMPLE = {'filing': 'hoh', 'wages': 35000.0, 'withheld': 1500.0, 'children': 2,
+                  'others': 0, 'overtime': 0.0, 'tips': 0.0, 'seniors': 0, 'other': 0.0}
+
+
+@app.route('/tax-refund-calculator')
+def tax_refund_calculator():
+    a = request.args
+    is_example = 'wages' not in a
+    inp = dict(REFUND_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'wages': _num(a, 'wages', 0.0), 'withheld': _num(a, 'withheld', 0.0),
+               'children': int(_num(a, 'children', 0.0, hi=20.0)),
+               'others': int(_num(a, 'others', 0.0, hi=20.0)),
+               'overtime': _num(a, 'overtime', 0.0), 'tips': _num(a, 'tips', 0.0),
+               'seniors': int(_num(a, 'seniors', 0.0, hi=2.0)), 'other': _num(a, 'other', 0.0)}
+    p = taxcalc.refund_estimate(inp['filing'], inp['wages'], inp['withheld'], inp['children'],
+                                inp['others'], inp['overtime'], inp['tips'], inp['seniors'],
+                                inp['other'])
+    return render_template('tax_refund_calculator.html', p=p, inp=inp, is_example=is_example,
+                           rules=taxcalc.RULES)
+
+
+# W-4 check-up (R41). Fictional single worker paid $2,000 every two weeks,
+# $10,000 of side income with no withholding, W-4 with no other entries.
+W4_EXAMPLE = {'frequency': 'biweekly', 'filing': 'single', 'pay': 2000.0, 'pretax': 0.0,
+              'step2': False, 'step3': 0.0, 'step4a': 0.0, 'step4b': 0.0, 'step4c': 0.0,
+              'overtime': 0.0, 'tips': 0.0, 'seniors': 0, 'other': 10000.0,
+              'children': 0, 'others': 0, 'target': 0.0}
+
+
+@app.route('/w4-calculator')
+def w4_calculator():
+    a = request.args
+    is_example = 'pay' not in a
+    inp = dict(W4_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        fr = a.get('frequency', 'biweekly')
+        inp = {'frequency': fr if fr in taxcalc.PAY_FREQUENCIES else 'biweekly',
+               'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'pay': _num(a, 'pay', 0.0), 'pretax': _num(a, 'pretax', 0.0),
+               'step2': a.get('step2') == '1', 'step3': _num(a, 'step3', 0.0),
+               'step4a': _num(a, 'step4a', 0.0), 'step4b': _num(a, 'step4b', 0.0),
+               'step4c': _num(a, 'step4c', 0.0), 'overtime': _num(a, 'overtime', 0.0),
+               'tips': _num(a, 'tips', 0.0), 'seniors': int(_num(a, 'seniors', 0.0, hi=2.0)),
+               'other': _num(a, 'other', 0.0), 'children': int(_num(a, 'children', 0.0, hi=20.0)),
+               'others': int(_num(a, 'others', 0.0, hi=20.0)), 'target': _num(a, 'target', 0.0)}
+    p = taxcalc.w4_plan(inp['frequency'], inp['filing'], inp['pay'], inp['pretax'], inp['step2'],
+                        inp['step3'], inp['step4a'], inp['step4b'], inp['step4c'],
+                        overtime_premium=inp['overtime'], tips=inp['tips'], seniors=inp['seniors'],
+                        other_income=inp['other'], children=inp['children'],
+                        other_dependents=inp['others'], target_refund=inp['target'])
+    e = W4_EXAMPLE
+    ex = taxcalc.w4_plan(e['frequency'], e['filing'], e['pay'], other_income=e['other'])
+    return render_template('w4_calculator.html', p=p, inp=inp, is_example=is_example, ex=ex,
+                           rules=taxcalc.RULES, w=taxcalc.RULES['withholding_pub15t'])
 
 
 # Roth conversion. Fictional married couple, both 66: $40,000 Social Security,
@@ -1075,9 +1202,15 @@ def child_tax_credit_calculator():
                'children': int(_num(a, 'children', 0.0, hi=20.0)),
                'others': int(_num(a, 'others', 0.0, hi=20.0))}
     r = taxcalc.calculate(inp['wages'], inp['filing'])
+    # 3+ children: Schedule 8812 Part II-B alternative = Social Security +
+    # Medicare withheld (W-2 wages: the employee FICA figured by the engine)
+    # minus the earned income credit (taxcalc.eitc on the same wages).
+    eic = taxcalc.eitc(inp['wages'], inp['filing'], inp['children'])['credit'] if inp['children'] >= 3 else 0.0
     ctc = taxcalc.child_tax_credit(inp['filing'], r['agi'], inp['children'], inp['others'],
                                    earned_income=inp['wages'],
-                                   tax_before_credits=r['federal_income_tax'])
+                                   tax_before_credits=r['federal_income_tax'],
+                                   social_security_taxes=r['payroll']['total'] if inp['children'] >= 3 else None,
+                                   eic=eic)
     return render_template('child_tax_credit_calculator.html', r=r, ctc=ctc, inp=inp,
                            rules=taxcalc.RULES, c=taxcalc.RULES['child_tax_credit'],
                            is_example=is_example)
@@ -2192,13 +2325,46 @@ PAYCHECK_EXAMPLES = {
 }
 
 
-def state_payroll_items(slug, wa_cares_exempt=False):
-    """Employee-paid state payroll premiums for a paycheck page (rules_2026.json)."""
-    items = taxcalc.RULES.get('state_payroll', {}).get(slug, [])
+def state_payroll_year(slug, year=2026):
+    """Year whose state payroll premiums apply: 2027 only when rules_2027.json
+    stores this state's 2027 rates, else 2026 (R6)."""
+    return 2027 if int(year) == 2027 and slug in taxcalc.RULES_2027.get('state_payroll', {}) else 2026
+
+
+def state_payroll_items(slug, wa_cares_exempt=False, year=2026):
+    """Employee-paid state payroll premiums for a paycheck page (rules_2026.json,
+    or rules_2027.json for year=2027 when that state's 2027 rates are stored)."""
+    src = taxcalc.RULES_2027 if state_payroll_year(slug, year) == 2027 else taxcalc.RULES
+    items = src.get('state_payroll', {}).get(slug, [])
     return [i for i in items if not (wa_cares_exempt and i['key'] == 'wa_cares')]
 
 
-def paycheck_for(slug, inp):
+PAYCHECK_YEARS = (2026, 2027)
+
+
+def _today():
+    """Today's date (a function so tests can freeze it)."""
+    return _date.today()
+
+
+def paycheck_default_year(today=None):
+    """R6: paycheck pages default to 2027 from Jan. 1, 2027, once the 2027
+    Pub. 15-T tables in rules_2027.json are marked final; else 2026."""
+    today = today or _today()
+    final = taxcalc.RULES_2027['withholding_pub15t'].get('status') == 'final'
+    return 2027 if today >= _date(2027, 1, 1) and final else 2026
+
+
+def paycheck_year(args):
+    """?year=2026|2027 picks a year; anything else gets the default."""
+    try:
+        y = int(args.get('year', ''))
+    except ValueError:
+        y = None
+    return y if y in PAYCHECK_YEARS else paycheck_default_year()
+
+
+def paycheck_for(slug, inp, year=2026):
     """One paycheck for a state page or the hub, from page inputs."""
     state_wh = None
     if slug in taxcalc.RULES.get('state_withholding', {}):
@@ -2213,8 +2379,8 @@ def paycheck_for(slug, inp):
                             overtime_hours=inp['overtime'], pretax_401k=inp['k401'],
                             pretax_health=inp['health'], step2=inp['step2'],
                             step3=inp['step3'], step4c=inp['step4c'],
-                            state_items=state_payroll_items(slug, inp.get('wacares_exempt', False)),
-                            state_wh=state_wh)
+                            state_items=state_payroll_items(slug, inp.get('wacares_exempt', False), year),
+                            state_wh=state_wh, year=year)
 
 
 def withholding_sourced(slug):
@@ -2250,8 +2416,9 @@ def paycheck_page_ok(state):
 @app.route('/paycheck-calculator')
 def paycheck_hub():
     pages = [s for s in STATES if paycheck_page_ok(s)]
-    examples = {s['slug']: paycheck_for(s['slug'], PAYCHECK_EXAMPLES[s['slug']]) for s in pages}
-    nyc_example = paycheck_for('new-york', dict(PAYCHECK_EXAMPLES['new-york'], county='nyc'))
+    year = paycheck_year(request.args)  # R57: same year rule as the state pages
+    examples = {s['slug']: paycheck_for(s['slug'], PAYCHECK_EXAMPLES[s['slug']], year) for s in pages}
+    nyc_example = paycheck_for('new-york', dict(PAYCHECK_EXAMPLES['new-york'], county='nyc'), year)
     # R56 hourly form: same inputs and engine as the state pages, so the
     # result matches /paycheck-calculator/<state>?<same query>.
     a = request.args
@@ -2260,14 +2427,18 @@ def paycheck_hub():
     h_slug = a.get('state') if a.get('state') in slugs else HOURLY_EXAMPLE['state']
     h_inp = dict(HOURLY_EXAMPLE['inp']) if h_example else dict(paycheck_inputs(a), pay_type='hourly')
     h_state = next(s for s in pages if s['slug'] == h_slug)
-    hourly = paycheck_for(h_slug, h_inp)
+    hourly = paycheck_for(h_slug, h_inp, year)
     from urllib.parse import urlencode
     q = {'pay_type': 'hourly', 'rate': h_inp['rate'], 'hours': h_inp['hours'],
          'overtime': h_inp['overtime'], 'frequency': h_inp['frequency'], 'filing': h_inp['filing']}
+    if year != paycheck_default_year():
+        q['year'] = year
     h_link = f"/paycheck-calculator/{h_slug}?{urlencode(q)}"
     return render_template('paycheck_hub.html', pages=pages, examples=examples, nyc_example=nyc_example,
                            ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES, hourly=hourly,
-                           h_inp=h_inp, h_state=h_state, h_example=h_example, h_link=h_link)
+                           h_inp=h_inp, h_state=h_state, h_example=h_example, h_link=h_link,
+                           yr=year, default_year=paycheck_default_year(),
+                           yr_rules=taxcalc.RULES_2027 if year == 2027 else taxcalc.RULES)
 
 
 # Fictional hourly worker for the hub form: Texas, $20/hour, 40 regular +
@@ -2344,13 +2515,19 @@ def paycheck_calculator(slug):
         inp = paycheck_inputs(a)
     if city:
         inp['county'] = 'nyc'
-    p = paycheck_for(slug, inp)
+    year = paycheck_year(a)
+    p = paycheck_for(slug, inp, year)
     others = [s for s in STATES if paycheck_page_ok(s) and s['slug'] != slug]
     if p['state_withholding'] and p['state_withholding'].get('county'):
         inp['county'] = p['state_withholding']['county']
+    sw_rules = taxcalc.RULES_2027 if p['state_wh_year'] == 2027 else taxcalc.RULES
+    py = state_payroll_year(slug, year)
     return render_template('paycheck_calculator.html', state=state, p=p, inp=inp, city=city,
-                           state_payroll=taxcalc.RULES['state_payroll'].get(slug, []),
-                           swr=taxcalc.RULES.get('state_withholding', {}).get(slug),
+                           yr=year, yr_rules=taxcalc.RULES_2027 if year == 2027 else taxcalc.RULES,
+                           default_year=paycheck_default_year(), payroll_year=py,
+                           yr_rules_2027_final=taxcalc.RULES_2027['withholding_pub15t'].get('status') == 'final',
+                           state_payroll=(taxcalc.RULES_2027 if py == 2027 else taxcalc.RULES)['state_payroll'].get(slug, []),
+                           swr=sw_rules.get('state_withholding', {}).get(slug) or taxcalc.RULES.get('state_withholding', {}).get(slug),
                            is_example=is_example, rules=taxcalc.RULES, others=others,
                            tx_ot=texas_overtime_example() if slug == 'texas' else None)
 

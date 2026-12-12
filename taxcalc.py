@@ -348,13 +348,17 @@ def car_loan_interest_deduction(interest, magi, filing):
 
 
 def child_tax_credit(filing, magi, children, other_dependents=0, earned_income=0.0,
-                     tax_before_credits=0.0):
+                     tax_before_credits=0.0, social_security_taxes=None, eic=0.0):
     """2026 child tax credit + $500 credit for other dependents (26 U.S.C. 24,
     Rev. Proc. 2025-32 sec. 4.05), in Schedule 8812 order: phase-out, then the
     part that cuts tax, then the refundable part (additional child tax credit) =
     the smallest of the unused credit, $1,700 per qualifying child, and 15% of
-    earned income over $2,500. The 3+ children Social Security alternative is
-    not modeled (it can only raise the refundable part)."""
+    earned income over $2,500. With 3 or more qualifying children the
+    earned-income amount is the larger of that 15% figure and the alternative
+    in 26 U.S.C. 24(d)(1)(B)(ii) / Schedule 8812 Part II-B: social security
+    taxes (employee Social Security + Medicare withheld, plus half of any
+    self-employment tax; 24(d)(2)) minus the earned income credit. Pass
+    social_security_taxes (and eic) to use it; None skips it."""
     c = RULES['child_tax_credit']
     if filing not in FILING_STATUSES:
         filing = 'single'
@@ -371,7 +375,11 @@ def child_tax_credit(filing, magi, children, other_dependents=0, earned_income=0
     refundable_cap = children * c['refundable_max_per_child']
     earned_formula = max(0.0, float(earned_income or 0) - c['earned_income_threshold']) \
         * c['refundable_rate']
-    refundable = min(unused, refundable_cap, earned_formula)
+    alt = None
+    if children >= 3 and social_security_taxes is not None:
+        alt = max(0.0, float(social_security_taxes) - max(0.0, float(eic or 0)))
+    earned_amount = max(earned_formula, alt) if alt is not None else earned_formula
+    refundable = min(unused, refundable_cap, earned_amount)
     return {
         'children': children, 'other_dependents': other_dependents,
         'full': _r(full), 'phaseout_start': start, 'excess': _r(excess),
@@ -383,6 +391,10 @@ def child_tax_credit(filing, magi, children, other_dependents=0, earned_income=0
         'lost': _r(unused - refundable),
         'tax_after_credits': _r(max(0.0, float(tax_before_credits or 0)) - nonrefundable),
         'three_plus': children >= 3,
+        'alt_amount': _r(alt) if alt is not None else None,
+        'social_security_taxes': _r(social_security_taxes) if social_security_taxes is not None else None,
+        'eic': _r(eic or 0), 'earned_amount': _r(earned_amount),
+        'alt_used': alt is not None and alt > earned_formula,
     }
 
 
@@ -1502,7 +1514,9 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
              step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0,
              state_items=None, state_wh=None, year=2026):
     """One paycheck. year=2027 uses 2027 federal withholding tables and the
-    2027 Social Security wage base (rules_2027.json); state items stay 2026. state_wh = {'slug', 'allowances', 'extra_allowances'}
+    2027 Social Security wage base (rules_2027.json); state income tax uses the
+    state's 2027 method when stored there, else 2026 (state_wh_year says which);
+    state_items are whatever the caller passes. state_wh = {'slug', 'allowances', 'extra_allowances'}
     adds state income tax withholding (state_withholding). Either salary (yearly) or hourly_rate x weekly hours
     (+ overtime at 1.5x, FLSA). Deductions are per paycheck.
     401(k) deferrals: exempt from income tax withholding, subject to FICA.
@@ -1551,7 +1565,12 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
         })
     state_total = _r(sum(s['amount'] for s in state_lines))
     swh = None
+    state_wh_year = None
     if state_wh:
+        # 2027: the state's 2027 method when rules_2027.json has it, else its
+        # 2026 method (the page says so). R6.
+        state_wh_year = 2027 if (int(year) == 2027 and state_wh['slug'] in
+                                 RULES_2027.get('state_withholding', {})) else 2026
         st_rule = RULES.get('state_withholding', {}).get(state_wh['slug'], {})
         st_wages = income_tax_wages + (k401 if st_rule.get('taxes_401k') else 0.0)
         swh = state_withholding(state_wh['slug'], st_wages, frequency, filing,
@@ -1559,7 +1578,7 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
                                 state_wh.get('both_working', False), state_wh.get('county'),
                                 elected_rate=state_wh.get('elected_rate'),
                                 allowance_amount=state_wh.get('allowance_amount'),
-                                federal_wh=wh['withholding'])
+                                federal_wh=wh['withholding'], year=state_wh_year)
     state_income_tax = swh['withholding'] if swh else 0.0
     net = _r(gross - wh['withholding'] - ss - med - k401 - health - state_total - state_income_tax)
     thr = pd['additional_medicare_withholding_threshold']
@@ -1571,6 +1590,7 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
         'social_security': ss, 'medicare': med, 'net': net,
         'state_lines': state_lines, 'state_total': state_total,
         'state_withholding': swh, 'state_income_tax': _r(state_income_tax),
+        'state_wh_year': state_wh_year,
         'annual': {
             'gross': _r(gross * periods), 'net': _r(net * periods),
             'federal_withholding': _r(wh['withholding'] * periods),
@@ -2017,14 +2037,15 @@ def mileage_deduction(miles_h1, miles_h2, profit_before=0.0, filing='single'):
             'saved_total': _r(saved_income + saved_se), 'tax_before': base, 'tax_after': after}
 
 
-def eitc(earned, filing='single', children=0, other_income=0.0, investment_income=0.0):
-    """2026 earned income credit (26 USC 32; Rev. Proc. 2025-32 sec. 4.06).
+def eitc(earned, filing='single', children=0, other_income=0.0, investment_income=0.0, year=2026):
+    """Earned income credit (26 USC 32): 2026 from Rev. Proc. 2025-32 sec. 4.06,
+    year=2027 from Rev. Proc. 2026-35 sec. 3.06 (rules_2027.json).
     Credit = credit % x earned income up to the earned income amount (= the
     maximum credit), minus phaseout % x (the larger of AGI and earned income
     over the phaseout start). None if investment income is over the limit.
     Exact formula; the IRS EIC table uses $50 income bands, so a return can
     differ by a few dollars."""
-    e = RULES['eitc']
+    e = (RULES_2027 if int(year) == 2027 else RULES)['eitc']
     k = str(max(0, min(3, int(children or 0))))
     row = e['by_children'][k]
     col = 'married' if filing == 'married' else 'other'
@@ -2111,3 +2132,180 @@ def roth_conversion(conversion, filing='single', wages=0.0, other_income=0.0,
             'lost_senior': _r(base['senior_deduction'] - conv['senior_deduction']),
             'agi_increase': _r(conv['agi'] - base['agi']),
             'marginal_after': marginal_rate(conv['taxable_income'], base['filing_status'])}
+
+
+def w4_plan(frequency='biweekly', filing='single', pay=0.0, pretax=0.0,
+            step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0,
+            overtime_premium=0.0, tips=0.0, seniors=0, other_income=0.0,
+            children=0, other_dependents=0, target_refund=0.0):
+    """W-4 check-up for a full 2026 year of equal paychecks (R41).
+    pay = gross pay per check; pretax = 401(k) + section 125 health per check
+    (not in income tax wages). Current withholding = Pub. 15-T Worksheet 1A
+    with the W-4 entries given (step2..step4c). Tax = calculate() on the year's
+    income tax wages (+ other_income, overtime/tips/senior deductions), minus
+    the child tax credit (nonrefundable part; refundable part adds to the
+    refund). Recommendation: if the projected refund is below target_refund,
+    raise Step 4(c) by the gap / checks, rounded up to the dollar; if above,
+    first lower Step 4(c), then add expected child/dependent credits
+    to Step 3, then add a Step 4(b) deduction amount (rounded down
+    to $100 so the refund stays at or above the target). Not modeled: EITC
+    and other credits, Additional Medicare Tax, itemizing, MFS."""
+    w = RULES['withholding_pub15t']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    periods = w['pay_periods'][frequency]
+    pay, pretax = max(0.0, float(pay)), max(0.0, float(pretax))
+    wh_wages = max(0.0, pay - pretax)
+    wages = wh_wages * periods
+    r = calculate(wages, filing, overtime_premium=overtime_premium, tips=tips,
+                  seniors=seniors, other_income=other_income)
+    ctc = child_tax_credit(filing, r['agi'], children, other_dependents, earned_income=wages,
+                           tax_before_credits=r['federal_income_tax'])
+    liability = r['federal_income_tax'] - ctc['nonrefundable'] - ctc['refundable']
+
+    def year_wh(s4b, s4c, s3=step3):
+        return withholding_per_period(wh_wages, frequency, filing, step2, s3, step4a,
+                                      s4b, s4c)['withholding'] * periods
+
+    withheld = year_wh(step4b, step4c)
+    refund_now = withheld - liability
+    gap = float(target_refund) - refund_now
+    new3, new4b, new4c = float(step3), float(step4b), float(step4c)
+    if gap > 0.005:
+        new4c = step4c + math.ceil(gap / periods)
+    elif gap < -0.005:
+        cut = -gap
+        lower_c = min(step4c, math.floor(cut / periods))
+        new4c = step4c - lower_c
+        # then claim credits not yet on Step 3 (the child/other dependent
+        # credit this plan expects), whole dollars
+        room = max(0.0, ctc['total'] - step3)
+        if room > 0:
+            new3 = step3 + math.floor(min(room, cut - lower_c * periods))
+        left = cut - (withheld - year_wh(step4b, new4c, new3))
+        if left > 0 and year_wh(step4b, new4c, new3) > 0:
+            lo, hi = float(step4b), float(step4b) + 2_000_000.0
+            for _ in range(60):   # bisection: withholding falls as 4(b) rises
+                mid = (lo + hi) / 2
+                if year_wh(step4b, new4c, new3) - year_wh(mid, new4c, new3) > left:
+                    hi = mid
+                else:
+                    lo = mid
+            new4b = float(math.floor(lo / 100) * 100)
+    withheld_new = year_wh(new4b, new4c, new3)
+    return {
+        'frequency': frequency, 'filing': filing, 'periods': periods, 'pay': _r(pay),
+        'wh_wages': _r(wh_wages), 'wages': _r(wages), 'calc': r, 'ctc': ctc,
+        'income_tax': r['federal_income_tax'], 'liability': _r(liability),
+        'withheld': _r(withheld), 'per_check': _r(withheld / periods),
+        'refund_now': _r(refund_now), 'target': _r(target_refund), 'gap': _r(gap),
+        'step3': _r(step3), 'new3': _r(new3),
+        'step4b': _r(step4b), 'step4c': _r(step4c), 'new4b': _r(new4b), 'new4c': _r(new4c),
+        'withheld_new': _r(withheld_new), 'per_check_new': _r(withheld_new / periods),
+        'refund_new': _r(withheld_new - liability),
+        'change': 'more' if new4c > step4c else ('less' if (new4b > step4b or new4c < step4c or new3 > step3) else 'none'),
+    }
+
+
+def refund_estimate(filing='single', wages=0.0, withheld=0.0, children=0, other_dependents=0,
+                    overtime_premium=0.0, tips=0.0, seniors=0, other_income=0.0,
+                    investment_income=0.0):
+    """2026 federal refund or balance due (R42). wages = W-2 box 1, withheld =
+    W-2 box 2 (all jobs). Tax = calculate() with the overtime, tips and senior
+    deductions and the standard deduction; then the child tax credit (incl. the
+    3+ children Social Security method, FICA from the engine) and the earned
+    income credit (taxcalc.eitc on wages, other income in AGI). Refund =
+    withheld - (tax - nonrefundable credit) + refundable credits."""
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    wages, withheld = max(0.0, float(wages or 0)), max(0.0, float(withheld or 0))
+    r = calculate(wages, filing, overtime_premium=overtime_premium, tips=tips,
+                  seniors=seniors, other_income=other_income)
+    e = eitc(wages, filing, children, other_income=other_income,
+             investment_income=investment_income)
+    ctc = child_tax_credit(filing, r['agi'], children, other_dependents, earned_income=wages,
+                           tax_before_credits=r['federal_income_tax'],
+                           social_security_taxes=r['payroll']['total'] if int(children or 0) >= 3 else None,
+                           eic=e['credit'])
+    tax_after = r['federal_income_tax'] - ctc['nonrefundable']
+    refundable = ctc['refundable'] + e['credit']
+    refund = withheld - tax_after + refundable
+    return {'filing': filing, 'wages': _r(wages), 'withheld': _r(withheld), 'calc': r,
+            'ctc': ctc, 'eitc': e, 'income_tax': r['federal_income_tax'],
+            'tax_after_credits': _r(tax_after), 'refundable': _r(refundable),
+            'refund': _r(refund)}
+
+
+def bonus_tax(bonus, salary=0.0, filing='single', prior_supplemental=0.0):
+    """Bonus paid separately from regular wages, 2026 (R49). Federal
+    withholding: Pub. 15 sec. 7 flat 22%, and 37% on supplemental wages over
+    $1,000,000 for the year (prior_supplemental = bonuses already paid this
+    year). FICA: Social Security up to the wage base (salary counts first),
+    Medicare 1.45%, plus 0.9% Additional Medicare withholding on wages over
+    $200,000. Actual tax at filing: calculate(salary + bonus) - calculate(salary)
+    (standard deduction, no other income) vs the 22%/37% withheld."""
+    s = RULES['supplemental_wages']
+    fica = RULES['fica']
+    pd = RULES['payroll_deductions']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    bonus, salary = max(0.0, float(bonus or 0)), max(0.0, float(salary or 0))
+    prior = max(0.0, float(prior_supplemental or 0))
+    room = max(0.0, s['mandatory_threshold'] - prior)
+    at_22 = min(bonus, room)
+    at_37 = bonus - at_22
+    fed = at_22 * s['flat_rate'] + at_37 * s['mandatory_rate']
+    wb = fica['social_security_wage_base']
+    before = salary + prior
+    ss_wages = max(0.0, min(before + bonus, wb) - min(before, wb))
+    ss = ss_wages * fica['social_security_rate']
+    med = bonus * fica['medicare_rate']
+    thr = pd['additional_medicare_withholding_threshold']
+    addl_wages = max(0.0, before + bonus - max(before, thr))
+    addl = addl_wages * fica['additional_medicare_rate']
+    with_b = calculate(salary + prior + bonus, filing)
+    without = calculate(salary + prior, filing)
+    actual = with_b['federal_income_tax'] - without['federal_income_tax']
+    net = bonus - fed - ss - med - addl
+    return {'bonus': _r(bonus), 'salary': _r(salary), 'filing': filing, 'prior': _r(prior),
+            'at_22': _r(at_22), 'at_37': _r(at_37), 'federal_withheld': _r(fed),
+            'ss_wages': _r(ss_wages), 'social_security': _r(ss), 'medicare': _r(med),
+            'addl_medicare': _r(addl), 'net': _r(net),
+            'actual_tax': _r(actual), 'difference': _r(fed - actual),
+            'marginal': next(r for up, r in RULES['federal_brackets'][filing]
+                             if up is None or with_b['taxable_income'] <= up)}
+
+
+def amt(filing='single', income=0.0, itemized=0.0, salt=0.0, iso_spread=0.0, other_adjustments=0.0):
+    """2026 alternative minimum tax (R53), Form 6251 order, all income ordinary.
+    income = AGI. itemized = itemized deductions (0 = standard deduction);
+    salt = state and local taxes inside them (Form 6251 line 2a adds them back;
+    with the standard deduction, line 2a adds the standard deduction back).
+    iso_spread = incentive stock option bargain element (line 2i).
+    Exemption shrinks 50 cents per $1 of AMTI over the phase-out start
+    (55(d)(2) after P.L. 119-21); 26% up to $244,500, 28% above (55(b)(1)).
+    AMT = tentative minimum tax - regular tax, not below 0."""
+    a = RULES['amt']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    income = max(0.0, float(income or 0))
+    std = RULES['standard_deduction'][filing]
+    itemized = max(0.0, float(itemized or 0))
+    use_item = itemized > std
+    ded = itemized if use_item else std
+    taxable = max(0.0, income - ded)
+    regular = bracket_tax(taxable, RULES['federal_brackets'][filing])
+    addback = min(max(0.0, float(salt or 0)), itemized) if use_item else std
+    amti = taxable + addback + max(0.0, float(iso_spread or 0)) + max(0.0, float(other_adjustments or 0))
+    start = a['phaseout_start'][filing]
+    reduction = max(0.0, amti - start) * a['phaseout_rate']
+    exemption = max(0.0, a['exemption'][filing] - reduction)
+    base = max(0.0, amti - exemption)
+    brk = a['rate_break']
+    tmt = min(base, brk) * a['rate_low'] + max(0.0, base - brk) * a['rate_high']
+    return {'filing': filing, 'income': _r(income), 'itemize': use_item, 'deduction': _r(ded),
+            'taxable': _r(taxable), 'regular_tax': _r(regular), 'addback': _r(addback),
+            'iso': _r(max(0.0, float(iso_spread or 0))), 'other': _r(max(0.0, float(other_adjustments or 0))),
+            'amti': _r(amti), 'phaseout_start': start, 'reduction': _r(reduction),
+            'exemption_full': a['exemption'][filing], 'exemption': _r(exemption), 'base': _r(base),
+            'tmt': _r(tmt), 'amt': _r(max(0.0, tmt - regular)), 'total': _r(max(tmt, regular))}

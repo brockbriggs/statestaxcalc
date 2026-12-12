@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
+{% macro usd2(x) -%}${{ "{:,.2f}".format(x) }}{%- endmacro %}
+{% set fs = {'single': 'single', 'hoh': 'head of household', 'married': 'married filing jointly'} %}
+{% set freq = {'weekly': 'Weekly', 'biweekly': 'Every two weeks', 'semimonthly': 'Twice a month', 'monthly': 'Monthly'} %}
+{% set r = p.calc %}{% set ctc = p.ctc %}
+
+{% block title %}W-4 Calculator (2026): How Much to Withhold for Your Refund | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 W-4 calculator: does your withholding cover your federal tax? Get the Step 4(c), Step 3 or 4(b) amount that hits your refund target. Math shown.">
+<link rel="canonical" href="https://statestaxcalc.com/w4-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+    @media (max-width: 576px) { .ot-big { font-size: 2.4rem; } .ot-card { padding: 1.1rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-4 ot-body">
+    <h1 class="fw-bold text-white">W-4 Calculator (2026)</h1>
+    <p>Enter one paycheck and your Form W-4. See if the tax taken out will cover your 2026 federal income tax, and the W-4 change that gets you to the refund you want.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/w4-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k in ['single', 'married', 'hoh'] %}<option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ fs[k]|capitalize }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="frequency" class="form-label">How often you are paid</label>
+                    <select id="frequency" name="frequency" class="form-select form-select-lg">
+                        {% for k, v in freq.items() %}<option value="{{ k }}" {% if inp.frequency == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="pay" class="form-label">Gross pay per check ($)</label>
+                    <input id="pay" name="pay" type="number" min="0" step="10" class="form-control form-control-lg" value="{{ '%.0f' % inp.pay }}">
+                </div>
+                <div class="mb-3">
+                    <label for="pretax" class="form-label">Pre-tax 401(k) + health per check ($)</label>
+                    <input id="pretax" name="pretax" type="number" min="0" step="10" class="form-control form-control-lg" value="{{ '%.0f' % inp.pretax }}">
+                </div>
+                <div class="mb-3">
+                    <label for="other" class="form-label">Other income this year with no withholding ($)</label>
+                    <input id="other" name="other" type="number" min="0" step="500" class="form-control form-control-lg" value="{{ '%.0f' % inp.other }}">
+                    <div class="form-text">Side jobs paid without withholding, interest, a pension with nothing withheld.</div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><label for="children" class="form-label">Children under 17</label>
+                        <input id="children" name="children" type="number" min="0" max="20" class="form-control form-control-lg" value="{{ inp.children }}"></div>
+                    <div class="col-6"><label for="others" class="form-label">Other dependents</label>
+                        <input id="others" name="others" type="number" min="0" max="20" class="form-control form-control-lg" value="{{ inp.others }}"></div>
+                </div>
+                <div class="mb-3">
+                    <label for="target" class="form-label">Refund you want next spring ($)</label>
+                    <input id="target" name="target" type="number" min="0" step="100" class="form-control form-control-lg" value="{{ '%.0f' % inp.target }}">
+                    <div class="form-text">0 = owe nothing and get nothing back.</div>
+                </div>
+                <details class="more-options mb-3"{% if inp.step2 or inp.step3 or inp.step4a or inp.step4b or inp.step4c or inp.overtime or inp.tips or inp.seniors %} open{% endif %}>
+                    <summary class="text-white fw-bold">Your current W-4 entries and new deductions</summary>
+                    <div class="form-check my-3"><input class="form-check-input" type="checkbox" id="step2" name="step2" value="1"{% if inp.step2 %} checked{% endif %}><label class="form-check-label" for="step2">Step 2 box checked (two jobs)</label></div>
+                    <div class="mb-3"><label for="step3" class="form-label">Step 3 amount on your W-4 ($)</label>
+                        <input id="step3" name="step3" type="number" min="0" step="100" class="form-control form-control-lg" value="{{ '%.0f' % inp.step3 }}"></div>
+                    <div class="mb-3"><label for="step4a" class="form-label">Step 4(a) other income ($)</label>
+                        <input id="step4a" name="step4a" type="number" min="0" step="100" class="form-control form-control-lg" value="{{ '%.0f' % inp.step4a }}"></div>
+                    <div class="mb-3"><label for="step4b" class="form-label">Step 4(b) deductions ($)</label>
+                        <input id="step4b" name="step4b" type="number" min="0" step="100" class="form-control form-control-lg" value="{{ '%.0f' % inp.step4b }}"></div>
+                    <div class="mb-3"><label for="step4c" class="form-label">Step 4(c) extra per check ($)</label>
+                        <input id="step4c" name="step4c" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.step4c }}"></div>
+                    <div class="mb-3"><label for="overtime" class="form-label">Overtime premium this year ($)</label>
+                        <input id="overtime" name="overtime" type="number" min="0" step="100" class="form-control form-control-lg" value="{{ '%.0f' % inp.overtime }}">
+                        <div class="form-text">Only the "half" of time-and-a-half (no tax on overtime deduction).</div></div>
+                    <div class="mb-3"><label for="tips" class="form-label">Tips this year ($)</label>
+                        <input id="tips" name="tips" type="number" min="0" step="100" class="form-control form-control-lg" value="{{ '%.0f' % inp.tips }}"></div>
+                    <div class="mb-3"><label for="seniors" class="form-label">People on the return age 65 or older</label>
+                        <input id="seniors" name="seniors" type="number" min="0" max="2" class="form-control form-control-lg" value="{{ inp.seniors }}"></div>
+                </details>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Check my W-4</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Example:</strong> single, {{ usd(inp.pay) }} every two weeks, {{ usd(inp.other) }} of side income with no tax taken out, a W-4 with nothing else filled in <span class="text-secondary">(fictional)</span></p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate:</strong> {{ fs[p.filing] }}, {{ usd(p.pay) }} {{ freq[p.frequency]|lower }}</p>
+                {% endif %}
+                <div class="text-light">With your W-4 as it is now, at tax time you {{ 'get back' if p.refund_now >= 0 else 'owe' }}</div>
+                <div class="ot-big" id="w4_now">{{ usd(p.refund_now|abs) }}</div>
+                <div class="text-light mt-3" id="w4_fix">{% set fix = [] %}{% if p.new4c > p.step4c or p.new4c < p.step4c %}{% set _ = fix.append('Step 4(c) ' ~ usd(p.new4c) ~ ' per check') %}{% endif %}{% if p.new3 > p.step3 %}{% set _ = fix.append('Step 3 ' ~ usd(p.new3)) %}{% endif %}{% if p.new4b > p.step4b %}{% set _ = fix.append('Step 4(b) ' ~ usd(p.new4b)) %}{% endif %}{% if p.change == 'none' %}Your W-4 already hits your target.{% else %}{% if p.change == 'more' %}You are short of your target by {{ usd(p.gap) }}.{% else %}You are on track for {{ usd(p.refund_now - p.target) }} more back than you want.{% endif %} New W-4: <strong>{{ fix|join(', ') }}</strong>. Then you {{ 'get back' if p.refund_new >= 0 else 'owe' }} about {{ usd(p.refund_new|abs) }}.{% endif %}</div>
+            </div>
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td colspan="2"><strong>Tax taken out this year</strong></td></tr>
+                        <tr><td>Wages for income tax: ({{ usd2(p.pay) }} − {{ usd2(inp.pretax) }} pre-tax) × {{ p.periods }} checks</td><td class="text-end">{{ usd(p.wages) }}</td></tr>
+                        <tr><td>Withheld per check (IRS Pub. 15-T Worksheet 1A, your W-4)</td><td class="text-end">{{ usd2(p.per_check) }}</td></tr>
+                        <tr><td>× {{ p.periods }} checks</td><td class="text-end">{{ usd(p.withheld) }}</td></tr>
+                        <tr><td colspan="2"><strong>Your 2026 federal income tax</strong></td></tr>
+                        <tr><td>Income: wages {{ usd(p.wages) }}{% if inp.other %} + other {{ usd(inp.other) }}{% endif %}</td><td class="text-end">{{ usd(r.agi) }}</td></tr>
+                        <tr><td>− Standard deduction{% if r.additional_standard_deduction %} (+65 extra){% endif %}{% if r.overtime_deduction or r.tips_deduction or r.senior_deduction %}, overtime, tips and senior deductions{% endif %}</td><td class="text-end">−{{ usd(r.agi - r.taxable_income) }}</td></tr>
+                        <tr><td>= Taxable income → tax at 2026 brackets</td><td class="text-end">{{ usd(r.taxable_income) }} → {{ usd(p.income_tax) }}</td></tr>
+                        {% if ctc.full %}<tr><td>− Child and dependent credit (lowers tax)</td><td class="text-end">−{{ usd(ctc.nonrefundable) }}</td></tr>
+                        {% if ctc.refundable %}<tr><td>− Refundable part of the child credit</td><td class="text-end">−{{ usd(ctc.refundable) }}</td></tr>{% endif %}{% endif %}
+                        <tr><td><strong>Tax you owe for the year</strong></td><td class="text-end"><strong>{{ usd(p.liability) }}</strong></td></tr>
+                        <tr><td colspan="2"><strong>Result</strong></td></tr>
+                        <tr><td>Withheld − tax = refund (or amount owed if negative)</td><td class="text-end">{{ usd(p.withheld) }} − {{ usd(p.liability) }} = {{ usd(p.refund_now) }}</td></tr>
+                        {% if p.change != 'none' %}<tr><td>With the new W-4: {{ usd2(p.per_check_new) }} per check × {{ p.periods }}</td><td class="text-end">{{ usd(p.withheld_new) }}</td></tr>
+                        <tr><td>New refund (or owed if negative)</td><td class="text-end">{{ usd(p.refund_new) }}</td></tr>{% endif %}
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Estimate only, not tax advice. Assumes the same pay on every 2026 check and this W-4 all year. Federal income tax only. The new Step 4(c) amount is rounded up to the dollar, so the refund can land a few dollars above your target.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Refund now' if p.refund_now >= 0 else 'Owe now' %}{% set mb_value = usd(p.refund_now|abs) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">Which W-4 line to change</h2>
+    <table class="table ot-table mt-3">
+        <tbody>
+            <tr><td>Step 4(c) extra withholding</td><td>A flat dollar amount added to every check. Use it when you would owe: side income, two jobs, or a big bonus. Worksheet 1A line 4b: withholding = the table amount minus Step 3 credits, plus Step 4(c).</td></tr>
+            <tr><td>Step 3 credits</td><td>Dollars of credits you expect (the child tax credit and the credit for other dependents). Divided by your number of checks and taken off each check's withholding (Worksheet 1A lines 3a–3c).</td></tr>
+            <tr><td>Step 4(b) deductions</td><td>Deductions beyond the standard one, such as the new overtime, tips, car loan interest and senior deductions or itemized deductions. Subtracted from your yearly wages before the table (Worksheet 1A line 1h).</td></tr>
+            <tr><td>Step 2 box</td><td>For two jobs or a working spouse: uses a table with half-size brackets, so more is taken out of each check.</td></tr>
+        </tbody>
+    </table>
+    <p>This page puts any shortfall in Step 4(c). If too much is coming out, it first lowers Step 4(c), then fills in Step 3 with the child and dependent credits figured here, then adds a Step 4(b) amount (rounded down to $100 so you still reach your target). Give the new form to your employer; it applies from your next payroll.</p>
+    <p class="ot-src">Withholding math: <a href="{{ w.source }}" rel="nofollow">{{ w.source_name }}</a>. {{ w.step1g_quote }} Tax: 2026 brackets and standard deduction from <a href="{{ rules.standard_deduction.source }}" rel="nofollow">{{ rules.standard_deduction.source_name }}</a>; child tax credit from <a href="{{ rules.child_tax_credit.source }}" rel="nofollow">{{ rules.child_tax_credit.source_name }}</a>. Checked {{ w.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">Example: side income with no withholding</h2>
+    <p>The fictional worker above earns {{ usd(ex.wages) }} in wages and {{ usd(ex.calc.other_income) }} on the side. The W-4 tables only see the wages, so they take out about {{ usd(ex.withheld) }} for the year, but the 2026 tax on {{ usd(ex.calc.agi) }} of income is {{ usd(ex.liability) }}. That leaves about {{ usd(-ex.refund_now) }} owed in April. {{ usd(ex.new4c) }} more per check in Step 4(c) covers it.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>The earned income credit and other credits, itemized deductions, the 0.9% Additional Medicare Tax, married filing separately, pay that changes during the year, and state withholding. For pay already received this year, enter the full-year pay per check you expect; for state tax use a <a href="/paycheck-calculator">paycheck calculator</a>.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

@@ -73,6 +73,8 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="ot-big" id="t99_total">{{ usd(s.total) }}</div>
                 <div class="text-light mt-3">Set aside about this share of each payment</div>
                 <div class="ot-big">{{ s.set_aside_pct }}%</div>{% endif %}
+                {% set bd_parts = [('fica', 'Self-employment tax', r.payroll.total), ('federal', 'Federal income tax', r.federal_income_tax)] %}{% if state %}{% set bd_parts = bd_parts + [('state', state.name ~ ' income tax', stx.tax)] %}{% endif %}
+                {% set bd = gig_breakdown(inp.earnings - (inp.fees or 0), bd_parts, 'Left after tax' if state else 'Left after federal tax') %}<div class="text-light mt-3 mb-1">Where each dollar of pay goes (before your costs)</div>{% include "_breakdown_bar.html" %}
 
             </div>
             {% set ns = next_steps("gig") %}{% include "_next_steps.html" %}

@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% macro usd(x) -%}${{ "{:,.2f}".format(x) }}{%- endmacro %}
 {% set fs = rules.filing_status_keys %}
-{% set w = rules.withholding_pub15t %}
+{% set w = yr_rules.withholding_pub15t %}
 {% set freq = {'weekly': 'weekly', 'biweekly': 'every 2 weeks', 'semimonthly': 'twice a month', 'monthly': 'monthly'} %}
 
-{% block title %}Hourly Paycheck Calculator by State (2026): Take-Home Pay | StatesTaxCalc{% endblock %}
+{% block title %}Hourly Paycheck Calculator by State ({{ yr }}): Take-Home Pay | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="Hourly paycheck calculator for 2026: take-home pay per check by state after federal withholding (IRS Pub. 15-T), Social Security, Medicare and state tax.">
+<meta name="description" content="Hourly paycheck calculator for {{ yr }}: take-home pay per check by state after federal withholding (IRS Pub. 15-T), Social Security, Medicare and state tax.">
 <link rel="canonical" href="https://statestaxcalc.com/paycheck-calculator">
 <style>
     .pc-wrap { max-width: 980px; }
@@ -22,11 +22,12 @@
 
 {% block content %}
 <div class="container pc-wrap py-4 pc-body">
-    <h1 class="fw-bold text-white h2">Hourly Paycheck Calculator by State (2026)</h1>
+    <h1 class="fw-bold text-white h2">Hourly Paycheck Calculator by State ({{ yr }})</h1>
     <p>Enter your hourly pay and hours to see your take-home pay per check.</p>
     <div class="row g-4 mb-4">
         <div class="col-lg-5">
             <form class="pc-card" method="get" action="/paycheck-calculator#hourly">
+                {% if yr != default_year %}<input type="hidden" name="year" value="{{ yr }}">{% endif %}
                 <div class="mb-3"><label for="h-state" class="form-label">State you work in</label>
                     <select id="h-state" name="state" class="form-select form-select-lg">
                         {% for s in pages %}<option value="{{ s.slug }}" {% if s.slug == h_state.slug %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
@@ -70,7 +71,7 @@
         </div>
     </div>
     <h2 class="fw-bold text-white h4">Paycheck calculator for each state</h2>
-    <p>Pick your state to see your take-home pay per check. Each page uses the IRS 2026 withholding tables (<a href="{{ w.source }}" rel="nofollow">Publication 15-T</a>), Social Security and Medicare, and the state's own rule, with every step shown.</p>
+    <p>Pick your state to see your take-home pay per check. Each page uses the IRS {{ yr }} withholding tables (<a href="{{ w.source }}" rel="nofollow">Publication 15-T</a>), Social Security and Medicare, and the state's own rule, with every step shown.</p>
 
     <table class="table pc-table" id="paycheck-states">
         <thead><tr><th>State</th><th>State income tax on wages</th><th class="text-end">Example take-home</th></tr></thead>
@@ -94,7 +95,7 @@
     <p>More states are added only after their 2026 income tax and any employee-paid state payroll items are checked against the state's own website. Until then, the <a href="/">state income tax calculators</a> show the yearly federal and state tax.</p>
 
     <h2 class="fw-bold text-white h4 mt-4">Withholding is not your tax bill</h2>
-    <p>What comes out of each check is a prepayment. Your 2026 tax is settled on your return, and the difference is a refund or a balance due. The new deductions for overtime and tips lower withholding only if you list them on your W-4. See the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a>, the <a href="/no-tax-on-tips-calculator">no tax on tips calculator</a> and the <a href="/overtime-calculator">overtime calculator</a>.</p>
+    <p>What comes out of each check is a prepayment. Your {{ yr }} tax is settled on your return, and the difference is a refund or a balance due. The new deductions for overtime and tips lower withholding only if you list them on your W-4. See the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a>, the <a href="/no-tax-on-tips-calculator">no tax on tips calculator</a> and the <a href="/overtime-calculator">overtime calculator</a>.</p>
     {% include "_related_calculators.html" %}
 </div>
 {% endblock %}
