@@ -493,6 +493,37 @@ def salary_table(state):
     return rows
 
 
+def ny_recapture_example(state, income, filing):
+    """R31: the New York tax computation worksheet (Tax Law 601(d-5), 2026
+    IT-2105-I) for the page example, step by step, from the same engine."""
+    rule = state['ny_recapture']
+    d = taxcalc.state_income_tax(income, filing, state)
+    taxable = d['taxable']
+    table = (taxcalc.state_table_tax(taxable, state['tax_table'][filing]) if state.get('tax_table')
+             else taxcalc.state_bracket_tax(taxable, state['brackets'][filing]))
+    total = taxcalc.ny_recapture_tax(income, taxable, filing, table, rule)
+    out = {'agi': income, 'filing': filing, 'taxable': taxable, 'table': round(table, 2),
+           'total': round(total, 2), 'recapture': round(total - table, 2),
+           'start': rule['agi_start'], 'window': rule['window'],
+           'bands': {f: rule['bands'][f] for f in ('single', 'married', 'hoh') if f in rule['bands']},
+           'first_rate': rule['first_rate'][filing], 'flat_over': rule['flat_over_agi'],
+           'flat_rate': rule['flat_rate'], 'branch': None}
+    band = next(((st, b, inc) for st, b, inc in reversed(rule['bands'][filing]) if taxable > st), None)
+    if income <= rule['agi_start']:
+        out['branch'] = 'none'
+    elif band:
+        st, b, inc = band
+        out.update(branch='band', band_start=st, base=b, incremental=inc,
+                   frac=round(min(income - st, rule['window']) / rule['window'], 4))
+    else:
+        flat = taxable * rule['first_rate'][filing]
+        out.update(branch='first', excess=income - rule['agi_start'], flat=round(flat, 2),
+                   diff=round(flat - table, 2),
+                   frac=min(1.0, round((income - rule['agi_start']) / rule['window'], 4)))
+    out['source'] = next((x for x in state['sources'] if x['what'].startswith('Worksheets')), state['sources'][0])
+    return out
+
+
 @app.route('/tax-calculator/<slug>')
 def state_page(slug):
     state = next((s for s in STATES if s['slug'] == slug), None)
@@ -536,6 +567,7 @@ def state_page(slug):
         state_payroll=taxcalc.RULES['state_payroll'].get(slug, []) if isinstance(taxcalc.RULES['state_payroll'].get(slug), list) else [],
         tt=tax_table(example, state, verified),
         conf_row=next((r for r in tracker_rows() if r['slug'] == slug), None),
+        nyr=ny_recapture_example(state, STATE_EXAMPLE['income'], STATE_EXAMPLE['filing']) if verified and state.get('ny_recapture') else None,
         ot_tips_pages=OT_TIPS_STATE_PAGES,
     )
 

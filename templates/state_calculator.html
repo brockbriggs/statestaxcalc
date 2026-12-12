@@ -193,6 +193,37 @@
         </section>
         {% endif %}
 
+        {% if nyr %}
+        <section class="row mt-5" id="ny-recapture">
+            <div class="col-12 text-light">
+                <h2 class="h4 fw-bold text-white mb-3">How the New York recapture works</h2>
+                <p>Once New York adjusted gross income passes {{ usd(nyr.start) }}, New York takes back the benefit of its lower brackets, a little at a time over each {{ usd(nyr.window) }} of income. The 2026 instructions say: &ldquo;{{ nyr.source.quote }}&rdquo; (<a href="{{ nyr.source.url }}" rel="nofollow">IT-2105-I (2026)</a>; Tax Law 601(d-5)). Above {{ usd(nyr.flat_over) }}, all taxable income is taxed at {{ '%g' % (nyr.flat_rate * 100) }}%.</p>
+                {% if nyr.branch == 'first' %}
+                <p>Worked example ({{ usd(nyr.agi) }}, {{ fsr[nyr.filing]|lower }}, the same as the calculator example above):</p>
+                <ol>
+                    <li>Income over {{ usd(nyr.start) }}: {{ usd(nyr.agi) }} − {{ usd(nyr.start) }} = {{ usd(nyr.excess) }}; ÷ {{ usd(nyr.window) }} = {{ '%.4f' % nyr.frac }}.</li>
+                    <li>All taxable income at the first worksheet rate: {{ usd(nyr.taxable) }} × {{ '%g' % (nyr.first_rate * 100) }}% = {{ usd(nyr.flat, True) }}.</li>
+                    <li>Tax from the rate schedule: {{ usd(nyr.table, True) }}. Difference: {{ usd(nyr.diff, True) }}.</li>
+                    <li>Recapture: {{ usd(nyr.diff, True) }} × {{ '%.4f' % nyr.frac }} = {{ usd(nyr.recapture, True) }}.</li>
+                    <li>New York tax: {{ usd(nyr.table, True) }} + {{ usd(nyr.recapture, True) }} = <strong>{{ usd(nyr.total, True) }}</strong>.</li>
+                </ol>
+                {% endif %}
+                <p>Higher incomes use a fixed recapture amount plus a share of the next step. Worksheet steps by taxable income (2026):</p>
+                <div class="table-responsive">
+                <table class="table table-dark table-sm" id="ny-recapture-bands">
+                    <thead><tr><th>Filing status</th><th>Taxable income over</th><th class="text-end">Recapture base</th><th class="text-end">Incremental benefit</th></tr></thead>
+                    <tbody>
+                    {% for f, rows in nyr.bands.items() %}{% for start, base, inc in rows %}
+                    <tr><td>{% if loop.first %}{{ fsr[f] }}{% endif %}</td><td>{{ usd(start) }}</td><td class="text-end">{{ usd(base) }}</td><td class="text-end">{{ usd(inc) }}</td></tr>
+                    {% endfor %}{% endfor %}
+                    </tbody>
+                </table>
+                </div>
+                <p class="small">In those steps the tax is: rate-schedule tax + recapture base + incremental benefit × (the lesser of New York AGI minus the step amount, or {{ usd(nyr.window) }}) ÷ {{ usd(nyr.window) }}. The calculator does this for you.</p>
+            </div>
+        </section>
+        {% endif %}
+
         {% if state.slug == 'illinois' and state_verified %}{% set srcs = state.sources %}
         <section class="row mt-5" id="illinois-details">
             <div class="col-12 text-light">
