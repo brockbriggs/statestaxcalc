@@ -158,6 +158,8 @@ CALCULATORS = [
      'blurb': 'Extra federal tax from converting an IRA to a Roth, including Social Security and the senior deduction.'},
     {'url': '/2027-tax-brackets', 'name': '2027 Tax Brackets vs. 2026',
      'blurb': 'IRS 2027 brackets and standard deduction, and how much your tax changes.'},
+    {'url': '/2026-tax-brackets', 'name': '2026 Tax Brackets: Which Bracket Am I In?',
+     'blurb': 'IRS 2026 brackets and standard deduction, your bracket, tax and effective rate.'},
 ]
 
 
@@ -1498,6 +1500,57 @@ GAMBLING_EXAMPLE = {'filing': 'single', 'wages': 60000.0, 'winnings': 10000.0,
 
 
 # Fictional worker for the 2027 brackets page: single, $75,000 of wages.
+# 2026 brackets page example: single, $75,000 of wages (fictional).
+BRACKETS_2026_EXAMPLE = {'filing': 'single', 'income': 75000.0}
+
+
+def brackets_2026_result(income, filing):
+    """Which 2026 bracket: income - standard deduction = taxable income,
+    tax by bracket (Rev. Proc. 2025-32), top rate, effective rate. Ordinary
+    income only; no other deductions or credits."""
+    r = taxcalc.RULES
+    std = float(r['standard_deduction'][filing])
+    taxable = max(0.0, income - std)
+    parts, lower = [], 0.0
+    for upper, rate in r['federal_brackets'][filing]:
+        top = taxable if upper is None else min(taxable, upper)
+        if top > lower:
+            parts.append({'rate': rate, 'lo': lower, 'hi': top, 'amount': top - lower,
+                          'tax': (top - lower) * rate})
+        if upper is None or taxable <= upper:
+            break
+        lower = upper
+    tax = taxcalc.bracket_tax(taxable, r['federal_brackets'][filing])
+    return {'income': income, 'filing': filing, 'std': std, 'taxable': taxable,
+            'tax': tax, 'parts': parts,
+            'marginal': taxcalc.marginal_rate(taxable, filing),
+            'effective_taxable': tax / taxable if taxable else 0.0,
+            'effective_income': tax / income if income else 0.0}
+
+
+@app.route('/2026-tax-brackets')
+def brackets_2026():
+    a = request.args
+    is_example = 'income' not in a
+    inp = dict(BRACKETS_2026_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'income': _num(a, 'income', 0.0)}
+    c = brackets_2026_result(inp['income'], inp['filing'])
+    r26 = taxcalc.RULES
+    rows = {}
+    for f in taxcalc.FILING_STATUSES:
+        out, lo = [], 0
+        for u, rate in r26['federal_brackets'][f]:
+            out.append({'rate': rate, 'lo': lo, 'hi': u,
+                        'base': taxcalc.bracket_tax(lo, r26['federal_brackets'][f])})
+            lo = u
+        rows[f] = out
+    return render_template('brackets_2026.html', c=c, inp=inp, is_example=is_example,
+                           rows=rows, r26=r26, fs=r26['filing_status_keys'])
+
+
 BRACKETS_2027_EXAMPLE = {'filing': 'single', 'income': 75000.0}
 
 

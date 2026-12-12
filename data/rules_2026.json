@@ -5,6 +5,8 @@
   "federal_brackets": {
     "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
     "source_name": "IRS Rev. Proc. 2025-32 (IR-2025-103)",
+    "news_release": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
+    "quotes": ["the top tax rate remains 37% for individual single taxpayers with incomes greater than $640,600 ($768,700 for married couples filing jointly)", "22% for incomes over $50,400 ($100,800 for married couples filing jointly)", "The lowest rate is 10% for incomes of single individuals with incomes of $12,400 or less ($24,800 for married couples filing jointly)"],
     "note": "Each entry is [upper bound of bracket, rate]. null = no upper bound.",
     "single":  [[12400, 0.10], [50400, 0.12], [105700, 0.22], [201775, 0.24], [256225, 0.32], [640600, 0.35], [null, 0.37]],
     "married": [[24800, 0.10], [100800, 0.12], [211400, 0.22], [403550, 0.24], [512450, 0.32], [768700, 0.35], [null, 0.37]],
@@ -13,6 +15,8 @@
   "standard_deduction": {
     "source": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
     "source_name": "IRS IR-2025-103 / Rev. Proc. 2025-32",
+    "quote": "For single taxpayers and married individuals filing separately, the standard deduction rises to $16,100 for tax year 2026, ... the standard deduction increases to $32,200 for married couples filing jointly ... and for heads of households, the standard deduction will be $24,150.",
+    "verified_quote": "2026-12-11",
     "single": 16100, "married": 32200, "hoh": 24150
   },
   "fica": {
