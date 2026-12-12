@@ -193,6 +193,8 @@ CALCULATORS = [
      'blurb': 'New 2026 $7,500 FSA limit vs. the bigger child care credit: which saves more.'},
     {'url': '/salt-deduction-calculator', 'name': 'SALT Deduction Calculator (2026)',
      'blurb': 'The new $40,400 cap, the phase-down over $505,000, and whether to itemize.'},
+    {'url': '/tax-refund-calculator', 'name': 'Tax Refund Calculator (2026)',
+     'blurb': 'Your 2026 federal refund or amount owed from your W-2, kids, and the new overtime, tips and senior deductions.'},
     {'url': '/w4-calculator', 'name': 'W-4 Calculator (2026)',
      'blurb': 'Will your withholding cover your tax? The Step 4(c) or Step 4(b) change that hits your refund target.'},
     {'url': '/charitable-deduction-calculator', 'name': 'Charitable Deduction Calculator (2026)',
@@ -856,6 +858,32 @@ def charitable_calculator():
     return render_template('charitable_calculator.html', r=r, inp=inp, c=c,
                            q={x['key']: x for x in c['quotes']}, big=big,
                            is_example=is_example, rules=taxcalc.RULES)
+
+
+# Tax refund (R42). Fictional single parent (head of household), two children
+# under 17, $35,000 of W-2 wages, $1,500 of federal tax withheld (box 2).
+REFUND_EXAMPLE = {'filing': 'hoh', 'wages': 35000.0, 'withheld': 1500.0, 'children': 2,
+                  'others': 0, 'overtime': 0.0, 'tips': 0.0, 'seniors': 0, 'other': 0.0}
+
+
+@app.route('/tax-refund-calculator')
+def tax_refund_calculator():
+    a = request.args
+    is_example = 'wages' not in a
+    inp = dict(REFUND_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'wages': _num(a, 'wages', 0.0), 'withheld': _num(a, 'withheld', 0.0),
+               'children': int(_num(a, 'children', 0.0, hi=20.0)),
+               'others': int(_num(a, 'others', 0.0, hi=20.0)),
+               'overtime': _num(a, 'overtime', 0.0), 'tips': _num(a, 'tips', 0.0),
+               'seniors': int(_num(a, 'seniors', 0.0, hi=2.0)), 'other': _num(a, 'other', 0.0)}
+    p = taxcalc.refund_estimate(inp['filing'], inp['wages'], inp['withheld'], inp['children'],
+                                inp['others'], inp['overtime'], inp['tips'], inp['seniors'],
+                                inp['other'])
+    return render_template('tax_refund_calculator.html', p=p, inp=inp, is_example=is_example,
+                           rules=taxcalc.RULES)
 
 
 # W-4 check-up (R41). Fictional single worker paid $2,000 every two weeks,

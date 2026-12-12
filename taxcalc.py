@@ -2205,3 +2205,32 @@ def w4_plan(frequency='biweekly', filing='single', pay=0.0, pretax=0.0,
         'refund_new': _r(withheld_new - liability),
         'change': 'more' if new4c > step4c else ('less' if (new4b > step4b or new4c < step4c or new3 > step3) else 'none'),
     }
+
+
+def refund_estimate(filing='single', wages=0.0, withheld=0.0, children=0, other_dependents=0,
+                    overtime_premium=0.0, tips=0.0, seniors=0, other_income=0.0,
+                    investment_income=0.0):
+    """2026 federal refund or balance due (R42). wages = W-2 box 1, withheld =
+    W-2 box 2 (all jobs). Tax = calculate() with the overtime, tips and senior
+    deductions and the standard deduction; then the child tax credit (incl. the
+    3+ children Social Security method, FICA from the engine) and the earned
+    income credit (taxcalc.eitc on wages, other income in AGI). Refund =
+    withheld - (tax - nonrefundable credit) + refundable credits."""
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    wages, withheld = max(0.0, float(wages or 0)), max(0.0, float(withheld or 0))
+    r = calculate(wages, filing, overtime_premium=overtime_premium, tips=tips,
+                  seniors=seniors, other_income=other_income)
+    e = eitc(wages, filing, children, other_income=other_income,
+             investment_income=investment_income)
+    ctc = child_tax_credit(filing, r['agi'], children, other_dependents, earned_income=wages,
+                           tax_before_credits=r['federal_income_tax'],
+                           social_security_taxes=r['payroll']['total'] if int(children or 0) >= 3 else None,
+                           eic=e['credit'])
+    tax_after = r['federal_income_tax'] - ctc['nonrefundable']
+    refundable = ctc['refundable'] + e['credit']
+    refund = withheld - tax_after + refundable
+    return {'filing': filing, 'wages': _r(wages), 'withheld': _r(withheld), 'calc': r,
+            'ctc': ctc, 'eitc': e, 'income_tax': r['federal_income_tax'],
+            'tax_after_credits': _r(tax_after), 'refundable': _r(refundable),
+            'refund': _r(refund)}
