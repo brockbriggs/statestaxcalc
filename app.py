@@ -6,7 +6,7 @@ import math
 from config import SECRET_KEY
 import markdown
 from data.blog_posts import blogs
-from datetime import datetime
+from datetime import datetime, date as _date
 import taxcalc
 
 app = Flask(__name__)
@@ -2207,13 +2207,46 @@ PAYCHECK_EXAMPLES = {
 }
 
 
-def state_payroll_items(slug, wa_cares_exempt=False):
-    """Employee-paid state payroll premiums for a paycheck page (rules_2026.json)."""
-    items = taxcalc.RULES.get('state_payroll', {}).get(slug, [])
+def state_payroll_year(slug, year=2026):
+    """Year whose state payroll premiums apply: 2027 only when rules_2027.json
+    stores this state's 2027 rates, else 2026 (R6)."""
+    return 2027 if int(year) == 2027 and slug in taxcalc.RULES_2027.get('state_payroll', {}) else 2026
+
+
+def state_payroll_items(slug, wa_cares_exempt=False, year=2026):
+    """Employee-paid state payroll premiums for a paycheck page (rules_2026.json,
+    or rules_2027.json for year=2027 when that state's 2027 rates are stored)."""
+    src = taxcalc.RULES_2027 if state_payroll_year(slug, year) == 2027 else taxcalc.RULES
+    items = src.get('state_payroll', {}).get(slug, [])
     return [i for i in items if not (wa_cares_exempt and i['key'] == 'wa_cares')]
 
 
-def paycheck_for(slug, inp):
+PAYCHECK_YEARS = (2026, 2027)
+
+
+def _today():
+    """Today's date (a function so tests can freeze it)."""
+    return _date.today()
+
+
+def paycheck_default_year(today=None):
+    """R6: paycheck pages default to 2027 from Jan. 1, 2027, once the 2027
+    Pub. 15-T tables in rules_2027.json are marked final; else 2026."""
+    today = today or _today()
+    final = taxcalc.RULES_2027['withholding_pub15t'].get('status') == 'final'
+    return 2027 if today >= _date(2027, 1, 1) and final else 2026
+
+
+def paycheck_year(args):
+    """?year=2026|2027 picks a year; anything else gets the default."""
+    try:
+        y = int(args.get('year', ''))
+    except ValueError:
+        y = None
+    return y if y in PAYCHECK_YEARS else paycheck_default_year()
+
+
+def paycheck_for(slug, inp, year=2026):
     """One paycheck for a state page or the hub, from page inputs."""
     state_wh = None
     if slug in taxcalc.RULES.get('state_withholding', {}):
@@ -2228,8 +2261,8 @@ def paycheck_for(slug, inp):
                             overtime_hours=inp['overtime'], pretax_401k=inp['k401'],
                             pretax_health=inp['health'], step2=inp['step2'],
                             step3=inp['step3'], step4c=inp['step4c'],
-                            state_items=state_payroll_items(slug, inp.get('wacares_exempt', False)),
-                            state_wh=state_wh)
+                            state_items=state_payroll_items(slug, inp.get('wacares_exempt', False), year),
+                            state_wh=state_wh, year=year)
 
 
 def withholding_sourced(slug):
@@ -2359,13 +2392,19 @@ def paycheck_calculator(slug):
         inp = paycheck_inputs(a)
     if city:
         inp['county'] = 'nyc'
-    p = paycheck_for(slug, inp)
+    year = paycheck_year(a)
+    p = paycheck_for(slug, inp, year)
     others = [s for s in STATES if paycheck_page_ok(s) and s['slug'] != slug]
     if p['state_withholding'] and p['state_withholding'].get('county'):
         inp['county'] = p['state_withholding']['county']
+    sw_rules = taxcalc.RULES_2027 if p['state_wh_year'] == 2027 else taxcalc.RULES
+    py = state_payroll_year(slug, year)
     return render_template('paycheck_calculator.html', state=state, p=p, inp=inp, city=city,
-                           state_payroll=taxcalc.RULES['state_payroll'].get(slug, []),
-                           swr=taxcalc.RULES.get('state_withholding', {}).get(slug),
+                           yr=year, yr_rules=taxcalc.RULES_2027 if year == 2027 else taxcalc.RULES,
+                           default_year=paycheck_default_year(), payroll_year=py,
+                           yr_rules_2027_final=taxcalc.RULES_2027['withholding_pub15t'].get('status') == 'final',
+                           state_payroll=(taxcalc.RULES_2027 if py == 2027 else taxcalc.RULES)['state_payroll'].get(slug, []),
+                           swr=sw_rules.get('state_withholding', {}).get(slug) or taxcalc.RULES.get('state_withholding', {}).get(slug),
                            is_example=is_example, rules=taxcalc.RULES, others=others,
                            tx_ot=texas_overtime_example() if slug == 'texas' else None)
 

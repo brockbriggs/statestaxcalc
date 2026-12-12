@@ -1502,7 +1502,9 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
              step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0,
              state_items=None, state_wh=None, year=2026):
     """One paycheck. year=2027 uses 2027 federal withholding tables and the
-    2027 Social Security wage base (rules_2027.json); state items stay 2026. state_wh = {'slug', 'allowances', 'extra_allowances'}
+    2027 Social Security wage base (rules_2027.json); state income tax uses the
+    state's 2027 method when stored there, else 2026 (state_wh_year says which);
+    state_items are whatever the caller passes. state_wh = {'slug', 'allowances', 'extra_allowances'}
     adds state income tax withholding (state_withholding). Either salary (yearly) or hourly_rate x weekly hours
     (+ overtime at 1.5x, FLSA). Deductions are per paycheck.
     401(k) deferrals: exempt from income tax withholding, subject to FICA.
@@ -1551,7 +1553,12 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
         })
     state_total = _r(sum(s['amount'] for s in state_lines))
     swh = None
+    state_wh_year = None
     if state_wh:
+        # 2027: the state's 2027 method when rules_2027.json has it, else its
+        # 2026 method (the page says so). R6.
+        state_wh_year = 2027 if (int(year) == 2027 and state_wh['slug'] in
+                                 RULES_2027.get('state_withholding', {})) else 2026
         st_rule = RULES.get('state_withholding', {}).get(state_wh['slug'], {})
         st_wages = income_tax_wages + (k401 if st_rule.get('taxes_401k') else 0.0)
         swh = state_withholding(state_wh['slug'], st_wages, frequency, filing,
@@ -1559,7 +1566,7 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
                                 state_wh.get('both_working', False), state_wh.get('county'),
                                 elected_rate=state_wh.get('elected_rate'),
                                 allowance_amount=state_wh.get('allowance_amount'),
-                                federal_wh=wh['withholding'])
+                                federal_wh=wh['withholding'], year=state_wh_year)
     state_income_tax = swh['withholding'] if swh else 0.0
     net = _r(gross - wh['withholding'] - ss - med - k401 - health - state_total - state_income_tax)
     thr = pd['additional_medicare_withholding_threshold']
@@ -1571,6 +1578,7 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
         'social_security': ss, 'medicare': med, 'net': net,
         'state_lines': state_lines, 'state_total': state_total,
         'state_withholding': swh, 'state_income_tax': _r(state_income_tax),
+        'state_wh_year': state_wh_year,
         'annual': {
             'gross': _r(gross * periods), 'net': _r(net * periods),
             'federal_withholding': _r(wh['withholding'] * periods),

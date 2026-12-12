@@ -156,11 +156,11 @@
   },
   "not_included": "The tips, overtime and senior deduction amounts are set by statute for 2025-2028 and are not inflation-adjusted; their sources are in rules_2026.json.",
   "withholding_pub15t": {
-    "status": "draft",
-    "source": "https://www.irs.gov/pub/irs-dft/p15t--dft.pdf",
-    "source_name": "IRS Publication 15-T (2027), Federal Income Tax Withholding Methods, early-release DRAFT dated Dec 2, 2026 (\"Caution: DRAFT—NOT FOR FILING\"), Worksheet 1A Annual Percentage Method tables",
-    "verified": "2026-12-11",
-    "note": "Rows are [A: adjusted annual wage at least, C: tentative amount to withhold, D: plus this percentage of the amount over A]. Forms W-4 from 2020 or later. DRAFT: replace with the final Pub. 15-T (2027) when irs.gov/pub/irs-pdf/p15t.pdf shows 2027, then set status final.",
+    "status": "final",
+    "source": "https://www.irs.gov/pub/irs-pdf/p15t.pdf",
+    "source_name": "IRS Publication 15-T (2027), Federal Income Tax Withholding Methods, \"For use in 2027\" (final; also posted as irs.gov/pub/irs-prior/p15t--2027.pdf, Cat. No. 32112B), Worksheet 1A Annual Percentage Method tables",
+    "verified": "2026-12-12",
+    "note": "Rows are [A: adjusted annual wage at least, C: tentative amount to withhold, D: plus this percentage of the amount over A]. Forms W-4 from 2020 or later. Final Pub. 15-T (2027) checked 2026-12-12: Married filing jointly STANDARD rows and Single STANDARD first/top rows match the Dec 2, 2026 draft exactly; tables unchanged, status set final.",
     "pay_periods": {
       "weekly": 52,
       "biweekly": 26,
@@ -173,7 +173,7 @@
       "single": 8600,
       "hoh": 8600
     },
-    "step1g_quote": "Line 1g (2027 draft): enter $12,900 if the taxpayer is married filing jointly or $8,600 otherwise (enter -0- if the Step 2 box is checked).",
+    "step1g_quote": "Line 1g (2027): enter $12,900 if the taxpayer is married filing jointly or $8,600 otherwise (enter -0- if the Step 2 box is checked).",
     "worksheet_1a": "1c = wages this period x pay periods; 1e = 1c + Step 4(a); 1h = Step 4(b) + line 1g; 1i = 1e - 1h (not below 0) = Adjusted Annual Wage Amount. 2g = C + (1i - A) x D from the matching Annual table row; 2h = 2g / pay periods. 3b = Step 3 credits / pay periods; 3c = 2h - 3b (not below 0). 4b = 3c + Step 4(c) = withholding this period.",
     "standard": {
       "married": [
@@ -431,7 +431,8 @@
         ]
       ]
     },
-    "tables_check": "tests/test_paycheck_2027.py rebuilds every STANDARD row from the 2027 standard deduction (Rev. Proc. 2026-35) minus line 1g plus the 2027 brackets, and every checkbox row from half of each (within $0.50: the IRS rounds half-bracket edges); all match."
+    "tables_check": "tests/test_paycheck_2027.py rebuilds every STANDARD row from the 2027 standard deduction (Rev. Proc. 2026-35) minus line 1g plus the 2027 brackets, and every checkbox row from half of each (within $0.50: the IRS rounds half-bracket edges); all match.",
+    "draft_source": "https://www.irs.gov/pub/irs-dft/p15t--dft.pdf"
   },
   "fica": {
     "source": "https://www.ssa.gov/news/en/cola/factsheets/2027.html",

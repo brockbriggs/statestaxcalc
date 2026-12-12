@@ -5,9 +5,9 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% macro num(x) -%}{{ ("%.2f" % x).rstrip('0').rstrip('.') }}{%- endmacro %}
 {% macro pct(part, whole) -%}{{ "%.1f" % (100 * part / whole) if whole else "0.0" }}%{%- endmacro %}
 {% set fs = rules.filing_status_keys %}
-{% set w = rules.withholding_pub15t %}
+{% set w = yr_rules.withholding_pub15t %}
 {% set pd = rules.payroll_deductions %}
-{% set fica = rules.fica %}
+{% set fica = yr_rules.fica %}
 {% set ws = p.worksheet %}
 {% set sw = p.state_withholding %}
 {% set st_form = {'california': 'Form DE 4', 'illinois': 'Form IL-W-4', 'north-carolina': 'Form NC-4', 'georgia': 'Form G-4', 'virginia': 'Form VA-4', 'missouri': 'Form MO W-4', 'wisconsin': 'Form WT-4', 'utah': 'Form W-4', 'pennsylvania': 'Form W-4', 'new-york': 'Form IT-2104', 'new-jersey': 'Form NJ-W4', 'michigan': 'Form MI-W4', 'indiana': 'Form WH-4', 'kentucky': 'Form K-4', 'ohio': 'Form IT-4', 'arizona': 'Form A-4', 'iowa': 'Form IA W-4', 'alabama': 'Form A-4', 'maryland': 'Form MW507', 'oklahoma': 'Form OK-W-4', 'minnesota': 'Form W-4MN', 'kansas': 'Form K-4', 'hawaii': 'Form HW-4', 'mississippi': 'Form 89-350', 'connecticut': 'Form CT-W4', 'montana': 'Form MW-4', 'new-mexico': 'Form W-4', 'delaware': 'Delaware W-4', 'west-virginia': 'Form WV/IT-104', 'rhode-island': 'Form RI W-4'}.get(state.slug, 'state form') %}
@@ -18,12 +18,12 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% set freq_word = {'weekly': 'week', 'biweekly': 'two weeks', 'semimonthly': 'half month', 'monthly': 'month'} %}
 
 {% set page_slug = 'new-york-city' if city else state.slug %}{% set page_name = 'NYC' if city else state.name %}
-{% block title %}{% if city %}NYC Paycheck Calculator (2026): New York City Take-Home Pay | StatesTaxCalc{% else %}{{ state.name }} Paycheck Calculator (2026): Take-Home Pay | StatesTaxCalc{% endif %}{% endblock %}
+{% block title %}{% if city %}NYC Paycheck Calculator ({{ yr }}): New York City Take-Home Pay | StatesTaxCalc{% else %}{{ state.name }} Paycheck Calculator ({{ yr }}): Take-Home Pay | StatesTaxCalc{% endif %}{% endblock %}
 
 {% block head_extra %}
-{% if city %}<meta name="description" content="2026 NYC paycheck calculator: federal, New York State and NYC withholding plus FICA. Example: {{ usd(p.gross) }} gross → {{ usd(sw.city_tax) }} NYC tax, {{ usd(p.net) }} take-home.">
-{% elif swr %}<meta name="description" content="2026 {{ state.name }} paycheck calculator: take-home after federal and {{ state.name }} withholding and FICA. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home.">
-{% else %}<meta name="description" content="2026 {{ state.name }} paycheck calculator. No state income tax: pay minus federal tax, FICA{% if p.state_lines %} and state premiums{% endif %}. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home.">{% endif %}
+{% if city %}<meta name="description" content="{{ yr }} NYC paycheck calculator: federal, New York State and NYC withholding plus FICA. Example: {{ usd(p.gross) }} gross → {{ usd(sw.city_tax) }} NYC tax, {{ usd(p.net) }} take-home.">
+{% elif swr %}<meta name="description" content="{{ yr }} {{ state.name }} paycheck calculator: take-home after federal and {{ state.name }} withholding and FICA. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home.">
+{% else %}<meta name="description" content="{{ yr }} {{ state.name }} paycheck calculator. No state income tax: pay minus federal tax, FICA{% if p.state_lines %} and state premiums{% endif %}. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home.">{% endif %}
 <link rel="canonical" href="https://statestaxcalc.com/paycheck-calculator/{{ page_slug }}">
 <style>
     .pc-wrap { max-width: 980px; }
@@ -41,17 +41,20 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
 {% block content %}
 <div class="container pc-wrap py-4 pc-body">
-    <h1 class="fw-bold text-white h2">{% if city %}NYC Paycheck Calculator (2026){% else %}{{ state.name }} Paycheck Calculator (2026){% endif %}</h1>
+    <h1 class="fw-bold text-white h2">{% if city %}NYC Paycheck Calculator ({{ yr }}){% else %}{{ state.name }} Paycheck Calculator ({{ yr }}){% endif %}</h1>
     {% if city %}
-    <p class="mb-3">Take-home pay for New York City residents: federal, New York State and New York City income tax withholding, {% for it in state_payroll %}{{ it.short }}, {% endfor %}Social Security and Medicare, from official 2026 tables. Working in NYC but living outside the city? Use the <a href="/paycheck-calculator/new-york">New York paycheck calculator</a> (no city tax).</p>
+    <p class="mb-3">Take-home pay for New York City residents: federal, New York State and New York City income tax withholding, {% for it in state_payroll %}{{ it.short }}, {% endfor %}Social Security and Medicare, from official {{ yr }} tables. Working in NYC but living outside the city? Use the <a href="/paycheck-calculator/new-york">New York paycheck calculator</a> (no city tax).</p>
     {% elif swr %}
-    <p class="mb-3">Take-home pay after federal and {{ state.name }} income tax{% if state.slug == 'indiana' %} (state and county){% endif %}{% for it in state_payroll %}, {{ it.short }}{% endfor %}, Social Security and Medicare, from official 2026 tables.</p>
+    <p class="mb-3">Take-home pay after federal and {{ state.name }} income tax{% if state.slug == 'indiana' %} (state and county){% endif %}{% for it in state_payroll %}, {{ it.short }}{% endfor %}, Social Security and Medicare, from official {{ yr }} tables.</p>
     {% elif state_payroll %}
     <p class="mb-3">{{ state.name }} has no state income tax on wages, but {% if state_payroll|length > 1 %}two state premiums come{% else %}one state premium comes{% endif %} out of your check: {% for it in state_payroll %}{{ it.short }}{% if not loop.last %} and {% endif %}{% endfor %}.</p>
     {% else %}
     <p class="mb-3">{{ state.name }} has no state income tax on wages, so your check loses only federal income tax withholding, Social Security and Medicare (plus any pre-tax benefits you choose).</p>
     {% endif %}
 
+    <p class="small mb-3" id="year-switch">Tax year: <strong>{{ yr }}</strong> · {% if yr == 2027 %}<a href="/paycheck-calculator/{{ page_slug }}?year=2026">see 2026</a>{% else %}<a href="/paycheck-calculator/{{ page_slug }}?year=2027">see 2027</a> (federal {{ 'tables are final' if yr_rules_2027_final else 'draft tables' }}){% endif %}</p>
+    {% if yr == 2027 and swr and not city and p.state_wh_year != 2027 %}<p class="small mb-3" id="state-year-note">{{ state.name }} 2027 withholding tables not published yet; using 2026.</p>{% elif yr == 2027 and city and p.state_wh_year != 2027 %}<p class="small mb-3" id="state-year-note">New York 2027 withholding tables not stored yet; using 2026 for state and city.</p>{% endif %}
+    {% if yr == 2027 and state_payroll and payroll_year != 2027 %}<p class="small mb-3" id="payroll-year-note">{{ state.name }} 2027 payroll premium rates not stored yet; using 2026.</p>{% endif %}
     <div class="pc-card mb-4" id="result">
         {% if is_example %}
         <p class="mb-1"><strong>Example:</strong> {% if inp.pay_type == 'salary' %}{{ usd(inp.salary, False) }} salary{% else %}{{ usd(inp.rate) }} an hour, {{ num(inp.hours) }} hours{% if inp.overtime %} + {{ num(inp.overtime) }} overtime hours{% endif %} a week{% endif %}, paid {{ inp.frequency if inp.frequency != 'semimonthly' else 'twice a month' }}, {{ fs[inp.filing] }} <span class="text-secondary">(fictional)</span></p>
@@ -62,7 +65,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         <div class="pc-big" id="net">{{ usd(p.net) }}</div>
         <div class="text-light">from {{ usd(p.gross) }} gross · about {{ usd(p.annual.net, False) }} a year</div>
         <div class="mt-3">{% set bd = paycheck_breakdown(p, state.name) %}{% set bd_id = "paycheck_breakdown" %}{% include "_breakdown_bar.html" %}</div>
-        {% if is_example %}<div class="small text-secondary mt-1">Assumes 2026 Form W-4 with no other entries{% if swr and state.slug == 'missouri' %}, {{ st_form }} {{ 'married, spouse works' if inp.filing == 'married' and inp.both_working else ('married, spouse does not work' if inp.filing == 'married' else fs[inp.filing]|lower) }}, no extra withholding{% elif swr and state.slug == 'utah' %} (Utah uses the same form){% elif swr and state.slug == 'new-mexico' %} (New Mexico uses the same form and no allowances){% elif swr and state.slug == 'north-dakota' %} (North Dakota uses the same form and no allowances){% elif swr and state.slug == 'connecticut' %}; {{ st_form }} Code {{ sw.code }}{% elif swr and state.slug == 'kentucky' %}; Kentucky uses no allowances{% elif swr and state.slug == 'iowa' %}, {{ st_form }} allowance amount {{ usd(p.state_withholding.allowance_amount) }}{% elif swr and state.slug == 'arizona' %}, {{ st_form }} at {{ '%.1f' % (p.state_withholding.rate * 100) }}%{% if p.state_withholding.rate == swr.default_rate %} (the rate when no A-4 is filed){% endif %}{% elif swr and state.slug == 'montana' %}; {{ st_form }} {{ 'married, both spouses working' if inp.filing == 'married' and inp.both_working else fs[inp.filing]|lower }} (Montana uses no allowances){% elif swr and state.slug == 'pennsylvania' %}; Pennsylvania uses no allowances{% if inp.k401 %}; the {{ usd(inp.k401) }} 401(k) deferral is still taxed by Pennsylvania{% endif %}{% elif swr %}, {{ st_form }} with {{ inp.allowances }} {{ allow_word[:-1] if inp.allowances == 1 else allow_word }}{% if state.slug == 'west-virginia' %}{{ ', one earner/one job table' if inp.both_working else ', two earner/two jobs table (the default)' }}{% endif %}{% if state.slug == 'georgia' and inp.filing == 'married' %}{{ ', both spouses working' if inp.both_working else ', one spouse working' }}{% endif %}{% if inp.extra_allowances %} and {{ inp.extra_allowances }} {{ extra_label }}{% endif %}{% if sw and sw.county_name %}, living in {{ sw.county_name }} County on January 1{% endif %}{% endif %}.</div>{% endif %}
+        {% if is_example %}<div class="small text-secondary mt-1">Assumes a {{ yr }} Form W-4 with no other entries{% if swr and state.slug == 'missouri' %}, {{ st_form }} {{ 'married, spouse works' if inp.filing == 'married' and inp.both_working else ('married, spouse does not work' if inp.filing == 'married' else fs[inp.filing]|lower) }}, no extra withholding{% elif swr and state.slug == 'utah' %} (Utah uses the same form){% elif swr and state.slug == 'new-mexico' %} (New Mexico uses the same form and no allowances){% elif swr and state.slug == 'north-dakota' %} (North Dakota uses the same form and no allowances){% elif swr and state.slug == 'connecticut' %}; {{ st_form }} Code {{ sw.code }}{% elif swr and state.slug == 'kentucky' %}; Kentucky uses no allowances{% elif swr and state.slug == 'iowa' %}, {{ st_form }} allowance amount {{ usd(p.state_withholding.allowance_amount) }}{% elif swr and state.slug == 'arizona' %}, {{ st_form }} at {{ '%.1f' % (p.state_withholding.rate * 100) }}%{% if p.state_withholding.rate == swr.default_rate %} (the rate when no A-4 is filed){% endif %}{% elif swr and state.slug == 'montana' %}; {{ st_form }} {{ 'married, both spouses working' if inp.filing == 'married' and inp.both_working else fs[inp.filing]|lower }} (Montana uses no allowances){% elif swr and state.slug == 'pennsylvania' %}; Pennsylvania uses no allowances{% if inp.k401 %}; the {{ usd(inp.k401) }} 401(k) deferral is still taxed by Pennsylvania{% endif %}{% elif swr %}, {{ st_form }} with {{ inp.allowances }} {{ allow_word[:-1] if inp.allowances == 1 else allow_word }}{% if state.slug == 'west-virginia' %}{{ ', one earner/one job table' if inp.both_working else ', two earner/two jobs table (the default)' }}{% endif %}{% if state.slug == 'georgia' and inp.filing == 'married' %}{{ ', both spouses working' if inp.both_working else ', one spouse working' }}{% endif %}{% if inp.extra_allowances %} and {{ inp.extra_allowances }} {{ extra_label }}{% endif %}{% if sw and sw.county_name %}, living in {{ sw.county_name }} County on January 1{% endif %}{% endif %}.</div>{% endif %}
 
         <table class="table pc-table mt-3 mb-1" id="breakdown">
             <thead><tr><th>Per check</th><th class="text-end">Amount</th><th class="text-end">% of gross</th></tr></thead>
@@ -79,13 +82,14 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <tr><td><strong>Take-home pay</strong></td><td class="text-end"><strong>{{ usd(p.net) }}</strong></td><td class="text-end"><strong>{{ pct(p.net, p.gross) }}</strong></td></tr>
             </tbody>
         </table>
-        {% if p.hits_wage_base %}<p class="small mb-1">Your yearly pay is over the {{ usd(fica.social_security_wage_base, False) }} Social Security wage base, so Social Security stops once your 2026 pay reaches it: {{ usd(p.annual.social_security) }} for the year, not {{ usd(p.social_security * p.periods) }}.</p>{% endif %}
-        {% for l in p.state_lines if l.hits_cap %}<p class="small mb-1">Your yearly pay is over the {{ usd(l.wage_cap, False) }} wage cap for the {{ l.name }}, so it stops once your 2026 pay reaches it: {{ usd(l.annual) }} for the year, not {{ usd(l.amount * p.periods) }}.</p>{% endfor %}
-        {% if p.over_additional_medicare %}<p class="small mb-1">Once your 2026 pay passes {{ usd(pd.additional_medicare_withholding_threshold, False) }}, your employer also withholds 0.9% Additional Medicare Tax: about {{ usd(p.annual.additional_medicare) }} for the year, not shown in the per-check table.</p>{% endif %}
+        {% if p.hits_wage_base %}<p class="small mb-1">Your yearly pay is over the {{ usd(fica.social_security_wage_base, False) }} Social Security wage base, so Social Security stops once your {{ yr }} pay reaches it: {{ usd(p.annual.social_security) }} for the year, not {{ usd(p.social_security * p.periods) }}.</p>{% endif %}
+        {% for l in p.state_lines if l.hits_cap %}<p class="small mb-1">Your yearly pay is over the {{ usd(l.wage_cap, False) }} wage cap for the {{ l.name }}, so it stops once your {{ payroll_year }} pay reaches it: {{ usd(l.annual) }} for the year, not {{ usd(l.amount * p.periods) }}.</p>{% endfor %}
+        {% if p.over_additional_medicare %}<p class="small mb-1">Once your {{ yr }} pay passes {{ usd(pd.additional_medicare_withholding_threshold, False) }}, your employer also withholds 0.9% Additional Medicare Tax: about {{ usd(p.annual.additional_medicare) }} for the year, not shown in the per-check table.</p>{% endif %}
     </div>
     {% set ns = next_steps("paycheck", state) %}<div class="mb-4">{% include "_next_steps.html" %}</div>
 
     <form class="pc-card mb-4" method="get" action="/paycheck-calculator/{{ page_slug }}">
+        {% if yr != default_year %}<input type="hidden" name="year" value="{{ yr }}">{% endif %}
         <h2 class="h5 fw-bold text-white mb-3">Your pay</h2>
         <div class="row g-3">
             <div class="col-sm-6">
@@ -265,7 +269,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     </form>
 
     <h2 class="fw-bold text-white h3 mt-5">How the federal withholding is figured</h2>
-    <p>Employers use the IRS percentage method in Publication 15-T (2026), Worksheet 1A, for a Form W-4 from 2020 or later. Your numbers:</p>
+    <p>Employers use the IRS percentage method in Publication 15-T ({{ yr }}), Worksheet 1A, for a Form W-4 from 2020 or later. Your numbers:</p>
     <table class="table pc-table" id="worksheet">
         <tbody>
             {% if inp.pay_type == 'hourly' %}<tr><td>Weekly pay: {{ num(inp.hours) }} h × {{ usd(inp.rate) }}{% if inp.overtime %} + {{ num(inp.overtime) }} h × {{ usd(p.weekly.ot_rate) }}{% endif %}; × 52 ÷ {{ p.periods }} pay periods</td><td class="text-end">{{ usd(p.gross) }} a check</td></tr>{% endif %}
@@ -288,7 +292,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     {% if sw %}
     <h2 class="fw-bold text-white h3 mt-5">How the {{ state.name }} withholding is figured</h2>
     {% if sw.method == 'ca_method_b' %}
-    <p>California employers use the EDD's 2026 withholding schedules. This page uses Method B (exact calculation) for your {{ freq_names[inp.frequency]|lower }} pay, {{ fs[inp.filing] }} table, {{ inp.allowances }} DE 4 allowance{{ '' if inp.allowances == 1 else 's' }}:</p>
+    <p>California employers use the EDD's {{ p.state_wh_year }} withholding schedules. This page uses Method B (exact calculation) for your {{ freq_names[inp.frequency]|lower }} pay, {{ fs[inp.filing] }} table, {{ inp.allowances }} DE 4 allowance{{ '' if inp.allowances == 1 else 's' }}:</p>
     <table class="table pc-table" id="state-worksheet">
         <tbody>
             <tr><td>Wages this check for income tax{% if p.pretax_401k or p.pretax_health %} (gross minus pre-tax 401(k) and health){% endif %}</td><td class="text-end">{{ usd(sw.wages) }}</td></tr>
@@ -318,7 +322,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     </table>
     <p>{{ swr.table_note }}</p>
     {% elif sw.method == 'mo_formula' %}
-    <p>Missouri employers use the formula in the 2026 Employer's Tax Guide (Form 4282). Your {{ freq_names[inp.frequency]|lower }} pay, Form MO W-4 status {{ {'single': 'single (or married filing separately)', 'spouse_works': 'married, spouse works', 'hoh': 'head of household', 'spouse_not_working': 'married, spouse does not work'}[sw.column] }}:</p>
+    <p>Missouri employers use the formula in the {{ p.state_wh_year }} Employer's Tax Guide (Form 4282). Your {{ freq_names[inp.frequency]|lower }} pay, Form MO W-4 status {{ {'single': 'single (or married filing separately)', 'spouse_works': 'married, spouse works', 'hoh': 'head of household', 'spouse_not_working': 'married, spouse does not work'}[sw.column] }}:</p>
     <table class="table pc-table" id="state-worksheet">
         <tbody>
             <tr><td>Wages this check{% if p.pretax_401k or p.pretax_health %} (gross minus pre-tax 401(k) and health){% endif %} × {{ sw.periods }} pay periods</td><td class="text-end">{{ usd(sw.annual_wages) }}</td></tr>
@@ -731,9 +735,9 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     <h3 class="h5 fw-bold text-white mt-3">{{ it.name }}</h3>
     <ul>{% for q in it.quotes %}<li>"{{ q.text }}" (<a href="{{ q.url }}" rel="nofollow">source</a>)</li>{% endfor %}</ul>
     {% if it.key == 'wa_pfml' %}<p>Employers may pay some or all of the employee share for you; if your pay stub shows less, your employer covers the rest. Your premium per check here = wages × 1.13% × 71.43% ≈ 0.807% of pay.</p>{% endif %}
-    {% if it.key == 'ny_pfl' %}<p>Per check = wages × 0.432%. It stops once your 2026 pay reaches {{ usd(it.wage_cap) }} (the state average weekly wage of $1,833.63 × 52), which caps the year at $411.91.</p>{% endif %}
+    {% if it.key == 'ny_pfl' %}<p>Per check = wages × {{ '%g' % (it.rate * 100) }}%. It stops once your {{ payroll_year }} pay reaches {{ usd(it.wage_cap) }} (the state average weekly wage of $1,833.63 × 52), which caps the year at $411.91.</p>{% endif %}
     {% if it.key == 'ny_dbl' %}<p>Per check = wages × 0.5%, but no more than 60 cents for each week the check covers (we spread 52 weeks over the year's checks: {{ usd(0.6 * 52 / p.periods) }} per {{ freq_names[inp.frequency]|lower }} check). Employers may collect less or nothing; if your pay stub shows less, your employer pays the rest.</p>{% endif %}
-    {% if it.key in ('nj_ui', 'nj_tdi', 'nj_fli') %}<p>Per check = wages × {{ "%g" % (it.rate * 100) }}%. It stops once your 2026 pay reaches {{ usd(it.wage_cap, False) }}, so the year's most is {{ usd(it.rate * it.wage_cap) }} (our math from the rate and wage base).</p>{% endif %}
+    {% if it.key in ('nj_ui', 'nj_tdi', 'nj_fli') %}<p>Per check = wages × {{ "%g" % (it.rate * 100) }}%. It stops once your {{ payroll_year }} pay reaches {{ usd(it.wage_cap, False) }}, so the year's most is {{ usd(it.rate * it.wage_cap) }} (our math from the rate and wage base).</p>{% endif %}
     {% if it.key == 'wa_cares' %}<p>If you have an approved exemption, tick "I have an approved WA Cares exemption" above. Who can apply: {{ it.exempt_note }}</p>{% endif %}
     {% endfor %}
     <p class="pc-src">Checked {{ rules.state_payroll.verified }}. Wages here are your pay minus pre-tax health premiums, the same amount Social Security uses; that is our assumption, so check your pay stub.</p>
@@ -765,7 +769,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     {% endif %}
 
     <h2 class="fw-bold text-white h3 mt-5">Withholding is not your tax bill</h2>
-    <p>The amount withheld is a prepayment. Your real 2026 tax is figured on your return in early 2027, and the difference comes back as a refund or is owed. The withholding tables don't subtract the new deductions for overtime and tips by themselves; they lower withholding only when you list deductions on your W-4 (Step 4(b), Worksheet 1A line 1f). If you don't, the deduction shows up as lower tax on your return instead. See how much with the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a> and the <a href="/no-tax-on-tips-calculator">no tax on tips calculator</a>; for overtime pay itself, use the <a href="/overtime-calculator">overtime calculator</a>.</p>
+    <p>The amount withheld is a prepayment. Your real {{ yr }} tax is figured on your return in early {{ yr + 1 }}, and the difference comes back as a refund or is owed. The withholding tables don't subtract the new deductions for overtime and tips by themselves; they lower withholding only when you list deductions on your W-4 (Step 4(b), Worksheet 1A line 1f). If you don't, the deduction shows up as lower tax on your return instead. See how much with the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a> and the <a href="/no-tax-on-tips-calculator">no tax on tips calculator</a>; for overtime pay itself, use the <a href="/overtime-calculator">overtime calculator</a>.</p>
 
     <h2 class="fw-bold text-white h3 mt-5">What this calculator leaves out</h2>
     <p>Other paycheck deductions (Roth 401(k), HSA, dependent care, union dues, garnishments), bonuses paid separately (often withheld at a flat 22%), Forms W-4 from 2019 or earlier, W-4 Steps 4(a) and 4(b), {% if state_payroll %}any other state payroll program paid by employees{% else %}any state payroll program paid by employees{% endif %}, and any local fees{% if swr %}; {{ state.name }} withholding on bonuses and other supplemental pay, and {{ state.name }} withholding forms other than {{ st_form }}{% if state.slug == 'california' %}{% endif %}{% endif %}. Pre-tax health insurance is treated as paid through a cafeteria (section 125) plan, as most employer plans are. Estimate only, not tax advice.</p>
