@@ -11,7 +11,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block title %}2026 Tax Brackets and Standard Deduction (IRS) | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="2026 federal tax brackets (10% to 37%) and standard deduction ({{ usd(sd26.single) }} single, {{ usd(sd26.married) }} married) from IRS Rev. Proc. 2025-32. Example: {{ usd(c.income) }} single → {{ pct(c.marginal) }} bracket, {{ usd(c.tax) }} tax.">
+<meta name="description" content="2026 tax brackets (10% to 37%), standard deduction {{ usd(sd26.single) }} single, {{ usd(sd26.married) }} married (Rev. Proc. 2025-32). Example: {{ usd(c.income) }} → {{ pct(c.marginal) }}, {{ usd(c.tax) }} tax.">
 <link rel="canonical" href="https://statestaxcalc.com/2026-tax-brackets">
 <style>
     .ot-wrap { max-width: 980px; }

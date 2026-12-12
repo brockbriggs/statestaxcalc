@@ -6,7 +6,7 @@ blogs = [
     {
         "title": "Low-Tax States 2026: Take-Home Pay on $150,000 Compared",
         "slug": "best-low-tax-states-2026",
-        "meta_description": "Take-home pay on $150,000 (married filing jointly) in every state whose 2026 income tax we have verified, ranked from most to least, with the math source for each state.",
+        "meta_description": "Take-home pay on $150,000 (married filing jointly) in every state whose 2026 income tax we have verified, ranked, with the source for each state.",
         "date": "2026-12-10",
         "live": True,
         "content": """Nine states have no state income tax on wages in 2026: {% for s in verified(False) %}{{ name(s) }}{{ ", " if not loop.last else "." }}{% endfor %} In those states, a married couple earning $150,000 in wages keeps the same amount, because only federal tax comes out.
@@ -86,7 +86,7 @@ Where you pay state income tax generally follows where you live and work. If you
     {
         "title": "2026 Tax Numbers: Standard Deduction, New Deductions and Limits",
         "slug": "2026-tax-changes",
-        "meta_description": "The 2026 federal tax numbers that change most returns: standard deduction, the new tips, overtime, senior and car loan deductions, child tax credit, SALT cap and Social Security wage base, each with its source.",
+        "meta_description": "The 2026 federal tax numbers that change most returns: standard deduction, tips, overtime, senior and car loan deductions, child tax credit, SALT cap.",
         "date": "2026-12-10",
         "live": True,
         "content": """These are the 2026 federal amounts our calculators use. Each one links to its IRS or statute source.
@@ -132,7 +132,7 @@ To see what these mean for you, start with your [state's tax calculator](/).
     {
         "title": "Florida vs New York Taxes for Retirees 2026",
         "slug": "florida-vs-new-york-taxes-retirees-2026",
-        "meta_description": "Florida vs New York taxes for retirees in 2026: each state's 2026 rules, the federal tax on a sample retired couple, and links to calculators that show the math.",
+        "meta_description": "Florida vs New York taxes for retirees in 2026: each state's rules, the federal tax on a sample retired couple, and calculators that show the math.",
         "date": "2026-12-10",
         "live": True,
         "content": """**Florida:** {{ rule('florida') }}
@@ -367,7 +367,7 @@ States with no income tax on wages in 2026: {% for s in verified(False) %}[{{ na
     {
         "title": "Florida vs Pennsylvania Taxes 2026: Income Tax Compared",
         "slug": "florida-vs-pennsylvania-taxes-2026",
-        "meta_description": "Florida vs Pennsylvania income tax for 2026: Pennsylvania's flat 3.07% vs no Florida income tax, with take-home pay from $80,000 to $400,000 (married filing jointly).",
+        "meta_description": "Florida vs Pennsylvania income tax for 2026: Pennsylvania's flat 3.07% vs no Florida tax, with take-home pay from $80,000 to $400,000 (married filing jointly).",
         "date": "2026-12-10",
         "live": True,
         "content": """**Pennsylvania:** {{ rule('pennsylvania') }}
@@ -467,7 +467,7 @@ States with no income tax on wages in 2026: {% for s in verified(False) %}[{{ na
     {
         "title": "New York Income Tax 2026: Rates, Standard Deduction and Examples",
         "slug": "new-york-taxes-2026",
-        "meta_description": "New York State income tax for 2026: the 3.9% to 10.9% rates, the standard deduction, how the phase-out above $107,650 works, and take-home pay compared with Florida.",
+        "meta_description": "New York State income tax for 2026: 3.9% to 10.9% rates, the standard deduction, the phase-out above $107,650, and take-home pay compared with Florida.",
         "date": "2026-12-10",
         "live": True,
         "content": """**New York:** {{ rule('new-york') }}

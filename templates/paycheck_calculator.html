@@ -21,9 +21,9 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block title %}{% if city %}NYC Paycheck Calculator (2026): New York City Take-Home Pay | StatesTaxCalc{% else %}{{ state.name }} Paycheck Calculator (2026): Take-Home Pay | StatesTaxCalc{% endif %}{% endblock %}
 
 {% block head_extra %}
-{% if city %}<meta name="description" content="2026 NYC paycheck calculator: take-home pay after federal, New York State and New York City income tax withholding (NYS-50-T-NYC), PFL, disability, Social Security and Medicare. Example: {{ usd(p.gross) }} gross → {{ usd(sw.city_tax) }} NYC withholding, {{ usd(p.net) }} take-home.">
-{% elif swr %}<meta name="description" content="2026 {{ state.name }} paycheck calculator: take-home pay after federal and {{ state.name }} income tax withholding{% if p.state_lines %}, {% for l in p.state_lines %}{{ l.short if l.short else l.name }}{% endfor %}{% endif %}, Social Security and Medicare. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home. Official 2026 tables and math shown.">
-{% else %}<meta name="description" content="2026 {{ state.name }} paycheck calculator. {{ state.name }} has no state income tax, so your take-home pay is gross pay minus federal withholding, Social Security and Medicare{% if p.state_lines %}, plus {{ state.name }}'s employee payroll premiums{% endif %}. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home. IRS tables and math shown.">{% endif %}
+{% if city %}<meta name="description" content="2026 NYC paycheck calculator: federal, New York State and NYC withholding plus FICA. Example: {{ usd(p.gross) }} gross → {{ usd(sw.city_tax) }} NYC tax, {{ usd(p.net) }} take-home.">
+{% elif swr %}<meta name="description" content="2026 {{ state.name }} paycheck calculator: take-home after federal and {{ state.name }} withholding and FICA. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home.">
+{% else %}<meta name="description" content="2026 {{ state.name }} paycheck calculator. No state income tax: pay minus federal tax, FICA{% if p.state_lines %} and state premiums{% endif %}. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home.">{% endif %}
 <link rel="canonical" href="https://statestaxcalc.com/paycheck-calculator/{{ page_slug }}">
 <style>
     .pc-wrap { max-width: 980px; }

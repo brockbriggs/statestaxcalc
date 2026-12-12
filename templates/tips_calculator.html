@@ -8,8 +8,8 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block title %}{% if stp %}{{ stp.name }} Tips Tax Calculator 2026: No Tax on Tips? | StatesTaxCalc{% else %}No Tax on Tips Calculator (2026): Tip Tax Calculator | StatesTaxCalc{% endif %}{% endblock %}
 
 {% block head_extra %}
-{% if stp %}<meta name="description" content="Are tips taxed in {{ stp.name }}? Yes: {{ stp.name }} does not follow the federal no tax on tips deduction. See the federal tax saved and the {{ stp.name }} tax still owed on your tips, with FTB sources.">
-<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-tips-calculator/{{ stp.slug }}">{% else %}<meta name="description" content="2026 no tax on tips calculator. Enter your pay and tips to estimate your tips deduction (up to $25,000) and how much lower your federal income tax will be. Step-by-step math with IRS and U.S. Code sources.">
+{% if stp %}<meta name="description" content="Are tips taxed in {{ stp.name }}? Yes: the state does not follow the federal deduction. See federal tax saved and {{ stp.name }} tax still owed, with FTB sources.">
+<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-tips-calculator/{{ stp.slug }}">{% else %}<meta name="description" content="2026 no tax on tips calculator: your tips deduction (up to $25,000) and how much lower your federal tax will be. Math shown with IRS and U.S. Code sources.">
 <link rel="canonical" href="https://statestaxcalc.com/no-tax-on-tips-calculator">{% endif %}
 <style>
     .ot-wrap { max-width: 980px; }

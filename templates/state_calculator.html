@@ -7,11 +7,11 @@
 {% block head_extra %}
 <link rel="canonical" href="https://statestaxcalc.com/tax-calculator/{{ state.slug }}">
 {% if state_verified and not state.has_income_tax %}
-<meta name="description" content="{{ state.name }} has no state income tax on wages. Estimate your 2026 take-home pay in {{ state.name }} after federal income tax and FICA (example: ${{ '{:,.0f}'.format(ex_inp.income) }} married → ${{ '{:,.0f}'.format(ex.take_home) }}), with the math and sources shown.">
+<meta name="description" content="{{ state.name }} has no state income tax on wages. 2026 take-home after federal tax and FICA: ${{ '{:,.0f}'.format(ex_inp.income) }} married → ${{ '{:,.0f}'.format(ex.take_home) }}. Math and sources shown.">
 {% elif ex_nyc %}
-<meta name="description" content="2026 New York State and New York City income tax calculator. Example: ${{ '{:,.0f}'.format(ex_inp.income) }} {{ 'married' if ex_inp.filing == 'married' else ex_inp.filing }} → ${{ '{:,.0f}'.format(ex.state_tax) }} NY State tax + ${{ '{:,.0f}'.format(ex_nyc.tax) }} NYC tax. Official 2026 rate schedules, math shown.">
+<meta name="description" content="2026 New York State + NYC income tax calculator. Example: ${{ '{:,.0f}'.format(ex_inp.income) }} {{ 'married' if ex_inp.filing == 'married' else ex_inp.filing }} → ${{ '{:,.0f}'.format(ex.state_tax) }} NY State + ${{ '{:,.0f}'.format(ex_nyc.tax) }} NYC tax. Official rates, math shown.">
 {% elif state_verified %}
-<meta name="description" content="2026 {{ state.name }} ({{ STATE_ABBR.get(state.slug, '') }}) income tax calculator. Example: ${{ '{:,.0f}'.format(ex_inp.income) }} {{ 'married' if ex_inp.filing == 'married' else ex_inp.filing }} → ${{ '{:,.0f}'.format(ex.state_tax) }} {{ state.name }} tax, ${{ '{:,.0f}'.format(ex.take_home) }} take-home after federal tax and FICA. Math and official sources shown.">
+<meta name="description" content="2026 {{ state.name }} ({{ STATE_ABBR.get(state.slug, '') }}) income tax calculator. Example: ${{ '{:,.0f}'.format(ex_inp.income) }} {{ 'married' if ex_inp.filing == 'married' else ex_inp.filing }} → ${{ '{:,.0f}'.format(ex.state_tax) }} {{ state.name }} tax, ${{ '{:,.0f}'.format(ex.take_home) }} take-home. Math shown.">
 {% else %}
 <meta name="description" content="2026 federal income tax and FICA calculator for {{ state.name }} workers, with the math and IRS sources shown. {{ state.name }} state tax is not included yet.">
 {% endif %}

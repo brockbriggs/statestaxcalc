@@ -8,8 +8,8 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block title %}{% if stp %}{{ stp.name }} Overtime Tax Calculator 2026: No Tax on Overtime? | StatesTaxCalc{% else %}No Tax on Overtime Calculator (2026): Overtime Tax Calculator | StatesTaxCalc{% endif %}{% endblock %}
 
 {% block head_extra %}
-{% if stp %}<meta name="description" content="Is overtime taxed in {{ stp.name }}? Yes: {{ stp.name }} does not follow the federal no tax on overtime deduction. See the federal tax saved and the {{ stp.name }} tax still owed on your overtime, with FTB sources.">
-<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-overtime-calculator/{{ stp.slug }}">{% else %}<meta name="description" content="Free 2026 no tax on overtime calculator. Enter your pay and overtime hours to estimate your overtime deduction (up to $12,500, or $25,000 joint) and how much lower your federal income tax will be. Math and IRS sources shown.">
+{% if stp %}<meta name="description" content="Is overtime taxed in {{ stp.name }}? Yes: the state does not follow the federal deduction. See federal tax saved and {{ stp.name }} tax still owed, with FTB sources.">
+<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-overtime-calculator/{{ stp.slug }}">{% else %}<meta name="description" content="2026 no tax on overtime calculator: your overtime deduction (up to $12,500, $25,000 joint) and how much lower your federal tax will be. IRS sources, math shown.">
 <link rel="canonical" href="https://statestaxcalc.com/no-tax-on-overtime-calculator">{% endif %}
 <style>
     .ot-wrap { max-width: 980px; }
