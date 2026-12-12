@@ -279,6 +279,7 @@
                     <li><strong>{{ label }}:</strong> {% if k %}{{ k.short }} &ldquo;{{ k.quote }}&rdquo; (<a href="{{ k.source }}" rel="nofollow">{{ k.source_name }}</a>{% if conf_row.checked %}, checked {{ conf_row.checked }}{% endif %}).{% else %}not yet verified. We have not found an official {{ state.name }} source yet, so we don't guess.{% endif %}</li>
                 {% endfor %}
                 </ul>
+                {% if conf_row.note and not conf_row.tips and not conf_row.overtime %}<p class="small">{{ conf_row.note }} (<a href="{{ conf_row.note_source }}" rel="nofollow">{{ conf_row.note_source_name }}</a>)</p>{% endif %}
                 <p>{% if state.slug in ot_tips_pages %}See the {{ state.name }} tax still owed on your pay: <a href="/no-tax-on-overtime-calculator/{{ state.slug }}">{{ state.name }} overtime tax calculator</a>, <a href="/no-tax-on-tips-calculator/{{ state.slug }}">{{ state.name }} tips tax calculator</a>. {% endif %}All 50 states and DC: <a href="/states-that-tax-overtime-and-tips">which states tax overtime and tips</a>.</p>
             </div>
         </section>

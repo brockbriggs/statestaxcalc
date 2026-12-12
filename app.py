@@ -113,6 +113,7 @@ def tracker_rows():
                     'source_name': k.get('source_name', c['source_name'])}
             row['checked'] = c.get('checked', CONFORMITY['verified'])
             row['note'] = c.get('year_note', '')
+            row['note_source'], row['note_source_name'] = c['source'], c['source_name']
         else:
             row['tips'] = row['overtime'] = None
         rows.append(row)
@@ -192,6 +193,8 @@ CALCULATORS = [
      'blurb': 'New 2026 $7,500 FSA limit vs. the bigger child care credit: which saves more.'},
     {'url': '/salt-deduction-calculator', 'name': 'SALT Deduction Calculator (2026)',
      'blurb': 'The new $40,400 cap, the phase-down over $505,000, and whether to itemize.'},
+    {'url': '/charitable-deduction-calculator', 'name': 'Charitable Deduction Calculator (2026)',
+     'blurb': 'New $1,000 / $2,000 deduction without itemizing, the 0.5% floor if you itemize, and tax saved.'},
     {'url': '/underpayment-penalty-calculator', 'name': 'Underpayment Penalty Calculator (2026)',
      'blurb': 'IRS penalty for paying quarterly taxes late or short, quarter by quarter.'},
     {'url': '/schedule-1-a', 'name': 'Schedule 1-A Guide (2026)',
@@ -815,6 +818,29 @@ def salt_calculator():
                            is_example=is_example, rules=taxcalc.RULES)
 
 
+# Charitable deduction. Fictional single filer: $60,000 AGI, gives $1,500 in
+# cash to charities, $5,000 of other itemized deductions.
+CHARITY_EXAMPLE = {'filing': 'single', 'agi': 60000.0, 'gifts': 1500.0, 'other': 5000.0}
+
+
+@app.route('/charitable-deduction-calculator')
+def charitable_calculator():
+    a = request.args
+    is_example = 'agi' not in a
+    inp = dict(CHARITY_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'agi': _num(a, 'agi', 0.0), 'gifts': _num(a, 'gifts', 0.0),
+               'other': _num(a, 'other', 0.0)}
+    r = taxcalc.charitable_deduction(inp['filing'], inp['agi'], inp['gifts'], inp['other'])
+    c = taxcalc.RULES['charitable']
+    big = taxcalc.charitable_deduction('married', 400000, 20000, 40000)
+    return render_template('charitable_calculator.html', r=r, inp=inp, c=c,
+                           q={x['key']: x for x in c['quotes']}, big=big,
+                           is_example=is_example, rules=taxcalc.RULES)
+
+
 # Roth conversion. Fictional married couple, both 66: $40,000 Social Security,
 # $50,000 pension and IRA withdrawals, converting $80,000 in 2026.
 ROTH_EXAMPLE = {'filing': 'married', 'conversion': 80000.0, 'wages': 0.0,
@@ -970,7 +996,12 @@ def tips_calculator(slug=None):
     if not is_example:
         f = a.get('filing', 'single')
         inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
-               'wages': _num(a, 'wages', 0.0), 'tips': _num(a, 'tips', 0.0)}
+               'wages': _num(a, 'wages', 0.0), 'tips': _num(a, 'tips', 0.0),
+               'tp': _num(a, 'tp', 0.0)}
+    # R40: W-2 box 12 code TP, when entered, replaces the tips estimate.
+    inp.setdefault('tp', 0.0)
+    if inp['tp'] > 0:
+        inp['tips_estimate'], inp['tips'] = inp['tips'], inp['tp']
     r = taxcalc.calculate(inp['wages'], inp['filing'], tips=inp['tips'])
     rules = taxcalc.RULES
     t = rules['no_tax_on_tips']
@@ -1078,8 +1109,35 @@ def overtime_pay_calculator():
                           overtime_premium=year['qualified_premium'])
     rules = taxcalc.RULES
     tax_rate = taxcalc.marginal_rate(r['taxable_income'], inp['filing'])
+    m = two_rates_result(a)
     return render_template('overtime_pay_calculator.html', w=w, y=year, r=r, inp=inp,
-                           rules=rules, tax_rate=tax_rate, is_example=is_example)
+                           rules=rules, tax_rate=tax_rate, is_example=is_example, m=m)
+
+
+# Fictional worker with two pay rates in one week: 30 h at $15 + 15 h at $20.
+TWO_RATES_EXAMPLE = {'rows': [(15.0, 30.0), (20.0, 15.0), (0.0, 0.0)],
+                     'weeks': 52.0, 'filing': 'single'}
+
+
+def two_rates_result(a):
+    """Weighted-average overtime (29 CFR 778.115) for the second form on
+    /overtime-calculator; example unless ?mode=multi."""
+    is_example = a.get('mode') != 'multi'
+    inp = {'rows': list(TWO_RATES_EXAMPLE['rows']), 'weeks': TWO_RATES_EXAMPLE['weeks'],
+           'filing': TWO_RATES_EXAMPLE['filing']}
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'rows': [(_num(a, 'r%d' % i, 0.0, hi=10_000.0), _num(a, 'h%d' % i, 0.0, hi=168.0))
+                        for i in (1, 2, 3)],
+               'weeks': _num(a, 'weeks', 52.0, hi=53.0),
+               'filing': f if f in taxcalc.FILING_STATUSES else 'single'}
+    wk = taxcalc.weighted_overtime(inp['rows'])
+    year_total = round(wk['total'] * inp['weeks'], 2)
+    year_q = round(wk['qualified_premium'] * inp['weeks'], 2)
+    tax = taxcalc.calculate(year_total, inp['filing'], overtime_premium=year_q)
+    return {'inp': inp, 'w': wk, 'year_total': year_total, 'year_q': year_q,
+            'r': tax, 'is_example': is_example,
+            'src': taxcalc.RULES['flsa_overtime']['two_rates']}
 
 
 # Fictional saver: age 50, single, $60,000 of W-2 pay, takes $20,000 out of a
@@ -2194,8 +2252,31 @@ def paycheck_hub():
     pages = [s for s in STATES if paycheck_page_ok(s)]
     examples = {s['slug']: paycheck_for(s['slug'], PAYCHECK_EXAMPLES[s['slug']]) for s in pages}
     nyc_example = paycheck_for('new-york', dict(PAYCHECK_EXAMPLES['new-york'], county='nyc'))
+    # R56 hourly form: same inputs and engine as the state pages, so the
+    # result matches /paycheck-calculator/<state>?<same query>.
+    a = request.args
+    slugs = [s['slug'] for s in pages]
+    h_example = 'state' not in a
+    h_slug = a.get('state') if a.get('state') in slugs else HOURLY_EXAMPLE['state']
+    h_inp = dict(HOURLY_EXAMPLE['inp']) if h_example else dict(paycheck_inputs(a), pay_type='hourly')
+    h_state = next(s for s in pages if s['slug'] == h_slug)
+    hourly = paycheck_for(h_slug, h_inp)
+    from urllib.parse import urlencode
+    q = {'pay_type': 'hourly', 'rate': h_inp['rate'], 'hours': h_inp['hours'],
+         'overtime': h_inp['overtime'], 'frequency': h_inp['frequency'], 'filing': h_inp['filing']}
+    h_link = f"/paycheck-calculator/{h_slug}?{urlencode(q)}"
     return render_template('paycheck_hub.html', pages=pages, examples=examples, nyc_example=nyc_example,
-                           ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES)
+                           ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES, hourly=hourly,
+                           h_inp=h_inp, h_state=h_state, h_example=h_example, h_link=h_link)
+
+
+# Fictional hourly worker for the hub form: Texas, $20/hour, 40 regular +
+# 5 overtime hours a week, paid every two weeks, single.
+HOURLY_EXAMPLE = {'state': 'texas',
+                  'inp': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'hourly',
+                          'salary': 0.0, 'rate': 20.0, 'hours': 40.0, 'overtime': 5.0,
+                          'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0,
+                          'step4c': 0.0}}
 
 
 # R36: "Is overtime taxed in Texas?" on /paycheck-calculator/texas.
@@ -2221,6 +2302,31 @@ def texas_overtime_example():
             'savings': yr['new_law_savings']}
 
 
+def paycheck_inputs(a):
+    """Paycheck inputs from a query string (state pages and the hub's hourly form)."""
+    f = a.get('filing', 'single')
+    fq = a.get('frequency', 'biweekly')
+    return {'frequency': fq if fq in taxcalc.PAY_FREQUENCIES else 'biweekly',
+           'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+           'pay_type': 'hourly' if a.get('pay_type') == 'hourly' else 'salary',
+           'salary': _num(a, 'salary', 0.0),
+           'rate': _num(a, 'rate', 0.0, hi=10_000.0),
+           'hours': _num(a, 'hours', 40.0, hi=40.0),
+           'overtime': _num(a, 'overtime', 0.0, hi=128.0),
+           'k401': _num(a, 'k401', 0.0, hi=1_000_000.0),
+           'health': _num(a, 'health', 0.0, hi=1_000_000.0),
+           'step2': a.get('step2') == '1',
+           'step3': _num(a, 'step3', 0.0),
+           'step4c': _num(a, 'step4c', 0.0, hi=1_000_000.0),
+           'wacares_exempt': a.get('wacares_exempt') == '1',
+           'allowances': int(_num(a, 'allowances', 0.0, hi=99.0)),
+           'extra_allowances': int(_num(a, 'extra_allowances', 0.0, hi=99.0)),
+           'both_working': a.get('both_working') == '1',
+           'county': a.get('county'),
+           'elected_rate': _az_rate(a.get('az_rate')),
+           'allowance_amount': _num(a, 'ia_allow', 0.0, hi=100_000.0) if a.get('ia_allow') not in (None, '') else None}
+
+
 @app.route('/paycheck-calculator/<slug>')
 def paycheck_calculator(slug):
     # /paycheck-calculator/new-york-city = the New York page plus New York City
@@ -2235,27 +2341,7 @@ def paycheck_calculator(slug):
     is_example = 'pay_type' not in a
     inp = dict(PAYCHECK_EXAMPLES[slug])
     if not is_example:
-        f = a.get('filing', 'single')
-        fq = a.get('frequency', 'biweekly')
-        inp = {'frequency': fq if fq in taxcalc.PAY_FREQUENCIES else 'biweekly',
-               'filing': f if f in taxcalc.FILING_STATUSES else 'single',
-               'pay_type': 'hourly' if a.get('pay_type') == 'hourly' else 'salary',
-               'salary': _num(a, 'salary', 0.0),
-               'rate': _num(a, 'rate', 0.0, hi=10_000.0),
-               'hours': _num(a, 'hours', 40.0, hi=40.0),
-               'overtime': _num(a, 'overtime', 0.0, hi=128.0),
-               'k401': _num(a, 'k401', 0.0, hi=1_000_000.0),
-               'health': _num(a, 'health', 0.0, hi=1_000_000.0),
-               'step2': a.get('step2') == '1',
-               'step3': _num(a, 'step3', 0.0),
-               'step4c': _num(a, 'step4c', 0.0, hi=1_000_000.0),
-               'wacares_exempt': a.get('wacares_exempt') == '1',
-               'allowances': int(_num(a, 'allowances', 0.0, hi=99.0)),
-               'extra_allowances': int(_num(a, 'extra_allowances', 0.0, hi=99.0)),
-               'both_working': a.get('both_working') == '1',
-               'county': a.get('county'),
-               'elected_rate': _az_rate(a.get('az_rate')),
-               'allowance_amount': _num(a, 'ia_allow', 0.0, hi=100_000.0) if a.get('ia_allow') not in (None, '') else None}
+        inp = paycheck_inputs(a)
     if city:
         inp['county'] = 'nyc'
     p = paycheck_for(slug, inp)

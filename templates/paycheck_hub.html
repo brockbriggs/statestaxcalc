@@ -4,22 +4,72 @@
 {% set w = rules.withholding_pub15t %}
 {% set freq = {'weekly': 'weekly', 'biweekly': 'every 2 weeks', 'semimonthly': 'twice a month', 'monthly': 'monthly'} %}
 
-{% block title %}Paycheck Calculator by State (2026): Take-Home Pay | StatesTaxCalc{% endblock %}
+{% block title %}Hourly Paycheck Calculator by State (2026): Take-Home Pay | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="2026 paycheck calculators by state: take-home pay per check after federal withholding (IRS Pub. 15-T), Social Security, Medicare and state tax, math shown.">
+<meta name="description" content="Hourly paycheck calculator for 2026: take-home pay per check by state after federal withholding (IRS Pub. 15-T), Social Security, Medicare and state tax.">
 <link rel="canonical" href="https://statestaxcalc.com/paycheck-calculator">
 <style>
     .pc-wrap { max-width: 980px; }
     .pc-body p, .pc-body li { color: #e2e8f0; font-size: 1.05rem; }
     .pc-body a { color: #22d3ee; }
+    .pc-card { background: #1e2937; border-radius: 12px; padding: 1.25rem; color: #e2e8f0; }
+    .pc-card .form-label { color: #e2e8f0; font-weight: 600; }
+    .pc-big { font-size: 2.2rem; font-weight: 800; color: #6ee7b7; }
     .pc-table td, .pc-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container pc-wrap py-4 pc-body">
-    <h1 class="fw-bold text-white h2">Paycheck Calculator by State (2026)</h1>
+    <h1 class="fw-bold text-white h2">Hourly Paycheck Calculator by State (2026)</h1>
+    <p>Enter your hourly pay and hours to see your take-home pay per check.</p>
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <form class="pc-card" method="get" action="/paycheck-calculator#hourly">
+                <div class="mb-3"><label for="h-state" class="form-label">State you work in</label>
+                    <select id="h-state" name="state" class="form-select form-select-lg">
+                        {% for s in pages %}<option value="{{ s.slug }}" {% if s.slug == h_state.slug %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+                    </select></div>
+                <div class="mb-3"><label for="h-rate" class="form-label">Hourly pay ($)</label>
+                    <input id="h-rate" name="rate" type="number" min="0" step="0.01" class="form-control form-control-lg" value="{{ '%g' % h_inp.rate }}" required></div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><label for="h-hours" class="form-label">Hours a week</label>
+                        <input id="h-hours" name="hours" type="number" min="0" max="40" step="0.25" class="form-control form-control-lg" value="{{ '%g' % h_inp.hours }}"></div>
+                    <div class="col-6"><label for="h-ot" class="form-label">Overtime hours</label>
+                        <input id="h-ot" name="overtime" type="number" min="0" step="0.25" class="form-control form-control-lg" value="{{ '%g' % h_inp.overtime }}"></div>
+                </div>
+                <div class="mb-3"><label for="h-freq" class="form-label">How often you're paid</label>
+                    <select id="h-freq" name="frequency" class="form-select form-select-lg">
+                        {% for k, v in freq.items() %}<option value="{{ k }}" {% if h_inp.frequency == k %}selected{% endif %}>{{ v[0]|upper }}{{ v[1:] }}</option>{% endfor %}
+                    </select></div>
+                <div class="mb-4"><label for="h-filing" class="form-label">Filing status on your W-4</label>
+                    <select id="h-filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}<option value="{{ k }}" {% if h_inp.filing == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+                    </select></div>
+                <input type="hidden" name="pay_type" value="hourly">
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate take-home pay</button>
+            </form>
+        </div>
+        <div class="col-lg-7">
+            <div class="pc-card" id="hourly">
+                <p class="mb-2"><strong>{% if h_example %}Worked example</strong> (a fictional worker){% else %}Your estimate</strong>{% endif %}: {{ usd(h_inp.rate) }} an hour, {{ '%g' % h_inp.hours }} regular + {{ '%g' % h_inp.overtime }} overtime hours a week, paid {{ freq[h_inp.frequency] }}, {{ fs[h_inp.filing] }}, {{ h_state.name }}.</p>
+                <div class="text-light">Take-home pay per check</div>
+                <div class="pc-big">{{ usd(hourly.net) }}</div>
+                <table class="table pc-table mt-3"><tbody>
+                    <tr><td>Gross pay per check (overtime at 1.5×)</td><td class="text-end">{{ usd(hourly.gross) }}</td></tr>
+                    <tr><td>Federal income tax withheld (IRS Pub. 15-T)</td><td class="text-end">−{{ usd(hourly.federal_withholding) }}</td></tr>
+                    <tr><td>Social Security</td><td class="text-end">−{{ usd(hourly.social_security) }}</td></tr>
+                    <tr><td>Medicare</td><td class="text-end">−{{ usd(hourly.medicare) }}</td></tr>
+                    <tr><td>{{ h_state.name }} income tax withheld</td><td class="text-end">{% if hourly.state_withholding %}−{{ usd(hourly.state_income_tax) }}{% else %}$0.00 (no state tax on wages){% endif %}</td></tr>
+                    {% for l in hourly.state_lines %}<tr><td>{{ l.name }}</td><td class="text-end">−{{ usd(l.amount) }}</td></tr>{% endfor %}
+                    <tr><td><strong>Take-home pay</strong></td><td class="text-end"><strong>{{ usd(hourly.net) }}</strong></td></tr>
+                </tbody></table>
+                <p class="small mb-0">Assumes no 401(k), health insurance or extra W-4 entries{% if hourly.state_withholding %} and the default {{ h_state.name }} withholding settings{% endif %}. Every step, plus those options: <a href="{{ h_link }}">open these numbers in the {{ h_state.name }} paycheck calculator</a>.</p>
+            </div>
+        </div>
+    </div>
+    <h2 class="fw-bold text-white h4">Paycheck calculator for each state</h2>
     <p>Pick your state to see your take-home pay per check. Each page uses the IRS 2026 withholding tables (<a href="{{ w.source }}" rel="nofollow">Publication 15-T</a>), Social Security and Medicare, and the state's own rule, with every step shown.</p>
 
     <table class="table pc-table" id="paycheck-states">

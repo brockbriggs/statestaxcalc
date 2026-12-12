@@ -299,6 +299,26 @@ def overtime_pay(rate, regular_hours, overtime_hours, double_hours=0.0):
             'qualified_premium': qualified_overtime_premium(rate, overtime_hours)}
 
 
+def weighted_overtime(rates_hours):
+    """29 CFR 778.115: with two or more rates in one workweek, the regular
+    rate is the weighted average -- total straight-time pay / total hours.
+    Straight time already covers every hour, so each hour over 40 adds
+    one-half that regular rate (29 CFR 778.110(b) example). The half is
+    also the qualified overtime premium for 26 U.S.C. 225(c).
+    rates_hours: list of (rate, hours) for the week."""
+    f = RULES['flsa_overtime']
+    rows = [(max(0.0, r), max(0.0, h)) for r, h in rates_hours if h and h > 0]
+    hours = sum(h for _, h in rows)
+    straight = round(sum(r * h for r, h in rows), 2)
+    reg_rate = straight / hours if hours else 0.0
+    ot_hours = max(0.0, hours - f['weekly_hours'])
+    premium = round(reg_rate * (f['multiplier'] - 1) * ot_hours, 2)
+    return {'rows': [{'rate': r, 'hours': h, 'pay': round(r * h, 2)} for r, h in rows],
+            'hours': hours, 'straight': straight, 'regular_rate': reg_rate,
+            'ot_hours': ot_hours, 'premium': premium,
+            'total': round(straight + premium, 2), 'qualified_premium': premium}
+
+
 def early_withdrawal(amount, age, account='plan', separated_55=False):
     """26 U.S.C. 72(t): 10% additional tax on the taxable part of a
     withdrawal before age 59 1/2, unless an exception applies. The age-55
@@ -1759,6 +1779,52 @@ def dependent_care(filing, wages, children, expenses, fsa=0.0):
             'fsa_used': _r(fsa_used), 'fica_rate': fica_rate,
             'tax_no_help': _r(none['federal_income_tax']), 'credit_only': a, 'with_fsa': b,
             'best': best, 'difference': _r(abs(b['saved'] - a['saved']))}
+
+
+def charitable_deduction(filing, agi, cash_gifts, other_itemized=0.0):
+    """2026 charitable deduction (P.L. 119-21), cash gifts to public charities.
+    Standard-deduction path: 26 U.S.C. 170(p), up to $1,000 ($2,000 joint),
+    taken after AGI. Itemizing path: gifts count only above 0.5% of AGI
+    (170(b)(1)(I)); then 26 U.S.C. 68 cuts total itemized deductions by 2/37
+    of the lesser of the itemized total or income over where the 37% bracket
+    starts. Federal income tax each way, with and without the gifts."""
+    c = RULES['charitable']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    agi = max(0.0, float(agi or 0))
+    gifts = max(0.0, float(cash_gifts or 0))
+    other = max(0.0, float(other_itemized or 0))
+    std = RULES['standard_deduction'][filing]
+    brackets = RULES['federal_brackets'][filing]
+    top_start = brackets[-2][0]
+    num, den = c['sec68_fraction']
+
+    def itemized_after_68(total):
+        cut = num / den * min(total, max(0.0, agi - top_start))
+        return total - cut, cut
+
+    def best(g):
+        nonitem = min(g, c['non_itemizer_cap'][filing])
+        tax_std = bracket_tax(max(0.0, agi - std - nonitem), brackets)
+        floor = c['floor_rate'] * agi
+        charity = max(0.0, g - floor)
+        net, cut = itemized_after_68(other + charity)
+        tax_item = bracket_tax(max(0.0, agi - net), brackets)
+        return {'nonitem': nonitem, 'tax_std': tax_std, 'floor': floor, 'charity': charity,
+                'itemized': other + charity, 'cut68': cut, 'itemized_net': net,
+                'tax_item': tax_item, 'itemize': tax_item < tax_std,
+                'tax': min(tax_std, tax_item)}
+
+    w, wo = best(gifts), best(0.0)
+    return {'filing': filing, 'agi': _r(agi), 'gifts': _r(gifts), 'other': _r(other),
+            'standard': std, 'cap': c['non_itemizer_cap'][filing], 'top_start': top_start,
+            'nonitem': _r(w['nonitem']), 'tax_std': _r(w['tax_std']),
+            'floor': _r(w['floor']), 'charity_itemized': _r(w['charity']),
+            'itemized': _r(w['itemized']), 'cut68': _r(w['cut68']),
+            'itemized_net': _r(w['itemized_net']), 'tax_item': _r(w['tax_item']),
+            'itemize': w['itemize'], 'tax': _r(w['tax']), 'tax_without': _r(wo['tax']),
+            'itemize_without': wo['itemize'], 'saved': _r(max(0.0, wo['tax'] - w['tax'])),
+            'deduction_used': _r(w['itemized_net'] if w['itemize'] else w['nonitem'])}
 
 
 def salt_deduction(filing, magi, salt_paid, other_itemized=0.0):

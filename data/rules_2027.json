@@ -1267,6 +1267,102 @@
         "text": "Example D (weekly, head of household, 3 allowances, $950): standard deduction 227, taxable 723, tax 4.85 + 2.2% x 282 = 11.05, less 10.03 credit = 1.02.",
         "url": "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/27methb.pdf"
       }
+    },
+    "missouri": {
+      "method": "mo_formula",
+      "name": "Missouri income tax withholding (2027 Missouri Withholding Tax Formula)",
+      "source": "https://dor.mo.gov/forms/Withholding%20Formula_2027.pdf",
+      "source_name": "Missouri Department of Revenue, 2027 Missouri Withholding Tax Formula; cross-checked with Form 4282 Employer's Tax Guide (Revised 12-2026, tables updated 11/17/2026)",
+      "page": "https://dor.mo.gov/taxation/business/tax-types/withholding/",
+      "verified": "2026-12-11",
+      "standard_deduction": {
+        "single": 16600,
+        "spouse_works": 16600,
+        "hoh": 24925,
+        "spouse_not_working": 33200
+      },
+      "brackets": [
+        [
+          0,
+          0.0
+        ],
+        [
+          1392,
+          0.02
+        ],
+        [
+          2784,
+          0.025
+        ],
+        [
+          4176,
+          0.03
+        ],
+        [
+          5568,
+          0.035
+        ],
+        [
+          6960,
+          0.04
+        ],
+        [
+          8352,
+          0.045
+        ],
+        [
+          9744,
+          0.047
+        ]
+      ],
+      "brackets_note": "Each entry is [taxable income over, rate]. Bracket rows printed '$ 0.00 to $1,392.00' ... '9,744.01 and over'; rates 0%-4.70%. The fetch tool scrambled the rate column, so the rate order was confirmed by the document's worked example (1,392 x 2.0 = 28.00, x 2.5 = 35.00, x 3.0 = 42.00, x 3.5 = 49.00, x 4.0 = 56.00, x 4.5 = 63.00, excess x 4.70%).",
+      "quotes": [
+        {
+          "url": "https://dor.mo.gov/forms/Withholding%20Formula_2027.pdf",
+          "text": "2027 Missouri Withholding Tax Formula"
+        },
+        {
+          "url": "https://dor.mo.gov/forms/Withholding%20Formula_2027.pdf",
+          "text": "Single: $16,600"
+        },
+        {
+          "url": "https://dor.mo.gov/forms/Withholding%20Formula_2027.pdf",
+          "text": "Married and Spouse Works: $16,600"
+        },
+        {
+          "url": "https://dor.mo.gov/forms/Withholding%20Formula_2027.pdf",
+          "text": "Head of Household: $24,925."
+        },
+        {
+          "url": "https://dor.mo.gov/forms/Withholding%20Formula_2027.pdf",
+          "text": "Married and Spouse Does Not Work ... $33,200"
+        },
+        {
+          "url": "https://dor.mo.gov/forms/Withholding%20Formula_2027.pdf",
+          "text": "9,744.01 and over"
+        },
+        {
+          "url": "https://dor.mo.gov/forms/Withholding%20Formula_2027.pdf",
+          "text": "You must round the amounts that you withhold from your employees to the nearest whole dollar."
+        },
+        {
+          "url": "https://dor.mo.gov/forms/4282_2027.pdf",
+          "text": "You must round the amounts that you withhold from your employees to the nearest whole dollar."
+        }
+      ],
+      "example": {
+        "filing": "married",
+        "both_working": true,
+        "frequency": "monthly",
+        "annual_wages": 35000.0,
+        "standard_deduction": 16600,
+        "taxable": 18400.0,
+        "annual_tax_printed": 679.83,
+        "withholding": 57.0,
+        "quote": "679.83 ÷ 12 = $57.00 Monthly Missouri Withholding",
+        "note": "The DOR example rounds each lower bracket's tax to the dollar (1,392 x 2% = 27.84 printed as 28.00), giving 679.83 a year; the engine does not (678.27 a year). Both give $57 a month after rounding to the dollar."
+      },
+      "table_note": "How the formula works: yearly wages (pay this check x pay periods) minus the 2027 standard deduction for your Form MO W-4 status (single, married with a working spouse, or married filing separately $16,600; head of household $24,925; married with a spouse who does not work $33,200), then Missouri's 2027 rates (0% on the first $1,392, then 2% up to 4.7% over $9,744), divided by the pay periods, rounded to the dollar."
     }
   },
   "state_payroll": {
