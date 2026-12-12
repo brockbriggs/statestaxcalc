@@ -7,9 +7,33 @@ YMYL: a design task never changes a tax number, rule or source. Tests must pass.
 CSS/JS are self-hosted in static/vendor/ since 2026-12-08, so no --route flags are needed.
 
 ## Audit pages
-`/` `/no-tax-on-overtime-calculator` `/no-tax-on-tips-calculator` `/senior-tax-deduction-calculator` `/tax-calculator/idaho` `/compare/idaho-vs-utah` `/all-calculators`
+`/` `/no-tax-on-overtime-calculator` `/no-tax-on-tips-calculator` `/senior-tax-deduction-calculator` `/tax-calculator/idaho` `/compare/idaho-vs-utah` `/all-calculators` `/paycheck-calculator/texas` `/doordash-tax-calculator` `/states-that-tax-overtime-and-tips`
 
 ## Audit log
+
+### 2026-12-12 b — 15/16 (re-audit, nightly chain run 2, local build of main @ da61d13)
+Pages: the 10 audit pages + /tax-calculator/illinois (top GSC page) (11 routes; no sideways scroll, H1 on every first screen, largest HTML 90 KB on the tracker).
+
+| # | Line | Score |
+|---|---|---|
+| 1 | Answer first | 2 |
+| 2 | Next step | 1 |
+| 3 | Fewest steps | 2 |
+| 4 | Show, don't tell | 2 |
+| 5 | Scannable | 2 |
+| 6 | Trust | 2 |
+| 7 | One look | 2 |
+| 8 | Fast and self-contained | 2 |
+
+Score rose 14 → 15: line 4 to 2 (breakdown bar now on paycheck pages, gig pages, state and compare pages; deduction-used bar on overtime/tips). Problems 2–5 of 12-11 b are closed (shots below).
+Top problems:
+1. Still no money step (line 2): next-step box has a green button, but it leads to our own pages; affiliate waits on TaxAct (Inbox #29 item 1). Shot: doordash-tax-calculator-audit-phone-top.jpg.
+2. Tips page still shows the grey second heading "Tip Tax Calculator" under the H1 that overtime dropped 12-11 g (line 5, line 7). Shot: no-tax-on-tips-calculator-audit-phone-top.jpg.
+3. State pages (Idaho, Illinois) put a 4-line example paragraph inside the result card before the number, and center the hero while every other calculator left-aligns it (lines 5, 7). Shots: tax-calculator-{idaho,illinois}-audit-phone-top.jpg.
+4. Compare page: the salary box fills the first phone screen and the first take-home number sits at its bottom edge (line 1 partly). Shot: compare-idaho-vs-utah-audit-phone-top.jpg.
+5. Texas paycheck intro is 4 phone lines plus a separate year line before the result card (line 5). Shot: paycheck-calculator-texas-audit-phone-top.jpg.
+Did not improve after its task shipped: line 2 (button styling shipped 12-11 e; the money step still needs the affiliate).
+Shots: docs/design/shots/2026-12-12b/*-audit-{phone-top,desktop-top}.jpg. Research (stage 2) skipped: Ahrefs keyword/SERP calls are off until the 2026-12-29 reset (workspace over 80%).
 
 ### 2026-12-11 b — 14/16 (weekly refill; local build of main @ 7ee7a6a)
 Pages: the 7 audit pages + /tax-calculator/illinois (top GSC page) + /doordash-tax-calculator, /self-employment-tax-calculator, /states-that-tax-overtime-and-tips, /paycheck-calculator/texas (12 routes; no sideways scroll, H1 on every first screen, largest HTML 78 KB on the tracker).

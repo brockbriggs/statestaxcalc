@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-12 (nightly, chain run 1 of the day) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-12 b (nightly chain run 2) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Thesis
@@ -14,12 +14,13 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - 2026-12-06/07 Ahrefs US (data/raw/): capital gains calc 15k/KD5; no tax on overtime calc 13k/KD2; overtime calculator 17k/KD2; SE tax calc 8.4k; 1099 calc 7.3k; schedule 1-a 6.3k/KD3; social security tax calc 2.4k/KD8.
 - 2026-12-08 Ahrefs (data/raw/ahrefs_paycheck_us_2026-12-08.csv): state paycheck calculators 157 kw, 579K/mo at KD<=20; missouri 7.8k, virginia 7.4k, wisconsin 6.8k, utah 5.9k.
 - 2026-12-10 Ahrefs US (data/raw/ahrefs_paycheck_states2_us_2026-12-10.csv): sc 2.1k+1.7k, ct 2.6k+0.7k, kansas 2.5k, hawaii 1.8k, mississippi 1.2k, montana 1.1k, new mexico 900, dc 900 paycheck calculator (KD 0–2).
-- Ahrefs units: 2026-12-12 nightly 0; 2026-12-11 nightly h 0; nightly g 0; nightly f 0; nightly e 0; nightly c 0; refill #3 0 (no API keyword calls, Brock's request); refill #2 0 (88% used, keyword tools skipped); 2026-12-11 refill 0 (workspace 176,526/200,000 = 88% → keyword tools skipped, resets 2026-12-29); 12-11 nightly 0; 12-10 runs: k 0, j 465, others 0. 
+- Ahrefs units: 2026-12-12 b 0; 2026-12-12 nightly 0; 2026-12-11 nightly h 0; nightly g 0; nightly f 0; nightly e 0; nightly c 0; refill #3 0 (no API keyword calls, Brock's request); refill #2 0 (88% used, keyword tools skipped); 2026-12-11 refill 0 (workspace 176,526/200,000 = 88% → keyword tools skipped, resets 2026-12-29); 12-11 nightly 0; 12-10 runs: k 0, j 465, others 0. 
 
 ## Code state (2026-12-12)
-- main @ PR #50 before this run. Agent PRs self-merge when checks pass and the diff has no major change (authorized 2026-12-10; DECISIONS.md). Hourly PA task deploys main within the hour.
-- Nightly 2026-12-12 (agent/2026-12-12): gig-page stacked bar (design); 2027 EITC table (R51); paycheck pages + hub switch to 2027 on 2027-01-01 with ?year= switch and per-state 2026 fallback lines (R6, R57; final Pub. 15-T 2027 stored); NJ 2027 worker rates, NY PFL 2027, WA PFML 2027 in rules_2027.json; CTC 3+ children Part II-B method (R52); new /w4-calculator (R41), /tax-refund-calculator (R42), /bonus-tax-calculator (R49), /amt-calculator (R53); R50 dropped (duplicate). 486 tests pass.
-- 36 standalone calculators/guides (incl. W-4, refund, bonus, AMT) (+ /2026-tax-brackets) + tracker + /about + /mileage-deduction-calculator + paycheck hub + 39 state paycheck pages (now incl. OH, MD, AZ, IA, AL; gate = sourced withholding, R14) + NYC paycheck page (all verified income-tax states except DC, SC) + /1099-tax-calculator/california; 37 of 51 state tax pages verified.
+- main @ PR #51 before this run. Agent PRs self-merge when checks pass and the diff has no major change (authorized 2026-12-10; DECISIONS.md). Hourly PA task deploys main within the hour.
+- Run 2026-12-12 b (agent/2026-12-12-b): design re-audit 15/16 (docs/DESIGN.md, 4 new design tasks); NY 2027 Method II tables (NYS-50-T-NYS 1/27) used by ?year=2027 (NYC stays 2026 until its 1/27 tables are readable, R58); new /paycheck-calculator/massachusetts (Circular M 2026, 68 table cells, PFML 0.46%). Oregon formula found but held (R16). 488 tests pass.
+- Nightly 2026-12-12: gig bar; 2027 EITC; paycheck pages switch to 2027 on 2027-01-01 (?year=); /w4-calculator, /tax-refund-calculator, /bonus-tax-calculator, /amt-calculator.
+- 36 standalone calculators/guides (incl. W-4, refund, bonus, AMT) (+ /2026-tax-brackets) + tracker + /about + /mileage-deduction-calculator + paycheck hub + 40 state paycheck pages (now incl. MA, OH, MD, AZ, IA, AL; gate = sourced withholding, R14) + NYC paycheck page (all verified income-tax states except DC, SC) + /1099-tax-calculator/california; 37 of 51 state tax pages verified.
 - Blog: app.blog_helpers renders posts marked live=True through Jinja (numbers from taxcalc/rules at request time; unverified states raise). 19 of 20 posts live; Illinois post has an engine-checked static table.
 - Live results: static/js/live.js fetches the same GET URL and swaps #results, [data-live-steps] and the mini-bar; server stays the only place math runs. Used on overtime, tips, senior, car-loan, Trump account, Social Security, 1099 threshold.
 - Page weight: base.html loads static/vendor/bootstrap.purged.css (36 KB; scripts/purgecss.config.cjs, PurgeCSS 6.0.0) and no Bootstrap JS; tests/test_page_weight.py guards missing classes. static/vendor/bootstrap.min.css stays as the purge source; bootstrap.bundle.min.js and chart.umd.js are unused files.
@@ -34,8 +35,8 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Not modeled: most credits (CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
 ## Backlog
-Nightly 2026-12-12: done Design gig bar, R51, R6, R52, R41, R42, R49, R53, R57, R50 dropped (10) + R11, R13 progress. Next up: R11 NY 1/27 tables (fetch tax.ny.gov from a search result), R13 RI 2027 booklet, R19 MA (retry verbatim), R16 OR (retry), Design re-audit. R38: IRS 2027 mileage rate not out as of 2026-12-12 (2026 rate came Dec 29); recheck 12-15+. R54 waits for the Ahrefs reset 2026-12-29. Still blocked: R1 (Inbox item 2), T8 + CO (2026 state forms ~Jan), affiliate (TaxAct), dated items (02-15, 03-01).
-Fetch note: tax.ny.gov, tax.ri.gov PDFs, irs.gov fw4.pdf and f1040s8.pdf were refused this run (approval prompts nobody answers overnight); retry only from URLs a WebSearch returned.
+Run 2026-12-12 b: done Design re-audit, R11 (NY 2027), R19 (MA paycheck) (3). Held: R16 Oregon (official formula found; PDF examples carry 2025 values, $8,500 vs $8,750 conflict), R13 RI 2027 booklet (PDF unreadable from search), R38 2027 mileage not out (2026 midyear 76¢ already stored). Next up: Design tips subtitle, state-page hero, compare, paycheck intro; R58 NYC 2027; R13 retry; R38 12-15+. R54 waits for the Ahrefs reset 2026-12-29. Still blocked: R1 (Inbox item 2), T8 + CO (2026 state forms ~Jan), affiliate (TaxAct), dated items (02-15, 03-01).
+Fetch note: only fetch URLs a WebSearch returned; tax.ri.gov PDFs not in results.
 ## Blocked
 - Affiliate links: FreeTaxUSA declined 2026-12-09; TaxAct pending (Inbox #29 item 1). Reapply FreeTaxUSA after 2027-02-15 with traffic numbers.
 - Noindex of still-unverified state pages: not before 2027-02-15.
@@ -46,9 +47,9 @@ Fetch note: tax.ny.gov, tax.ri.gov PDFs, irs.gov fw4.pdf and f1040s8.pdf were re
 
 ## Chain
 chain_date: 2026-12-12
-chain_count: 1
+chain_count: 2
 last_refill_fired: 2026-12-12T01:11Z
-decision: CHAIN — 10 items done this run; 5+ unblocked remain (R11 NY, R13 RI, R19, R16, Design re-audit); count 1 of 10
+decision: CHAIN — 3 items done this run; 6+ unblocked remain (4 Design, R58, R13, R38); count 2 of 10
 
 ## Waiting on Brock
 1. TaxAct approval email from CJ (Inbox #29 item 1); optional TurboTax application.
