@@ -1078,8 +1078,35 @@ def overtime_pay_calculator():
                           overtime_premium=year['qualified_premium'])
     rules = taxcalc.RULES
     tax_rate = taxcalc.marginal_rate(r['taxable_income'], inp['filing'])
+    m = two_rates_result(a)
     return render_template('overtime_pay_calculator.html', w=w, y=year, r=r, inp=inp,
-                           rules=rules, tax_rate=tax_rate, is_example=is_example)
+                           rules=rules, tax_rate=tax_rate, is_example=is_example, m=m)
+
+
+# Fictional worker with two pay rates in one week: 30 h at $15 + 15 h at $20.
+TWO_RATES_EXAMPLE = {'rows': [(15.0, 30.0), (20.0, 15.0), (0.0, 0.0)],
+                     'weeks': 52.0, 'filing': 'single'}
+
+
+def two_rates_result(a):
+    """Weighted-average overtime (29 CFR 778.115) for the second form on
+    /overtime-calculator; example unless ?mode=multi."""
+    is_example = a.get('mode') != 'multi'
+    inp = {'rows': list(TWO_RATES_EXAMPLE['rows']), 'weeks': TWO_RATES_EXAMPLE['weeks'],
+           'filing': TWO_RATES_EXAMPLE['filing']}
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'rows': [(_num(a, 'r%d' % i, 0.0, hi=10_000.0), _num(a, 'h%d' % i, 0.0, hi=168.0))
+                        for i in (1, 2, 3)],
+               'weeks': _num(a, 'weeks', 52.0, hi=53.0),
+               'filing': f if f in taxcalc.FILING_STATUSES else 'single'}
+    wk = taxcalc.weighted_overtime(inp['rows'])
+    year_total = round(wk['total'] * inp['weeks'], 2)
+    year_q = round(wk['qualified_premium'] * inp['weeks'], 2)
+    tax = taxcalc.calculate(year_total, inp['filing'], overtime_premium=year_q)
+    return {'inp': inp, 'w': wk, 'year_total': year_total, 'year_q': year_q,
+            'r': tax, 'is_example': is_example,
+            'src': taxcalc.RULES['flsa_overtime']['two_rates']}
 
 
 # Fictional saver: age 50, single, $60,000 of W-2 pay, takes $20,000 out of a

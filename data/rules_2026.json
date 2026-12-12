@@ -80,7 +80,20 @@
       {"url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay", "text": "An employee's workweek is a fixed and regularly recurring period of 168 hours -- seven consecutive 24-hour periods."},
       {"url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay", "text": "Averaging of hours over two or more weeks is not permitted."}
     ],
-    "note": "Double time and daily overtime are not federal rules; some employers and states (e.g. California) require them. The calculator labels double time as employer/state policy."
+    "note": "Double time and daily overtime are not federal rules; some employers and states (e.g. California) require them. The calculator labels double time as employer/state policy.",
+    "two_rates": {
+      "source": "https://www.law.cornell.edu/cfr/text/29/778.115",
+      "source_name": "29 CFR 778.115, Employees working at two or more rates (via Cornell LII)",
+      "half_time_source": "https://www.law.cornell.edu/cfr/text/29/778.110",
+      "verified": "2026-12-11",
+      "quotes": [
+        {"url": "https://www.law.cornell.edu/cfr/text/29/778.115", "text": "Where an employee in a single workweek works at two or more different types of work"},
+        {"url": "https://www.law.cornell.edu/cfr/text/29/778.115", "text": "his regular rate for that week is the weighted average of such rates."},
+        {"url": "https://www.law.cornell.edu/cfr/text/29/778.115", "text": "divided by the total number of hours worked at all jobs."},
+        {"url": "https://www.law.cornell.edu/cfr/text/29/778.110", "text": "The employee is then entitled to be paid a total wage of $637 for 46 hours"}
+      ],
+      "note": "Weighted average: regular rate = total straight-time pay for the week / total hours worked; each hour over 40 adds one-half that rate, because straight time for every hour is already in the total (778.110(b) example: $598 / 46 h = $13, plus 6 h x $6.50 = $637). 29 CFR 778.419 (FLSA 7(g)(2)) lets an employer instead pay 1.5x the rate of the job worked in the overtime hours if agreed in advance; not modeled."
+    }
   },
   "supplemental_withholding": {
     "source": "https://www.irs.gov/publications/p15",

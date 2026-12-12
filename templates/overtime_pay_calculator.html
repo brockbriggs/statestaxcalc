@@ -106,6 +106,61 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         </div>
     </div>
 
+    <h2 class="fw-bold text-white mt-5" id="two-rates">Two or more pay rates: weighted average overtime</h2>
+    <p>If you work two jobs for the same employer in one week, or get a different rate for some shifts, your overtime is not 1.5 times either rate. Federal rules use a weighted average: add up the pay for every hour at its own rate, divide by all the hours, and that is your regular rate for the week. Each hour over 40 then adds half of that rate, because the straight-time pay is already counted.</p>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <form class="ot-card" method="get" action="/overtime-calculator#two-rates">
+                <input type="hidden" name="mode" value="multi">
+                {% for rt, hr in m.inp.rows %}
+                <fieldset class="mb-3">
+                    <legend class="h6 fw-bold text-white">Pay rate {{ loop.index }}{% if loop.index == 3 %} (optional){% endif %}</legend>
+                    <div class="row g-2">
+                        <div class="col-6"><label for="r{{ loop.index }}" class="form-label">Rate ($/hour)</label>
+                            <input id="r{{ loop.index }}" name="r{{ loop.index }}" type="number" min="0" step="0.01" class="form-control form-control-lg" value="{{ num(rt) if hr else '' }}"></div>
+                        <div class="col-6"><label for="h{{ loop.index }}" class="form-label">Hours this week</label>
+                            <input id="h{{ loop.index }}" name="h{{ loop.index }}" type="number" min="0" step="0.25" class="form-control form-control-lg" value="{{ num(hr) if hr else '' }}"></div>
+                    </div>
+                </fieldset>
+                {% endfor %}
+                <div class="mb-3">
+                    <label for="weeks2" class="form-label">Weeks a year you work this schedule</label>
+                    <input id="weeks2" name="weeks" type="number" min="0" max="53" step="1" class="form-control form-control-lg" value="{{ num(m.inp.weeks) }}">
+                </div>
+                <div class="mb-4">
+                    <label for="filing2" class="form-label">Filing status (for the tax part)</label>
+                    <select id="filing2" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}
+                        <option value="{{ k }}" {% if m.inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate with two or more rates</button>
+            </form>
+        </div>
+        <div class="col-lg-7">
+            <div class="ot-card" id="two-rates-results">
+                <p class="mb-2"><strong>{% if m.is_example %}Worked example</strong> (a fictional worker){% else %}Your estimate</strong>{% endif %}: {% for row in m.w.rows %}{{ num(row.hours) }} hours at {{ usd(row.rate, True) }}{% if not loop.last %} + {% endif %}{% endfor %} in one week.</p>
+                <div class="text-light">Pay for one week</div>
+                <div class="ot-big">{{ usd(m.w.total, True) }}</div>
+                <table class="table ot-table mt-3">
+                    <tbody>
+                        {% for row in m.w.rows %}<tr><td>{{ loop.index }}. {{ num(row.hours) }} hours × {{ usd(row.rate, True) }}</td><td class="text-end">{{ usd(row.pay, True) }}</td></tr>{% endfor %}
+                        <tr><td>Straight-time pay for {{ num(m.w.hours) }} hours</td><td class="text-end">{{ usd(m.w.straight, True) }}</td></tr>
+                        <tr><td>Regular rate: {{ usd(m.w.straight, True) }} ÷ {{ num(m.w.hours) }} hours</td><td class="text-end">{{ usd(m.w.regular_rate, True) }}</td></tr>
+                        <tr><td>Overtime premium: {{ num(m.w.ot_hours) }} hours over 40 × half of {{ usd(m.w.regular_rate, True) }} ({{ usd(m.w.regular_rate / 2, True) }})</td><td class="text-end">{{ usd(m.w.premium, True) }}</td></tr>
+                        <tr><td><strong>Weekly pay</strong></td><td class="text-end"><strong>{{ usd(m.w.total, True) }}</strong></td></tr>
+                        <tr><td>Qualified overtime for the federal deduction: {{ usd(m.w.qualified_premium, True) }} × {{ num(m.inp.weeks) }} weeks</td><td class="text-end">{{ usd(m.year_q, True) }}</td></tr>
+                        <tr><td>Deduction after the cap and income limit</td><td class="text-end">{{ usd(m.r.overtime_deduction, True) }}</td></tr>
+                        <tr><td><strong>Federal income tax it saves</strong> (if this pay, {{ usd(m.year_total) }} a year, is your only income)</td><td class="text-end"><strong>{{ usd(m.r.new_law_savings, True) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Rates are rounded to the cent only for display; the math uses the exact average. Some employers instead pay 1.5 times the rate of the job you worked during the overtime hours, which federal rules allow only if you agreed to it in advance (29 CFR 778.419); this calculator does not model that.</p>
+            </div>
+        </div>
+    </div>
+    <p class="ot-src mt-2">The rule: when a worker "{{ m.src.quotes[0].text }}" in a week, "{{ m.src.quotes[1].text }}" Total pay is "{{ m.src.quotes[2].text }}" &mdash; <a href="{{ m.src.source }}" rel="nofollow">{{ m.src.source_name }}</a>; half-time on top of straight time: <a href="{{ m.src.half_time_source }}" rel="nofollow">29 CFR 778.110(b)</a>. Checked {{ m.src.verified }}.</p>
+
     <h2 class="fw-bold text-white mt-5">The federal overtime rule</h2>
     <ul>
         <li><strong>Time and a half after 40 hours.</strong> Covered workers "{{ fl.quotes[0].text }}"</li>
@@ -122,7 +177,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     <p class="ot-src">Sources: <a href="{{ sw.source }}" rel="nofollow">{{ sw.source_name }}</a>; <a href="{{ o.source }}" rel="nofollow">{{ o.source_name }}</a>; brackets <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>.</p>
 
     <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
-    <p>It uses a simple hourly rate. If you also get bonuses, shift pay or commissions, your overtime rate may be higher, because some of that pay can count toward your "regular rate." It does not figure state overtime rules for you, other income, tax credits or state tax. To see your full overtime tax savings with your real yearly pay, use the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a>.</p>
+    <p>The top calculator uses one hourly rate; for two or more rates use the <a href="#two-rates">weighted average calculator</a>. If you also get bonuses, shift pay or commissions, your overtime rate may be higher, because some of that pay can count toward your "regular rate." It does not figure state overtime rules for you, other income, tax credits or state tax. To see your full overtime tax savings with your real yearly pay, use the <a href="/no-tax-on-overtime-calculator">no tax on overtime calculator</a>.</p>
     {% include "_related_calculators.html" %}
 </div>
 {% endblock %}

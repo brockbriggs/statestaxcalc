@@ -299,6 +299,26 @@ def overtime_pay(rate, regular_hours, overtime_hours, double_hours=0.0):
             'qualified_premium': qualified_overtime_premium(rate, overtime_hours)}
 
 
+def weighted_overtime(rates_hours):
+    """29 CFR 778.115: with two or more rates in one workweek, the regular
+    rate is the weighted average -- total straight-time pay / total hours.
+    Straight time already covers every hour, so each hour over 40 adds
+    one-half that regular rate (29 CFR 778.110(b) example). The half is
+    also the qualified overtime premium for 26 U.S.C. 225(c).
+    rates_hours: list of (rate, hours) for the week."""
+    f = RULES['flsa_overtime']
+    rows = [(max(0.0, r), max(0.0, h)) for r, h in rates_hours if h and h > 0]
+    hours = sum(h for _, h in rows)
+    straight = round(sum(r * h for r, h in rows), 2)
+    reg_rate = straight / hours if hours else 0.0
+    ot_hours = max(0.0, hours - f['weekly_hours'])
+    premium = round(reg_rate * (f['multiplier'] - 1) * ot_hours, 2)
+    return {'rows': [{'rate': r, 'hours': h, 'pay': round(r * h, 2)} for r, h in rows],
+            'hours': hours, 'straight': straight, 'regular_rate': reg_rate,
+            'ot_hours': ot_hours, 'premium': premium,
+            'total': round(straight + premium, 2), 'qualified_premium': premium}
+
+
 def early_withdrawal(amount, age, account='plan', separated_55=False):
     """26 U.S.C. 72(t): 10% additional tax on the taxable part of a
     withdrawal before age 59 1/2, unless an exception applies. The age-55
