@@ -1788,8 +1788,11 @@ def compare():
 @app.route('/compare/<state1>-vs-<state2>')
 def compare_specific(state1, state2):
     selected_states = [s for s in STATES if s['slug'] in [state1, state2]]
+    by_slug = {s['slug']: s for s in selected_states}
+    pair = [by_slug[x]['name'] for x in (state1, state2) if x in by_slug]
     return render_template('compare.html', selected_states=selected_states,
-                           rows=compare_rows(selected_states), ex_inp=COMPARE_EXAMPLE)
+                           rows=compare_rows(selected_states), ex_inp=COMPARE_EXAMPLE,
+                           pair=pair if len(pair) == 2 else None)
 
 # Paycheck pages: only states whose (no) wage tax is verified with a source and
 # whose employee payroll deductions are fully modeled. Fictional examples.
@@ -1883,6 +1886,24 @@ PAYCHECK_EXAMPLES = {
                 'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                 'allowances': 1, 'extra_allowances': 0, 'both_working': False,
                 'county': 'marion'},
+    # Alabama: allowances = dependents on Form A-4; federal withholding is subtracted.
+    'alabama': {'frequency': 'weekly', 'filing': 'married', 'pay_type': 'salary',
+                'salary': 44200.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                'allowances': 2, 'extra_allowances': 0, 'both_working': False},
+    # Iowa: allowance_amount = IA W-4 total allowance amount ($); both_working =
+    # married with a spouse who has earned income.
+    'iowa': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+             'salary': 54600.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+             'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+             'allowances': 0, 'extra_allowances': 0, 'both_working': False,
+             'allowance_amount': 40.0},
+    # Arizona: elected_rate = Form A-4 percentage (2.0% = no A-4 filed).
+    'arizona': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+                'salary': 55000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+                'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                'allowances': 0, 'extra_allowances': 0, 'both_working': False,
+                'elected_rate': 0.02},
     # Maryland: allowances = MW507 line 1 exemptions; county = local rate (rules counties).
     'maryland': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
                  'salary': 60000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
@@ -1983,7 +2004,8 @@ def paycheck_for(slug, inp):
         state_wh = {'slug': slug, 'allowances': inp.get('allowances', 0),
                     'extra_allowances': inp.get('extra_allowances', 0),
                     'both_working': inp.get('both_working', False),
-                    'county': inp.get('county')}
+                    'county': inp.get('county'), 'elected_rate': inp.get('elected_rate'),
+                    'allowance_amount': inp.get('allowance_amount')}
     return taxcalc.paycheck(inp['frequency'], inp['filing'],
                             salary=inp['salary'] if inp['pay_type'] == 'salary' else None,
                             hourly_rate=inp['rate'], hours=inp['hours'],
@@ -1999,6 +2021,16 @@ def withholding_sourced(slug):
     with a source URL and at least one quote (backlog R14)."""
     rule = taxcalc.RULES.get('state_withholding', {}).get(slug) or {}
     return bool(rule.get('source') and rule.get('quotes'))
+
+
+def _az_rate(v):
+    """Arizona A-4 percentage from the form ('2.0' -> 0.02); None if not allowed."""
+    try:
+        r = round(float(v) / 100, 4)
+    except (TypeError, ValueError):
+        return None
+    rates = taxcalc.RULES['state_withholding'].get('arizona', {}).get('rates', [])
+    return r if r in rates else None
 
 
 def paycheck_page_ok(state):
@@ -2055,7 +2087,9 @@ def paycheck_calculator(slug):
                'allowances': int(_num(a, 'allowances', 0.0, hi=99.0)),
                'extra_allowances': int(_num(a, 'extra_allowances', 0.0, hi=99.0)),
                'both_working': a.get('both_working') == '1',
-               'county': a.get('county')}
+               'county': a.get('county'),
+               'elected_rate': _az_rate(a.get('az_rate')),
+               'allowance_amount': _num(a, 'ia_allow', 0.0, hi=100_000.0) if a.get('ia_allow') not in (None, '') else None}
     if city:
         inp['county'] = 'nyc'
     p = paycheck_for(slug, inp)

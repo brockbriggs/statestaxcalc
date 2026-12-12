@@ -930,3 +930,13 @@ def test_1099_california_adds_state_tax():
     assert client.get('/1099-tax-calculator/idaho').status_code == 404
     assert '/1099-tax-calculator/california<' in client.get('/sitemap.xml').get_data(as_text=True)
     assert 'href="/1099-tax-calculator/california"' in client.get('/1099-tax-calculator').get_data(as_text=True)
+
+
+def test_compare_pair_h1_and_single_not_included_line():
+    # Design 2026-12-11 f: H1/title name both states; unverified note once.
+    import re
+    html = client.get('/compare/idaho-vs-utah').get_data(as_text=True)
+    assert re.search(r'<h1[^>]*>Idaho vs Utah taxes \(2026\)</h1>', html)
+    assert '<title>Idaho vs Utah Taxes (2026): Take-Home Pay</title>' in html
+    assert html.count('tax: not included yet') + html.count('tax not included') <= 1
+    assert 'Compare Tax Burdens' in client.get('/compare').get_data(as_text=True)

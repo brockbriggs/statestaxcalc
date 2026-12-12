@@ -1155,6 +1155,250 @@
     ]
   },
   "state_withholding": {
+    "alabama": {
+      "method": "al_formula",
+      "name": "Alabama income tax withholding (formula, booklet revised January 2026)",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+      "source_name": "Alabama Department of Revenue, Withholding Tax Tables and Instructions for Employers and Withholding Agents (revised January 2026), formula p. 7",
+      "verified": "2026-12-11",
+      "standard_deduction": {
+        "S": {
+          "max": 3000,
+          "min": 2500,
+          "start": 26000,
+          "step": 500,
+          "cut": 25
+        },
+        "M": {
+          "max": 8500,
+          "min": 5000,
+          "start": 26000,
+          "step": 500,
+          "cut": 175
+        },
+        "H": {
+          "max": 5200,
+          "min": 2500,
+          "start": 26000,
+          "step": 500,
+          "cut": 135
+        }
+      },
+      "standard_deduction_note": "Full amount at gross income of $25,999 or less; minimum at $35,500 or more; in between, the amount is cut once for each $500 step of income from $26,000 (S: $25, M: $175, H: $135). Married filing separately is not offered here.",
+      "personal_exemption": {
+        "S": 1500,
+        "M": 3000,
+        "H": 3000
+      },
+      "dependent_exemption": [
+        [
+          50000,
+          1000
+        ],
+        [
+          100000,
+          500
+        ],
+        [
+          null,
+          300
+        ]
+      ],
+      "brackets": {
+        "S": [
+          [
+            0,
+            0.02
+          ],
+          [
+            500,
+            0.04
+          ],
+          [
+            3000,
+            0.05
+          ]
+        ],
+        "H": [
+          [
+            0,
+            0.02
+          ],
+          [
+            500,
+            0.04
+          ],
+          [
+            3000,
+            0.05
+          ]
+        ],
+        "M": [
+          [
+            0,
+            0.02
+          ],
+          [
+            1000,
+            0.04
+          ],
+          [
+            6000,
+            0.05
+          ]
+        ]
+      },
+      "table_note": "How it works: Alabama's formula is yearly. Your check times the number of pay periods is your yearly gross income; from it come the standard deduction (by filing status and income), the federal income tax withheld from you this year (this check's federal withholding times the pay periods), your personal exemption and $1,000 / $500 / $300 per dependent (by income). The rest is taxed at 2%, 4% and 5%, and the year's tax is divided back over your checks. Head of household here means Alabama's \"head of family\" (H). Not included: married filing separately (\"MS\"), the \"0\" exemption choice, and local occupational taxes (for example Birmingham's).",
+      "quotes": [
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "Multiply employee's gross wages for current payroll period by number of such payroll periods in a year."
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "GI of $25,999 or less deduct $3,000"
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "GI of $35,500 or more deduct $2,500"
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "deduct $3,000 less $25 for each $500 increment"
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "deduct $8,500 less $175 for each $500 increment"
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "deduct $5,200 less $135 for each $500 increment"
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "$3,000 if employee claims \"M\" or \"H\""
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "$1,000 if gross income less than or equal to $50,000"
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "1st $1,000 2%; Next $5,000 4%; Over $6,000 5% (M). 1st $500 2%; Next $2,500 4%; Over $3,000 5% (0, S, H, MS)",
+          "note": "Rate lines as read through the fetch tool."
+        },
+        {
+          "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+          "text": "Example M-2, weekly $850: $44,200 gross; deductions $5,000 + $1,830 + $3,000 + $2,000 = $11,830; taxable $32,370; tax $1,538.50; $29.59 a week",
+          "note": "Booklet worked example, read through the fetch tool."
+        }
+      ],
+      "verification_note": "Read 2026-12-11 through a fetch tool. The page-8 standard deduction table did not extract; the step rule reproduces both quoted end points for S, M and H (20 steps from $26,000 to $35,500). The booklet example is reproduced to the cent."
+    },
+    "iowa": {
+      "method": "ia_formula",
+      "name": "Iowa income tax withholding (2026 formula, 3.8%)",
+      "source": "https://revenue.iowa.gov/media/53/download",
+      "source_name": "Iowa Department of Revenue, Iowa Individual Income Tax Withholding Formula, effective January 1, 2026",
+      "verified": "2026-12-11",
+      "rate": 0.038,
+      "deduction_columns_note": "A = single / other / married filing jointly with a working spouse; B = head of household; C = married filing jointly, spouse has no earned income. Column labels checked against the official examples (all six match to the cent).",
+      "deduction": {
+        "A": {
+          "weekly": 250.0,
+          "biweekly": 500.0,
+          "semimonthly": 541.67,
+          "monthly": 1083.33
+        },
+        "B": {
+          "weekly": 375.0,
+          "biweekly": 750.0,
+          "semimonthly": 812.5,
+          "monthly": 1625.0
+        },
+        "C": {
+          "weekly": 500.0,
+          "biweekly": 1000.0,
+          "semimonthly": 1083.33,
+          "monthly": 2166.67
+        }
+      },
+      "deduction_annual": {
+        "A": 13000,
+        "B": 19500,
+        "C": 26000
+      },
+      "allowance_old_form_each": 40,
+      "table_note": "How it works: Iowa's formula works per paycheck: wages minus a per-check deduction (by filing status), times 3.8%, minus your IA W-4 allowance amount spread over the year. Your IA W-4 (2024 or later) lists a total allowance amount in dollars; on older forms each allowance counts $40. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Iowa's 2027 formula (larger deductions, same 3.8%) applies to wages paid from January 1, 2027.",
+      "quotes": [
+        {
+          "url": "https://revenue.iowa.gov/media/53/download",
+          "text": "Multiply T1 by the withholding tax rate 3.80% or 0.038."
+        },
+        {
+          "url": "https://revenue.iowa.gov/media/53/download",
+          "text": "W: Total allowance amount on the IA W-4; P: Number of pay periods per year"
+        },
+        {
+          "url": "https://revenue.iowa.gov/media/53/download",
+          "text": "multiplying the number of allowances claimed by the employee on the IA W-4 by $40"
+        },
+        {
+          "url": "https://revenue.iowa.gov/media/53/download",
+          "text": "Example 4, monthly $5,000, Other, $40 allowance: T1 = $5,000.00 - $1,083.33 = $3,916.67; T2 = $148.83; T3 = $148.83 - $40.00/12 = $145.50",
+          "note": "Worked example as read through the fetch tool."
+        },
+        {
+          "url": "https://revenue.iowa.gov/press-release/2025-11-03/idr-issues-new-income-withholding-tax-tables-2026",
+          "text": "The Iowa withholding formula and the IA W-4 have been revised for tax year 2026"
+        }
+      ]
+    },
+    "arizona": {
+      "method": "az_elected",
+      "name": "Arizona income tax withholding (percentage elected on Form A-4)",
+      "source": "https://azdor.gov/individuals/withholding-tax-individual",
+      "source_name": "Arizona Department of Revenue, Withholding Tax (individuals) and Form A-4 (2026)",
+      "verified": "2026-12-11",
+      "rates": [
+        0.0,
+        0.005,
+        0.01,
+        0.015,
+        0.02,
+        0.025,
+        0.03,
+        0.035
+      ],
+      "default_rate": 0.02,
+      "table_note": "How it works: Arizona has no tables. You pick a percentage on Form A-4 (0.5% to 3.5%, or 0% only if you expect to owe no Arizona tax; that choice must be renewed each year), and your employer withholds that share of your gross taxable wages each check. Without an A-4 the employer must use 2.0%. Gross taxable wages follow the federal definition (generally W-2 box 1), so pre-tax 401(k) and cafeteria-plan health premiums are left out. Arizona's 2026 income tax rate is a flat 2.5% of Arizona taxable income, so the right percentage depends on your deductions; extra dollars per check (A-4 line 2) are not included here.",
+      "quotes": [
+        {
+          "url": "https://azdor.gov/business/withholding-tax",
+          "text": "Rates are a percentage of gross taxable wages."
+        },
+        {
+          "url": "https://azdor.gov/business/withholding-tax",
+          "text": "0.5%, 1.0%, 1.5%, 2.0%, 2.5%, 3.0%, 3.5%"
+        },
+        {
+          "url": "https://azdor.gov/individuals/withholding-tax-individual",
+          "text": "the employer must withhold Arizona income tax at the rate of 2.0% until you elects a different withholding rate."
+        },
+        {
+          "url": "https://azdor.gov/business/withholding-tax",
+          "text": "Gross taxable wages refers to the amount that meets the federal definition of wages contained in U.S. Code § 3401. Generally, this is the amount included in box 1 of the employee's federal Form W-2."
+        },
+        {
+          "url": "https://azdor.gov/individuals/withholding-tax-individual/withholding-calculations",
+          "text": "For tax year 2023 and beyond, the tax rate for Arizona taxable income is 2.5%."
+        },
+        {
+          "url": "https://azdor.gov/individuals/withholding-tax-individual",
+          "text": "This exemption must be renewed annually."
+        }
+      ]
+    },
     "maryland": {
       "method": "md_percentage",
       "name": "Maryland state + local income tax withholding (2026 percentage method)",
