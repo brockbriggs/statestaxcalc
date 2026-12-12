@@ -53,7 +53,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     {% endif %}
 
     <p class="small mb-3" id="year-switch">Tax year: <strong>{{ yr }}</strong> · {% if yr == 2027 %}<a href="/paycheck-calculator/{{ page_slug }}?year=2026">see 2026</a>{% else %}<a href="/paycheck-calculator/{{ page_slug }}?year=2027">see 2027</a> (federal {{ 'tables are final' if yr_rules_2027_final else 'draft tables' }}){% endif %}</p>
-    {% if yr == 2027 and swr and not city and p.state_wh_year != 2027 %}<p class="small mb-3" id="state-year-note">{{ state.name }} 2027 withholding tables not published yet; using 2026.</p>{% elif yr == 2027 and city and p.state_wh_year != 2027 %}<p class="small mb-3" id="state-year-note">New York 2027 withholding tables not stored yet; using 2026 for state and city.</p>{% endif %}
+    {% if yr == 2027 and swr and not city and p.state_wh_year != 2027 %}<p class="small mb-3" id="state-year-note">{{ state.name }} 2027 withholding tables not published yet; using 2026.</p>{% elif yr == 2027 and city and p.state_wh_year != 2027 %}<p class="small mb-3" id="state-year-note">New York City 2027 withholding tables (NYS-50-T-NYC) not published yet; using the 2026 state and city tables.</p>{% endif %}
     {% if yr == 2027 and state_payroll and payroll_year != 2027 %}<p class="small mb-3" id="payroll-year-note">{{ state.name }} 2027 payroll premium rates not stored yet; using 2026.</p>{% endif %}
     <div class="pc-card mb-4" id="result">
         {% if is_example %}

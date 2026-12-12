@@ -100,3 +100,24 @@ def test_hub_follows_default_year(monkeypatch):
     assert 'Hourly Paycheck Calculator by State (2027)' in h and 'IRS 2027 withholding tables' in h
     h = client.get('/paycheck-calculator?year=2026&state=texas&rate=20&hours=40&frequency=biweekly&filing=single').get_data(as_text=True)
     assert '(2026)' in h and 'name="year" value="2026"' in h and 'year=2026' in h
+
+
+def test_2027_ny_method_ii_matches_nys50_1_27_examples():
+    # NYS-50-T-NYS (1/27) Method II worked examples, as printed (tax.ny.gov HTML edition).
+    from taxcalc import state_withholding
+    cases = [('single', 'weekly', 400, 3, 200.05, 7.80), ('single', 'semimonthly', 5000, 1, 350.00, 253.91),
+             ('single', 'monthly', 50000, 3, 866.60, 3576.63), ('married', 'weekly', 400, 4, 229.90, 6.52),
+             ('married', 'semimonthly', 5000, 3, 456.20, 243.60), ('married', 'monthly', 50000, 3, 912.40, 3622.01)]
+    for filing, freq, wages, ex, table_a, want in cases:
+        r = state_withholding('new-york', wages, freq, filing, ex, year=2027)
+        assert (r['table_a'], r['withholding']) == (table_a, want), (filing, freq)
+        assert state_withholding('new-york', wages, freq, filing, ex, year=2026)['withholding'] >= want  # 2027 rate cuts (top 7.35% row unchanged)
+    p = paycheck_for('new-york', PAYCHECK_EXAMPLES['new-york'], 2027)
+    assert p['state_wh_year'] == 2027
+    h = client.get('/paycheck-calculator/new-york?year=2027').get_data(as_text=True)
+    assert 'NYS-50-T-NYS (1/27)' in h and 'state-year-note' not in h
+    # NYC: no 2027 NYC edition yet -> whole city page stays on 2026 tables, and says so
+    p = paycheck_for('new-york', dict(PAYCHECK_EXAMPLES['new-york'], county='nyc'), 2027)
+    assert p['state_wh_year'] == 2026
+    h = client.get('/paycheck-calculator/new-york-city?year=2027').get_data(as_text=True)
+    assert 'NYS-50-T-NYC) not published yet' in h

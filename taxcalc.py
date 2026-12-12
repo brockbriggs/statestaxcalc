@@ -1569,8 +1569,11 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
     if state_wh:
         # 2027: the state's 2027 method when rules_2027.json has it, else its
         # 2026 method (the page says so). R6.
-        state_wh_year = 2027 if (int(year) == 2027 and state_wh['slug'] in
-                                 RULES_2027.get('state_withholding', {})) else 2026
+        r27 = RULES_2027.get('state_withholding', {}).get(state_wh['slug'])
+        # New York City needs the NYC block too; without a 2027 NYC edition
+        # the city page keeps 2026 state + city tables (rules_2027 slug_note).
+        state_wh_year = 2027 if (int(year) == 2027 and r27 and
+                                 (state_wh.get('county') != 'nyc' or 'nyc' in r27)) else 2026
         st_rule = RULES.get('state_withholding', {}).get(state_wh['slug'], {})
         st_wages = income_tax_wages + (k401 if st_rule.get('taxes_401k') else 0.0)
         swh = state_withholding(state_wh['slug'], st_wages, frequency, filing,
