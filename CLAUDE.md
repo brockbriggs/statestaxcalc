@@ -51,3 +51,6 @@ Brock merges PRs here by hand. GitHub runs the same checks on every PR (.github/
 - Ahrefs: <= 3,000 units per nightly run, <= 10,000 per weekly refill. Lite plan caps 100 rows/call. Never use the regex filter (silently ignored, still billed); pass exact keywords to keywords-explorer-overview. Use one seed + simple filters.
 - Research fan-out goes to subagents; bring back conclusions only.
 - Web sources in unattended runs: WebFetch of a URL you typed yourself needs a human approval that nobody answers overnight. Always WebSearch first (e.g. `site:irs.gov schedule 1-A overtime`), then WebFetch a URL that appeared in those results. The shell (curl/pip to non-registry hosts) is blocked by the proxy; don't retry it.
+
+## Search log (required)
+docs/SEARCH_LOG.md is the record of every demand/SERP/Ahrefs/GSC pull this repo has made. Before ANY keyword or SERP research (nightly, refill or interactive): read it, skip seeds already in the Ledger (60-day rule), and source new work from angles it lists as not done. After any pull: save the raw result under data/raw/ and add a Ledger row in the same commit, including dead ends. A refill that re-pulls a logged seed without a reason in DECISIONS.md is a defect.
