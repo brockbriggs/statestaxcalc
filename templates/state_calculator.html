@@ -78,7 +78,8 @@
     <div class="map-bg" data-html2canvas-ignore="true"></div>
     <div class="container position-relative">
         <h1 class="fw-bold text-white mb-1">{{ state.name }} Income Tax Calculator (2026)</h1>
-        <p class="text-light mb-4">{% if state_verified %}2026 federal and {{ state.name }} rules, with the sources shown below.{% else %}2026 federal rules. {{ state.name }} state tax is not included yet.{% endif %}</p>
+        <p class="text-light mb-1">{% if state_verified %}2026 federal and {{ state.name }} rules, with the sources shown below.{% else %}2026 federal rules. {{ state.name }} state tax is not included yet.{% endif %}</p>
+        <p class="text-light mb-4" id="example_note">Example: ${{ "{:,.0f}".format(ex.income) }} W-2, {{ rules.filing_status_keys[ex.filing_status]|lower }}</p>
         <div class="row g-4 align-items-start">
             <div class="col-lg-5 order-2 order-lg-1">
                 <div class="left-panel p-4 p-lg-5">
