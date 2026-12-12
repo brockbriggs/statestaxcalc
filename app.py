@@ -2221,8 +2221,31 @@ def paycheck_hub():
     pages = [s for s in STATES if paycheck_page_ok(s)]
     examples = {s['slug']: paycheck_for(s['slug'], PAYCHECK_EXAMPLES[s['slug']]) for s in pages}
     nyc_example = paycheck_for('new-york', dict(PAYCHECK_EXAMPLES['new-york'], county='nyc'))
+    # R56 hourly form: same inputs and engine as the state pages, so the
+    # result matches /paycheck-calculator/<state>?<same query>.
+    a = request.args
+    slugs = [s['slug'] for s in pages]
+    h_example = 'state' not in a
+    h_slug = a.get('state') if a.get('state') in slugs else HOURLY_EXAMPLE['state']
+    h_inp = dict(HOURLY_EXAMPLE['inp']) if h_example else dict(paycheck_inputs(a), pay_type='hourly')
+    h_state = next(s for s in pages if s['slug'] == h_slug)
+    hourly = paycheck_for(h_slug, h_inp)
+    from urllib.parse import urlencode
+    q = {'pay_type': 'hourly', 'rate': h_inp['rate'], 'hours': h_inp['hours'],
+         'overtime': h_inp['overtime'], 'frequency': h_inp['frequency'], 'filing': h_inp['filing']}
+    h_link = f"/paycheck-calculator/{h_slug}?{urlencode(q)}"
     return render_template('paycheck_hub.html', pages=pages, examples=examples, nyc_example=nyc_example,
-                           ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES)
+                           ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES, hourly=hourly,
+                           h_inp=h_inp, h_state=h_state, h_example=h_example, h_link=h_link)
+
+
+# Fictional hourly worker for the hub form: Texas, $20/hour, 40 regular +
+# 5 overtime hours a week, paid every two weeks, single.
+HOURLY_EXAMPLE = {'state': 'texas',
+                  'inp': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'hourly',
+                          'salary': 0.0, 'rate': 20.0, 'hours': 40.0, 'overtime': 5.0,
+                          'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0,
+                          'step4c': 0.0}}
 
 
 # R36: "Is overtime taxed in Texas?" on /paycheck-calculator/texas.
@@ -2248,6 +2271,31 @@ def texas_overtime_example():
             'savings': yr['new_law_savings']}
 
 
+def paycheck_inputs(a):
+    """Paycheck inputs from a query string (state pages and the hub's hourly form)."""
+    f = a.get('filing', 'single')
+    fq = a.get('frequency', 'biweekly')
+    return {'frequency': fq if fq in taxcalc.PAY_FREQUENCIES else 'biweekly',
+           'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+           'pay_type': 'hourly' if a.get('pay_type') == 'hourly' else 'salary',
+           'salary': _num(a, 'salary', 0.0),
+           'rate': _num(a, 'rate', 0.0, hi=10_000.0),
+           'hours': _num(a, 'hours', 40.0, hi=40.0),
+           'overtime': _num(a, 'overtime', 0.0, hi=128.0),
+           'k401': _num(a, 'k401', 0.0, hi=1_000_000.0),
+           'health': _num(a, 'health', 0.0, hi=1_000_000.0),
+           'step2': a.get('step2') == '1',
+           'step3': _num(a, 'step3', 0.0),
+           'step4c': _num(a, 'step4c', 0.0, hi=1_000_000.0),
+           'wacares_exempt': a.get('wacares_exempt') == '1',
+           'allowances': int(_num(a, 'allowances', 0.0, hi=99.0)),
+           'extra_allowances': int(_num(a, 'extra_allowances', 0.0, hi=99.0)),
+           'both_working': a.get('both_working') == '1',
+           'county': a.get('county'),
+           'elected_rate': _az_rate(a.get('az_rate')),
+           'allowance_amount': _num(a, 'ia_allow', 0.0, hi=100_000.0) if a.get('ia_allow') not in (None, '') else None}
+
+
 @app.route('/paycheck-calculator/<slug>')
 def paycheck_calculator(slug):
     # /paycheck-calculator/new-york-city = the New York page plus New York City
@@ -2262,27 +2310,7 @@ def paycheck_calculator(slug):
     is_example = 'pay_type' not in a
     inp = dict(PAYCHECK_EXAMPLES[slug])
     if not is_example:
-        f = a.get('filing', 'single')
-        fq = a.get('frequency', 'biweekly')
-        inp = {'frequency': fq if fq in taxcalc.PAY_FREQUENCIES else 'biweekly',
-               'filing': f if f in taxcalc.FILING_STATUSES else 'single',
-               'pay_type': 'hourly' if a.get('pay_type') == 'hourly' else 'salary',
-               'salary': _num(a, 'salary', 0.0),
-               'rate': _num(a, 'rate', 0.0, hi=10_000.0),
-               'hours': _num(a, 'hours', 40.0, hi=40.0),
-               'overtime': _num(a, 'overtime', 0.0, hi=128.0),
-               'k401': _num(a, 'k401', 0.0, hi=1_000_000.0),
-               'health': _num(a, 'health', 0.0, hi=1_000_000.0),
-               'step2': a.get('step2') == '1',
-               'step3': _num(a, 'step3', 0.0),
-               'step4c': _num(a, 'step4c', 0.0, hi=1_000_000.0),
-               'wacares_exempt': a.get('wacares_exempt') == '1',
-               'allowances': int(_num(a, 'allowances', 0.0, hi=99.0)),
-               'extra_allowances': int(_num(a, 'extra_allowances', 0.0, hi=99.0)),
-               'both_working': a.get('both_working') == '1',
-               'county': a.get('county'),
-               'elected_rate': _az_rate(a.get('az_rate')),
-               'allowance_amount': _num(a, 'ia_allow', 0.0, hi=100_000.0) if a.get('ia_allow') not in (None, '') else None}
+        inp = paycheck_inputs(a)
     if city:
         inp['county'] = 'nyc'
     p = paycheck_for(slug, inp)
