@@ -1155,6 +1155,65 @@
     ]
   },
   "state_withholding": {
+    "iowa": {
+      "method": "ia_formula",
+      "name": "Iowa income tax withholding (2026 formula, 3.8%)",
+      "source": "https://revenue.iowa.gov/media/53/download",
+      "source_name": "Iowa Department of Revenue, Iowa Individual Income Tax Withholding Formula, effective January 1, 2026",
+      "verified": "2026-12-11",
+      "rate": 0.038,
+      "deduction_columns_note": "A = single / other / married filing jointly with a working spouse; B = head of household; C = married filing jointly, spouse has no earned income. Column labels checked against the official examples (all six match to the cent).",
+      "deduction": {
+        "A": {
+          "weekly": 250.0,
+          "biweekly": 500.0,
+          "semimonthly": 541.67,
+          "monthly": 1083.33
+        },
+        "B": {
+          "weekly": 375.0,
+          "biweekly": 750.0,
+          "semimonthly": 812.5,
+          "monthly": 1625.0
+        },
+        "C": {
+          "weekly": 500.0,
+          "biweekly": 1000.0,
+          "semimonthly": 1083.33,
+          "monthly": 2166.67
+        }
+      },
+      "deduction_annual": {
+        "A": 13000,
+        "B": 19500,
+        "C": 26000
+      },
+      "allowance_old_form_each": 40,
+      "table_note": "How it works: Iowa's formula works per paycheck: wages minus a per-check deduction (by filing status), times 3.8%, minus your IA W-4 allowance amount spread over the year. Your IA W-4 (2024 or later) lists a total allowance amount in dollars; on older forms each allowance counts $40. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Iowa's 2027 formula (larger deductions, same 3.8%) applies to wages paid from January 1, 2027.",
+      "quotes": [
+        {
+          "url": "https://revenue.iowa.gov/media/53/download",
+          "text": "Multiply T1 by the withholding tax rate 3.80% or 0.038."
+        },
+        {
+          "url": "https://revenue.iowa.gov/media/53/download",
+          "text": "W: Total allowance amount on the IA W-4; P: Number of pay periods per year"
+        },
+        {
+          "url": "https://revenue.iowa.gov/media/53/download",
+          "text": "multiplying the number of allowances claimed by the employee on the IA W-4 by $40"
+        },
+        {
+          "url": "https://revenue.iowa.gov/media/53/download",
+          "text": "Example 4, monthly $5,000, Other, $40 allowance: T1 = $5,000.00 - $1,083.33 = $3,916.67; T2 = $148.83; T3 = $148.83 - $40.00/12 = $145.50",
+          "note": "Worked example as read through the fetch tool."
+        },
+        {
+          "url": "https://revenue.iowa.gov/press-release/2025-11-03/idr-issues-new-income-withholding-tax-tables-2026",
+          "text": "The Iowa withholding formula and the IA W-4 have been revised for tax year 2026"
+        }
+      ]
+    },
     "arizona": {
       "method": "az_elected",
       "name": "Arizona income tax withholding (percentage elected on Form A-4)",

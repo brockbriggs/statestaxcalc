@@ -1886,6 +1886,13 @@ PAYCHECK_EXAMPLES = {
                 'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                 'allowances': 1, 'extra_allowances': 0, 'both_working': False,
                 'county': 'marion'},
+    # Iowa: allowance_amount = IA W-4 total allowance amount ($); both_working =
+    # married with a spouse who has earned income.
+    'iowa': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+             'salary': 54600.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+             'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+             'allowances': 0, 'extra_allowances': 0, 'both_working': False,
+             'allowance_amount': 40.0},
     # Arizona: elected_rate = Form A-4 percentage (2.0% = no A-4 filed).
     'arizona': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
                 'salary': 55000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
@@ -1992,7 +1999,8 @@ def paycheck_for(slug, inp):
         state_wh = {'slug': slug, 'allowances': inp.get('allowances', 0),
                     'extra_allowances': inp.get('extra_allowances', 0),
                     'both_working': inp.get('both_working', False),
-                    'county': inp.get('county'), 'elected_rate': inp.get('elected_rate')}
+                    'county': inp.get('county'), 'elected_rate': inp.get('elected_rate'),
+                    'allowance_amount': inp.get('allowance_amount')}
     return taxcalc.paycheck(inp['frequency'], inp['filing'],
                             salary=inp['salary'] if inp['pay_type'] == 'salary' else None,
                             hourly_rate=inp['rate'], hours=inp['hours'],
@@ -2075,7 +2083,8 @@ def paycheck_calculator(slug):
                'extra_allowances': int(_num(a, 'extra_allowances', 0.0, hi=99.0)),
                'both_working': a.get('both_working') == '1',
                'county': a.get('county'),
-               'elected_rate': _az_rate(a.get('az_rate'))}
+               'elected_rate': _az_rate(a.get('az_rate')),
+               'allowance_amount': _num(a, 'ia_allow', 0.0, hi=100_000.0) if a.get('ia_allow') not in (None, '') else None}
     if city:
         inp['county'] = 'nyc'
     p = paycheck_for(slug, inp)
