@@ -236,6 +236,21 @@
         </section>
         {% endif %}
 
+        {% if conf_row %}
+        <section class="row mt-5" id="overtime-tips">
+            <div class="col-12 text-light">
+                <h2 class="h4 fw-bold text-white mb-3">Does {{ state.name }} tax overtime and tips?</h2>
+                <p>The federal no tax on overtime and no tax on tips deductions lower federal income tax only. Each state decides for itself.</p>
+                <ul data-conf-row="{{ state.slug }}">
+                {% for kind, label in [('overtime', 'Overtime'), ('tips', 'Tips')] %}{% set k = conf_row[kind] %}
+                    <li><strong>{{ label }}:</strong> {% if k %}{{ k.short }} &ldquo;{{ k.quote }}&rdquo; (<a href="{{ k.source }}" rel="nofollow">{{ k.source_name }}</a>{% if conf_row.checked %}, checked {{ conf_row.checked }}{% endif %}).{% else %}not yet verified. We have not found an official {{ state.name }} source yet, so we don't guess.{% endif %}</li>
+                {% endfor %}
+                </ul>
+                <p>{% if state.slug in ot_tips_pages %}See the {{ state.name }} tax still owed on your pay: <a href="/no-tax-on-overtime-calculator/{{ state.slug }}">{{ state.name }} overtime tax calculator</a>, <a href="/no-tax-on-tips-calculator/{{ state.slug }}">{{ state.name }} tips tax calculator</a>. {% endif %}All 50 states and DC: <a href="/states-that-tax-overtime-and-tips">which states tax overtime and tips</a>.</p>
+            </div>
+        </section>
+        {% endif %}
+
         <div class="row mt-5">
             <div class="col-12">
                 <h2 class="h4 fw-bold text-white mb-3">New-law and self-employed calculators</h2>

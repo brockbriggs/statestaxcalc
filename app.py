@@ -480,6 +480,8 @@ def state_page(slug):
         salary_table=salary_table(state) if verified and slug in SALARY_TABLE_STATES else None,
         state_payroll=taxcalc.RULES['state_payroll'].get(slug, []) if isinstance(taxcalc.RULES['state_payroll'].get(slug), list) else [],
         tt=tax_table(example, state, verified),
+        conf_row=next((r for r in tracker_rows() if r['slug'] == slug), None),
+        ot_tips_pages=OT_TIPS_STATE_PAGES,
     )
 
 @app.route('/calculate', methods=['POST'])
