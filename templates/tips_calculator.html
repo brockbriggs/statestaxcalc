@@ -5,11 +5,12 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% set t = rules.no_tax_on_tips %}
 {% set fs = rules.filing_status_keys %}
 
-{% block title %}No Tax on Tips Calculator (2026): Tip Tax Calculator | StatesTaxCalc{% endblock %}
+{% block title %}{% if stp %}{{ stp.name }} Tips Tax Calculator 2026: No Tax on Tips? | StatesTaxCalc{% else %}No Tax on Tips Calculator (2026): Tip Tax Calculator | StatesTaxCalc{% endif %}{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="2026 no tax on tips calculator. Enter your pay and tips to estimate your tips deduction (up to $25,000) and how much lower your federal income tax will be. Step-by-step math with IRS and U.S. Code sources.">
-<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-tips-calculator">
+{% if stp %}<meta name="description" content="Are tips taxed in {{ stp.name }}? Yes: {{ stp.name }} does not follow the federal no tax on tips deduction. See the federal tax saved and the {{ stp.name }} tax still owed on your tips, with FTB sources.">
+<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-tips-calculator/{{ stp.slug }}">{% else %}<meta name="description" content="2026 no tax on tips calculator. Enter your pay and tips to estimate your tips deduction (up to $25,000) and how much lower your federal income tax will be. Step-by-step math with IRS and U.S. Code sources.">
+<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-tips-calculator">{% endif %}
 <style>
     .ot-wrap { max-width: 980px; }
     .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
@@ -25,12 +26,13 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
-    <h1 class="fw-bold text-white">No Tax on Tips Calculator (2026) <span class="d-block fs-6 fw-normal text-secondary mt-1">Tip Tax Calculator</span></h1>
-    <p>Your {{ rules.tax_year }} tips deduction and the federal tax it saves, for W-2 employees (IRS rules, math shown).</p>
+    {% if stp %}<h1 class="fw-bold text-white">{{ stp.name }} Tips Tax Calculator (2026)</h1>
+    <p>The federal no tax on tips deduction and the {{ stp.name }} income tax still owed on your tips, math shown.</p>{% else %}<h1 class="fw-bold text-white">No Tax on Tips Calculator (2026) <span class="d-block fs-6 fw-normal text-secondary mt-1">Tip Tax Calculator</span></h1>
+    <p>Your {{ rules.tax_year }} tips deduction and the federal tax it saves, for W-2 employees (IRS rules, math shown).</p>{% endif %}
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
-            <form class="ot-card" id="calcForm" data-live method="get" action="/no-tax-on-tips-calculator">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/no-tax-on-tips-calculator{% if stp %}/{{ stp.slug }}{% endif %}">
                 <div class="mb-3">
                     <label for="filing" class="form-label">Filing status</label>
                     <select id="filing" name="filing" class="form-select form-select-lg">
@@ -70,6 +72,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         </div>
 
         <div class="calc-steps" data-live-steps>
+            {% if stp %}{% include "_state_ot_tips.html" %}{% endif %}
             <div class="ot-card">
                 <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
                 <table class="table ot-table">

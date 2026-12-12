@@ -38,6 +38,48 @@ def state_conformity(kind):
             'flow_source': CONFORMITY['flow_through']['source']}
 
 
+# State pages for the federal overtime/tips deduction: only states whose
+# conformity row is sourced AND whose state tax engine is verified.
+OT_TIPS_STATE_PAGES = ('california',)
+
+
+def state_ot_tips(kind, slug, r, amount, filing):
+    """State tax still owed on the amount the federal deduction covers
+    (kind 'overtime': the qualified premium; 'tips': qualified tips).
+    State tax with the amount minus state tax without it, from the verified
+    state engine; payroll items (e.g. CA SDI) at their sourced rate.
+    Returns None when the page should 404."""
+    if slug not in OT_TIPS_STATE_PAGES:
+        return None
+    state = next((s for s in STATES if s['slug'] == slug), None)
+    conf = next((c for c in CONFORMITY['states'] if c['slug'] == slug), None)
+    if not state or not conf or not conf.get(kind) or not state_is_verified(state):
+        return None
+    amount = max(0.0, min(amount, r['agi']))
+    with_amt = taxcalc.state_income_tax(r['agi'], filing, state)
+    without = taxcalc.state_income_tax(r['agi'] - amount, filing, state)
+    on_amount = round(with_amt['tax'] - without['tax'], 2)
+    items = []
+    for it in taxcalc.RULES.get('state_payroll', {}).get(slug, []) or []:
+        base = amount if it.get('wage_cap') is None else 0.0
+        if it.get('wage_cap') is None:
+            items.append({'name': it['name'], 'rate': it['rate'],
+                          'tax': round(base * it['rate'] * it.get('employee_share', 1.0), 2),
+                          'source': it['source'], 'source_name': it['source_name'],
+                          'quote': it['quotes'][0]['text'] if it.get('quotes') else ''})
+    k = conf[kind]
+    return {'slug': slug, 'name': state['name'], 'kind': kind, 'amount': amount,
+            'answer': k['answer'], 'short': k['short'], 'quote': k['quote'],
+            'source': k.get('source', conf['source']),
+            'source_name': k.get('source_name', conf['source_name']), 'checked': conf['checked'],
+            'with': with_amt, 'without': without, 'on_amount': on_amount,
+            'rate': round(on_amount / amount * 100, 2) if amount > 0 else 0.0,
+            'items': items, 'items_total': round(sum(i['tax'] for i in items), 2),
+            'federal_savings': r['new_law_savings'],
+            'net': round(r['new_law_savings'] - on_amount, 2),
+            'state_source': state.get('source'), 'state_verified': state.get('verified')}
+
+
 TRACKER_URL = '/states-that-tax-overtime-and-tips'
 TRACKER_FIELDS = ['state', 'tips', 'tips_detail', 'overtime', 'overtime_detail',
                   'tips_source', 'overtime_source', 'checked', 'note']
@@ -764,7 +806,10 @@ def underpayment_penalty_calculator():
 
 
 @app.route('/no-tax-on-overtime-calculator')
-def overtime_calculator():
+@app.route('/no-tax-on-overtime-calculator/<slug>')
+def overtime_calculator(slug=None):
+    if slug is not None and slug not in OT_TIPS_STATE_PAGES:
+        abort(404)
     a = request.args
     is_example = 'wages' not in a
     inp = dict(OT_EXAMPLE)
@@ -814,16 +859,22 @@ def overtime_calculator():
     }
     fq['reduction'] = fq['steps'] * o['phaseout_per_1000']
     st = stat_row(r, 'Overtime deduction', r['overtime_deduction'], o['cap'][f])
+    stp = state_ot_tips('overtime', slug, r, premium, f) if slug else None
+    if slug and not stp:
+        abort(404)
     return render_template('overtime_calculator.html', r=r, inp=inp, s=steps,
                            rules=rules, is_example=is_example, fq=fq, st=st,
-                           conf=state_conformity('overtime'))
+                           conf=state_conformity('overtime'), stp=stp)
 
 
 TIPS_EXAMPLE = {'filing': 'single', 'wages': 38000.0, 'tips': 16000.0}
 
 
 @app.route('/no-tax-on-tips-calculator')
-def tips_calculator():
+@app.route('/no-tax-on-tips-calculator/<slug>')
+def tips_calculator(slug=None):
+    if slug is not None and slug not in OT_TIPS_STATE_PAGES:
+        abort(404)
     a = request.args
     is_example = 'wages' not in a
     inp = dict(TIPS_EXAMPLE)
@@ -847,9 +898,12 @@ def tips_calculator():
         'tax_without': round(r['federal_income_tax'] + r['new_law_savings'], 2),
     }
     st = stat_row(r, 'Tips deduction', r['tips_deduction'], t['cap'])
+    stp = state_ot_tips('tips', slug, r, min(inp['tips'], inp['wages']), f) if slug else None
+    if slug and not stp:
+        abort(404)
     return render_template('tips_calculator.html', r=r, inp=inp, s=steps,
                            rules=rules, is_example=is_example, st=st,
-                           conf=state_conformity('tips'))
+                           conf=state_conformity('tips'), stp=stp)
 
 
 # Fictional buyer: single, $108,500 of W-2 pay, $4,000 of interest in 2026 on
@@ -1495,7 +1549,7 @@ def states_tax_overtime_tips():
             c[r[kind]['answer'] if r[kind] else 'unverified'] += 1
         counts[kind] = c
     return render_template('states_overtime_tips.html', rows=rows, counts=counts,
-                           verified=CONFORMITY['verified'],
+                           verified=CONFORMITY['verified'], state_pages=OT_TIPS_STATE_PAGES,
                            flow_quote=CONFORMITY['flow_through']['quote'],
                            flow_source=CONFORMITY['flow_through']['source'],
                            rules=taxcalc.RULES)
@@ -2132,6 +2186,9 @@ def sitemap():
             xml += f'  <url><loc>{domain}/paycheck-calculator/{slug}</loc><priority>0.8</priority></url>\n'
         if slug == 'new-york':  # NYC residents: same engine + NYS-50-T-NYC
             xml += f'  <url><loc>{domain}/paycheck-calculator/new-york-city</loc><priority>0.8</priority></url>\n'
+    for slug in OT_TIPS_STATE_PAGES:
+        xml += f'  <url><loc>{domain}/no-tax-on-overtime-calculator/{slug}</loc><priority>0.7</priority></url>\n'
+        xml += f'  <url><loc>{domain}/no-tax-on-tips-calculator/{slug}</loc><priority>0.7</priority></url>\n'
     for slug in TEN99_STATES:
         st = next((s for s in STATES if s['slug'] == slug), None)
         if st and state_is_verified(st):

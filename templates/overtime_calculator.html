@@ -5,11 +5,12 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% set o = rules.no_tax_on_overtime %}
 {% set fs = rules.filing_status_keys %}
 
-{% block title %}No Tax on Overtime Calculator (2026): Overtime Tax Calculator | StatesTaxCalc{% endblock %}
+{% block title %}{% if stp %}{{ stp.name }} Overtime Tax Calculator 2026: No Tax on Overtime? | StatesTaxCalc{% else %}No Tax on Overtime Calculator (2026): Overtime Tax Calculator | StatesTaxCalc{% endif %}{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="Free 2026 no tax on overtime calculator. Enter your pay and overtime hours to estimate your overtime deduction (up to $12,500, or $25,000 joint) and how much lower your federal income tax will be. Math and IRS sources shown.">
-<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-overtime-calculator">
+{% if stp %}<meta name="description" content="Is overtime taxed in {{ stp.name }}? Yes: {{ stp.name }} does not follow the federal no tax on overtime deduction. See the federal tax saved and the {{ stp.name }} tax still owed on your overtime, with FTB sources.">
+<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-overtime-calculator/{{ stp.slug }}">{% else %}<meta name="description" content="Free 2026 no tax on overtime calculator. Enter your pay and overtime hours to estimate your overtime deduction (up to $12,500, or $25,000 joint) and how much lower your federal income tax will be. Math and IRS sources shown.">
+<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-overtime-calculator">{% endif %}
 <style>
     .ot-wrap { max-width: 980px; }
     .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
@@ -25,12 +26,13 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
 {% block content %}
 <div class="container ot-wrap py-4 ot-body">
-    <h1 class="fw-bold text-white">No Tax on Overtime Calculator (2026)</h1>
-    <p>Overtime tax calculator: your {{ rules.tax_year }} deduction and the federal tax it saves, math shown.</p>
+    {% if stp %}<h1 class="fw-bold text-white">{{ stp.name }} Overtime Tax Calculator (2026)</h1>
+    <p>The federal no tax on overtime deduction and the {{ stp.name }} income tax still owed on your overtime, math shown.</p>{% else %}<h1 class="fw-bold text-white">No Tax on Overtime Calculator (2026)</h1>
+    <p>Overtime tax calculator: your {{ rules.tax_year }} deduction and the federal tax it saves, math shown.</p>{% endif %}
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
-            <form class="ot-card" id="calcForm" data-live method="get" action="/no-tax-on-overtime-calculator">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/no-tax-on-overtime-calculator{% if stp %}/{{ stp.slug }}{% endif %}">
                 <div class="mb-3">
                     <label for="filing" class="form-label">Filing status</label>
                     <select id="filing" name="filing" class="form-select form-select-lg">
@@ -85,6 +87,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         </div>
 
         <div class="calc-steps" data-live-steps>
+            {% if stp %}{% include "_state_ot_tips.html" %}{% endif %}
             <div class="ot-card">
                 <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
                 <table class="table ot-table">
