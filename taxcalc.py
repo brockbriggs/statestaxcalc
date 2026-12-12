@@ -939,6 +939,7 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     dependents, extra_allowances = age 65/blind boxes, both_working).
     North Dakota: 2026 booklet Section 2 annual method (W-4 status, no
     allowances). Rhode Island: 2026 percentage method (allowances = RI W-4
+    exemptions). Ohio: percentage method from Aug. 1, 2026 (allowances = IT-4
     exemptions). year=2027 uses rules_2027.json state_withholding (California
     EDD 2027 Method B only so far); other states return None for 2027."""
     rule = _year_rules(year).get('state_withholding', {}).get(slug)
@@ -1298,6 +1299,19 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'exemption_each': each, 'exemption_total': _r(allow), 'phased_out': phased_out,
                 'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'withholding': _r(exact)}
+    if rule['method'] == 'oh_percentage':
+        # Ohio percentage method (Rev. 07/26, wages paid from Aug. 1, 2026):
+        # wages - IT-4 exemptions x per-period amount; row plus + rate x
+        # (taxable - row start), to the cent. Filing status is not used.
+        each = rule['exemption'][frequency]
+        allow = allowances * each
+        net = max(0.0, wages - allow)
+        rows = rule['rate_tables'][frequency]
+        row = [r for r in rows if net > r[0] or r[0] == 0][-1]
+        return {'method': 'oh_percentage', 'wages': _r(wages), 'periods': periods,
+                'exemption_each': each, 'exemption_total': _r(allow), 'net': _r(net),
+                'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'withholding': _r(row[2] + (net - row[0]) * row[1] + 1e-9)}
     if rule['method'] == 'ky_formula':
         # KY 2026 Withholding Formula: wages x periods - $3,360 standard
         # deduction, x 3.5%, / periods (to the cent, as the monthly example).

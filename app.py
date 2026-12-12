@@ -1883,6 +1883,11 @@ PAYCHECK_EXAMPLES = {
                 'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
                 'allowances': 1, 'extra_allowances': 0, 'both_working': False,
                 'county': 'marion'},
+    # Ohio: allowances = IT-4 exemptions ($650 each); filing status unused.
+    'ohio': {'frequency': 'biweekly', 'filing': 'single', 'pay_type': 'salary',
+             'salary': 52000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
+             'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+             'allowances': 1, 'extra_allowances': 0, 'both_working': False},
     # Kentucky: no allowances (2026 Withholding Formula); filing status unused.
     'kentucky': {'frequency': 'weekly', 'filing': 'single', 'pay_type': 'hourly',
                  'salary': 0.0, 'rate': 21.0, 'hours': 40.0, 'overtime': 0.0,

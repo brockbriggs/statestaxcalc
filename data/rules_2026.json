@@ -1155,6 +1155,115 @@
     ]
   },
   "state_withholding": {
+    "ohio": {
+      "method": "oh_percentage",
+      "name": "Ohio income tax withholding (percentage method, wages paid on or after Aug. 1, 2026)",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/employer_withholding/2026%20Withholding%20Tables/WHT_PercentageMethod_2026.pdf",
+      "source_name": "Ohio Department of Taxation, Employer Withholding Percentage Method (Rev. 07/26, effective Aug. 1, 2026)",
+      "formula_source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/employer_withholding/2026%20Withholding%20Tables/WHT_OptionalComputerFormula_2026.pdf",
+      "verified": "2026-12-11",
+      "effective": "2026-08-01",
+      "exemption_annual": 650,
+      "exemption": {
+        "weekly": 12.5,
+        "biweekly": 25.0,
+        "semimonthly": 27.08,
+        "monthly": 54.17
+      },
+      "rate_tables_note": "Rows: [taxable wage over, rate, plus] per pay period (percentage method). Taxable wage = wages - exemptions x per-period amount.",
+      "rate_tables": {
+        "weekly": [
+          [
+            0,
+            0.016,
+            0
+          ],
+          [
+            500.96,
+            0.0299,
+            8.02
+          ],
+          [
+            1923.08,
+            0.034,
+            50.54
+          ]
+        ],
+        "biweekly": [
+          [
+            0,
+            0.016,
+            0
+          ],
+          [
+            1001.92,
+            0.0299,
+            16.03
+          ],
+          [
+            3846.15,
+            0.034,
+            101.07
+          ]
+        ],
+        "semimonthly": [
+          [
+            0,
+            0.016,
+            0
+          ],
+          [
+            1085.42,
+            0.0299,
+            17.37
+          ],
+          [
+            4166.67,
+            0.034,
+            109.5
+          ]
+        ],
+        "monthly": [
+          [
+            0,
+            0.016,
+            0
+          ],
+          [
+            2170.83,
+            0.0299,
+            34.73
+          ],
+          [
+            8333.33,
+            0.034,
+            218.99
+          ]
+        ]
+      },
+      "prior_version": {
+        "effective": "2025-10-01 to 2026-07-31",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/employer_withholding/2025%20Withholding%20Tables/WHT_PercentageMethod_2025.pdf",
+        "rates": "1.775% / 2.99% / 3.64% (annual $26,050 and $100,000 breakpoints)"
+      },
+      "verification_note": "Read 2026-12-11 through a fetch tool (the cloud network blocks dam.assets.ohio.gov). Rates and per-period rows from the percentage-method PDF; each row's plus amount re-derived (e.g. 500.96 x 1.6% = 8.02; 8.02 + 1,422.12 x 2.99% = 50.54) and the annual computer-formula bases ($416.80 = 26,050 x 1.6%; $2,627.91) match the per-period plus amounts (2,627.91 / 52 = 50.54).",
+      "table_note": "How it works: each Ohio IT-4 exemption lowers taxed wages by $650 a year (shown per check above); the percentage-method row for your pay period gives the tax. Filing status does not matter in Ohio's method. These tables apply to wages paid on or after Aug. 1, 2026; checks paid Jan. 1-July 31, 2026 used the Oct. 2025 tables (1.775%, 2.99% and 3.64%). Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: school district income tax and city (municipal) income tax, which most Ohio workers also pay and which differ by where you live and work.",
+      "quotes": [
+        {
+          "url": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/employer_withholding/2026%20Withholding%20Tables/WHT_OptionalComputerFormula_2026.pdf",
+          "text": "TW = (pay per period × PP) − ($650 × number of exemptions)"
+        },
+        {
+          "url": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/employer_withholding/2026%20Withholding%20Tables/WHT_PercentageMethod_2026.pdf",
+          "text": "Weekly: exemption $12.50; $0 to $500.96 at 1.6%; $500.96 to $1,923.08: $8.02 plus 2.99%; over $1,923.08: $50.54 plus 3.4%",
+          "note": "Row read from the PDF table (fetch tool); not a sentence in the PDF."
+        },
+        {
+          "url": "https://taxnews.ey.com/news/2026-1619-ohio-releases-modified-2026-income-tax-withholding-formulas-and-tables-reflecting-scheduled-tax-cut",
+          "text": "apply to wages paid on and after August 1, 2026"
+        }
+      ]
+    },
     "note": "State income tax withheld per paycheck, from each state's 2026 employer withholding publication. Wages = pay minus pre-tax 401(k) and section 125 health (same as federal income tax wages; our assumption).",
     "north-dakota": {
       "method": "nd_annual",
