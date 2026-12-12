@@ -1788,8 +1788,11 @@ def compare():
 @app.route('/compare/<state1>-vs-<state2>')
 def compare_specific(state1, state2):
     selected_states = [s for s in STATES if s['slug'] in [state1, state2]]
+    by_slug = {s['slug']: s for s in selected_states}
+    pair = [by_slug[x]['name'] for x in (state1, state2) if x in by_slug]
     return render_template('compare.html', selected_states=selected_states,
-                           rows=compare_rows(selected_states), ex_inp=COMPARE_EXAMPLE)
+                           rows=compare_rows(selected_states), ex_inp=COMPARE_EXAMPLE,
+                           pair=pair if len(pair) == 2 else None)
 
 # Paycheck pages: only states whose (no) wage tax is verified with a source and
 # whose employee payroll deductions are fully modeled. Fictional examples.
