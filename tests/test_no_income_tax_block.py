@@ -35,3 +35,20 @@ def test_new_hampshire_matches_source():
 def test_washington_payroll_lines_and_income_tax_state_has_none():
     assert 'WA Cares Fund' in block('washington')
     assert block('california') is None
+
+
+def test_oklahoma_rate_table_matches_states_json():
+    # R29: table rendered from data, title change.
+    t = app.app.test_client().get('/tax-calculator/oklahoma').get_data(as_text=True)
+    assert '<title>Oklahoma Income Tax Calculator 2026 (Rates + Take-Home)</title>' in t
+    m = re.search(r'id="state-rate-table">(.*?)</table>', t, re.S)
+    st = next(s for s in app.STATES if s['slug'] == 'oklahoma')
+    rows = re.findall(r'<tr><td>[^<]*</td><td>([^<]*)</td><td class="text-end">([^<]*)</td></tr>', m.group(1))
+    expect = []
+    for f in ['single', 'married', 'hoh']:
+        for lo, hi, rate in st['brackets'][f]:
+            label = f'Over ${lo:,.0f}' if hi >= 999999999 else f'${lo:,.0f} – ${hi:,.0f}'
+            expect.append((label, ('%.3f' % (rate * 100)).rstrip('0').rstrip('.') + '%'))
+    assert rows == expect
+    assert 'Standard deduction used in the math: $6,350 single' in t
+    assert st['source'] in t

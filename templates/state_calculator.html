@@ -2,7 +2,7 @@
 
 {% set ab = STATE_ABBR.get(state.slug) %}
 {% macro usd(x, cents=False) -%}${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}{%- endmacro %}
-{% block title %}{% if ex_nyc %}New York State + NYC Income Tax Calculator 2026 | StatesTaxCalc{% else %}{{ state.name }}{% if ab %} ({{ STATE_ABBR[state.slug] }}){% endif %} Income Tax Calculator 2026 | StatesTaxCalc{% endif %}{% endblock %}
+{% block title %}{% if ex_nyc %}New York State + NYC Income Tax Calculator 2026 | StatesTaxCalc{% elif state.slug == 'oklahoma' and state_verified %}Oklahoma Income Tax Calculator 2026 (Rates + Take-Home){% else %}{{ state.name }}{% if ab %} ({{ STATE_ABBR[state.slug] }}){% endif %} Income Tax Calculator 2026 | StatesTaxCalc{% endif %}{% endblock %}
 
 {% block head_extra %}
 <link rel="canonical" href="https://statestaxcalc.com/tax-calculator/{{ state.slug }}">
@@ -168,6 +168,27 @@
                 </div>
                 <p><strong>NYC school tax credit</strong> (subtracted above): a fixed {{ usd(nt.school_credit_fixed.married, False) }} for married filing jointly or {{ usd(nt.school_credit_fixed.single, False) }} for everyone else when income is {{ usd(nt.school_credit_fixed.income_limit, False) }} or less, plus a rate reduction of 0.171% of NYC taxable income (0.228% above the first bracket) when income is {{ usd(nt.school_rate_reduction.income_limit, False) }} or less. Income here means federal adjusted gross income.</p>
                 <p class="small">Not included: {{ nt.not_included|join('; ') }}. Source: <a href="{{ nt.source }}" rel="nofollow">{{ nt.source_name }}</a>, checked {{ nt.verified }}. NYC paycheck withholding: <a href="/paycheck-calculator/new-york">New York paycheck calculator</a>.</p>
+            </div>
+        </section>
+        {% endif %}
+
+        {% if state_verified and state.has_income_tax and state.brackets %}{% set fsr = {'single': 'Single', 'married': 'Married filing jointly', 'hoh': 'Head of household'} %}
+        <section class="row mt-5" id="state-rates">
+            <div class="col-12 text-light">
+                <h2 class="h4 fw-bold text-white mb-3">2026 {{ state.name }} income tax rates</h2>
+                <p>{% if state.starting_point == 'federal_taxable_income' %}{{ state.name }} starts from your federal taxable income, then applies these rates.{% else %}These rates apply to {{ state.name }} taxable income (after the deductions below).{% endif %} They are the rates this page's math uses.</p>
+                <div class="table-responsive">
+                <table class="table table-dark table-sm" id="state-rate-table">
+                    <thead><tr><th>Filing status</th><th>Taxable income</th><th class="text-end">Rate</th></tr></thead>
+                    <tbody>
+                    {% for f in ['single', 'married', 'hoh'] if state.brackets.get(f) %}{% for lo, hi, rate in state.brackets[f] %}
+                    <tr><td>{% if loop.first %}{{ fsr[f] }}{% endif %}</td><td>{% if hi >= 999999999 %}{% if lo == 0 %}All taxable income{% else %}Over {{ usd(lo) }}{% endif %}{% else %}{{ usd(lo) }} – {{ usd(hi) }}{% endif %}</td><td class="text-end">{{ ('%.3f' % (rate * 100)).rstrip('0').rstrip('.') }}%</td></tr>
+                    {% endfor %}{% endfor %}
+                    </tbody>
+                </table>
+                </div>
+                {% if state.std_deduction and state.std_deduction.values()|select|list %}<p>Standard deduction used in the math: {{ usd(state.std_deduction.single) }} single, {{ usd(state.std_deduction.married) }} married filing jointly, {{ usd(state.std_deduction.hoh) }} head of household.{% if state.exemption_per_person %} Personal exemption: {{ usd(state.exemption_per_person) }} per person.{% endif %}</p>{% elif state.exemption_per_person %}<p>Personal exemption used in the math: {{ usd(state.exemption_per_person) }} per person.</p>{% endif %}
+                <p class="small">Source: <a href="{{ state.source }}" rel="nofollow">{{ state.source_name }}</a>, checked {{ state.verified }}.</p>
             </div>
         </section>
         {% endif %}
