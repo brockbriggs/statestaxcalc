@@ -107,3 +107,11 @@ def test_r47_r48_rows():
     for slug in ('louisiana', 'missouri', 'nebraska'):
         assert rows[slug]['tips'] is None and rows[slug]['overtime'] is None
         assert rows[slug]['note'].startswith('Searched 2026-12-11')
+
+
+def test_r48_rows():
+    rows = {r['slug']: r for r in tracker_rows()}
+    for slug in ('ohio', 'oklahoma', 'west-virginia'):
+        assert rows[slug]['tips'] is None and rows[slug]['overtime'] is None
+        assert rows[slug]['note'].startswith('Searched 2026-12-11')
+    assert rows['mississippi']['overtime'] is None and 'Overtime: searched' in rows['mississippi']['note']

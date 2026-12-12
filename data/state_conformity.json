@@ -361,7 +361,8 @@
       "overtime": null,
       "source": "https://www.dor.ms.gov/individual/individual-income-tax-frequently-asked-questions",
       "source_name": "Mississippi DOR, Individual Income Tax FAQs",
-      "checked": "2026-12-11"
+      "checked": "2026-12-11",
+      "year_note": "Overtime: searched 2026-12-11; the DOR has not addressed overtime and no Mississippi overtime law was found."
     },
     {
       "slug": "missouri",
@@ -491,6 +492,26 @@
       "checked": "2026-12-11"
     },
     {
+      "slug": "ohio",
+      "name": "Ohio",
+      "tips": null,
+      "overtime": null,
+      "source": "https://codes.ohio.gov/assets/laws/revised-code/authenticated/57/5747/5747.01/3-5-2026/5747.01-3-5-2026.pdf",
+      "source_name": "Ohio Revised Code 5747.01 (effective March 5, 2026): no tips or overtime deduction",
+      "checked": "2026-12-11",
+      "year_note": "Searched 2026-12-11: Ohio's income tax law and 2025 IT 1040 booklet have no tips or overtime deduction, and the Department of Taxation has not addressed the federal ones. HB 209, a bill to deduct tips, has not passed."
+    },
+    {
+      "slug": "oklahoma",
+      "name": "Oklahoma",
+      "tips": null,
+      "overtime": null,
+      "source": "https://oklahoma.gov/tax/helpcenter/income-tax.html",
+      "source_name": "Oklahoma Tax Commission, income tax help center (no tips or overtime guidance)",
+      "checked": "2026-12-11",
+      "year_note": "Searched 2026-12-11: no Oklahoma Tax Commission guidance on these deductions found, and no 2026 tips or overtime law found."
+    },
+    {
       "slug": "oregon",
       "name": "Oregon",
       "tips": {
@@ -611,6 +632,16 @@
       "source": "https://sfac.virginia.gov/pdf/committee_meeting_presentations/2025/Interim/09162025_No2_Tax%20Presentation.pdf",
       "source_name": "Virginia Department of Taxation, presentation to Senate Finance (Sept. 16, 2025), \"Key Individual Tax Provisions that Do Not Flow Through to Virginia\"",
       "checked": "2026-12-11"
+    },
+    {
+      "slug": "west-virginia",
+      "name": "West Virginia",
+      "tips": null,
+      "overtime": null,
+      "source": "https://www.wvlegislature.gov/Bill_Text_HTML/2026_SESSIONS/RS/bills/sb400%20sub1%20enr.pdf",
+      "source_name": "West Virginia Legislature, SB 400 (2026, enrolled): conformity update with no tips or overtime provision",
+      "checked": "2026-12-11",
+      "year_note": "Searched 2026-12-11: SB 400 (2026) updated West Virginia's link to federal law without a tips or overtime break; bills that would add one (HB 4963, SB 460, SB 120) did not pass. No Tax Division guidance found."
     },
     {
       "slug": "wisconsin",
