@@ -717,7 +717,7 @@ def test_overtime_and_tips_title_h1_tuning():
         assert html.count('<h1') == 1
         h1 = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.S).group(1)
         assert h1.startswith('No Tax on')  # primary phrase stays first
-        # secondary phrase: in the H1 (tips) or the intro sentence right under it (overtime, design 2026-12-11)
+        # secondary phrase: the intro sentence right under the H1 (overtime design 2026-12-11, tips 2026-12-12 c)
         intro = html.split('</h1>', 1)[1][:400]
         assert extra in h1 or extra.lower() in intro.lower()
 

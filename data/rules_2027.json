@@ -1372,7 +1372,6 @@
       "source_name": "NYS-50-T-NYS (1/27), New York State Withholding Tax Tables and Methods, effective January 1, 2027 - December 31, 2027 (HTML edition; Method 2: Exact Calculation Method, Single and Married sections)",
       "page": "https://www.tax.ny.gov/forms/publications/wt/nys50-t-nys.htm",
       "verified": "2026-12-12",
-      "nyc_note": "No NYS-50-T-NYC (1/27) edition found on 2026-12-12: tax.ny.gov/pdf/publications/withholding/nys50_t_nyc.pdf still prints 'NYS-50-T-NYC (1/26)', 'Effective January 1, 2026 - December 31, 2026'. NYC block omitted; do not assume the 1/26 NYC tables carry into 2027 without a source.",
       "table_a": {
         "weekly": {
           "single": [
@@ -2247,7 +2246,289 @@
         }
       ],
       "extraction_note": "Values read 2026-12-12 via WebFetch (a summarizing model) from the HTML edition; the tool refused long verbatim quotes, so tables were returned as transcribed numeric tables. Cross-checked by script: every per-period add equals the annual-schedule add / periods (rounded), Table A = Table B + n x Table C, and all printed examples recompute from the stored rows. The PDF at /pdf/publications/withholding/nys50_t_nys.pdf was still the (1/26) edition when fetched.",
-      "slug_note": "No NYS-50-T-NYC (1/27) edition was published as of 2026-12-12 (tax.ny.gov still served the 1/26 NYC tables), so New York City pages keep the 2026 state and city tables for 2027 (taxcalc.paycheck)."
+      "slug_note": "NYS-50-T-NYC (1/27) read 2026-12-12 (HTML edition, tax.ny.gov/forms/publications/wt/nys50-t-nyc.htm); New York City pages use the 2027 state and city tables when ?year=2027.",
+      "nyc": {
+        "name": "New York City resident income tax withholding (Method II, exact calculation), 2027",
+        "source": "https://www.tax.ny.gov/forms/publications/wt/nys50-t-nyc.htm",
+        "source_name": "NYS-50-T-NYC (1/27), New York City Withholding Tax Tables and Methods, effective January 1, 2027 - December 31, 2027 (HTML edition; Method 2: Exact Calculation Method, Single and Married sections)",
+        "verified": "2026-12-12",
+        "table_b_deduction": {
+          "weekly": {
+            "single": 96.15,
+            "married": 105.75
+          },
+          "biweekly": {
+            "single": 192.3,
+            "married": 211.5
+          },
+          "semimonthly": {
+            "single": 208.35,
+            "married": 229.15
+          },
+          "monthly": {
+            "single": 416.7,
+            "married": 458.3
+          }
+        },
+        "table_c_exemption": {
+          "weekly": 19.25,
+          "biweekly": 38.5,
+          "semimonthly": 41.65,
+          "monthly": 83.3
+        },
+        "annual": {
+          "deduction": {
+            "single": 5000,
+            "married": 5500
+          },
+          "exemption": 1000
+        },
+        "rate_tables_note": "Rows are [over, rate, add]: (net wages - over) x rate (to the cent) + add. Single and married pages print the same rows.",
+        "rate_tables": {
+          "weekly": [
+            [
+              0,
+              0.0205,
+              0
+            ],
+            [
+              154,
+              0.028,
+              3.15
+            ],
+            [
+              167,
+              0.0325,
+              3.54
+            ],
+            [
+              288,
+              0.0395,
+              7.46
+            ],
+            [
+              481,
+              0.0415,
+              15.06
+            ],
+            [
+              1154,
+              0.0425,
+              43.0
+            ]
+          ],
+          "biweekly": [
+            [
+              0,
+              0.0205,
+              0
+            ],
+            [
+              308,
+              0.028,
+              6.31
+            ],
+            [
+              334,
+              0.0325,
+              7.08
+            ],
+            [
+              577,
+              0.0395,
+              14.92
+            ],
+            [
+              962,
+              0.0415,
+              30.12
+            ],
+            [
+              2308,
+              0.0425,
+              86.0
+            ]
+          ],
+          "semimonthly": [
+            [
+              0,
+              0.0205,
+              0
+            ],
+            [
+              333,
+              0.028,
+              6.83
+            ],
+            [
+              362,
+              0.0325,
+              7.67
+            ],
+            [
+              625,
+              0.0395,
+              16.17
+            ],
+            [
+              1042,
+              0.0415,
+              32.63
+            ],
+            [
+              2500,
+              0.0425,
+              93.17
+            ]
+          ],
+          "monthly": [
+            [
+              0,
+              0.0205,
+              0
+            ],
+            [
+              667,
+              0.028,
+              13.67
+            ],
+            [
+              725,
+              0.0325,
+              15.33
+            ],
+            [
+              1250,
+              0.0395,
+              32.33
+            ],
+            [
+              2083,
+              0.0415,
+              65.25
+            ],
+            [
+              5000,
+              0.0425,
+              186.33
+            ]
+          ]
+        },
+        "annual_rate_table": [
+          [
+            0,
+            0.0205,
+            0
+          ],
+          [
+            8000,
+            0.028,
+            164.0
+          ],
+          [
+            8700,
+            0.0325,
+            184.0
+          ],
+          [
+            15000,
+            0.0395,
+            388.0
+          ],
+          [
+            25000,
+            0.0415,
+            783.0
+          ],
+          [
+            60000,
+            0.0425,
+            2236.0
+          ]
+        ],
+        "quotes": [
+          {
+            "url": "https://www.tax.ny.gov/forms/publications/wt/nys50-t-nyc.htm",
+            "text": "New York City Withholding Tax Tables and Methods Effective January 1, 2027 – December 31, 2027",
+            "note": "Title, NYS-50-T-NYC (1/27)"
+          },
+          {
+            "url": "https://www.tax.ny.gov/forms/publications/wt/nys50-t-nyc.htm",
+            "text": "Weekly Table 2-A: 0/154 .0205 0; 154/167 .0280 3.15; 167/288 .0325 3.54; 288/481 .0395 7.46; 481/1,154 .0415 15.06; 1,154+ .0425 43.00",
+            "note": "Method 2, Single and Married (same rows)"
+          }
+        ],
+        "change_note": "Every Method 2 rate row (weekly, biweekly, semimonthly, monthly, daily, annual) in the 1/27 edition equals the 1/26 edition; single and married rows identical. Table B/C amounts are implied by the 8 printed 1/27 examples (Table A = Table B + exemptions x Table C) and match 1/26.",
+        "examples": [
+          {
+            "status": "single",
+            "period": "weekly",
+            "wages": 400,
+            "exemptions": 3,
+            "table_a": 153.9,
+            "net": 246.1,
+            "line": 3,
+            "printed": "246.10 - 167 = 79.10; x .0325 = 2.57; + 3.54 = 6.11",
+            "withholding": 6.11
+          },
+          {
+            "status": "single",
+            "period": "semimonthly",
+            "wages": 5000,
+            "exemptions": 1,
+            "table_a": 250.0,
+            "net": 4750.0,
+            "line": 6,
+            "printed": "4,750 - 2,500 = 2,250; x .0425 = 95.63; + 93.17 = 188.80",
+            "withholding": 188.8
+          },
+          {
+            "status": "single",
+            "period": "monthly",
+            "wages": 50000,
+            "exemptions": 3,
+            "table_a": 666.6,
+            "net": 49333.4,
+            "line": 6,
+            "printed": "49,333.40 - 5,000 = 44,333.40; x .0425 = 1,884.17; + 186.33 = 2,070.50",
+            "withholding": 2070.5
+          },
+          {
+            "status": "married",
+            "period": "weekly",
+            "wages": 400,
+            "exemptions": 4,
+            "table_a": 182.75,
+            "net": 217.25,
+            "line": 3,
+            "printed": "217.25 - 167 = 50.25; x .0325 = 1.63; + 3.54 = 5.17",
+            "withholding": 5.17
+          },
+          {
+            "status": "married",
+            "period": "semimonthly",
+            "wages": 5000,
+            "exemptions": 3,
+            "table_a": 354.1,
+            "net": 4645.9,
+            "line": 6,
+            "printed": "4,645.90 - 2,500 = 2,145.90; x .0425 = 91.20; + 93.17 = 184.37",
+            "withholding": 184.37
+          },
+          {
+            "status": "married",
+            "period": "monthly",
+            "wages": 50000,
+            "exemptions": 3,
+            "table_a": 708.2,
+            "net": 49291.8,
+            "line": 6,
+            "printed": "49,291.80 - 5,000 = 44,291.80; x .0425 = 1,882.40; + 186.33 = 2,068.73",
+            "withholding": 2068.73
+          }
+        ],
+        "examples_note": "Daily examples (single $750/2 ex = $29.51; married $750/2 ex = $29.43) also printed; daily payroll not offered on our pages."
+      }
     }
   },
   "state_payroll": {
