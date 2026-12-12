@@ -915,7 +915,7 @@ def nyc_withholding(wages, frequency, col, allowances, rule):
 
 def state_withholding(slug, wages, frequency='biweekly', filing='single',
                       allowances=0, extra_allowances=0, both_working=False, county=None,
-                      year=2026):
+                      year=2026, elected_rate=None):
     """State income tax withheld from one paycheck (rules_2026.json
     state_withholding). wages = this check's wages after pre-tax 401(k) and
     section 125 health. Returns None for states without a withholding rule.
@@ -939,7 +939,8 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     dependents, extra_allowances = age 65/blind boxes, both_working).
     North Dakota: 2026 booklet Section 2 annual method (W-4 status, no
     allowances). Rhode Island: 2026 percentage method (allowances = RI W-4
-    exemptions). Maryland: 2026 Withholding Guide percentage method, state +
+    exemptions). Arizona: Form A-4 elected % of wages (elected_rate, default
+    2.0%). Maryland: 2026 Withholding Guide percentage method, state +
     local (allowances = MW507 exemptions, county = rules counties key).
     Ohio: percentage method from Aug. 1, 2026 (allowances = IT-4
     exemptions). year=2027 uses rules_2027.json state_withholding (California
@@ -1301,6 +1302,12 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'exemption_each': each, 'exemption_total': _r(allow), 'phased_out': phased_out,
                 'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'withholding': _r(exact)}
+    if rule['method'] == 'az_elected':
+        # Arizona: Form A-4 elected percentage x gross taxable wages (federal
+        # 3401 wages); 2.0% when no A-4 is on file.
+        rate = elected_rate if elected_rate in rule['rates'] else rule['default_rate']
+        return {'method': 'az_elected', 'wages': _r(wages), 'periods': periods,
+                'rate': rate, 'withholding': _r(wages * rate + 1e-9)}
     if rule['method'] == 'md_percentage':
         # 2026 Maryland Withholding Guide percentage method: wages - standard
         # deduction - MW507 exemptions (per-period amounts), x periods = yearly
@@ -1481,7 +1488,8 @@ def paycheck(frequency='biweekly', filing='single', salary=None, hourly_rate=0.0
         st_wages = income_tax_wages + (k401 if st_rule.get('taxes_401k') else 0.0)
         swh = state_withholding(state_wh['slug'], st_wages, frequency, filing,
                                 state_wh.get('allowances', 0), state_wh.get('extra_allowances', 0),
-                                state_wh.get('both_working', False), state_wh.get('county'))
+                                state_wh.get('both_working', False), state_wh.get('county'),
+                                elected_rate=state_wh.get('elected_rate'))
     state_income_tax = swh['withholding'] if swh else 0.0
     net = _r(gross - wh['withholding'] - ss - med - k401 - health - state_total - state_income_tax)
     thr = pd['additional_medicare_withholding_threshold']

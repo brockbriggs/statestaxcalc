@@ -1155,6 +1155,51 @@
     ]
   },
   "state_withholding": {
+    "arizona": {
+      "method": "az_elected",
+      "name": "Arizona income tax withholding (percentage elected on Form A-4)",
+      "source": "https://azdor.gov/individuals/withholding-tax-individual",
+      "source_name": "Arizona Department of Revenue, Withholding Tax (individuals) and Form A-4 (2026)",
+      "verified": "2026-12-11",
+      "rates": [
+        0.0,
+        0.005,
+        0.01,
+        0.015,
+        0.02,
+        0.025,
+        0.03,
+        0.035
+      ],
+      "default_rate": 0.02,
+      "table_note": "How it works: Arizona has no tables. You pick a percentage on Form A-4 (0.5% to 3.5%, or 0% only if you expect to owe no Arizona tax; that choice must be renewed each year), and your employer withholds that share of your gross taxable wages each check. Without an A-4 the employer must use 2.0%. Gross taxable wages follow the federal definition (generally W-2 box 1), so pre-tax 401(k) and cafeteria-plan health premiums are left out. Arizona's 2026 income tax rate is a flat 2.5% of Arizona taxable income, so the right percentage depends on your deductions; extra dollars per check (A-4 line 2) are not included here.",
+      "quotes": [
+        {
+          "url": "https://azdor.gov/business/withholding-tax",
+          "text": "Rates are a percentage of gross taxable wages."
+        },
+        {
+          "url": "https://azdor.gov/business/withholding-tax",
+          "text": "0.5%, 1.0%, 1.5%, 2.0%, 2.5%, 3.0%, 3.5%"
+        },
+        {
+          "url": "https://azdor.gov/individuals/withholding-tax-individual",
+          "text": "the employer must withhold Arizona income tax at the rate of 2.0% until you elects a different withholding rate."
+        },
+        {
+          "url": "https://azdor.gov/business/withholding-tax",
+          "text": "Gross taxable wages refers to the amount that meets the federal definition of wages contained in U.S. Code § 3401. Generally, this is the amount included in box 1 of the employee's federal Form W-2."
+        },
+        {
+          "url": "https://azdor.gov/individuals/withholding-tax-individual/withholding-calculations",
+          "text": "For tax year 2023 and beyond, the tax rate for Arizona taxable income is 2.5%."
+        },
+        {
+          "url": "https://azdor.gov/individuals/withholding-tax-individual",
+          "text": "This exemption must be renewed annually."
+        }
+      ]
+    },
     "maryland": {
       "method": "md_percentage",
       "name": "Maryland state + local income tax withholding (2026 percentage method)",

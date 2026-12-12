@@ -10,7 +10,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% set fica = rules.fica %}
 {% set ws = p.worksheet %}
 {% set sw = p.state_withholding %}
-{% set st_form = {'california': 'Form DE 4', 'illinois': 'Form IL-W-4', 'north-carolina': 'Form NC-4', 'georgia': 'Form G-4', 'virginia': 'Form VA-4', 'missouri': 'Form MO W-4', 'wisconsin': 'Form WT-4', 'utah': 'Form W-4', 'pennsylvania': 'Form W-4', 'new-york': 'Form IT-2104', 'new-jersey': 'Form NJ-W4', 'michigan': 'Form MI-W4', 'indiana': 'Form WH-4', 'kentucky': 'Form K-4', 'ohio': 'Form IT-4', 'maryland': 'Form MW507', 'oklahoma': 'Form OK-W-4', 'minnesota': 'Form W-4MN', 'kansas': 'Form K-4', 'hawaii': 'Form HW-4', 'mississippi': 'Form 89-350', 'connecticut': 'Form CT-W4', 'montana': 'Form MW-4', 'new-mexico': 'Form W-4', 'delaware': 'Delaware W-4', 'west-virginia': 'Form WV/IT-104', 'rhode-island': 'Form RI W-4'}.get(state.slug, 'state form') %}
+{% set st_form = {'california': 'Form DE 4', 'illinois': 'Form IL-W-4', 'north-carolina': 'Form NC-4', 'georgia': 'Form G-4', 'virginia': 'Form VA-4', 'missouri': 'Form MO W-4', 'wisconsin': 'Form WT-4', 'utah': 'Form W-4', 'pennsylvania': 'Form W-4', 'new-york': 'Form IT-2104', 'new-jersey': 'Form NJ-W4', 'michigan': 'Form MI-W4', 'indiana': 'Form WH-4', 'kentucky': 'Form K-4', 'ohio': 'Form IT-4', 'arizona': 'Form A-4', 'maryland': 'Form MW507', 'oklahoma': 'Form OK-W-4', 'minnesota': 'Form W-4MN', 'kansas': 'Form K-4', 'hawaii': 'Form HW-4', 'mississippi': 'Form 89-350', 'connecticut': 'Form CT-W4', 'montana': 'Form MW-4', 'new-mexico': 'Form W-4', 'delaware': 'Delaware W-4', 'west-virginia': 'Form WV/IT-104', 'rhode-island': 'Form RI W-4'}.get(state.slug, 'state form') %}
 {% set allow_label = {'california': 'regular withholding allowances', 'illinois': 'Line 1 allowances', 'north-carolina': 'number of allowances', 'georgia': 'dependents', 'virginia': 'personal and dependent exemptions', 'wisconsin': 'exemptions', 'new-york': 'line 1 allowances', 'michigan': 'exemptions', 'indiana': 'personal exemptions (line 5)', 'kansas': 'dependents', 'mississippi': 'dependents (line 4)', 'west-virginia': 'exemptions (line 4)', 'rhode-island': 'exemptions', 'ohio': 'exemptions', 'maryland': 'exemptions (line 1)'}.get(state.slug, 'allowances') %}
 {% set allow_word = {'north-carolina': 'allowances', 'virginia': 'exemptions', 'wisconsin': 'exemptions', 'michigan': 'exemptions', 'indiana': 'personal exemptions', 'kansas': 'dependents', 'mississippi': 'dependents', 'west-virginia': 'exemptions', 'rhode-island': 'exemptions', 'ohio': 'exemptions', 'maryland': 'exemptions'}.get(state.slug, allow_label) %}
 {% set extra_label = {'california': 'additional allowances for estimated deductions', 'illinois': 'Line 2 allowances', 'virginia': 'age 65 and blind exemptions', 'indiana': 'dependent exemptions (lines 6 and 7)', 'mississippi': 'age 65 or blind boxes (line 5)'}.get(state.slug, 'extra allowances') %}
@@ -62,7 +62,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         <div class="pc-big" id="net">{{ usd(p.net) }}</div>
         <div class="text-light">from {{ usd(p.gross) }} gross · about {{ usd(p.annual.net, False) }} a year</div>
         <div class="mt-3">{% set bd = paycheck_breakdown(p, state.name) %}{% set bd_id = "paycheck_breakdown" %}{% include "_breakdown_bar.html" %}</div>
-        {% if is_example %}<div class="small text-secondary mt-1">Assumes 2026 Form W-4 with no other entries{% if swr and state.slug == 'missouri' %}, {{ st_form }} {{ 'married, spouse works' if inp.filing == 'married' and inp.both_working else ('married, spouse does not work' if inp.filing == 'married' else fs[inp.filing]|lower) }}, no extra withholding{% elif swr and state.slug == 'utah' %} (Utah uses the same form){% elif swr and state.slug == 'new-mexico' %} (New Mexico uses the same form and no allowances){% elif swr and state.slug == 'north-dakota' %} (North Dakota uses the same form and no allowances){% elif swr and state.slug == 'connecticut' %}; {{ st_form }} Code {{ sw.code }}{% elif swr and state.slug == 'kentucky' %}; Kentucky uses no allowances{% elif swr and state.slug == 'montana' %}; {{ st_form }} {{ 'married, both spouses working' if inp.filing == 'married' and inp.both_working else fs[inp.filing]|lower }} (Montana uses no allowances){% elif swr and state.slug == 'pennsylvania' %}; Pennsylvania uses no allowances{% if inp.k401 %}; the {{ usd(inp.k401) }} 401(k) deferral is still taxed by Pennsylvania{% endif %}{% elif swr %}, {{ st_form }} with {{ inp.allowances }} {{ allow_word[:-1] if inp.allowances == 1 else allow_word }}{% if state.slug == 'west-virginia' %}{{ ', one earner/one job table' if inp.both_working else ', two earner/two jobs table (the default)' }}{% endif %}{% if state.slug == 'georgia' and inp.filing == 'married' %}{{ ', both spouses working' if inp.both_working else ', one spouse working' }}{% endif %}{% if inp.extra_allowances %} and {{ inp.extra_allowances }} {{ extra_label }}{% endif %}{% if sw and sw.county_name %}, living in {{ sw.county_name }} County on January 1{% endif %}{% endif %}.</div>{% endif %}
+        {% if is_example %}<div class="small text-secondary mt-1">Assumes 2026 Form W-4 with no other entries{% if swr and state.slug == 'missouri' %}, {{ st_form }} {{ 'married, spouse works' if inp.filing == 'married' and inp.both_working else ('married, spouse does not work' if inp.filing == 'married' else fs[inp.filing]|lower) }}, no extra withholding{% elif swr and state.slug == 'utah' %} (Utah uses the same form){% elif swr and state.slug == 'new-mexico' %} (New Mexico uses the same form and no allowances){% elif swr and state.slug == 'north-dakota' %} (North Dakota uses the same form and no allowances){% elif swr and state.slug == 'connecticut' %}; {{ st_form }} Code {{ sw.code }}{% elif swr and state.slug == 'kentucky' %}; Kentucky uses no allowances{% elif swr and state.slug == 'arizona' %}, {{ st_form }} at {{ '%.1f' % (p.state_withholding.rate * 100) }}%{% if p.state_withholding.rate == swr.default_rate %} (the rate when no A-4 is filed){% endif %}{% elif swr and state.slug == 'montana' %}; {{ st_form }} {{ 'married, both spouses working' if inp.filing == 'married' and inp.both_working else fs[inp.filing]|lower }} (Montana uses no allowances){% elif swr and state.slug == 'pennsylvania' %}; Pennsylvania uses no allowances{% if inp.k401 %}; the {{ usd(inp.k401) }} 401(k) deferral is still taxed by Pennsylvania{% endif %}{% elif swr %}, {{ st_form }} with {{ inp.allowances }} {{ allow_word[:-1] if inp.allowances == 1 else allow_word }}{% if state.slug == 'west-virginia' %}{{ ', one earner/one job table' if inp.both_working else ', two earner/two jobs table (the default)' }}{% endif %}{% if state.slug == 'georgia' and inp.filing == 'married' %}{{ ', both spouses working' if inp.both_working else ', one spouse working' }}{% endif %}{% if inp.extra_allowances %} and {{ inp.extra_allowances }} {{ extra_label }}{% endif %}{% if sw and sw.county_name %}, living in {{ sw.county_name }} County on January 1{% endif %}{% endif %}.</div>{% endif %}
 
         <table class="table pc-table mt-3 mb-1" id="breakdown">
             <thead><tr><th>Per check</th><th class="text-end">Amount</th><th class="text-end">% of gross</th></tr></thead>
@@ -176,6 +176,14 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 </div>
                 <div class="form-text">Montana has no allowances from 2026. The filing status above picks the MW-4 table.</div>
             </div>
+            {% elif swr and state.slug == 'arizona' %}
+            <div class="col-sm-6">
+                <label for="az_rate" class="form-label">Form A-4: percentage withheld</label>
+                <select id="az_rate" name="az_rate" class="form-select form-select-lg">
+                    {% for r in swr.rates %}<option value="{{ '%.1f' % (r * 100) }}"{% if (inp.elected_rate if inp.elected_rate is not none else swr.default_rate) == r %} selected{% endif %}>{{ '%.1f' % (r * 100) }}%{% if r == swr.default_rate %} (no A-4 filed){% endif %}</option>{% endfor %}
+                </select>
+                <div class="form-text">The percentage you chose on your Arizona Form A-4. No A-4 on file means 2.0%. 0% is only for people who expect to owe no Arizona tax.</div>
+            </div>
             {% elif swr and state.slug not in ('utah', 'pennsylvania', 'kentucky', 'new-mexico', 'north-dakota') %}
             <div class="col-sm-6">
                 <label for="allowances" class="form-label">{{ st_form }}: {{ allow_label }}</label>
@@ -206,7 +214,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 </div>
             </div>
             {% endif %}
-            {% if state.slug not in ('north-carolina', 'georgia', 'wisconsin', 'new-york', 'new-jersey', 'michigan', 'oklahoma', 'minnesota', 'kansas', 'hawaii', 'delaware', 'west-virginia', 'rhode-island', 'ohio', 'maryland') %}
+            {% if state.slug not in ('north-carolina', 'georgia', 'wisconsin', 'new-york', 'new-jersey', 'michigan', 'oklahoma', 'minnesota', 'kansas', 'hawaii', 'delaware', 'west-virginia', 'rhode-island', 'ohio', 'maryland', 'arizona') %}
             <div class="col-sm-6">
                 <label for="extra_allowances" class="form-label">{{ st_form }}: {{ extra_label }}</label>
                 <input id="extra_allowances" name="extra_allowances" type="number" min="0" max="99" step="1" class="form-control form-control-lg" value="{{ inp.extra_allowances }}">
@@ -496,6 +504,16 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             <tr><td>2. Taxable wage</td><td class="text-end">{{ usd(sw.net) }}</td></tr>
             <tr><td>3. Table row over {{ usd(sw.row_over, False) }}: {% if sw.row_plus %}{{ usd(sw.row_plus) }} + {% endif %}{{ "%g" % (sw.row_rate * 100) }}% of the amount over {{ usd(sw.row_over, False) }}</td><td class="text-end">{{ usd(sw.withholding) }}</td></tr>
             <tr><td><strong>Rhode Island income tax withheld per check</strong></td><td class="text-end"><strong>{{ usd(sw.withholding) }}</strong></td></tr>
+        </tbody>
+    </table>
+    <p>{{ swr.table_note }}</p>
+    {% elif sw.method == 'az_elected' %}
+    <p>Arizona has no withholding tables: your employer withholds the percentage you chose on Form A-4. Your {{ freq_names[inp.frequency]|lower }} pay:</p>
+    <table class="table pc-table" id="state-worksheet">
+        <tbody>
+            <tr><td>Gross taxable wages this check{% if p.pretax_401k or p.pretax_health %} (gross minus pre-tax 401(k) and health){% endif %}</td><td class="text-end">{{ usd(sw.wages) }}</td></tr>
+            <tr><td>× A-4 percentage {{ '%.1f' % (sw.rate * 100) }}%</td><td class="text-end">{{ usd(sw.withholding) }}</td></tr>
+            <tr><td><strong>Arizona income tax withheld per check</strong></td><td class="text-end"><strong>{{ usd(sw.withholding) }}</strong></td></tr>
         </tbody>
     </table>
     <p>{{ swr.table_note }}</p>
