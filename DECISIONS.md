@@ -114,6 +114,7 @@ What the agent decided on its own (with how to reverse it) and what's been close
 ---
 
 ## Closed
+- 2026-12-12 (nightly f) — Inbox #29 item 2 "Check which web address the site ends on": Brock found both addresses end on www; site now canonical on https://www.statestaxcalc.com (R1).
 - 2026-12-10 — Waiting: TaxAct affiliate approval (#10) → moved into the single Inbox issue (#29, item 1); closed as not planned (not an answer).
 - 2026-12-09 — Waiting: FreeTaxUSA and TaxAct affiliate approvals (#10) → FreeTaxUSA declined (Brock); issue kept open for TaxAct, retitled.
 - 2026-12-08 — To do: connect statestaxcalc.com Search Console to Ahrefs (#15) → done by Brock; agent confirmed data flows (Ahrefs project 10840874).
