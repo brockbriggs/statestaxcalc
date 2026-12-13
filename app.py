@@ -3,6 +3,8 @@ from markupsafe import Markup
 import html as html_lib
 import json
 import math
+import os
+import re
 from config import SECRET_KEY
 import markdown
 from data.blog_posts import blogs
@@ -187,6 +189,16 @@ CALCULATORS = [
      'blurb': 'Tax on 2026 winnings under the new 90% loss rule.'},
     {'url': '/401k-withdrawal-tax-calculator', 'name': '401(k) & IRA Withdrawal Tax Calculator',
      'blurb': 'Income tax and the 10% early withdrawal penalty on a withdrawal.'},
+    {'url': '/401k-contribution-limits', 'name': '401(k), IRA and HSA Contribution Limits (2026 and 2027)',
+     'blurb': 'Every limit for 2026 and 2027 with catch-ups, and the federal tax a 401(k) contribution saves.'},
+    {'url': '/scholarship-tax-credit-calculator', 'name': 'Federal Scholarship Tax Credit Calculator (2027)',
+     'blurb': 'The new $1,700 credit for 2027 gifts to scholarship groups vs. the same gift as a charitable deduction.'},
+    {'url': '/rmd-calculator', 'name': 'RMD Calculator (2026)',
+     'blurb': 'Required minimum distribution from an IRA or 401(k) and the federal tax on it.'},
+    {'url': '/kiddie-tax-calculator', 'name': 'Kiddie Tax Calculator (2026)',
+     'blurb': "Investment income of a child over $2,700 taxed at the parent rate: Form 8615, line by line."},
+    {'url': '/savers-match-calculator', 'name': "Saver's Match Calculator (2027)",
+     'blurb': 'The new 2027 federal match of up to $1,000 per person, and the 2026 credit it replaces.'},
     {'url': '/trump-account-calculator', 'name': 'Trump Account Calculator',
      'blurb': 'Growth of the $1,000 seed plus yearly deposits, to age 18.'},
     {'url': '/dependent-care-fsa-calculator', 'name': 'Dependent Care FSA vs. Credit Calculator',
@@ -195,8 +207,8 @@ CALCULATORS = [
      'blurb': 'The new $40,400 cap, the phase-down over $505,000, and whether to itemize.'},
     {'url': '/amt-calculator', 'name': 'AMT Calculator (2026)',
      'blurb': 'Alternative minimum tax with the new 50% exemption phase-out, SALT add-back and stock options.'},
-    {'url': '/bonus-tax-calculator', 'name': 'Bonus Tax Calculator (2026)',
-     'blurb': 'The 22% federal withholding on a bonus (37% over $1 million) vs. the tax you really owe on it.'},
+    {'url': '/bonus-tax-calculator', 'name': 'Bonus Tax Calculator (2026 and 2027)',
+     'blurb': 'The 22% federal withholding on a bonus or severance (37% over $1 million) vs. the tax you really owe on it.'},
     {'url': '/tax-refund-calculator', 'name': 'Tax Refund Calculator (2026)',
      'blurb': 'Your 2026 federal refund or amount owed from your W-2, kids, and the new overtime, tips and senior deductions.'},
     {'url': '/w4-calculator', 'name': 'W-4 Calculator (2026)',
@@ -222,6 +234,74 @@ CALCULATORS = [
 
 # /all-calculators headings: URL -> group. Any calculator not listed here lands in the last group,
 # so a new CALCULATORS entry is never dropped from the page.
+
+# R69: topical links shown first in the "Related calculators" block, so each
+# calculator gets contextual inbound links from its neighbors (report:
+# scripts/internal_links.py -> docs/internal_links.md).
+TOPIC_LINKS = {'/401k-contribution-limits': ['/savers-match-calculator',
+                               '/401k-withdrawal-tax-calculator',
+                               '/roth-conversion-tax-calculator'],
+ '/401k-withdrawal-tax-calculator': ['/rmd-calculator', '/401k-contribution-limits',
+                                     '/roth-conversion-tax-calculator',
+                                     '/capital-gains-tax-calculator'],
+ '/roth-conversion-tax-calculator': ['/rmd-calculator', '/401k-withdrawal-tax-calculator',
+                                     '/401k-contribution-limits',
+                                     '/2026-tax-brackets'],
+ '/rmd-calculator': ['/401k-withdrawal-tax-calculator',
+                     '/social-security-tax-calculator',
+                     '/roth-conversion-tax-calculator'],
+ '/kiddie-tax-calculator': ['/trump-account-calculator',
+                            '/capital-gains-tax-calculator',
+                            '/gift-tax-calculator'],
+ '/savers-match-calculator': ['/401k-contribution-limits',
+                              '/trump-account-calculator',
+                              '/earned-income-credit-calculator'],
+ '/trump-account-calculator': ['/kiddie-tax-calculator', '/savers-match-calculator',
+                               '/child-tax-credit-calculator',
+                               '/gift-tax-calculator'],
+ '/child-tax-credit-calculator': ['/earned-income-credit-calculator',
+                                  '/dependent-care-fsa-calculator',
+                                  '/tax-refund-calculator'],
+ '/earned-income-credit-calculator': ['/child-tax-credit-calculator',
+                                      '/tax-refund-calculator',
+                                      '/savers-match-calculator'],
+ '/dependent-care-fsa-calculator': ['/child-tax-credit-calculator',
+                                    '/earned-income-credit-calculator',
+                                    '/w4-calculator'],
+ '/tax-refund-calculator': ['/w4-calculator',
+                            '/child-tax-credit-calculator',
+                            '/earned-income-credit-calculator'],
+ '/w4-calculator': ['/tax-refund-calculator', '/bonus-tax-calculator', '/dependent-care-fsa-calculator'],
+ '/charitable-deduction-calculator': ['/salt-deduction-calculator',
+                                      '/scholarship-tax-credit-calculator',
+                                      '/gift-tax-calculator'],
+ '/salt-deduction-calculator': ['/charitable-deduction-calculator',
+                                '/scholarship-tax-credit-calculator',
+                                '/amt-calculator',
+                                '/2026-tax-brackets'],
+ '/scholarship-tax-credit-calculator': ['/charitable-deduction-calculator',
+                                        '/salt-deduction-calculator',
+                                        '/child-tax-credit-calculator'],
+ '/gift-tax-calculator': ['/kiddie-tax-calculator', '/charitable-deduction-calculator',
+                          '/trump-account-calculator',
+                          '/capital-gains-tax-calculator'],
+ '/amt-calculator': ['/salt-deduction-calculator', '/capital-gains-tax-calculator', '/2026-tax-brackets'],
+ '/2026-tax-brackets': ['/2027-tax-brackets', '/amt-calculator', '/bonus-tax-calculator'],
+ '/capital-gains-tax-calculator': ['/amt-calculator',
+                                   '/gambling-winnings-tax-calculator',
+                                   '/2026-tax-brackets'],
+ '/gambling-winnings-tax-calculator': ['/capital-gains-tax-calculator',
+                                       '/1099-threshold-2026',
+                                       '/tax-refund-calculator'],
+ '/bonus-tax-calculator': ['/w4-calculator', '/2026-tax-brackets', '/401k-contribution-limits'],
+ '/w2-vs-1099-calculator': ['/1099-tax-calculator', '/1099-threshold-2026', '/mileage-deduction-calculator'],
+ '/1099-threshold-2026': ['/w2-vs-1099-calculator',
+                          '/gambling-winnings-tax-calculator',
+                          '/mileage-deduction-calculator'],
+ '/mileage-deduction-calculator': ['/1099-threshold-2026',
+                                   '/w2-vs-1099-calculator',
+                                   '/home-office-deduction-calculator']}
+
 CALC_GROUPS = [
     ('New deductions 2025–2028', [
         '/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator', '/senior-tax-deduction-calculator',
@@ -254,7 +334,9 @@ def grouped_calculators():
 
 @app.context_processor
 def inject_calculators():
-    return {'calculators': CALCULATORS, 'site_url': SITE_URL}
+    by_url = {c['url']: c for c in CALCULATORS}
+    topic = [by_url[u] for u in TOPIC_LINKS.get(request.path, []) if u in by_url]
+    return {'calculators': CALCULATORS, 'site_url': SITE_URL, 'topic_links': topic}
 
 
 def new_law_cards():
@@ -307,6 +389,18 @@ def next_steps(page, state=None):
              'text': 'Pay from your bank account with IRS Direct Pay (no fee, no sign-in); choose "Estimated tax" as the reason.',
              'url': 'https://www.irs.gov/payments/pay-personal-taxes-from-your-bank-account', 'link': 'IRS Direct Pay'},
             penalty, w4_extra,
+        ]
+    if page == 'capital_gains':  # design 2026-12-13 b; links only
+        return [
+            {'title': 'No tax was taken out of the sale',
+             'text': 'A large gain can mean you owe a quarterly estimated tax payment.',
+             'url': '/quarterly-estimated-tax-calculator', 'link': 'Quarterly payment calculator'},
+            {'title': 'Add your state',
+             'text': 'Most states tax capital gains as regular income. This estimate is federal only.',
+             'url': '/all-calculators', 'link': 'Find your state calculator'},
+            {'title': 'See all your brackets',
+             'text': 'Short-term gains and your other income use the regular 10% to 37% brackets.',
+             'url': '/2026-tax-brackets', 'link': '2026 tax brackets'},
         ]
     if page == 'paycheck':
         return [
@@ -383,6 +477,40 @@ app.jinja_env.filters['fit_title'] = fit_title
 # WebApplication on calculator pages, Organization on /about. No ratings.
 # Final host: apex 301s to www (Brock checked 2026-12-13, Inbox #29 item 2).
 SITE_URL = 'https://www.statestaxcalc.com'
+
+
+
+# R82: Open Graph / Twitter card tags on every HTML page, built from the page's
+# own <title>, meta description and canonical (no new copy).
+_OG_TITLE = re.compile(r'<title>(.*?)</title>', re.S)
+_OG_DESC = re.compile(r'<meta name="description" content="([^"]*)"')
+_OG_CAN = re.compile(r'<link rel="canonical" href="([^"]+)"')
+
+
+@app.after_request
+def add_open_graph(resp):
+    if resp.status_code != 200 or resp.direct_passthrough or not resp.mimetype == 'text/html':
+        return resp
+    html = resp.get_data(as_text=True)
+    if 'property="og:title"' in html or '</head>' not in html:
+        return resp
+    t, d, c = _OG_TITLE.search(html), _OG_DESC.search(html), _OG_CAN.search(html)
+    if not t:
+        return resp
+    tags = [f'<meta property="og:type" content="website">',
+            f'<meta property="og:site_name" content="StatesTaxCalc">',
+            f'<meta property="og:title" content="{t.group(1).strip()}">']
+    if d:
+        tags.append(f'<meta property="og:description" content="{d.group(1)}">')
+    if c:
+        tags.append(f'<meta property="og:url" content="{c.group(1)}">')
+    tags += [f'<meta property="og:image" content="{SITE_URL}/static/og-image.png">',
+             '<meta property="og:image:width" content="1200">',
+             '<meta property="og:image:height" content="630">',
+             '<meta name="twitter:card" content="summary_large_image">']
+    resp.set_data(html.replace('</head>', '    ' + '\n    '.join(tags) + '\n</head>', 1))
+    return resp
+
 JSONLD_PARENTS = {
     'tax-calculator': ('State tax calculators', '/all-calculators'),
     'paycheck-calculator': ('Paycheck calculators', '/paycheck-calculator'),
@@ -558,7 +686,7 @@ def state_page(slug):
     # verified date (data/states.json is still being re-sourced, backlog T8).
     verified = state_is_verified(state)
     example = taxcalc.calculate(STATE_EXAMPLE['income'], STATE_EXAMPLE['filing'],
-                                state=state if verified else None)
+                                state=state if verified else None, state_payroll=verified)
     ex_nyc = None
     if verified and state.get('nyc_tax'):  # same example, living in New York City
         ex_nyc = taxcalc.calculate(STATE_EXAMPLE['income'], STATE_EXAMPLE['filing'],
@@ -581,6 +709,7 @@ def state_page(slug):
         conf_row=next((r for r in tracker_rows() if r['slug'] == slug), None),
         nyr=ny_recapture_example(state, STATE_EXAMPLE['income'], STATE_EXAMPLE['filing']) if verified and state.get('ny_recapture') else None,
         ot_tips_pages=OT_TIPS_STATE_PAGES,
+        rate_answer=state_rate_answer(state) if verified and state.get('has_income_tax') else None,
     )
 
 @app.route('/calculate', methods=['POST'])
@@ -606,6 +735,7 @@ def calculate():
         overtime_premium=data.get('overtime_premium', 0),
         tips=data.get('tips', 0),
         seniors=data.get('seniors', 0),
+        state_payroll=verified,
     )
     # Legacy keys kept for calculator.js
     r['federal_tax'] = r['federal_income_tax']
@@ -614,6 +744,22 @@ def calculate():
     r['state_verified'] = verified
     r['state_name'] = state['name'] if state else None
     r['table'] = tax_table(r, state, verified)
+    # R61: optional state tax withheld (W-2 box 17) -> state refund (+) or amount owed (-).
+    r['state_withheld'] = None
+    r['state_refund'] = None
+    sw = data.get('state_withheld')
+    if verified and state.get('has_income_tax') and sw not in (None, ''):
+        try:
+            sw = max(0.0, float(sw))
+        except (TypeError, ValueError):
+            sw = None
+        if sw is not None:
+            # Box 17 is state tax only; NYC and Indiana county tax are local (box 19).
+            sd = r.get('state_detail') or {}
+            local = sum((sd.get(k) or {}).get('tax', 0.0) for k in ('nyc', 'county') if isinstance(sd.get(k), dict))
+            r['state_only_tax'] = round(r['state_tax'] - local, 2)
+            r['state_withheld'] = round(sw, 2)
+            r['state_refund'] = round(sw - r['state_only_tax'], 2)
     if not verified:
         r['state_tax'] = None
     return jsonify(r)
@@ -649,6 +795,32 @@ def stat_row(r, name, used, cap):
 TABLE_STEP = 100.0  # marginal rate = extra tax on the next $100 of pay
 
 
+def state_rate_answer(state):
+    """R70: one-sentence answer to "What is the <State> income tax rate in
+    2026?" built only from states.json single-filer brackets (no new numbers)."""
+    rows = (state.get('brackets') or {}).get('single') or []
+    if not rows:
+        return None
+    pct = lambda r: ('%.3f' % (r * 100)).rstrip('0').rstrip('.') + '%'
+    money = lambda n: f"${n:,.0f}"
+    name = state['name']
+    rates = [r for _, _, r in rows]
+    if len(rows) == 1:
+        return f"{name} has a flat income tax: {pct(rates[0])} of taxable income in 2026."
+    zero = rows[0][2] == 0
+    body = rows[1:] if zero else rows
+    extra = ''
+    if len(body) > 2 and body[-1][0] >= 1_000_000:
+        extra = f", plus {pct(body[-1][2])} on taxable income over {money(body[-1][0])}"
+        body = body[:-1]
+    lo, hi = body[0][2], body[-1][2]
+    out = f"{name} taxes 2026 taxable income at rates from {pct(lo)} to {pct(hi)}{extra}."
+    if zero:
+        out += f" The first {money(rows[0][1])} (single) is taxed at 0%."
+    out += f" For a single filer the {pct(hi)} rate starts at {money(body[-1][0])}."
+    return out
+
+
 def tax_table(r, state=None, state_verified=False):
     """Display-only breakdown table for state pages (design 2026-12-09 f,
     SmartAsset-style): each tax with its amount, marginal rate (extra tax on the
@@ -656,8 +828,9 @@ def tax_table(r, state=None, state_verified=False):
     rate (amount / gross pay). No new tax numbers or rules."""
     gross = r['gross_income']
     st = state if state_verified else None
+    with_sp = bool(st) and bool((r.get('state_payroll') or {}).get('items'))
     nxt = taxcalc.calculate(r['income'] + TABLE_STEP, r['filing_status'],
-                            is_1099=r['is_1099'], state=st)
+                            is_1099=r['is_1099'], state=st, state_payroll=with_sp)
 
     def row(key, label, amt, amt_next):
         marg = max(0.0, (amt_next - amt) / TABLE_STEP * 100)
@@ -673,8 +846,13 @@ def tax_table(r, state=None, state_verified=False):
         rows.append(row('state', f'{state_name} state + county tax' if state.get('county_tax') else
                         (f'{state_name} State + New York City tax' if state.get('nyc') else f'{state_name} state tax'),
                         r['state_tax'], nxt['state_tax']))
-    total_now = r['federal_income_tax'] + r['payroll']['total'] + (r['state_tax'] if state_verified else 0.0)
-    total_next = nxt['federal_income_tax'] + nxt['payroll']['total'] + (nxt['state_tax'] if state_verified else 0.0)
+    sp_now = r['state_payroll']['total'] if with_sp else 0.0
+    sp_next = nxt['state_payroll']['total'] if with_sp else 0.0
+    if with_sp:  # R60: employee-paid state payroll premiums (SDI, PFML, TDI ...)
+        names = ', '.join(i['short'] for i in r['state_payroll']['items'])
+        rows.append(row('payroll', f'{state_name} payroll premiums ({names})', sp_now, sp_next))
+    total_now = r['federal_income_tax'] + r['payroll']['total'] + (r['state_tax'] if state_verified else 0.0) + sp_now
+    total_next = nxt['federal_income_tax'] + nxt['payroll']['total'] + (nxt['state_tax'] if state_verified else 0.0) + sp_next
     total = row('total', 'Total tax', total_now, total_next)
     return {'rows': rows, 'total': total, 'take_home': r['take_home'],
             'take_home_pct': f"{(r['take_home'] / gross * 100) if gross else 0.0:.1f}",
@@ -691,6 +869,9 @@ def breakdown(r, state_name=None, state_verified=False):
     if state_verified:
         parts.append(('state', f"{state_name} state tax" if state_name else 'State tax', r['state_tax']))
     parts.append(('fica', 'Self-employment tax' if r['is_1099'] else 'FICA', r['payroll']['total']))
+    sp = r.get('state_payroll') or {}
+    if state_verified and sp.get('items'):
+        parts.append(('payroll', f"{state_name} payroll premiums" if state_name else 'State payroll premiums', sp['total']))
     out = []
     for key, label, amt in parts:
         share = max(0.0, amt) / gross * 100 if gross else 0.0
@@ -762,6 +943,118 @@ def schedule_1a_guide():
     return render_template('schedule_1a.html', L=L, ex=e, rules=rules,
                            f=rules['schedule_1a'],
                            parts={p['part']: p for p in rules['schedule_1a']['parts']})
+
+
+# Contribution limits page (R65). Fictional single worker, age 40, $70,000
+# of wages, putting $6,000 a year into a traditional 401(k), 2026 rules.
+CL_EXAMPLE = {'filing': 'single', 'wages': 70000.0, 'contribution': 6000.0, 'age': 40, 'year': 2026}
+
+
+@app.route('/401k-contribution-limits')
+def contribution_limits_page():
+    a = request.args
+    is_example = 'wages' not in a
+    inp = dict(CL_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        try:
+            yr = int(a.get('year', 2026))
+        except ValueError:
+            yr = 2026
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'wages': _num(a, 'wages', 0.0), 'contribution': _num(a, 'contribution', 0.0),
+               'age': int(_num(a, 'age', 40.0, lo=18.0, hi=100.0)),
+               'year': yr if yr in (2026, 2027) else 2026}
+    r = taxcalc.contribution_tax_saved(inp['wages'], inp['contribution'], inp['filing'],
+                                       inp['age'], inp['year'])
+    return render_template('contribution_limits.html', r=r, inp=inp, is_example=is_example,
+                           l26=taxcalc.RULES['contribution_limits'],
+                           l27=taxcalc.RULES_2027['contribution_limits'], rules=taxcalc.RULES)
+
+
+# Federal scholarship tax credit (R64). Fictional married couple, $90,000 AGI,
+# each gives $1,700 to a scholarship granting organization in 2027.
+FSTC_EXAMPLE = {'filing': 'married', 'agi': 90000.0, 'you': 1700.0, 'spouse': 1700.0, 'state': 0.0}
+
+
+@app.route('/scholarship-tax-credit-calculator')
+def scholarship_credit_calculator():
+    a = request.args
+    is_example = 'agi' not in a
+    inp = dict(FSTC_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'agi': _num(a, 'agi', 0.0), 'you': _num(a, 'you', 0.0, hi=1_000_000.0),
+               'spouse': _num(a, 'spouse', 0.0, hi=1_000_000.0), 'state': _num(a, 'state', 0.0)}
+    r = taxcalc.scholarship_credit(inp['filing'], inp['agi'], inp['you'], inp['spouse'], inp['state'])
+    sc = taxcalc.RULES_2027['scholarship_credit']
+    return render_template('scholarship_credit_calculator.html', r=r, inp=inp, is_example=is_example,
+                           sc=sc, q={x['key']: x for x in sc['quotes']}, rules=taxcalc.RULES)
+
+
+# RMD calculator, R81. Fictional single retiree born 1951 (75 in 2026),
+# $500,000 IRA balance on Dec. 31, 2025, $30,000 Social Security, $10,000 pension.
+RMD_EXAMPLE = {'balance': 500000.0, 'birth': 1951, 'filing': 'single', 'ss': 30000.0,
+               'other': 10000.0, 'spouse65': True}
+
+
+@app.route('/rmd-calculator')
+def rmd_calculator():
+    a = request.args
+    is_example = 'balance' not in a
+    inp = dict(RMD_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'balance': _num(a, 'balance', 0.0), 'birth': int(_num(a, 'birth', 1951, lo=1926, hi=1975)),
+               'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'ss': _num(a, 'ss', 0.0), 'other': _num(a, 'other', 0.0),
+               'spouse65': a.get('spouse65', 'yes') != 'no'}
+    r = taxcalc.rmd(inp['balance'], inp['birth'], inp['filing'], inp['other'], inp['ss'], inp['spouse65'])
+    return render_template('rmd_calculator.html', r=r, inp=inp, is_example=is_example,
+                           R=taxcalc.RULES['rmd'], rules=taxcalc.RULES)
+
+
+# Kiddie tax (Form 8615), R80. Fictional 15-year-old with $10,000 of interest
+# from a custodial account, no job; married parents with $150,000 taxable income.
+KT_EXAMPLE = {'unearned': 10000.0, 'earned': 0.0, 'parent': 150000.0, 'pfiling': 'married'}
+
+
+@app.route('/kiddie-tax-calculator')
+def kiddie_tax_calculator():
+    a = request.args
+    is_example = 'unearned' not in a
+    inp = dict(KT_EXAMPLE)
+    if not is_example:
+        f = a.get('pfiling', 'married')
+        inp = {'unearned': _num(a, 'unearned', 0.0), 'earned': _num(a, 'earned', 0.0),
+               'parent': _num(a, 'parent', 0.0),
+               'pfiling': f if f in taxcalc.FILING_STATUSES else 'married'}
+    k = taxcalc.kiddie_tax(inp['unearned'], inp['earned'], inp['parent'], inp['pfiling'])
+    return render_template('kiddie_tax_calculator.html', k=k, inp=inp, is_example=is_example,
+                           kt=taxcalc.RULES['kiddie_tax'], rules=taxcalc.RULES)
+
+
+# Saver's Match (2027) + Saver's Credit (2026), R62. Fictional married couple,
+# $45,000 AGI, each puts $2,000 a year into an IRA or 401(k).
+SM_EXAMPLE = {'filing': 'married', 'agi': 45000.0, 'you': 2000.0, 'spouse': 2000.0}
+
+
+@app.route('/savers-match-calculator')
+def savers_match_calculator():
+    a = request.args
+    is_example = 'agi' not in a
+    inp = dict(SM_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'agi': _num(a, 'agi', 0.0), 'you': _num(a, 'you', 0.0, hi=100000.0),
+               'spouse': _num(a, 'spouse', 0.0, hi=100000.0)}
+    m = taxcalc.savers_match(inp['filing'], inp['agi'], inp['you'], inp['spouse'])
+    c = taxcalc.savers_credit(inp['filing'], inp['agi'], inp['you'], inp['spouse'])
+    return render_template('savers_match_calculator.html', m=m, c=c, inp=inp, is_example=is_example,
+                           sm=taxcalc.RULES_2027['savers_match'], sc=taxcalc.RULES['savers_credit'],
+                           rules=taxcalc.RULES)
 
 
 # Trump account calculator. Example: a child born in 2026, family puts in
@@ -900,11 +1193,29 @@ def bonus_tax_calculator():
         inp = {'bonus': _num(a, 'bonus', 0.0), 'salary': _num(a, 'salary', 0.0),
                'filing': f if f in taxcalc.FILING_STATUSES else 'single',
                'prior': _num(a, 'prior', 0.0)}
-    b = taxcalc.bonus_tax(inp['bonus'], inp['salary'], inp['filing'], inp['prior'])
-    lo = taxcalc.bonus_tax(5000, 60000, 'single')
-    hi = taxcalc.bonus_tax(5000, 250000, 'single')
-    return render_template('bonus_tax_calculator.html', b=b, inp=inp, lo=lo, hi=hi,
+    yr = bonus_year(a)
+    b = taxcalc.bonus_tax(inp['bonus'], inp['salary'], inp['filing'], inp['prior'], year=yr)
+    lo = taxcalc.bonus_tax(5000, 60000, 'single', year=yr)
+    hi = taxcalc.bonus_tax(5000, 250000, 'single', year=yr)
+    s = taxcalc.RULES_2027['supplemental_wages'] if yr == 2027 else taxcalc.RULES['supplemental_wages']
+    return render_template('bonus_tax_calculator.html', b=b, inp=inp, lo=lo, hi=hi, yr=yr,
+                           default_year=bonus_default_year(), s=s, tr=taxcalc.tax_rules(yr),
                            is_example=is_example, rules=taxcalc.RULES)
+
+
+def bonus_default_year(today=None):
+    """R78: bonuses paid from Jan. 1, 2027 use 2027 rules (Pub. 15-T (2027) is
+    final; 2027 wage base and brackets in rules_2027.json)."""
+    today = today or _today()
+    return 2027 if today >= _date(2027, 1, 1) else 2026
+
+
+def bonus_year(args):
+    try:
+        y = int(args.get('year', ''))
+    except ValueError:
+        y = None
+    return y if y in (2026, 2027) else bonus_default_year()
 
 
 # Tax refund (R42). Fictional single parent (head of household), two children
@@ -944,6 +1255,7 @@ W4_EXAMPLE = {'frequency': 'biweekly', 'filing': 'single', 'pay': 2000.0, 'preta
 @app.route('/w4-calculator')
 def w4_calculator():
     a = request.args
+    yr = paycheck_year(a)
     is_example = 'pay' not in a
     inp = dict(W4_EXAMPLE)
     if not is_example:
@@ -962,11 +1274,14 @@ def w4_calculator():
                         inp['step3'], inp['step4a'], inp['step4b'], inp['step4c'],
                         overtime_premium=inp['overtime'], tips=inp['tips'], seniors=inp['seniors'],
                         other_income=inp['other'], children=inp['children'],
-                        other_dependents=inp['others'], target_refund=inp['target'])
+                        other_dependents=inp['others'], target_refund=inp['target'], year=yr)
     e = W4_EXAMPLE
-    ex = taxcalc.w4_plan(e['frequency'], e['filing'], e['pay'], other_income=e['other'])
+    ex = taxcalc.w4_plan(e['frequency'], e['filing'], e['pay'], other_income=e['other'], year=yr)
+    # R59: ?year=2026|2027; default 2027 from 2027-01-01 (same switch as paycheck pages).
     return render_template('w4_calculator.html', p=p, inp=inp, is_example=is_example, ex=ex,
-                           rules=taxcalc.RULES, w=taxcalc.RULES['withholding_pub15t'])
+                           yr=yr, default_year=paycheck_default_year(),
+                           rules=taxcalc.tax_rules(yr),
+                           w=taxcalc._year_rules(yr)['withholding_pub15t'])
 
 
 # Roth conversion. Fictional married couple, both 66: $40,000 Social Security,
@@ -1015,7 +1330,8 @@ def gift_tax_calculator():
     g = taxcalc.RULES['gift_tax']
     ladder = [taxcalc.gift_tax(x) for x in (19000, 25000, 50000, 100000, 1000000)]
     return render_template('gift_tax_calculator.html', r=r, inp=inp, g=g, ladder=ladder,
-                           is_example=is_example, rules=taxcalc.RULES)
+                           is_example=is_example, rules=taxcalc.RULES,
+                           g27=taxcalc.RULES_2027['gift_annual_exclusion'])
 
 
 # Underpayment penalty. Fictional freelancer: 2026 tax $12,000, 2025 tax
@@ -2539,6 +2855,56 @@ def paycheck_calculator(slug):
                            tx_ot=texas_overtime_example() if slug == 'texas' else None)
 
 
+
+# R83: honest <lastmod> values. State pages use the date their data was verified;
+# calculator pages use the last git commit date of the template the view renders.
+# Anything we cannot date is left without <lastmod>.
+_LASTMOD_CACHE = {}
+
+
+def _git_date(path):
+    if path in _LASTMOD_CACHE:
+        return _LASTMOD_CACHE[path]
+    import subprocess
+    d = None
+    try:
+        out = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', path],
+                             cwd=os.path.dirname(os.path.abspath(__file__)),
+                             capture_output=True, text=True, timeout=5).stdout.strip()
+        if re.fullmatch(r'\d{4}-\d{2}-\d{2}', out):
+            d = out
+    except Exception:
+        d = None
+    _LASTMOD_CACHE[path] = d
+    return d
+
+
+def _cap_today(d):
+    import datetime as _dt
+    if not d:
+        return None
+    today = _dt.date.today().isoformat()
+    return min(d, today)
+
+
+def page_lastmod(url):
+    """lastmod for a standalone page: git date of the template its view renders, else None."""
+    import inspect
+    try:
+        endpoint, _ = app.url_map.bind('localhost').match(url)
+        src = inspect.getsource(app.view_functions[endpoint])
+    except Exception:
+        return None
+    m = re.search(r"render_template\(\s*['\"]([\w/.-]+\.html)['\"]", src)
+    if not m:
+        return None
+    return _cap_today(_git_date(os.path.join('templates', m.group(1))))
+
+
+def _lm(d):
+    return f'<lastmod>{d}</lastmod>' if d else ''
+
+
 @app.route('/sitemap.xml')
 def sitemap():
     domain = SITE_URL
@@ -2560,7 +2926,7 @@ def sitemap():
 
     # Standalone calculators (one list: CALCULATORS)
     for c in CALCULATORS:
-        xml += f'  <url><loc>{domain}{c["url"]}</loc><priority>0.9</priority></url>\n'
+        xml += f'  <url><loc>{domain}{c["url"]}</loc>{_lm(page_lastmod(c["url"]))}<priority>0.9</priority></url>\n'
 
     # Paycheck pages beyond TX/FL (TX/FL are in CALCULATORS)
     for slug in PAYCHECK_EXAMPLES:
@@ -2578,7 +2944,8 @@ def sitemap():
 
     # 4. Add State Calculator Pages
     for s in STATES:
-        xml += f'  <url><loc>{domain}/tax-calculator/{s["slug"]}</loc><priority>0.8</priority></url>\n'
+        lm = _cap_today(s.get('verified')) if state_is_verified(s) else None
+        xml += f'  <url><loc>{domain}/tax-calculator/{s["slug"]}</loc>{_lm(lm)}<priority>0.8</priority></url>\n'
     
     # 5. Add All Blog Posts
     for post in blogs:

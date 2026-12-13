@@ -9,7 +9,7 @@
 {% if state_verified and not state.has_income_tax %}
 <meta name="description" content="{{ state.name }} has no state income tax on wages. 2026 take-home after federal tax and FICA: ${{ '{:,.0f}'.format(ex_inp.income) }} married → ${{ '{:,.0f}'.format(ex.take_home) }}. Math and sources shown.">
 {% elif ex_nyc %}
-<meta name="description" content="2026 New York State + NYC income tax calculator. Example: ${{ '{:,.0f}'.format(ex_inp.income) }} {{ 'married' if ex_inp.filing == 'married' else ex_inp.filing }} → ${{ '{:,.0f}'.format(ex.state_tax) }} NY State + ${{ '{:,.0f}'.format(ex_nyc.tax) }} NYC tax. Official rates, math shown.">
+<meta name="description" content="2026 New York State + NYC income tax calculator. Example: ${{ '{:,.0f}'.format(ex_inp.income) }} {{ 'married' if ex_inp.filing == 'married' else ex_inp.filing }} → ${{ '{:,.0f}'.format(ex.state_tax) }} NY State + ${{ '{:,.0f}'.format(ex_nyc.tax) }} NYC tax. Add W-2 box 17 to see your NY refund or amount owed.">
 {% elif state_verified %}
 <meta name="description" content="2026 {{ state.name }} ({{ STATE_ABBR.get(state.slug, '') }}) income tax calculator. Example: ${{ '{:,.0f}'.format(ex_inp.income) }} {{ 'married' if ex_inp.filing == 'married' else ex_inp.filing }} → ${{ '{:,.0f}'.format(ex.state_tax) }} {{ state.name }} tax, ${{ '{:,.0f}'.format(ex.take_home) }} take-home. Math shown.">
 {% else %}
@@ -103,6 +103,16 @@
                             </div>
                         </div>
 
+                        {% if state_verified and state.has_income_tax %}
+                        <div class="mb-4">
+                            <label for="state_withheld" class="form-label fw-semibold text-light">{{ state.name }} tax withheld (optional)</label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-dark text-success border-secondary">$</span>
+                                <input type="number" id="state_withheld" class="form-control bg-dark text-white border-secondary" min="0" step="1" placeholder="W-2 box 17" inputmode="decimal">
+                            </div>
+                            <div class="form-text text-secondary">From box 17 of your W-2s (all jobs). Shows your {{ state.name }} refund or amount owed{% if state.nyc_tax or state.county_tax %} (state tax only; local tax is in box 19){% endif %}.</div>
+                        </div>
+                        {% endif %}
                         {% if state.county_tax and state_verified %}
                         <div class="mb-4">
                             <label for="county" class="form-label fw-semibold text-light">{{ state.county_tax.label }}</label>
@@ -176,7 +186,9 @@
         {% if state_verified and state.has_income_tax and state.brackets %}{% set fsr = {'single': 'Single', 'married': 'Married filing jointly', 'hoh': 'Head of household'} %}
         <section class="row mt-5" id="state-rates">
             <div class="col-12 text-light">
-                <h2 class="h4 fw-bold text-white mb-3">2026 {{ state.name }} income tax rates</h2>
+                {% if rate_answer %}<h2 class="h4 fw-bold text-white mb-3" id="rate-answer">What is the {{ state.name }} income tax rate in 2026?</h2>
+                <p class="fs-5" data-rate-answer>{{ rate_answer }}</p>{% endif %}
+                <h2 class="h4 fw-bold text-white mb-3{% if rate_answer %} mt-4{% endif %}">2026 {{ state.name }} income tax rates</h2>
                 <p>{% if state.starting_point == 'federal_taxable_income' %}{{ state.name }} starts from your federal taxable income, then applies these rates.{% else %}These rates apply to {{ state.name }} taxable income (after the deductions below).{% endif %} They are the rates this page's math uses.</p>
                 <div class="table-responsive">
                 <table class="table table-dark table-sm" id="state-rate-table">
@@ -190,7 +202,7 @@
                 </div>
                 {% if state.std_deduction and state.std_deduction.values()|select|list %}<p>Standard deduction used in the math: {{ usd(state.std_deduction.single) }} single, {{ usd(state.std_deduction.married) }} married filing jointly, {{ usd(state.std_deduction.hoh) }} head of household.{% if state.exemption_per_person %} Personal exemption: {{ usd(state.exemption_per_person) }} per person.{% endif %}</p>{% elif state.exemption_per_person %}<p>Personal exemption used in the math: {{ usd(state.exemption_per_person) }} per person.</p>{% endif %}
                 {% for x in state.sources if 'Behavioral Health Services Tax' in x.what %}<p data-bhst>The rows above $1,000,000 include California's extra 1% Behavioral Health Services Tax (formerly the Mental Health Services Tax): &ldquo;{{ x.quote }}&rdquo; (<a href="{{ x.url }}" rel="nofollow">FTB Form 540 booklet</a>). It applies to every filing status, which is why each status has a 12.3% row that stops at $1,000,000.</p>{% endfor %}
-                {% if state.slug == 'california' and paycheck_ok and state_payroll %}<p>Paychecks also lose {{ '%g' % (state_payroll[0].rate * 100) }}% to {{ state_payroll[0].name }} (<a href="{{ state_payroll[0].source }}" rel="nofollow">EDD</a>), which is not income tax. See it per check on the <a href="/paycheck-calculator/california">California paycheck calculator</a>.</p>{% endif %}
+                {% if state.slug == 'california' and paycheck_ok and state_payroll %}<p>Paychecks also lose {{ '%g' % (state_payroll[0].rate * 100) }}% to {{ state_payroll[0].name }} (<a href="{{ state_payroll[0].source }}" rel="nofollow">EDD</a>), which is not income tax; it is counted in the take-home pay above. See it per check on the <a href="/paycheck-calculator/california">California paycheck calculator</a>.</p>{% endif %}
                 <p class="small">Source: <a href="{{ state.source }}" rel="nofollow">{{ state.source_name }}</a>, checked {{ state.verified }}.</p>
             </div>
         </section>
@@ -290,7 +302,7 @@
             <div class="col-12">
                 <h2 class="h4 fw-bold text-white mb-3">New-law and self-employed calculators</h2>
                 <p class="text-light">These federal calculators work the same in {{ state.name }} and every other state. Each one shows its math and IRS sources.</p>
-                <div class="row row-cols-1 row-cols-md-3 g-3">
+                <div class="row row-cols-1 row-cols-md-3 g-3" data-calc-list>
                     {% for c in calculators %}
                     <div class="col"><a href="{{ c.url }}" class="btn btn-outline-light w-100 text-start py-3 border-secondary">{{ c.name }}</a></div>
                     {% endfor %}

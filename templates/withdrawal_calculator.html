@@ -7,10 +7,10 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% set e = rules.early_withdrawal %}
 {% set acct_name = '401(k) or other employer plan' if inp.account == 'plan' else 'traditional IRA' %}
 
-{% block title %}401(k) Withdrawal Tax Calculator 2026: Tax + Penalty | StatesTaxCalc{% endblock %}
+{% block title %}401(k) &amp; IRA Early Withdrawal Penalty + Tax Calculator (2026) | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="2026 401(k) and IRA withdrawal tax calculator: federal tax on a withdrawal, the 10% early penalty before 59½, the age-55 exception, withholding vs. tax owed.">
+<meta name="description" content="2026 401(k) and IRA early withdrawal penalty calculator: federal tax on a withdrawal, the 10% penalty before 59½, the age-55 exception, withholding vs. tax.">
 <link rel="canonical" href="{{ site_url }}/401k-withdrawal-tax-calculator">
 <style>
     .ot-wrap { max-width: 980px; }
@@ -27,7 +27,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
-    <h1 class="fw-bold text-white">401(k) and IRA Withdrawal Tax Calculator (2026)</h1>
+    <h1 class="fw-bold text-white">401(k) &amp; IRA Early Withdrawal Penalty + Tax Calculator (2026)</h1>
     <p>Money you take out of a traditional 401(k), 403(b) or IRA is added to your income and taxed at your normal rates. Take it out before age 59½ and you usually owe an extra 10% on top. This calculator shows both for the {{ rules.tax_year }} tax year, what your plan will withhold, and what you'll actually keep.</p>
 
     <div class="row g-4 mt-2">
@@ -88,7 +88,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                         <tr><td>1. Taxable income without the withdrawal: {{ usd(base.agi) }} − {{ usd(base.standard_deduction + base.additional_standard_deduction + base.senior_deduction) }} deductions</td><td class="text-end">{{ usd(base.taxable_income) }} → tax {{ usd(base.federal_income_tax, True) }}</td></tr>
                         <tr><td>2. With the {{ usd(inp.amount) }} withdrawal added to income</td><td class="text-end">{{ usd(r.taxable_income) }} → tax {{ usd(r.federal_income_tax, True) }}</td></tr>
                         <tr><td><strong>Extra income tax from the withdrawal</strong></td><td class="text-end"><strong>{{ usd(s.extra_tax, True) }}</strong></td></tr>
-                        <tr><td>3. Early withdrawal penalty (10% additional tax):
+                        <tr><td>3. Early withdrawal penalty (10% additional tax, section 72(t)):
                             {% if not ew.early %}age {{ num(inp.age) }} is 59½ or older, so none
                             {% elif ew.excepted %}none — you left this employer in or after the year you turned 55
                             {% else %}{{ usd(inp.amount) }} × 10%, taken before age 59½{% endif %}</td>

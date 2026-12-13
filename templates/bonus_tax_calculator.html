@@ -2,12 +2,12 @@
 {% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
 {% macro pct(x) -%}{{ "%g" % (x * 100) }}%{%- endmacro %}
 {% set fs = {'single': 'single', 'hoh': 'head of household', 'married': 'married filing jointly'} %}
-{% set s = rules.supplemental_wages %}
+{% set sw = rules.supplemental_wages %}
 
-{% block title %}Bonus Tax Calculator (2026): 22% Withholding vs. Real Tax | StatesTaxCalc{% endblock %}
+{% block title %}Bonus Tax Calculator {{ yr }}: 22% Withholding vs. Real Tax | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="2026 bonus tax calculator: the 22% federal withholding (37% over $1 million), Social Security and Medicare on your bonus, and what you really owe on it at tax time.">
+<meta name="description" content="{{ yr }} bonus and severance tax calculator: the 22% federal withholding (37% over $1 million), Social Security and Medicare, and what you really owe at tax time.">
 <link rel="canonical" href="{{ site_url }}/bonus-tax-calculator">
 <style>
     .ot-wrap { max-width: 980px; }
@@ -25,18 +25,19 @@
 
 {% block content %}
 <div class="container ot-wrap py-4 ot-body">
-    <h1 class="fw-bold text-white">Bonus Tax Calculator (2026)</h1>
-    <p>What comes out of a bonus paid as its own check, and whether the 22% your employer withholds is more or less than the tax you really owe on it.</p>
+    <h1 class="fw-bold text-white">Bonus Tax Calculator ({{ yr }})</h1>
+    <p>What comes out of a bonus or severance paid as its own check, and whether the 22% withheld beats the tax you really owe. <span id="year-switch">Paid in <strong>{{ yr }}</strong> · {% if yr == 2027 %}<a href="/bonus-tax-calculator?year=2026">see 2026</a>{% else %}<a href="/bonus-tax-calculator?year=2027">see 2027</a>{% endif %}</span></p>
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
             <form class="ot-card" id="calcForm" data-live method="get" action="/bonus-tax-calculator">
+                {% if yr != default_year %}<input type="hidden" name="year" value="{{ yr }}">{% endif %}
                 <div class="mb-3">
                     <label for="bonus" class="form-label">Bonus amount ($)</label>
                     <input id="bonus" name="bonus" type="number" min="0" step="100" class="form-control form-control-lg" value="{{ '%.0f' % inp.bonus }}">
                 </div>
                 <div class="mb-3">
-                    <label for="salary" class="form-label">Your other pay for 2026 ($)</label>
+                    <label for="salary" class="form-label">Your other pay for {{ yr }} ($)</label>
                     <input id="salary" name="salary" type="number" min="0" step="1000" class="form-control form-control-lg" value="{{ '%.0f' % inp.salary }}">
                     <div class="form-text">Yearly wages without this bonus (W-2 box 1).</div>
                 </div>
@@ -75,12 +76,12 @@
                     <tbody>
                         <tr><td colspan="2"><strong>Taken out of the bonus check</strong></td></tr>
                         <tr><td>Federal: {{ usd(b.at_22) }} × {{ pct(s.flat_rate) }}{% if b.at_37 %} + {{ usd(b.at_37) }} over {{ usd(s.mandatory_threshold) }} × {{ pct(s.mandatory_rate) }}{% endif %}</td><td class="text-end">{{ usd(b.federal_withheld) }}</td></tr>
-                        <tr><td>Social Security: {{ usd(b.ss_wages) }} × {{ pct(rules.fica.social_security_rate) }}{% if b.ss_wages < b.bonus %} (stops at the {{ usd(rules.fica.social_security_wage_base) }} wage base){% endif %}</td><td class="text-end">{{ usd(b.social_security) }}</td></tr>
+                        <tr><td>Social Security: {{ usd(b.ss_wages) }} × {{ pct(rules.fica.social_security_rate) }}{% if b.ss_wages < b.bonus %} (stops at the {{ usd(tr.fica.social_security_wage_base) }} wage base){% endif %}</td><td class="text-end">{{ usd(b.social_security) }}</td></tr>
                         <tr><td>Medicare: {{ usd(b.bonus) }} × {{ pct(rules.fica.medicare_rate) }}</td><td class="text-end">{{ usd(b.medicare) }}</td></tr>
                         {% if b.addl_medicare %}<tr><td>Additional Medicare: 0.9% of pay over {{ usd(rules.payroll_deductions.additional_medicare_withholding_threshold) }}</td><td class="text-end">{{ usd(b.addl_medicare) }}</td></tr>{% endif %}
                         <tr><td><strong>You keep</strong></td><td class="text-end"><strong>{{ usd(b.net) }}</strong></td></tr>
                         <tr><td colspan="2"><strong>Real tax on the bonus (at filing)</strong></td></tr>
-                        <tr><td>2026 federal income tax with the bonus − without it (your top bracket: {{ pct(b.marginal) }})</td><td class="text-end">{{ usd(b.actual_tax) }}</td></tr>
+                        <tr><td>{{ yr }} federal income tax with the bonus − without it (your top bracket: {{ pct(b.marginal) }})</td><td class="text-end">{{ usd(b.actual_tax) }}</td></tr>
                         <tr><td>Withheld − real tax (+ = back in your refund)</td><td class="text-end">{{ usd(b.difference) }}</td></tr>
                     </tbody>
                 </table>
@@ -91,16 +92,25 @@
     {% set mb_label = 'You keep' %}{% set mb_value = usd(b.net) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
     <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
 
-    <h2 class="fw-bold text-white mt-5">The 2026 bonus withholding rules</h2>
+    <h2 class="fw-bold text-white mt-5">The {{ yr }} bonus withholding rules</h2>
     <table class="table ot-table mt-3">
         <tbody>
-            <tr><td>Bonus paid separately from regular pay</td><td>Employer may withhold a flat {{ pct(s.flat_rate) }}: &ldquo;{{ s.quotes[0].text }}&rdquo;</td></tr>
-            <tr><td>Bonuses over {{ usd(s.mandatory_threshold) }} in a year</td><td>Required {{ pct(s.mandatory_rate) }} on the part over {{ usd(s.mandatory_threshold) }}: &ldquo;{{ s.quotes[1].text }}&rdquo;</td></tr>
+            <tr><td>Bonus paid separately from regular pay</td><td>Employer may withhold a flat {{ pct(s.flat_rate) }}: &ldquo;{{ sw.quotes[0].text }}&rdquo;</td></tr>
+            <tr><td>Bonuses over {{ usd(s.mandatory_threshold) }} in a year</td><td>Required {{ pct(s.mandatory_rate) }} on the part over {{ usd(s.mandatory_threshold) }}: &ldquo;{{ sw.quotes[1].text }}&rdquo;</td></tr>
             <tr><td>Bonus added to a regular paycheck</td><td>Withheld as if the whole check were normal pay, so one large check is taxed at a higher table rate. Use the <a href="/w4-calculator">W-4 calculator</a> or a <a href="/paycheck-calculator">paycheck calculator</a> for that case.</td></tr>
-            <tr><td>Social Security and Medicare</td><td>The same {{ pct(rules.fica.social_security_rate) }} and {{ pct(rules.fica.medicare_rate) }} as on any pay; Social Security stops at {{ usd(rules.fica.social_security_wage_base) }} of the year's wages.</td></tr>
+            <tr><td>Social Security and Medicare</td><td>The same {{ pct(rules.fica.social_security_rate) }} and {{ pct(rules.fica.medicare_rate) }} as on any pay; Social Security stops at {{ usd(tr.fica.social_security_wage_base) }} of the year's wages.</td></tr>
         </tbody>
     </table>
-    <p class="ot-src">Sources: <a href="{{ s.source }}" rel="nofollow">{{ s.source_name }}</a> (checked {{ s.verified }}); Social Security wage base: <a href="{{ rules.fica.source }}" rel="nofollow">{{ rules.fica.source_name }}</a>; brackets: <a href="{{ rules.standard_deduction.source }}" rel="nofollow">{{ rules.standard_deduction.source_name }}</a>.</p>
+    <p class="ot-src">Sources: <a href="{{ sw.source }}" rel="nofollow">{{ sw.source_name }}</a> (checked {{ sw.verified }}){% if yr == 2027 %}; 2027 flat rates: <a href="{{ s.source }}" rel="nofollow">{{ s.source_name }}</a> names &ldquo;{{ s.quotes[0] }}&rdquo; and &ldquo;{{ s.quotes[1] }}&rdquo; (checked {{ s.verified }}){% endif %}; Social Security wage base: <a href="{{ tr.fica.source }}" rel="nofollow">{{ tr.fica.source_name }}</a>; brackets: <a href="{{ tr.standard_deduction.source }}" rel="nofollow">{{ tr.standard_deduction.source_name }}</a>.</p>
+
+
+    <h2 class="fw-bold text-white mt-5" id="severance">Severance pay</h2>
+    <p>Severance is taxed like a bonus. The IRS lists it as supplemental wages, so an employer paying it as its own check can withhold the same flat {{ pct(s.flat_rate) }} ({{ pct(s.mandatory_rate) }} on supplemental pay over {{ usd(s.mandatory_threshold) }} in the year), and it is subject to Social Security and Medicare. Enter the severance as the &ldquo;bonus&rdquo; above and your other {{ yr }} pay as other pay to see the take-home and what you really owe.</p>
+    <ul>
+        <li>&ldquo;{{ sw.severance_quotes[1].text }}&rdquo;</li>
+        <li>&ldquo;{{ sw.severance_quotes[2].text }}&rdquo;</li>
+    </ul>
+    <p class="ot-src">Source: <a href="{{ sw.severance_quotes[1].url }}" rel="nofollow">IRS Publication 15 (2026), section 7 and Reminders</a> (checked {{ sw.severance_verified }}).</p>
 
     <h2 class="fw-bold text-white mt-5">Why 22% can be too much or too little</h2>
     <p>Withholding is a prepayment, not the tax. The bonus is taxed at your real top bracket when you file. A fictional single worker earning {{ usd(lo.salary) }} has a {{ pct(lo.marginal) }} top bracket, so a {{ usd(lo.bonus) }} bonus adds {{ usd(lo.actual_tax) }} of tax while {{ usd(lo.federal_withheld) }} was withheld: {{ usd(lo.difference) }} comes back. At {{ usd(hi.salary) }} of salary the same-size bonus sits in the {{ pct(hi.marginal) }} bracket and adds {{ usd(hi.actual_tax) }}, so {{ usd(-hi.difference) }} more is owed at filing.</p>

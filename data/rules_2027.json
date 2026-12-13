@@ -2824,5 +2824,257 @@
         "text": "1 qualifying child: 34 / 15.98; 2 qualifying children: 40 / 21.06; 3 or more qualifying children: 45 / 21.06; No qualifying children: 7.65 / 7.65 (credit percentage / phaseout percentage, 26 U.S.C. 32(b)(1))"
       }
     ]
+  },
+  "child_tax_credit": {
+    "source": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+    "source_name": "IRS Rev. Proc. 2026-35 sec. 3.05",
+    "verified": "2026-12-13",
+    "per_child": 2300,
+    "refundable_max_per_child": 1800,
+    "note": "Other-dependent credit ($500), phase-out ($200,000/$400,000, $50 per $1,000), $2,500 earned-income threshold and 15% rate are fixed by 26 U.S.C. 24 and not indexed; they come from rules_2026.json child_tax_credit.",
+    "quotes": [
+      {
+        "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+        "where": "Rev. Proc. 2026-35 sec. 3.05(1)",
+        "text": "For taxable years beginning in 2027, the maximum amount of the credit allowed under § 24(a) is $2,300."
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+        "where": "Rev. Proc. 2026-35 sec. 3.05(2)",
+        "text": "For taxable years beginning in 2027, the amount used in § 24(d)(1)(A) to determine the amount of the credit under § 24 that may be refundable is $1,800."
+      }
+    ]
+  },
+  "savers_match": {
+    "source": "https://www.irs.gov/credits-deductions/savers-match",
+    "source_name": "IRS, Saver's Match (2027 MAGI table)",
+    "statute": "https://www.law.cornell.edu/uscode/text/26/6433",
+    "statute_name": "26 U.S.C. 6433 (SECURE 2.0 sec. 103)",
+    "release": "https://www.irs.gov/newsroom/irs-reminder-savers-match-begins-in-2027",
+    "release_name": "IRS IR-2026-148 (Dec. 3, 2026)",
+    "verified": "2026-12-13",
+    "rate": 0.5,
+    "contribution_cap_per_person": 2000,
+    "applicable_dollar_amount": {
+      "married": 41000,
+      "hoh": 30750,
+      "single": 20500
+    },
+    "phaseout_range": {
+      "married": 30000,
+      "hoh": 22500,
+      "single": 15000
+    },
+    "note": "6433(b)(3): joint $41,000 and $30,000 range; head of household 3/4, others 1/2 of those. 6433(b)(2): the 50% is cut by the same share of 50 points as MAGI over the amount is of the range, the cut rounded down to a whole percentage point. Indexed only for years after 2027 (6433(h)).",
+    "quotes": [
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/6433",
+        "where": "26 U.S.C. 6433(b)(1)",
+        "text": "the applicable percentage is 50 percent"
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/6433",
+        "where": "26 U.S.C. 6433(b)(3)",
+        "text": "the applicable dollar amount is $41,000"
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/irs-reminder-savers-match-begins-in-2027",
+        "where": "IR-2026-148",
+        "text": "The Saver's Match will equal up to 50% of the first $2,000 in qualifying contributions."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/irs-reminder-savers-match-begins-in-2027",
+        "where": "IR-2026-148",
+        "text": "There is no minimum contribution amount to qualify."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/irs-reminder-savers-match-begins-in-2027",
+        "where": "IR-2026-148",
+        "text": "The statutory income thresholds are indexed for inflation for tax years after 2027."
+      },
+      {
+        "url": "https://www.irs.gov/credits-deductions/savers-match",
+        "where": "IRS Saver's Match page",
+        "text": "Matching funds will go into a retirement plan or IRA and grow alongside your own contributions."
+      },
+      {
+        "url": "https://www.irs.gov/credits-deductions/savers-match",
+        "where": "IRS Saver's Match page",
+        "text": "For the 2027 tax year, the Saver's Match replaces the Saver's Credit for eligible retirement contributions."
+      }
+    ]
+  },
+  "contribution_limits": {
+    "source": "https://irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500",
+    "source_name": "IRS IR-2026-136 / Notice 2026-66; HSA: Rev. Proc. 2026-24",
+    "verified": "2026-12-13",
+    "deferral": 25500,
+    "catch_up_50": 8500,
+    "catch_up_60_63": 11750,
+    "ira": 7500,
+    "ira_catch_up_50": 1100,
+    "hsa_self": 4500,
+    "hsa_family": 9000,
+    "hsa_catch_up_55": 1000,
+    "roth_catch_up_wage_threshold": 155000,
+    "quotes": [
+      {
+        "url": "https://irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500",
+        "where": "IR-2026-136 (401(k), 403(b), gov. 457, TSP)",
+        "text": "is increased to $25,500, up from $24,500 for 2026."
+      },
+      {
+        "url": "https://irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500",
+        "where": "IR-2026-136 (catch-up, age 50+)",
+        "text": "is increased to $8,500, up from $8,000 for 2026."
+      },
+      {
+        "url": "https://irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500",
+        "where": "IR-2026-136 (catch-up, ages 60-63)",
+        "text": "For 2027, this higher catch-up contribution limit is $11,750 instead of the $8,500 noted above."
+      },
+      {
+        "url": "https://irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500",
+        "where": "IR-2026-136 (IRA)",
+        "text": "The limit on annual contributions to an Individual Retirement Account remains $7,500."
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+        "where": "Notice 2026-66 (IRA catch-up, age 50+, $1,100)",
+        "text": "remains $1,100."
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-drop/rp-26-24.pdf",
+        "where": "Rev. Proc. 2026-24 sec. 3.01(1) (HSA self-only $4,500)",
+        "text": "the annual limitation on deductions under section 223(b)(2)(A) for an individual with self-only coverage"
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-drop/rp-26-24.pdf",
+        "where": "Rev. Proc. 2026-24 sec. 3.01(1) (HSA family $9,000)",
+        "text": "the annual limitation on deductions under § 223(b)(2)(B) for an individual with family coverage"
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+        "where": "Notice 2026-66 (Roth catch-up wage threshold, 2026 wages)",
+        "text": "is increased from $150,000 to $155,000."
+      }
+    ]
+  },
+  "scholarship_credit": {
+    "source": "https://www.irs.gov/charities-non-profits/federal-scholarship-tax-credit-fstc",
+    "source_name": "IRS, Federal scholarship tax credit (FSTC)",
+    "statute": "https://uscode.house.gov/us/usc/119-120/t26/s25F/",
+    "statute_name": "26 U.S.C. 25F",
+    "release": "https://www.irs.gov/newsroom/irs-announces-new-resources-for-the-federal-scholarship-tax-credit",
+    "release_name": "IRS IR-2026-147 (Dec. 2, 2026)",
+    "states_source": "https://www.irs.gov/node/165761",
+    "states_source_name": "IRS, FSTC participating states (as of Dec. 8, 2026)",
+    "verified": "2026-12-13",
+    "cap_per_person": 1700,
+    "carryforward_years": 5,
+    "states_as_of": "2026-12-08",
+    "states": [
+      "Alabama",
+      "Alaska",
+      "Arkansas",
+      "Colorado",
+      "Florida",
+      "Georgia",
+      "Idaho",
+      "Indiana",
+      "Iowa",
+      "Kansas",
+      "Kentucky",
+      "Louisiana",
+      "Mississippi",
+      "Missouri",
+      "Montana",
+      "Nebraska",
+      "Nevada",
+      "New Hampshire",
+      "New Mexico",
+      "New York",
+      "North Carolina",
+      "North Dakota",
+      "Ohio",
+      "Oklahoma",
+      "South Carolina",
+      "South Dakota",
+      "Tennessee",
+      "Texas",
+      "Utah",
+      "Virginia",
+      "West Virginia",
+      "Wyoming"
+    ],
+    "quotes": [
+      {
+        "key": "cap",
+        "url": "https://uscode.house.gov/us/usc/119-120/t26/s25F/",
+        "where": "26 U.S.C. 25F(b)(1)",
+        "text": "The credit allowed under subsection (a) to any taxpayer for any taxable year shall not exceed $1,700."
+      },
+      {
+        "key": "joint",
+        "url": "https://www.irs.gov/charities-non-profits/federal-scholarship-tax-credit-fstc",
+        "where": "IRS FSTC page",
+        "text": "Married couples filing jointly may each be able to claim a $1,700 credit, for a total credit of $3,400 on the joint return."
+      },
+      {
+        "key": "state",
+        "url": "https://uscode.house.gov/us/usc/119-120/t26/s25F/",
+        "where": "26 U.S.C. 25F(b)(2)",
+        "text": "shall be reduced by the amount allowed as a credit on any State tax return of the taxpayer"
+      },
+      {
+        "key": "nonrefundable",
+        "url": "https://www.irs.gov/charities-non-profits/federal-scholarship-tax-credit-fstc",
+        "where": "IRS FSTC page",
+        "text": "The FSTC is a non-refundable tax credit."
+      },
+      {
+        "key": "carry",
+        "url": "https://uscode.house.gov/us/usc/119-120/t26/s25F/",
+        "where": "26 U.S.C. 25F(f)(1)",
+        "text": "such excess shall be carried to the succeeding taxable year."
+      },
+      {
+        "key": "no170",
+        "url": "https://uscode.house.gov/us/usc/119-120/t26/s25F/",
+        "where": "26 U.S.C. 25F(e)",
+        "text": "shall not be taken into account as a charitable contribution for purposes of section 170"
+      },
+      {
+        "key": "optin",
+        "url": "https://www.irs.gov/charities-non-profits/federal-scholarship-tax-credit-fstc",
+        "where": "IRS FSTC page",
+        "text": "Taxpayers can't claim the credit for qualifying donations in a state until that state elects to participate."
+      },
+      {
+        "key": "start",
+        "url": "https://www.irs.gov/newsroom/irs-announces-new-resources-for-the-federal-scholarship-tax-credit",
+        "where": "IR-2026-147",
+        "text": "The FSTC will be available for contributions to SGOs beginning Jan. 1, 2027."
+      },
+      {
+        "key": "states",
+        "url": "https://www.irs.gov/node/165761",
+        "where": "IRS FSTC participating states",
+        "text": "The following states have elected to participate under Section 25F for 2027:"
+      }
+    ]
+  },
+  "supplemental_wages": {
+    "flat_rate": 0.22,
+    "mandatory_rate": 0.37,
+    "mandatory_threshold": 1000000,
+    "source": "https://www.irs.gov/pub/irs-prior/p15t--2027.pdf",
+    "source_name": "IRS Publication 15-T (2027), Federal Income Tax Withholding Methods (Dec. 2, 2026)",
+    "verified": "2026-12-13",
+    "quotes": [
+      "the 22% optional flat rate withholding",
+      "the 37% mandatory flat rate withholding"
+    ],
+    "note": "Pub. 15-T (2027) is final and names both flat rates; the $1 million threshold is statutory and is restated in Pub. 15 (2026) section 7. Pub. 15 (2027) is only a draft (posted 12/10/2026); Pub. 15 (2026) says the law 'permanently extends the individual income tax rates enacted by the Tax Cuts and Jobs Act.'"
   }
 }

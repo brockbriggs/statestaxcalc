@@ -29,11 +29,11 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
     <h1 class="fw-bold text-white">Overtime Calculator (2026)</h1>
-    <p>Work out your overtime pay at time and a half, for one week and for the year. Under federal law, most hourly workers get at least 1.5 times their regular rate for every hour over 40 in a week. The calculator also shows how much of that pay counts for the new federal overtime deduction and answers "is overtime taxed more?"</p>
+    <p>Time-and-a-half pay for one week and one year, plus how much counts for the 2026 overtime deduction.</p>
 
-    <div class="row g-4 mt-2">
-        <div class="col-lg-5">
-            <form class="ot-card" method="get" action="/overtime-calculator">
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/overtime-calculator">
                 <div class="mb-3">
                     <label for="rate" class="form-label">Regular hourly rate ($)</label>
                     <input id="rate" name="rate" type="number" min="0" step="0.01" class="form-control form-control-lg" value="{{ num(inp.rate) }}" required>
@@ -68,19 +68,25 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             </form>
         </div>
 
-        <div class="col-lg-7">
-            <div class="ot-card" id="results">
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
                 {% if is_example %}
-                <p class="mb-2"><strong>Worked example</strong> (a fictional worker): {{ usd(inp.rate, True) }} an hour, {{ num(inp.regular) }} regular + {{ num(inp.overtime) }} overtime hours a week, {{ num(inp.weeks) }} weeks, single.</p>
+                <p class="mb-2"><strong>Example:</strong> {{ usd(inp.rate, True) }} an hour, {{ num(inp.regular) }} regular + {{ num(inp.overtime) }} overtime hours a week, {{ num(inp.weeks) }} weeks, single <span class="text-secondary">(fictional)</span></p>
                 {% else %}
                 <p class="mb-2"><strong>Your estimate</strong> ({{ usd(inp.rate, True) }}/hour, {{ num(inp.regular) }} + {{ num(inp.overtime) }} overtime{% if inp.double %} + {{ num(inp.double) }} double-time{% endif %} hours, {{ num(inp.weeks) }} weeks)</p>
                 {% endif %}
-                <div class="text-light">Pay for one week</div>
+                <div class="text-light">Overtime pay for one week ({{ num(inp.overtime) }} hours × {{ usd(w.ot_rate, True) }})</div>
+                <div class="ot-big">{{ usd(w.overtime, True) }}</div>
+                <div class="text-light mt-3">Total pay for one week</div>
                 <div class="ot-big">{{ usd(w.total, True) }}</div>
-                <div class="text-light mt-3">Pay for the year, before tax</div>
-                <div class="ot-big">{{ usd(y.total) }}</div>
+                <p class="text-light mt-3 mb-0">For the year, before tax: <strong>{{ usd(y.total) }}</strong>. Federal income tax the overtime deduction saves: <strong>{{ usd(r.new_law_savings) }}</strong>.</p>
+            </div>
+            {% set ns = next_steps("deduction") %}{% include "_next_steps.html" %}
+        </div>
 
-                <h2 class="h5 fw-bold text-white mt-4">How we got these numbers</h2>
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
                 <table class="table ot-table">
                     <tbody>
                         <tr><td>1. Regular pay: {{ num(inp.regular) }} hours × {{ usd(inp.rate, True) }}</td><td class="text-end">{{ usd(w.regular, True) }}</td></tr>
@@ -105,6 +111,10 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             </div>
         </div>
     </div>
+    {% set mb_label = 'Overtime pay, one week' %}{% set mb_value = usd(w.overtime, True) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <p class="mt-4">Under federal law, most hourly workers get at least 1.5 times their regular rate for every hour over 40 in a week. The calculator above works out that pay for one week and for the year, shows how much of it counts for the new federal overtime deduction, and the sections below answer "is overtime taxed more?"</p>
 
     <h2 class="fw-bold text-white mt-5" id="two-rates">Two or more pay rates: weighted average overtime</h2>
     <p>If you work two jobs for the same employer in one week, or get a different rate for some shifts, your overtime is not 1.5 times either rate. Federal rules use a weighted average: add up the pay for every hour at its own rate, divide by all the hours, and that is your regular rate for the week. Each hour over 40 then adds half of that rate, because the straight-time pay is already counted.</p>

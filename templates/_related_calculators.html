@@ -2,7 +2,8 @@
    app.CALCULATORS except the page it is on. #}
 <section class="mt-5" aria-labelledby="related-calcs">
     <h2 id="related-calcs" class="fw-bold text-white">Related calculators</h2>
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mt-1">
+    {% if topic_links %}<p class="mt-2 mb-1" data-topic-links>Closest to this one: {% for c in topic_links %}<a href="{{ c.url }}">{{ c.name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}.</p>{% endif %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mt-1" data-calc-list>
         {% for c in calculators if c.url != request.path %}
         <div class="col">
             <a href="{{ c.url }}" class="btn btn-outline-light w-100 text-start py-3 border-secondary hover-lift">

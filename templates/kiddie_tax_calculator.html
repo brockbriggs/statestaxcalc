@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
+{% set fs = rules.filing_status_keys %}
+
+{% block title %}Kiddie Tax Calculator 2026: Form 8615 and the $2,700 Rule | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 kiddie tax calculator: a child's interest, dividends and other unearned income over $2,700 taxed at the parent's rate. Form 8615 math shown, IRS sources.">
+<link rel="canonical" href="{{ site_url }}/kiddie-tax-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-4 ot-body">
+    <h1 class="fw-bold text-white">Kiddie Tax Calculator (2026)</h1>
+    <p>A child's investment income over {{ usd(kt.threshold) }} is taxed at the parent's rate. See the child's 2026 federal tax, Form 8615 line by line.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/kiddie-tax-calculator">
+                <div class="mb-3">
+                    <label for="unearned" class="form-label">Child's unearned income for 2026 ($)</label>
+                    <input id="unearned" name="unearned" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.unearned }}" required>
+                    <div class="form-text">Interest, dividends, capital gains and other income not from work. Not wages.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="earned" class="form-label">Child's earned income ($)</label>
+                    <input id="earned" name="earned" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.earned }}">
+                    <div class="form-text">Wages and other pay for work.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="pfiling" class="form-label">Parent's filing status</label>
+                    <select id="pfiling" name="pfiling" class="form-select form-select-lg">
+                        {% for k2, v in fs.items() %}<option value="{{ k2 }}" {% if inp.pfiling == k2 %}selected{% endif %}>{{ v }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="parent" class="form-label">Parent's taxable income ($)</label>
+                    <input id="parent" name="parent" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.parent }}">
+                    <div class="form-text">Form 1040 line 15 (after the standard or itemized deduction).</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Example:</strong> a 15-year-old with {{ usd(inp.unearned) }} of interest from a custodial account, no job; married parents with {{ usd(inp.parent) }} taxable income <span class="text-secondary">(fictional)</span></p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ usd(inp.unearned) }} unearned, {{ usd(inp.earned) }} earned; parent {{ fs[inp.pfiling] }}, {{ usd(inp.parent) }} taxable)</p>
+                {% endif %}
+                <div class="text-light">Child's 2026 federal income tax</div>
+                <div class="ot-big" id="kt_total">{{ usd(k.tax) }}</div>
+                {% if k.applies %}
+                <p class="text-light mt-3 mb-0">The kiddie tax applies: {{ usd(k.nui) }} is taxed at the parent's {{ (k.parent_rate * 100)|round|int }}% rate. That costs <strong>{{ usd(k.extra) }}</strong> more than the child's own rates ({{ usd(k.line17) }}).</p>
+                {% else %}
+                <p class="text-light mt-3 mb-0">No kiddie tax: unearned income is not over {{ usd(kt.threshold) }}{% if k.line3 > 0 %} after the child's deduction{% endif %}, so the child's own rates apply.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got this number (Form 8615)</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>Child's standard deduction: greater of {{ usd(kt.dependent_std_deduction.minimum) }} or earned income + {{ usd(kt.dependent_std_deduction.earned_plus) }}</td><td class="text-end">{{ usd(k.std_deduction) }}</td></tr>
+                        <tr><td>Line 1–3. Unearned income − {{ usd(kt.threshold) }}</td><td class="text-end">{{ usd(k.line3) }}</td></tr>
+                        <tr><td>Line 4. Child's taxable income: {{ usd(k.gross) }} − {{ usd(k.std_deduction) }}</td><td class="text-end">{{ usd(k.taxable) }}</td></tr>
+                        <tr><td>Line 5. Net unearned income (smaller of line 3 or 4)</td><td class="text-end">{{ usd(k.nui) }}</td></tr>
+                        <tr><td>Line 9. Tax on parent's income + line 5 ({{ fs[k.parent_filing] }} brackets)</td><td class="text-end">{{ usd(k.parent_with) }}</td></tr>
+                        <tr><td>Line 10. Parent's tax without it</td><td class="text-end">{{ usd(k.parent_without) }}</td></tr>
+                        <tr><td>Line 11. Tax on net unearned income at the parent's rate</td><td class="text-end">{{ usd(k.tentative) }}</td></tr>
+                        <tr><td>Line 14–15. Rest of the child's income ({{ usd(k.rest) }}) at the child's single rates</td><td class="text-end">{{ usd(k.rest_tax) }}</td></tr>
+                        <tr><td>Line 16. Lines 11 + 15</td><td class="text-end">{{ usd(k.line16) }}</td></tr>
+                        <tr><td>Line 17. All taxable income at the child's own rates</td><td class="text-end">{{ usd(k.line17) }}</td></tr>
+                        <tr><td><strong>Line 18. Child's tax (larger of line 16 or 17)</strong></td><td class="text-end"><strong>{{ usd(k.tax) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Estimate only, not tax advice. Treats all unearned income as interest (ordinary income); qualified dividends and long-term gains can be taxed lower. One child only; no siblings on Form 8615 and no itemized deductions. State tax not included.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = "Child's 2026 tax" %}{% set mb_value = usd(k.tax) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">What the kiddie tax is</h2>
+    <p>The kiddie tax stops families from moving investments into a child's name to use the child's low tax rates. For 2026 the first {{ usd(kt.reduction_amount) }} of a child's unearned income is covered by the child's standard deduction, the next {{ usd(kt.reduction_amount) }} is taxed at the child's rate, and anything over {{ usd(kt.threshold) }} is taxed at the parent's rate if that rate is higher. Wages from a job are never taxed at the parent's rate.</p>
+
+    <h2 class="fw-bold text-white mt-5">Who it applies to in 2026</h2>
+    <p>A child files Form 8615 when the child has more than {{ usd(kt.threshold) }} of unearned income, must file a return, does not file a joint return, has at least one parent alive at the end of 2026, and at the end of 2026:</p>
+    <ul>
+        <li>was under 18, or</li>
+        <li>was 18 and did not have earned income of more than half of their own support, or</li>
+        <li>was a full-time student age 19 to 23 and did not have earned income of more than half of their own support.</li>
+    </ul>
+
+    <h2 class="fw-bold text-white mt-5">Putting it on the parent's return instead (Form 8814)</h2>
+    <p>If the child's only income is interest and dividends (including capital gain distributions) and it is more than {{ usd(kt.parent_election_range[0]) }} but less than {{ usd(kt.parent_election_range[1]) }}, a parent may choose to report it on the parent's own return with Form 8814, so the child does not file. That can cost more, because it adds to the parent's income; this calculator shows the child-files route.</p>
+
+    <h2 class="fw-bold text-white mt-5">Good to know</h2>
+    <ul>
+        <li><strong>Custodial (UTMA/UGMA) accounts</strong> are in the child's name, so their interest and dividends are the child's unearned income.</li>
+        <li><strong>Selling investments</strong> in the child's name creates capital gains that count as unearned income. See the <a href="/capital-gains-tax-calculator">capital gains tax calculator</a> for the 0%/15%/20% rates.</li>
+        <li><strong>Gifts</strong> to fund the account may need a gift tax return over the yearly exclusion: <a href="/gift-tax-calculator">gift tax calculator</a>.</li>
+    </ul>
+
+    <p class="ot-src mt-4">Sources: 2026 amounts ({{ usd(kt.reduction_amount) }}, {{ usd(kt.threshold) }}, dependent standard deduction, Form 8814 range), <a href="{{ kt.source }}" rel="nofollow">{{ kt.source_name }}</a>. Method and who must file, <a href="{{ kt.form_source }}" rel="nofollow">{{ kt.form_source_name }}</a> (method unchanged from 2025). Law, <a href="{{ kt.statute }}" rel="nofollow">{{ kt.statute_name }}</a>. Brackets, <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>. Verified {{ kt.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>{{ kt.not_modeled }}</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

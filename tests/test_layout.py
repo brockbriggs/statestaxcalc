@@ -342,3 +342,31 @@ def test_gig_pages_result_first_layout_and_balanced_html():
         assert 'What to do with this number' in html, path
         b = Bal(); b.feed(html)
         assert b.n == 0, path
+
+
+def test_capital_gains_result_first_live():
+    """Design 2026-12-13 b: capital gains page leads with the tax number, updates live,
+    and shows the next-step box; example numbers unchanged."""
+    from app import app as flask_app
+    c = flask_app.test_client()
+    html = c.get('/capital-gains-tax-calculator').get_data(as_text=True)
+    assert 'class="calc-layout' in html and 'class="calc-result"' in html
+    assert 'id="calcForm" data-live' in html and 'data-live-steps' in html
+    assert 'js/live.js' in html and 'calc-minibar' in html and 'type="submit"' in html
+    assert 'What to do with this number' in html
+    # result card comes before the long intro and before the form inputs in the HTML
+    assert html.index('id="cg_total"') < html.index('When you sell stock')
+    assert '$3,667.50' in html  # unchanged worked example
+
+
+def test_capital_gains_digital_asset_section():
+    """R79: Form 1099-DA section with IRS sources (no new math)."""
+    import json
+    from app import app as flask_app
+    da = json.load(open('data/rules_2026.json'))['digital_assets']
+    for k in ('source', 'form_source', 'fix_source', 'faq_source'):
+        assert da[k].startswith('https://www.irs.gov/'), k
+    assert any('Jan. 1, 2026' in q for q in da['quotes'])
+    html = flask_app.test_client().get('/capital-gains-tax-calculator').get_data(as_text=True)
+    assert 'id="crypto"' in html and 'Form 1099-DA' in html and 'IR-2026-151' in html
+    assert da['fix_source'] in html and '$3,667.50' in html

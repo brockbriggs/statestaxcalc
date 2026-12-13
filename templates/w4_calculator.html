@@ -5,10 +5,10 @@
 {% set freq = {'weekly': 'Weekly', 'biweekly': 'Every two weeks', 'semimonthly': 'Twice a month', 'monthly': 'Monthly'} %}
 {% set r = p.calc %}{% set ctc = p.ctc %}
 
-{% block title %}W-4 Calculator (2026): How Much to Withhold for Your Refund | StatesTaxCalc{% endblock %}
+{% block title %}W-4 Calculator ({{ yr }}): How Much to Withhold for Your Refund | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="2026 W-4 calculator: does your withholding cover your federal tax? Get the Step 4(c), Step 3 or 4(b) amount that hits your refund target. Math shown.">
+<meta name="description" content="{{ yr }} W-4 calculator: does your withholding cover your federal tax? Get the Step 4(c), Step 3 or 4(b) amount that hits your refund target. Math shown.">
 <link rel="canonical" href="{{ site_url }}/w4-calculator">
 <style>
     .ot-wrap { max-width: 980px; }
@@ -26,12 +26,13 @@
 
 {% block content %}
 <div class="container ot-wrap py-4 ot-body">
-    <h1 class="fw-bold text-white">W-4 Calculator (2026)</h1>
-    <p>Enter one paycheck and your Form W-4. See if the tax taken out will cover your 2026 federal income tax, and the W-4 change that gets you to the refund you want.</p>
+    <h1 class="fw-bold text-white">W-4 Calculator ({{ yr }})</h1>
+    <p>Enter one paycheck and your Form W-4. See if the tax taken out will cover your {{ yr }} federal income tax, and the W-4 change that gets you to the refund you want. <span id="year-switch">Tax year <strong>{{ yr }}</strong> · {% if yr == 2027 %}<a href="/w4-calculator?year=2026">see 2026</a>{% else %}<a href="/w4-calculator?year=2027">see 2027</a>{% endif %}</span></p>
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
             <form class="ot-card" id="calcForm" data-live method="get" action="/w4-calculator">
+                {% if yr != default_year %}<input type="hidden" name="year" value="{{ yr }}">{% endif %}
                 <div class="mb-3">
                     <label for="filing" class="form-label">Filing status</label>
                     <select id="filing" name="filing" class="form-select form-select-lg">
@@ -113,10 +114,10 @@
                         <tr><td>Wages for income tax: ({{ usd2(p.pay) }} − {{ usd2(inp.pretax) }} pre-tax) × {{ p.periods }} checks</td><td class="text-end">{{ usd(p.wages) }}</td></tr>
                         <tr><td>Withheld per check (IRS Pub. 15-T Worksheet 1A, your W-4)</td><td class="text-end">{{ usd2(p.per_check) }}</td></tr>
                         <tr><td>× {{ p.periods }} checks</td><td class="text-end">{{ usd(p.withheld) }}</td></tr>
-                        <tr><td colspan="2"><strong>Your 2026 federal income tax</strong></td></tr>
+                        <tr><td colspan="2"><strong>Your {{ yr }} federal income tax</strong></td></tr>
                         <tr><td>Income: wages {{ usd(p.wages) }}{% if inp.other %} + other {{ usd(inp.other) }}{% endif %}</td><td class="text-end">{{ usd(r.agi) }}</td></tr>
                         <tr><td>− Standard deduction{% if r.additional_standard_deduction %} (+65 extra){% endif %}{% if r.overtime_deduction or r.tips_deduction or r.senior_deduction %}, overtime, tips and senior deductions{% endif %}</td><td class="text-end">−{{ usd(r.agi - r.taxable_income) }}</td></tr>
-                        <tr><td>= Taxable income → tax at 2026 brackets</td><td class="text-end">{{ usd(r.taxable_income) }} → {{ usd(p.income_tax) }}</td></tr>
+                        <tr><td>= Taxable income → tax at {{ yr }} brackets</td><td class="text-end">{{ usd(r.taxable_income) }} → {{ usd(p.income_tax) }}</td></tr>
                         {% if ctc.full %}<tr><td>− Child and dependent credit (lowers tax)</td><td class="text-end">−{{ usd(ctc.nonrefundable) }}</td></tr>
                         {% if ctc.refundable %}<tr><td>− Refundable part of the child credit</td><td class="text-end">−{{ usd(ctc.refundable) }}</td></tr>{% endif %}{% endif %}
                         <tr><td><strong>Tax you owe for the year</strong></td><td class="text-end"><strong>{{ usd(p.liability) }}</strong></td></tr>
@@ -126,7 +127,7 @@
                         <tr><td>New refund (or owed if negative)</td><td class="text-end">{{ usd(p.refund_new) }}</td></tr>{% endif %}
                     </tbody>
                 </table>
-                <p class="small text-light mb-0">Estimate only, not tax advice. Assumes the same pay on every 2026 check and this W-4 all year. Federal income tax only. The new Step 4(c) amount is rounded up to the dollar, so the refund can land a few dollars above your target.</p>
+                <p class="small text-light mb-0">Estimate only, not tax advice. Assumes the same pay on every {{ yr }} check and this W-4 all year. Federal income tax only. The new Step 4(c) amount is rounded up to the dollar, so the refund can land a few dollars above your target.</p>
             </div>
         </div>
     </div>
@@ -143,10 +144,10 @@
         </tbody>
     </table>
     <p>This page puts any shortfall in Step 4(c). If too much is coming out, it first lowers Step 4(c), then fills in Step 3 with the child and dependent credits figured here, then adds a Step 4(b) amount (rounded down to $100 so you still reach your target). Give the new form to your employer; it applies from your next payroll.</p>
-    <p class="ot-src">Withholding math: <a href="{{ w.source }}" rel="nofollow">{{ w.source_name }}</a>. {{ w.step1g_quote }} Tax: 2026 brackets and standard deduction from <a href="{{ rules.standard_deduction.source }}" rel="nofollow">{{ rules.standard_deduction.source_name }}</a>; child tax credit from <a href="{{ rules.child_tax_credit.source }}" rel="nofollow">{{ rules.child_tax_credit.source_name }}</a>. Checked {{ w.verified }}.</p>
+    <p class="ot-src">Withholding math: <a href="{{ w.source }}" rel="nofollow">{{ w.source_name }}</a>. {{ w.step1g_quote }} Tax: {{ yr }} brackets and standard deduction from <a href="{{ rules.standard_deduction.source }}" rel="nofollow">{{ rules.standard_deduction.source_name }}</a>; child tax credit from <a href="{{ rules.child_tax_credit.source }}" rel="nofollow">{{ rules.child_tax_credit.source_name }}</a>. Checked {{ w.verified }}.</p>
 
     <h2 class="fw-bold text-white mt-5">Example: side income with no withholding</h2>
-    <p>The fictional worker above earns {{ usd(ex.wages) }} in wages and {{ usd(ex.calc.other_income) }} on the side. The W-4 tables only see the wages, so they take out about {{ usd(ex.withheld) }} for the year, but the 2026 tax on {{ usd(ex.calc.agi) }} of income is {{ usd(ex.liability) }}. That leaves about {{ usd(-ex.refund_now) }} owed in April. {{ usd(ex.new4c) }} more per check in Step 4(c) covers it.</p>
+    <p>The fictional worker above earns {{ usd(ex.wages) }} in wages and {{ usd(ex.calc.other_income) }} on the side. The W-4 tables only see the wages, so they take out about {{ usd(ex.withheld) }} for the year, but the {{ yr }} tax on {{ usd(ex.calc.agi) }} of income is {{ usd(ex.liability) }}. That leaves about {{ usd(-ex.refund_now) }} owed in April. {{ usd(ex.new4c) }} more per check in Step 4(c) covers it.</p>
 
     <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
     <p>The earned income credit and other credits, itemized deductions, the 0.9% Additional Medicare Tax, married filing separately, pay that changes during the year, and state withholding. For pay already received this year, enter the full-year pay per check you expect; for state tax use a <a href="/paycheck-calculator">paycheck calculator</a>.</p>

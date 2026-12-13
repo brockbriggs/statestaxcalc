@@ -8,7 +8,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% set a65 = r26.additional_standard_deduction_65 %}
 {% set sr = r26.senior_deduction %}
 
-{% block title %}2026 Tax Brackets and Standard Deduction (IRS) | StatesTaxCalc{% endblock %}
+{% block title %}2026 Tax Brackets, Standard Deduction + Tax Rate Calculator | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
 <meta name="description" content="2026 tax brackets (10% to 37%), standard deduction {{ usd(sd26.single) }} single, {{ usd(sd26.married) }} married (Rev. Proc. 2025-32). Example: {{ usd(c.income) }} → {{ pct(c.marginal) }}, {{ usd(c.tax) }} tax.">
@@ -61,6 +61,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 {% endif %}
                 <div class="text-light">Your 2026 tax bracket</div>
                 <div class="ot-big">{{ pct(c.marginal) }}</div>
+                <div class="fw-bold text-white fs-5 mt-2" id="rate-labels">Marginal rate {{ pct(c.marginal) }} · Effective rate {{ "%.1f" % (c.effective_income * 100) }}%</div>
                 <div class="text-light mt-2">Federal income tax {{ usd(c.tax, True) }}: {{ "%.1f" % (c.effective_income * 100) }}% of your income ({{ "%.1f" % (c.effective_taxable * 100) }}% of taxable income). Only the dollars above {{ usd(c.parts[-1].lo if c.parts else 0) }} of taxable income are taxed at {{ pct(c.marginal) }}.</div>
             </div>
             <div class="ot-card mt-3" data-live-steps>
@@ -81,6 +82,10 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     </div>
     {% set mb_label = 'Your 2026 bracket' %}{% set mb_value = pct(c.marginal) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
     <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5" id="marginal-vs-effective">Marginal vs. effective tax rate</h2>
+    <p>Your <strong>marginal rate</strong> is the bracket your last dollar falls in: the tax on your next $100 of income. In the {% if is_example %}example{% else %}estimate{% endif %} above it is {{ pct(c.marginal) }}, but only the {{ usd(c.parts[-1].amount if c.parts else 0) }} of taxable income above {{ usd(c.parts[-1].lo if c.parts else 0) }} is taxed at that rate.</p>
+    <p>Your <strong>effective rate</strong> is your whole federal income tax divided by your income: {{ usd(c.tax, True) }} ÷ {{ usd(c.income) }} = {{ "%.1f" % (c.effective_income * 100) }}%. It is lower because the standard deduction is not taxed at all{% if c.parts|length > 1 %} and the first dollars of taxable income are taxed at {% for p in c.parts[:-1] %}{{ pct(p.rate) }}{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endfor %}{% endif %}. Against taxable income only, it is {{ "%.1f" % (c.effective_taxable * 100) }}%.</p>
 
     {% for k, v in fs.items() %}
     <h2 class="fw-bold text-white mt-5">2026 tax brackets: {{ v|lower }}</h2>

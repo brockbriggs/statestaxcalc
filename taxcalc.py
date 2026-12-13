@@ -21,6 +21,33 @@ def _r(x):
     return round(x + 0.0, 2)
 
 
+def tax_rules(year=2026):
+    """Federal income-tax rules for a tax year: 2026 = rules_2026.json; 2027 =
+    rules_2026.json with the 2027 brackets, standard deduction, 65+ extra,
+    FICA wage base and child tax credit amounts from rules_2027.json (Rev.
+    Proc. 2026-35, SSA). Statutory items (tips, overtime, senior and car loan
+    deductions for 2025-2028, phase-outs, QBI) stay as in 2026."""
+    if int(year) == 2026:
+        return RULES
+    if int(year) != 2027:
+        raise ValueError(f'no tax rules for {year}')
+    r27 = RULES_2027
+    out = dict(RULES)
+    out['tax_year'] = 2027
+    out['federal_brackets'] = r27['federal_brackets']
+    out['standard_deduction'] = r27['standard_deduction']
+    a = r27['additional_standard_deduction_65']
+    out['additional_standard_deduction_65'] = dict(
+        a, per_person={'single': a['unmarried'], 'married': a['married'], 'hoh': a['unmarried']})
+    out['fica'] = dict(RULES['fica'], **{k: v for k, v in r27['fica'].items()
+                                         if k != 'additional_medicare_threshold'})
+    ctc = dict(RULES['child_tax_credit'])
+    ctc.update({k: r27['child_tax_credit'][k] for k in ('per_child', 'refundable_max_per_child',
+                                                         'source', 'source_name', 'quotes')})
+    out['child_tax_credit'] = ctc
+    return out
+
+
 def bracket_tax(taxable, brackets):
     """Federal-style brackets: [[upper, rate], ...], upper None = no cap."""
     tax, lower = 0.0, 0.0
@@ -141,8 +168,20 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0,
         fti = agi if federal_taxable_income is None else federal_taxable_income
         taxable = max(0.0, fti)
         before = state_bracket_tax(taxable, state.get('brackets', {}).get(filing, []))
+        rule = state.get('low_income')
+        if rule:  # Iowa Code 422.5(2): net income (AGI before deductions) tests, under 65
+            net = agi
+            limit = rule['no_tax_at_or_below'][filing]
+            if net <= limit:
+                before = 0.0
+            else:
+                if filing in rule['alternate_filing']:  # 422.5(2)(b) alternate tax
+                    before = min(before, (net - rule['alternate_over']) * rule['alternate_rate'])
+                before = min(before, net - limit)  # tax may not drop net income below the floor
+        credit = min(before, float((state.get('personal_credit') or {}).get(filing, 0)))
         return dict(zero, deduction=max(0.0, agi - taxable), taxable=taxable,
-                    tax_before_credits=before, tax=before)
+                    tax_before_credits=before, credits=credit, state_only_tax=before - credit,
+                    tax=before - credit)
     deduction = state_std_deduction(agi, filing, state)
     filers = 2 if filing == 'married' else 1
     if state.get('exemption'):  # per-return amounts by filing status (e.g. Mississippi)
@@ -348,7 +387,7 @@ def car_loan_interest_deduction(interest, magi, filing):
 
 
 def child_tax_credit(filing, magi, children, other_dependents=0, earned_income=0.0,
-                     tax_before_credits=0.0, social_security_taxes=None, eic=0.0):
+                     tax_before_credits=0.0, social_security_taxes=None, eic=0.0, year=2026):
     """2026 child tax credit + $500 credit for other dependents (26 U.S.C. 24,
     Rev. Proc. 2025-32 sec. 4.05), in Schedule 8812 order: phase-out, then the
     part that cuts tax, then the refundable part (additional child tax credit) =
@@ -358,8 +397,9 @@ def child_tax_credit(filing, magi, children, other_dependents=0, earned_income=0
     in 26 U.S.C. 24(d)(1)(B)(ii) / Schedule 8812 Part II-B: social security
     taxes (employee Social Security + Medicare withheld, plus half of any
     self-employment tax; 24(d)(2)) minus the earned income credit. Pass
-    social_security_taxes (and eic) to use it; None skips it."""
-    c = RULES['child_tax_credit']
+    social_security_taxes (and eic) to use it; None skips it. year=2027 uses
+    the Rev. Proc. 2026-35 amounts ($2,300 / $1,800, tax_rules)."""
+    c = tax_rules(year)['child_tax_credit']
     if filing not in FILING_STATUSES:
         filing = 'single'
     children = max(0, int(children or 0))
@@ -398,9 +438,9 @@ def child_tax_credit(filing, magi, children, other_dependents=0, earned_income=0
     }
 
 
-def payroll_tax(income, filing, is_1099):
+def payroll_tax(income, filing, is_1099, year=2026):
     """FICA for W-2 wages or SE tax for 1099 net profit."""
-    fica = RULES['fica']
+    fica = tax_rules(year)['fica']
     addl_thr = fica['additional_medicare_threshold'][filing]
     if is_1099:
         se = RULES['self_employment']
@@ -471,15 +511,18 @@ def qbi_deduction(qbi, taxable_before, filing, w2_wages=0.0):
 def calculate(income, filing='single', is_1099=False, state=None,
               overtime_premium=0.0, tips=0.0, seniors=0,
               other_income=0.0, ss_benefits=0.0, car_loan_interest=0.0,
-              tax_exempt_interest=0.0):
-    """Return a full breakdown. income = gross W-2 wages or 1099 net profit,
+              tax_exempt_interest=0.0, year=2026, state_payroll=False):
+    """Return a full breakdown. year=2027 uses tax_rules(2027) brackets,
+    standard deduction and FICA wage base (W-4 calculator, R59). income = gross W-2 wages or 1099 net profit,
     including any overtime and tips. overtime_premium = only the 'half' of
     time-and-a-half. seniors = number of filers age 65+ (0-2).
     other_income = fully taxable income with no payroll tax (pensions, IRA
     withdrawals, taxable interest). ss_benefits = Social Security benefits
     received (taxed under 26 U.S.C. 86). car_loan_interest = interest paid on
     a qualifying new-vehicle loan (26 U.S.C. 163(h)(4)). tax_exempt_interest
-    counts only in the Social Security test (86(b)(2)(B)); it is not taxed."""
+    counts only in the Social Security test (86(b)(2)(B)); it is not taxed.
+    state_payroll=True (state tax pages, R60) also subtracts the state's
+    employee-paid payroll premiums on W-2 wages (state_payroll_annual)."""
     if filing not in FILING_STATUSES:
         filing = 'single'
     income = max(0.0, float(income or 0))
@@ -490,15 +533,16 @@ def calculate(income, filing='single', is_1099=False, state=None,
     ss_benefits = max(0.0, float(ss_benefits or 0))
     gross = income + other_income + ss_benefits
 
-    pay = payroll_tax(income, filing, is_1099)
+    TR = tax_rules(year)
+    pay = payroll_tax(income, filing, is_1099, year)
     agi_before_ss = income + other_income - pay['se_deduction']
     tax_exempt_interest = max(0.0, float(tax_exempt_interest or 0))
     taxable_ss, provisional = taxable_social_security(ss_benefits, agi_before_ss + tax_exempt_interest, filing)
     agi = agi_before_ss + taxable_ss
     magi = agi
 
-    std = RULES['standard_deduction'][filing]
-    addl_std = RULES['additional_standard_deduction_65']['per_person'][filing] * seniors
+    std = TR['standard_deduction'][filing]
+    addl_std = TR['additional_standard_deduction_65']['per_person'][filing] * seniors
 
     t = RULES['no_tax_on_tips']
     tips_ded = _phaseout_per_1000(min(tips, t['cap']), magi,
@@ -518,18 +562,20 @@ def calculate(income, filing='single', is_1099=False, state=None,
     before_qbi = max(0.0, agi - std - addl_std - tips_ded - ot_ded - senior_ded - car_ded)
     qbi_ded = qbi_deduction(qbi, before_qbi, filing)
     taxable = max(0.0, before_qbi - qbi_ded)
-    income_tax = bracket_tax(taxable, RULES['federal_brackets'][filing])
+    income_tax = bracket_tax(taxable, TR['federal_brackets'][filing])
 
     # Savings from the new deductions, for the overtime/tips/senior pages.
     no_new_before = max(0.0, agi - std - addl_std)
     no_new = max(0.0, no_new_before - qbi_deduction(qbi, no_new_before, filing))
-    new_law_savings = bracket_tax(no_new, RULES['federal_brackets'][filing]) - income_tax
+    new_law_savings = bracket_tax(no_new, TR['federal_brackets'][filing]) - income_tax
 
     st = state_income_tax(agi, filing, state, income_tax, taxable)
     state_tax = st['tax']
 
     federal_total = income_tax + pay['total']
-    total = federal_total + state_tax
+    sp = state_payroll_annual(income, state.get('slug')) if (state_payroll and state and not is_1099) \
+        else {'items': [], 'total': 0.0}
+    total = federal_total + state_tax + sp['total']
 
     return {
         'filing_status': filing,
@@ -556,10 +602,107 @@ def calculate(income, filing='single', is_1099=False, state=None,
         'state_tax': _r(state_tax),
         'state_detail': {k: (_r(v) if isinstance(v, (int, float)) else v) for k, v in st.items()},
         'federal_total': _r(federal_total),
+        'state_payroll': sp,
         'total_tax': _r(total),
         'effective_rate': _r(total / gross * 100) if gross else 0.0,
         'take_home': _r(gross - total),
     }
+
+
+def state_payroll_annual(wages, slug, year=2026):
+    """Employee-paid state payroll premiums for a year of W-2 wages (R60):
+    wages (to the item's wage cap) x rate x employee share; a weekly maximum
+    (NY DBL) caps the year at 52 weeks. Rates from rules_2026.json
+    state_payroll (same data the paycheck pages use)."""
+    items = (_year_rules(year).get('state_payroll', {}) or {}).get(slug) or []
+    if not isinstance(items, list):
+        items = []
+    out = []
+    wages = max(0.0, float(wages or 0))
+    for it in items:
+        base = wages if it.get('wage_cap') is None else min(wages, it['wage_cap'])
+        amt = base * it['rate'] * it.get('employee_share', 1.0)
+        if it.get('weekly_max') is not None:
+            amt = min(amt, it['weekly_max'] * 52)
+        out.append({'key': it['key'], 'name': it['name'], 'short': it.get('short', it['name']),
+                    'rate': it['rate'], 'employee_share': it.get('employee_share', 1.0),
+                    'wage_cap': it.get('wage_cap'), 'weekly_max': it.get('weekly_max'),
+                    'base': _r(base), 'amount': _r(amt),
+                    'source': it.get('source'), 'source_name': it.get('source_name')})
+    return {'items': out, 'total': _r(sum(i['amount'] for i in out))}
+
+
+def savers_credit(filing, agi, contrib_you=0.0, contrib_spouse=0.0):
+    """2026 Saver's Credit (26 U.S.C. 25B, Form 8880): AGI tier rate (50/20/10/0%)
+    x contributions up to $2,000 per person (spouse only on a joint return),
+    limited to federal income tax on the AGI (standard deduction, no other
+    credits; nonrefundable). Not modeled: the reduction for retirement
+    distributions received (Form 8880 line 4), dependents and students."""
+    c = RULES['savers_credit']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    agi = max(0.0, float(agi or 0))
+    rate = next((rt for top, rt in c['tiers'][filing] if agi <= top), 0.0)
+    cap = c['contribution_cap_per_person']
+    you = min(max(0.0, float(contrib_you or 0)), cap)
+    sp = min(max(0.0, float(contrib_spouse or 0)), cap) if filing == 'married' else 0.0
+    tentative = rate * (you + sp)
+    tax = calculate(0.0, filing, other_income=agi)['federal_income_tax']
+    credit = min(tentative, tax)
+    return {'filing': filing, 'agi': _r(agi), 'rate': rate, 'counted_you': _r(you),
+            'counted_spouse': _r(sp), 'tentative': _r(tentative), 'tax': _r(tax),
+            'credit': _r(credit), 'limited': credit < tentative - 0.005}
+
+
+def savers_match(filing, magi, contrib_you=0.0, contrib_spouse=0.0):
+    """2027 Saver's Match (26 U.S.C. 6433): 50% reduced by
+    floor(50 x (MAGI - applicable amount) / phaseout range) whole points, x
+    contributions up to $2,000 per person; deposited into the retirement
+    account, not limited by tax owed."""
+    m = RULES_2027['savers_match']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    magi = max(0.0, float(magi or 0))
+    start, rng = m['applicable_dollar_amount'][filing], m['phaseout_range'][filing]
+    excess = max(0.0, magi - start)
+    cut = min(50, math.floor(50 * excess / rng + 1e-9)) if excess > 0 else 0
+    pct = max(0, 50 - cut)
+    cap = m['contribution_cap_per_person']
+    you = min(max(0.0, float(contrib_you or 0)), cap)
+    sp = min(max(0.0, float(contrib_spouse or 0)), cap) if filing == 'married' else 0.0
+    return {'filing': filing, 'magi': _r(magi), 'start': start, 'range': rng,
+            'end': start + rng, 'excess': _r(excess), 'cut': cut, 'pct': pct,
+            'counted_you': _r(you), 'counted_spouse': _r(sp),
+            'match_you': _r(you * pct / 100), 'match_spouse': _r(sp * pct / 100),
+            'match': _r((you + sp) * pct / 100)}
+
+
+def contribution_tax_saved(wages, contribution, filing='single', age=40, year=2026):
+    """Federal income tax saved by a pre-tax 401(k) contribution (R65): the
+    engine run on wages and on wages minus the contribution (capped at the
+    year's elective deferral limit plus the catch-up for the age: 50+, or
+    the higher 60-63 amount). Social Security and Medicare still apply to
+    401(k) money, so only income tax changes. Limits: contribution_limits in
+    rules_2026.json / rules_2027.json."""
+    year = 2027 if int(year) == 2027 else 2026
+    lim = _year_rules(year)['contribution_limits']
+    age = int(age)
+    catch = lim['catch_up_60_63'] if 60 <= age <= 63 else (lim['catch_up_50'] if age >= 50 else 0)
+    limit = lim['deferral'] + catch
+    wages = max(0.0, float(wages or 0))
+    c = min(max(0.0, float(contribution or 0)), limit, wages)
+    without = calculate(wages, filing, year=year)
+    with_c = calculate(wages - c, filing, year=year)
+    saved = without['federal_income_tax'] - with_c['federal_income_tax']
+    return {'year': year, 'age': age, 'limit': limit, 'catch_up': catch,
+            'asked': _r(float(contribution or 0)), 'contribution': _r(c),
+            'capped': float(contribution or 0) > c + 0.005,
+            'tax_without': without['federal_income_tax'], 'tax_with': with_c['federal_income_tax'],
+            'taxable_without': without['taxable_income'], 'taxable_with': with_c['taxable_income'],
+            'saved': _r(saved), 'net_cost': _r(c - saved),
+            'rate': marginal_rate(without['taxable_income'], filing) if year == 2026 else
+                    next(rt for up, rt in tax_rules(year)['federal_brackets'][filing]
+                         if up is None or without['taxable_income'] < up)}
 
 
 def gambling_tax(wages, winnings, losses, filing='single', other_itemized=0.0,
@@ -1874,6 +2017,35 @@ def charitable_deduction(filing, agi, cash_gifts, other_itemized=0.0):
             'deduction_used': _r(w['itemized_net'] if w['itemize'] else w['nonitem'])}
 
 
+def scholarship_credit(filing, agi, gift_you=0.0, gift_spouse=0.0, state_credit=0.0):
+    """Federal scholarship tax credit for 2027 gifts to a scholarship granting
+    organization (26 U.S.C. 25F, R64): up to $1,700 per person (each spouse on
+    a joint return), minus any state credit for the same gifts (25F(b)(2));
+    nonrefundable, limited here to 2027 federal income tax on the AGI
+    (standard deduction, no other credits); the rest carries forward up to 5
+    years (25F(f)). Compared with the same gifts as a charitable deduction
+    (2026 rules, taxcalc.charitable_deduction) -- a gift that gets the credit
+    can't also be deducted (25F(e))."""
+    sc = RULES_2027['scholarship_credit']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    agi = max(0.0, float(agi or 0))
+    cap = sc['cap_per_person']
+    you = max(0.0, float(gift_you or 0))
+    sp = max(0.0, float(gift_spouse or 0)) if filing == 'married' else 0.0
+    before_state = min(you, cap) + min(sp, cap)
+    st = min(max(0.0, float(state_credit or 0)), before_state)
+    credit = before_state - st
+    tax = calculate(0.0, filing, other_income=agi, year=2027)['federal_income_tax']
+    used = min(credit, tax)
+    ded = charitable_deduction(filing, agi, you + sp)
+    return {'filing': filing, 'agi': _r(agi), 'gift_you': _r(you), 'gift_spouse': _r(sp),
+            'gifts': _r(you + sp), 'counted': _r(before_state), 'state_credit': _r(st),
+            'credit': _r(credit), 'tax': _r(tax), 'used': _r(used),
+            'carryforward': _r(credit - used), 'over_cap': _r(you + sp - before_state),
+            'deduction_saved': ded['saved'], 'deduction': ded}
+
+
 def salt_deduction(filing, magi, salt_paid, other_itemized=0.0):
     """2026 SALT deduction (26 U.S.C. 164(b)(6)-(7), P.L. 119-21): cap
     $40,400, reduced by 30% of MAGI over $505,000, never below $10,000.
@@ -2164,8 +2336,8 @@ def roth_conversion(conversion, filing='single', wages=0.0, other_income=0.0,
 def w4_plan(frequency='biweekly', filing='single', pay=0.0, pretax=0.0,
             step2=False, step3=0.0, step4a=0.0, step4b=0.0, step4c=0.0,
             overtime_premium=0.0, tips=0.0, seniors=0, other_income=0.0,
-            children=0, other_dependents=0, target_refund=0.0):
-    """W-4 check-up for a full 2026 year of equal paychecks (R41).
+            children=0, other_dependents=0, target_refund=0.0, year=2026):
+    """W-4 check-up for a full 2026 or 2027 (year=) year of equal paychecks (R41).
     pay = gross pay per check; pretax = 401(k) + section 125 health per check
     (not in income tax wages). Current withholding = Pub. 15-T Worksheet 1A
     with the W-4 entries given (step2..step4c). Tax = calculate() on the year's
@@ -2177,7 +2349,8 @@ def w4_plan(frequency='biweekly', filing='single', pay=0.0, pretax=0.0,
     to Step 3, then add a Step 4(b) deduction amount (rounded down
     to $100 so the refund stays at or above the target). Not modeled: EITC
     and other credits, Additional Medicare Tax, itemizing, MFS."""
-    w = RULES['withholding_pub15t']
+    year = 2027 if int(year) == 2027 else 2026
+    w = _year_rules(year)['withholding_pub15t']
     if filing not in FILING_STATUSES:
         filing = 'single'
     periods = w['pay_periods'][frequency]
@@ -2185,14 +2358,14 @@ def w4_plan(frequency='biweekly', filing='single', pay=0.0, pretax=0.0,
     wh_wages = max(0.0, pay - pretax)
     wages = wh_wages * periods
     r = calculate(wages, filing, overtime_premium=overtime_premium, tips=tips,
-                  seniors=seniors, other_income=other_income)
+                  seniors=seniors, other_income=other_income, year=year)
     ctc = child_tax_credit(filing, r['agi'], children, other_dependents, earned_income=wages,
-                           tax_before_credits=r['federal_income_tax'])
+                           tax_before_credits=r['federal_income_tax'], year=year)
     liability = r['federal_income_tax'] - ctc['nonrefundable'] - ctc['refundable']
 
     def year_wh(s4b, s4c, s3=step3):
         return withholding_per_period(wh_wages, frequency, filing, step2, s3, step4a,
-                                      s4b, s4c)['withholding'] * periods
+                                      s4b, s4c, year=year)['withholding'] * periods
 
     withheld = year_wh(step4b, step4c)
     refund_now = withheld - liability
@@ -2221,7 +2394,7 @@ def w4_plan(frequency='biweekly', filing='single', pay=0.0, pretax=0.0,
             new4b = float(math.floor(lo / 100) * 100)
     withheld_new = year_wh(new4b, new4c, new3)
     return {
-        'frequency': frequency, 'filing': filing, 'periods': periods, 'pay': _r(pay),
+        'year': year, 'frequency': frequency, 'filing': filing, 'periods': periods, 'pay': _r(pay),
         'wh_wages': _r(wh_wages), 'wages': _r(wages), 'calc': r, 'ctc': ctc,
         'income_tax': r['federal_income_tax'], 'liability': _r(liability),
         'withheld': _r(withheld), 'per_check': _r(withheld / periods),
@@ -2263,7 +2436,7 @@ def refund_estimate(filing='single', wages=0.0, withheld=0.0, children=0, other_
             'refund': _r(refund)}
 
 
-def bonus_tax(bonus, salary=0.0, filing='single', prior_supplemental=0.0):
+def bonus_tax(bonus, salary=0.0, filing='single', prior_supplemental=0.0, year=2026):
     """Bonus paid separately from regular wages, 2026 (R49). Federal
     withholding: Pub. 15 sec. 7 flat 22%, and 37% on supplemental wages over
     $1,000,000 for the year (prior_supplemental = bonuses already paid this
@@ -2271,8 +2444,9 @@ def bonus_tax(bonus, salary=0.0, filing='single', prior_supplemental=0.0):
     Medicare 1.45%, plus 0.9% Additional Medicare withholding on wages over
     $200,000. Actual tax at filing: calculate(salary + bonus) - calculate(salary)
     (standard deduction, no other income) vs the 22%/37% withheld."""
-    s = RULES['supplemental_wages']
-    fica = RULES['fica']
+    TR = tax_rules(year)   # R78: 2027 wage base and brackets
+    s = RULES_2027['supplemental_wages'] if int(year) == 2027 else RULES['supplemental_wages']
+    fica = TR['fica']
     pd = RULES['payroll_deductions']
     if filing not in FILING_STATUSES:
         filing = 'single'
@@ -2290,8 +2464,8 @@ def bonus_tax(bonus, salary=0.0, filing='single', prior_supplemental=0.0):
     thr = pd['additional_medicare_withholding_threshold']
     addl_wages = max(0.0, before + bonus - max(before, thr))
     addl = addl_wages * fica['additional_medicare_rate']
-    with_b = calculate(salary + prior + bonus, filing)
-    without = calculate(salary + prior, filing)
+    with_b = calculate(salary + prior + bonus, filing, year=year)
+    without = calculate(salary + prior, filing, year=year)
     actual = with_b['federal_income_tax'] - without['federal_income_tax']
     net = bonus - fed - ss - med - addl
     return {'bonus': _r(bonus), 'salary': _r(salary), 'filing': filing, 'prior': _r(prior),
@@ -2299,7 +2473,8 @@ def bonus_tax(bonus, salary=0.0, filing='single', prior_supplemental=0.0):
             'ss_wages': _r(ss_wages), 'social_security': _r(ss), 'medicare': _r(med),
             'addl_medicare': _r(addl), 'net': _r(net),
             'actual_tax': _r(actual), 'difference': _r(fed - actual),
-            'marginal': next(r for up, r in RULES['federal_brackets'][filing]
+            'year': int(year), 'wage_base': wb,
+            'marginal': next(r for up, r in TR['federal_brackets'][filing]
                              if up is None or with_b['taxable_income'] <= up)}
 
 
@@ -2336,3 +2511,65 @@ def amt(filing='single', income=0.0, itemized=0.0, salt=0.0, iso_spread=0.0, oth
             'amti': _r(amti), 'phaseout_start': start, 'reduction': _r(reduction),
             'exemption_full': a['exemption'][filing], 'exemption': _r(exemption), 'base': _r(base),
             'tmt': _r(tmt), 'amt': _r(max(0.0, tmt - regular)), 'total': _r(max(tmt, regular))}
+
+
+def kiddie_tax(unearned, earned=0.0, parent_taxable=0.0, parent_filing='married'):
+    """Form 8615 (2026), lines 1-18, for one child who does not itemize and has
+    no siblings filing Form 8615 (line 7 = 0). All unearned income is treated as
+    ordinary (no qualified dividends / capital gains worksheet). Amounts from
+    rules_2026.json kiddie_tax (Rev. Proc. 2025-32)."""
+    k = RULES['kiddie_tax']
+    br = RULES['federal_brackets']
+    pf = parent_filing if parent_filing in br else 'married'
+    unearned, earned, parent_taxable = max(0.0, unearned), max(0.0, earned), max(0.0, parent_taxable)
+    sd = k['dependent_std_deduction']
+    std = min(RULES['standard_deduction']['single'], max(sd['minimum'], earned + sd['earned_plus']))
+    gross = unearned + earned
+    taxable = max(0.0, gross - std)                       # line 4
+    line3 = max(0.0, unearned - k['threshold'])           # lines 1-3
+    nui = min(line3, taxable)                              # line 5
+    line9 = bracket_tax(parent_taxable + nui, br[pf])     # lines 8-9
+    line10 = bracket_tax(parent_taxable, br[pf])
+    tentative = max(0.0, line9 - line10)                   # line 11 (= line 13, no siblings)
+    rest = taxable - nui                                   # line 14
+    rest_tax = bracket_tax(rest, br['single'])             # line 15
+    line16 = tentative + rest_tax
+    line17 = bracket_tax(taxable, br['single'])
+    tax = max(line16, line17)                              # line 18
+    return {'std_deduction': _r(std), 'gross': _r(gross), 'taxable': _r(taxable),
+            'line3': _r(line3), 'nui': _r(nui), 'applies': nui > 0,
+            'parent_with': _r(line9), 'parent_without': _r(line10), 'tentative': _r(tentative),
+            'rest': _r(rest), 'rest_tax': _r(rest_tax), 'line16': _r(line16), 'line17': _r(line17),
+            'tax': _r(tax), 'extra': _r(tax - line17), 'parent_filing': pf,
+            'parent_rate': marginal_rate(parent_taxable + nui, pf) if nui > 0 else None}
+
+
+def rmd_start_age(birth_year):
+    """401(a)(9)(C)(v): 73 if born 1951-1959, 75 if born 1960 or later (statute
+    dates read as birth years). Earlier birth years: already past 72/73 rules;
+    treated as 73 for this calculator (RMDs already required)."""
+    return 75 if int(birth_year) >= 1960 else 73
+
+
+def rmd(balance, birth_year, filing='single', other_income=0.0, ss_benefits=0.0,
+        spouse65=True, tax_year=2026):
+    """Required minimum distribution for tax_year from a traditional IRA/401(k):
+    prior Dec. 31 balance / Uniform Lifetime Table period for the age reached in
+    the year (26 CFR 1.401(a)(9)-9(c)), plus the extra 2026 federal income tax
+    on it (full engine with and without, like roth_conversion)."""
+    R = RULES['rmd']
+    balance = max(0.0, float(balance or 0))
+    age = int(tax_year) - int(birth_year)   # age reached in the distribution year
+    start = rmd_start_age(birth_year)
+    period = R['uniform_table'].get(str(age))
+    required = age >= start and period is not None
+    amount = balance / period if required else 0.0
+    seniors = (2 if spouse65 else 1) if filing == 'married' else 1
+    t = roth_conversion(amount, filing=filing, other_income=other_income,
+                        ss_benefits=ss_benefits, seniors=seniors)
+    return {'balance': _r(balance), 'age': age, 'start_age': start, 'period': period,
+            'required': required, 'amount': _r(amount), 'first_year': required and age == start,
+            'extra_tax': t['extra_tax'], 'rate': t['rate_on_conversion'],
+            'keep': _r(amount - t['extra_tax']), 'filing': t['filing'],
+            'extra_taxable_ss': t['extra_taxable_ss'], 'lost_senior': t['lost_senior'],
+            'penalty_25': _r(amount * R['excise_rate']), 'penalty_10': _r(amount * R['excise_rate_corrected'])}

@@ -1,23 +1,120 @@
 {
   "tax_year": 2026,
   "verified": "2026-11-30",
-  "filing_status_keys": {"single": "Single", "married": "Married filing jointly", "hoh": "Head of household"},
+  "filing_status_keys": {
+    "single": "Single",
+    "married": "Married filing jointly",
+    "hoh": "Head of household"
+  },
   "federal_brackets": {
     "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
     "source_name": "IRS Rev. Proc. 2025-32 (IR-2025-103)",
     "news_release": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
-    "quotes": ["the top tax rate remains 37% for individual single taxpayers with incomes greater than $640,600 ($768,700 for married couples filing jointly)", "22% for incomes over $50,400 ($100,800 for married couples filing jointly)", "The lowest rate is 10% for incomes of single individuals with incomes of $12,400 or less ($24,800 for married couples filing jointly)"],
+    "quotes": [
+      "the top tax rate remains 37% for individual single taxpayers with incomes greater than $640,600 ($768,700 for married couples filing jointly)",
+      "22% for incomes over $50,400 ($100,800 for married couples filing jointly)",
+      "The lowest rate is 10% for incomes of single individuals with incomes of $12,400 or less ($24,800 for married couples filing jointly)"
+    ],
     "note": "Each entry is [upper bound of bracket, rate]. null = no upper bound.",
-    "single":  [[12400, 0.10], [50400, 0.12], [105700, 0.22], [201775, 0.24], [256225, 0.32], [640600, 0.35], [null, 0.37]],
-    "married": [[24800, 0.10], [100800, 0.12], [211400, 0.22], [403550, 0.24], [512450, 0.32], [768700, 0.35], [null, 0.37]],
-    "hoh":     [[17700, 0.10], [67450, 0.12], [105700, 0.22], [201750, 0.24], [256200, 0.32], [640600, 0.35], [null, 0.37]]
+    "single": [
+      [
+        12400,
+        0.1
+      ],
+      [
+        50400,
+        0.12
+      ],
+      [
+        105700,
+        0.22
+      ],
+      [
+        201775,
+        0.24
+      ],
+      [
+        256225,
+        0.32
+      ],
+      [
+        640600,
+        0.35
+      ],
+      [
+        null,
+        0.37
+      ]
+    ],
+    "married": [
+      [
+        24800,
+        0.1
+      ],
+      [
+        100800,
+        0.12
+      ],
+      [
+        211400,
+        0.22
+      ],
+      [
+        403550,
+        0.24
+      ],
+      [
+        512450,
+        0.32
+      ],
+      [
+        768700,
+        0.35
+      ],
+      [
+        null,
+        0.37
+      ]
+    ],
+    "hoh": [
+      [
+        17700,
+        0.1
+      ],
+      [
+        67450,
+        0.12
+      ],
+      [
+        105700,
+        0.22
+      ],
+      [
+        201750,
+        0.24
+      ],
+      [
+        256200,
+        0.32
+      ],
+      [
+        640600,
+        0.35
+      ],
+      [
+        null,
+        0.37
+      ]
+    ]
   },
   "standard_deduction": {
     "source": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
     "source_name": "IRS IR-2025-103 / Rev. Proc. 2025-32",
     "quote": "For single taxpayers and married individuals filing separately, the standard deduction rises to $16,100 for tax year 2026, ... the standard deduction increases to $32,200 for married couples filing jointly ... and for heads of households, the standard deduction will be $24,150.",
     "verified_quote": "2026-12-11",
-    "single": 16100, "married": 32200, "hoh": 24150
+    "single": 16100,
+    "married": 32200,
+    "hoh": 24150
   },
   "fica": {
     "source": "https://www.ssa.gov/OACT/COLA/cbb.html",
@@ -27,7 +124,11 @@
     "medicare_rate": 0.0145,
     "additional_medicare_rate": 0.009,
     "additional_medicare_source": "https://www.law.cornell.edu/uscode/text/26/3101",
-    "additional_medicare_threshold": {"single": 200000, "married": 250000, "hoh": 200000}
+    "additional_medicare_threshold": {
+      "single": 200000,
+      "married": 250000,
+      "hoh": 200000
+    }
   },
   "self_employment": {
     "source": "https://www.law.cornell.edu/uscode/text/26/1401",
@@ -48,22 +149,69 @@
     "flyer": "https://www.irs.gov/pub/irs-pdf/p6126.pdf",
     "form_page": "https://www.irs.gov/newsroom/schedule-1-a-additional-deductions-what-to-know-about-the-new-form",
     "verified": "2026-12-08",
-    "years": [2025, 2028],
+    "years": [
+      2025,
+      2028
+    ],
     "cap": 10000,
-    "phaseout_start": {"single": 100000, "married": 200000, "hoh": 100000},
+    "phaseout_start": {
+      "single": 100000,
+      "married": 200000,
+      "hoh": 100000
+    },
     "phaseout_per_1000": 200,
     "rounding": "Excess MAGI divided by $1,000, rounded UP to a whole number ('or portion thereof'); T.D. 10054 1.163-16(h)(3)(ii)(B) Example 2. Opposite of the tips/overtime rounding.",
     "quotes": [
-      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(h)(1)", "text": "may not exceed $10,000 per Federal tax return regardless of filing status."},
-      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(h)(2)", "text": "reduced (but not below zero) by $200 for each $1,000 (or portion thereof) ... exceeds $100,000 or, in the case of a joint Federal income tax return, by which the modified adjusted gross income exceeds $200,000."},
-      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(h)(3)(ii)(B) Example 2", "text": "$200 x 25 ($24,200 / $1,000 = 24.2 (which is then rounded up to 25))"},
-      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(a)(1)", "text": "a taxable year beginning after December 31, 2024, and before January 1, 2029."},
-      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(a)(2)(ii)", "text": "Under section 63(b)(7) of the Code, the deduction for QPVLI allowable under section 163(h)(4) may be taken by a taxpayer without regard to whether the taxpayer itemizes deductions or takes the standard deduction."},
-      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(c)(5)", "text": "unless the taxpayer reports the VIN of the purchased APV on the Federal tax return for the taxable year"},
-      {"url": "https://www.irs.gov/irb/2026-39_irb", "where": "26 CFR 1.163-16(d)(4)", "text": "The amount of the new loan that is an SPVL is limited to the outstanding balance of the refinanced loan as of the date of the refinancing."},
-      {"url": "https://www.irs.gov/pub/irs-pdf/p6126.pdf", "where": "IRS Publication 6126 (Rev. 10-2026)", "text": "A qualified vehicle includes a car, minivan, van, SUV, pick-up truck or motorcycle, with a gross vehicle weight rating of less than 14,000 pounds and has undergone final assembly in the United States."},
-      {"url": "https://www.irs.gov/pub/irs-pdf/p6126.pdf", "where": "IRS Publication 6126 (Rev. 10-2026)", "text": "the interest must be paid on a loan for a vehicle that is new, for personal use and purchased after December 31, 2024."},
-      {"url": "https://www.irs.gov/newsroom/schedule-1-a-additional-deductions-what-to-know-about-the-new-form", "where": "IRS FS-2026-04", "text": "The loan is secured by a first lien on the purchased vehicle."}
+      {
+        "url": "https://www.irs.gov/irb/2026-39_irb",
+        "where": "26 CFR 1.163-16(h)(1)",
+        "text": "may not exceed $10,000 per Federal tax return regardless of filing status."
+      },
+      {
+        "url": "https://www.irs.gov/irb/2026-39_irb",
+        "where": "26 CFR 1.163-16(h)(2)",
+        "text": "reduced (but not below zero) by $200 for each $1,000 (or portion thereof) ... exceeds $100,000 or, in the case of a joint Federal income tax return, by which the modified adjusted gross income exceeds $200,000."
+      },
+      {
+        "url": "https://www.irs.gov/irb/2026-39_irb",
+        "where": "26 CFR 1.163-16(h)(3)(ii)(B) Example 2",
+        "text": "$200 x 25 ($24,200 / $1,000 = 24.2 (which is then rounded up to 25))"
+      },
+      {
+        "url": "https://www.irs.gov/irb/2026-39_irb",
+        "where": "26 CFR 1.163-16(a)(1)",
+        "text": "a taxable year beginning after December 31, 2024, and before January 1, 2029."
+      },
+      {
+        "url": "https://www.irs.gov/irb/2026-39_irb",
+        "where": "26 CFR 1.163-16(a)(2)(ii)",
+        "text": "Under section 63(b)(7) of the Code, the deduction for QPVLI allowable under section 163(h)(4) may be taken by a taxpayer without regard to whether the taxpayer itemizes deductions or takes the standard deduction."
+      },
+      {
+        "url": "https://www.irs.gov/irb/2026-39_irb",
+        "where": "26 CFR 1.163-16(c)(5)",
+        "text": "unless the taxpayer reports the VIN of the purchased APV on the Federal tax return for the taxable year"
+      },
+      {
+        "url": "https://www.irs.gov/irb/2026-39_irb",
+        "where": "26 CFR 1.163-16(d)(4)",
+        "text": "The amount of the new loan that is an SPVL is limited to the outstanding balance of the refinanced loan as of the date of the refinancing."
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-pdf/p6126.pdf",
+        "where": "IRS Publication 6126 (Rev. 10-2026)",
+        "text": "A qualified vehicle includes a car, minivan, van, SUV, pick-up truck or motorcycle, with a gross vehicle weight rating of less than 14,000 pounds and has undergone final assembly in the United States."
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-pdf/p6126.pdf",
+        "where": "IRS Publication 6126 (Rev. 10-2026)",
+        "text": "the interest must be paid on a loan for a vehicle that is new, for personal use and purchased after December 31, 2024."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/schedule-1-a-additional-deductions-what-to-know-about-the-new-form",
+        "where": "IRS FS-2026-04",
+        "text": "The loan is secured by a first lien on the purchased vehicle."
+      }
     ],
     "magi_note": "MAGI = AGI plus excluded foreign/territory income (sections 911, 931, 933). The calculator assumes none, so MAGI = AGI. Effective date of T.D. 10054: November 9, 2026; published 91 FR 57214 (Sept. 8, 2026)."
   },
@@ -75,10 +223,22 @@
     "weekly_hours": 40,
     "multiplier": 1.5,
     "quotes": [
-      {"url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay", "text": "must receive overtime pay for hours worked in excess of 40 in a workweek at a rate not less than time and one-half their regular rates of pay."},
-      {"url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay", "text": "The Act does not require overtime pay for work on Saturdays, Sundays, holidays, or regular days of rest, as such."},
-      {"url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay", "text": "An employee's workweek is a fixed and regularly recurring period of 168 hours -- seven consecutive 24-hour periods."},
-      {"url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay", "text": "Averaging of hours over two or more weeks is not permitted."}
+      {
+        "url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay",
+        "text": "must receive overtime pay for hours worked in excess of 40 in a workweek at a rate not less than time and one-half their regular rates of pay."
+      },
+      {
+        "url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay",
+        "text": "The Act does not require overtime pay for work on Saturdays, Sundays, holidays, or regular days of rest, as such."
+      },
+      {
+        "url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay",
+        "text": "An employee's workweek is a fixed and regularly recurring period of 168 hours -- seven consecutive 24-hour periods."
+      },
+      {
+        "url": "https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay",
+        "text": "Averaging of hours over two or more weeks is not permitted."
+      }
     ],
     "note": "Double time and daily overtime are not federal rules; some employers and states (e.g. California) require them. The calculator labels double time as employer/state policy.",
     "two_rates": {
@@ -87,10 +247,22 @@
       "half_time_source": "https://www.law.cornell.edu/cfr/text/29/778.110",
       "verified": "2026-12-11",
       "quotes": [
-        {"url": "https://www.law.cornell.edu/cfr/text/29/778.115", "text": "Where an employee in a single workweek works at two or more different types of work"},
-        {"url": "https://www.law.cornell.edu/cfr/text/29/778.115", "text": "his regular rate for that week is the weighted average of such rates."},
-        {"url": "https://www.law.cornell.edu/cfr/text/29/778.115", "text": "divided by the total number of hours worked at all jobs."},
-        {"url": "https://www.law.cornell.edu/cfr/text/29/778.110", "text": "The employee is then entitled to be paid a total wage of $637 for 46 hours"}
+        {
+          "url": "https://www.law.cornell.edu/cfr/text/29/778.115",
+          "text": "Where an employee in a single workweek works at two or more different types of work"
+        },
+        {
+          "url": "https://www.law.cornell.edu/cfr/text/29/778.115",
+          "text": "his regular rate for that week is the weighted average of such rates."
+        },
+        {
+          "url": "https://www.law.cornell.edu/cfr/text/29/778.115",
+          "text": "divided by the total number of hours worked at all jobs."
+        },
+        {
+          "url": "https://www.law.cornell.edu/cfr/text/29/778.110",
+          "text": "The employee is then entitled to be paid a total wage of $637 for 46 hours"
+        }
       ],
       "note": "Weighted average: regular rate = total straight-time pay for the week / total hours worked; each hour over 40 adds one-half that rate, because straight time for every hour is already in the total (778.110(b) example: $598 / 46 h = $13, plus 6 h x $6.50 = $637). 29 CFR 778.419 (FLSA 7(g)(2)) lets an employer instead pay 1.5x the rate of the job worked in the overtime hours if agreed in advance; not modeled."
     }
@@ -102,9 +274,18 @@
     "flat_rate": 0.22,
     "over_1m_rate": 0.37,
     "quotes": [
-      {"url": "https://www.irs.gov/publications/p15", "text": "Supplemental wages are wage payments to an employee that aren't regular wages. They include, but aren't limited to, bonuses, commissions, overtime pay"},
-      {"url": "https://www.irs.gov/publications/p15", "text": "employers have the option to treat overtime pay and tips as regular wages instead of supplemental wages."},
-      {"url": "https://www.irs.gov/publications/p15", "text": "Withhold a flat 22% (no other percentage allowed)."}
+      {
+        "url": "https://www.irs.gov/publications/p15",
+        "text": "Supplemental wages are wage payments to an employee that aren't regular wages. They include, but aren't limited to, bonuses, commissions, overtime pay"
+      },
+      {
+        "url": "https://www.irs.gov/publications/p15",
+        "text": "employers have the option to treat overtime pay and tips as regular wages instead of supplemental wages."
+      },
+      {
+        "url": "https://www.irs.gov/publications/p15",
+        "text": "Withhold a flat 22% (no other percentage allowed)."
+      }
     ],
     "note": "Withholding is a prepayment, not the tax. The return taxes overtime at the same bracket rates as other wages."
   },
@@ -117,17 +298,37 @@
     "withholding_source": "https://www.irs.gov/individuals/international-taxpayers/pensions-and-annuity-withholding",
     "rollover_source": "https://www.irs.gov/taxtopics/tc413",
     "verified": "2026-12-08",
-    "additional_tax_rate": 0.10,
+    "additional_tax_rate": 0.1,
     "age": 59.5,
     "separation_age_plans": 55,
-    "plan_withholding": 0.20,
-    "ira_default_withholding": 0.10,
+    "plan_withholding": 0.2,
+    "ira_default_withholding": 0.1,
     "quotes": [
-      {"url": "https://www.irs.gov/taxtopics/tc558", "text": "The additional tax is equal to 10% of the portion of the distribution that's includible in gross income.", "note": "Topic 558, last reviewed 09-Nov-2026"},
-      {"url": "https://www.irs.gov/taxtopics/tc557", "text": "Generally, early distributions are those you receive from an IRA before reaching age 59½.", "note": "Topic 557, last reviewed 19-Nov-2026"},
-      {"url": "https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions", "text": "the employee separates from service during or after the year the employee reaches age 55", "note": "IRS exceptions table (page marked historical; last updated 13-Nov-2026): Qualified plans yes, IRA no; 26 U.S.C. 72(t)(2)(A)(v). Age 50 for public safety employees of governmental plans (72(t)(10)). Other rows used on the page: disability, death, substantially equal payments, medical > 7.5% AGI, birth/adoption up to $5,000, emergency up to $1,000 (both plan + IRA); first-time homebuyer up to $10,000 and higher education (IRA only)."},
-      {"url": "https://www.irs.gov/taxtopics/tc413", "text": "is subject to mandatory income tax withholding (generally at a rate of 20%)", "note": "Topic 413: any taxable eligible rollover distribution paid to you from an employer plan. 'Mandatory withholding doesn't apply to a direct rollover.'"},
-      {"url": "https://www.irs.gov/individuals/international-taxpayers/pensions-and-annuity-withholding", "text": "is 10% of the distribution.", "note": "Default rate for a nonperiodic distribution; 'Distributions from an IRA that are payable on demand are treated as nonperiodic payments.' 'A payee can ask the payer to withhold at any rate (from 0% to 100%)' (not for eligible rollover distributions, where 20% can't be lowered). Last reviewed 22-Jul-2026."}
+      {
+        "url": "https://www.irs.gov/taxtopics/tc558",
+        "text": "The additional tax is equal to 10% of the portion of the distribution that's includible in gross income.",
+        "note": "Topic 558, last reviewed 09-Nov-2026"
+      },
+      {
+        "url": "https://www.irs.gov/taxtopics/tc557",
+        "text": "Generally, early distributions are those you receive from an IRA before reaching age 59½.",
+        "note": "Topic 557, last reviewed 19-Nov-2026"
+      },
+      {
+        "url": "https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions",
+        "text": "the employee separates from service during or after the year the employee reaches age 55",
+        "note": "IRS exceptions table (page marked historical; last updated 13-Nov-2026): Qualified plans yes, IRA no; 26 U.S.C. 72(t)(2)(A)(v). Age 50 for public safety employees of governmental plans (72(t)(10)). Other rows used on the page: disability, death, substantially equal payments, medical > 7.5% AGI, birth/adoption up to $5,000, emergency up to $1,000 (both plan + IRA); first-time homebuyer up to $10,000 and higher education (IRA only)."
+      },
+      {
+        "url": "https://www.irs.gov/taxtopics/tc413",
+        "text": "is subject to mandatory income tax withholding (generally at a rate of 20%)",
+        "note": "Topic 413: any taxable eligible rollover distribution paid to you from an employer plan. 'Mandatory withholding doesn't apply to a direct rollover.'"
+      },
+      {
+        "url": "https://www.irs.gov/individuals/international-taxpayers/pensions-and-annuity-withholding",
+        "text": "is 10% of the distribution.",
+        "note": "Default rate for a nonperiodic distribution; 'Distributions from an IRA that are payable on demand are treated as nonperiodic payments.' 'A payee can ask the payer to withhold at any rate (from 0% to 100%)' (not for eligible rollover distributions, where 20% can't be lowered). Last reviewed 22-Jul-2026."
+      }
     ],
     "note": "Traditional (pre-tax) money only. Roth distributions, after-tax basis, 457(b) plans, required minimum distributions and state tax are not modeled."
   },
@@ -143,15 +344,27 @@
         "code": "TP—Total amount of cash tips reported to the employer.",
         "form": "Use this amount when determining the qualified tip deduction in Part II of Schedule 1-A (Form 1040).",
         "box14b": "Employers use this box to report up to two Treasury Tipped Occupation Code(s) for your tipped occupation(s).",
-        "nonqualifying": "If any tips were received in a nonqualifying occupation, then \u201c000\u201d must be input as one of the occupation code(s)."
+        "nonqualifying": "If any tips were received in a nonqualifying occupation, then “000” must be input as one of the occupation code(s)."
       },
-      "quote_sources": {"code": "form_url", "form": "form_url", "box14b": "form_url", "nonqualifying": "url"}
+      "quote_sources": {
+        "code": "form_url",
+        "form": "form_url",
+        "box14b": "form_url",
+        "nonqualifying": "url"
+      }
     },
     "source": "https://www.law.cornell.edu/uscode/text/26/224",
     "source_name": "26 U.S.C. 224; IRS Schedule 1-A Part II",
-    "years": [2025, 2028],
+    "years": [
+      2025,
+      2028
+    ],
     "cap": 25000,
-    "phaseout_start": {"single": 150000, "married": 300000, "hoh": 150000},
+    "phaseout_start": {
+      "single": 150000,
+      "married": 300000,
+      "hoh": 150000
+    },
     "phaseout_per_1000": 100,
     "rounding": "Excess MAGI divided by $1,000, rounded DOWN to a whole number (Schedule 1-A line 11).",
     "final_regs": {
@@ -190,13 +403,29 @@
   "no_tax_on_overtime": {
     "source": "https://www.law.cornell.edu/uscode/text/26/225",
     "source_name": "26 U.S.C. 225; IRS Schedule 1-A Part III",
-    "years": [2025, 2028],
-    "cap": {"single": 12500, "married": 25000, "hoh": 12500},
+    "years": [
+      2025,
+      2028
+    ],
+    "cap": {
+      "single": 12500,
+      "married": 25000,
+      "hoh": 12500
+    },
     "qualifying_portion": "Only the premium above the regular rate (the 'half' of time-and-a-half), FLSA section 7 overtime.",
-    "phaseout_start": {"single": 150000, "married": 300000, "hoh": 150000},
+    "phaseout_start": {
+      "single": 150000,
+      "married": 300000,
+      "hoh": 150000
+    },
     "phaseout_per_1000": 100,
     "rounding": "Excess MAGI divided by $1,000, rounded DOWN to a whole number, times $100 (2026 Schedule 1-A overtime part, lines 25-26; same as tips). 2025 Form 1040 instructions (read 2026-12-05) confirm the cap and thresholds: 'The deduction amount (after applying the $12,500 ($25,000 if married filing jointly) limit) is reduced if your MAGI is greater than ... Married filing jointly—$300,000. Single, Head of household, or Qualifying surviving spouse—$150,000.'",
-    "rounding_source": {"url": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf", "name": "IRS 2026 Schedule 1-A (Form 1040), created 6/16/26", "read": "2026-12-06", "quote": "Divide line 24 by $1,000. If the resulting number isn't a whole number, decrease the result to the next lower whole number. ... Multiply line 25 by $100"},
+    "rounding_source": {
+      "url": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "name": "IRS 2026 Schedule 1-A (Form 1040), created 6/16/26",
+      "read": "2026-12-06",
+      "quote": "Divide line 24 by $1,000. If the resulting number isn't a whole number, decrease the result to the next lower whole number. ... Multiply line 25 by $100"
+    },
     "instructions_source": "https://irs.gov/instructions/i1040gi",
     "faq": {
       "statute_url": "https://uscode.house.gov/us/usc/t26/s225/",
@@ -271,10 +500,17 @@
   "senior_deduction": {
     "source": "https://www.law.cornell.edu/uscode/text/26/151",
     "source_name": "26 U.S.C. 151(d)(5)(C); IRS Schedule 1-A Part V",
-    "years": [2025, 2028],
+    "years": [
+      2025,
+      2028
+    ],
     "amount_per_person": 6000,
     "min_age": 65,
-    "phaseout_start": {"single": 75000, "married": 150000, "hoh": 75000},
+    "phaseout_start": {
+      "single": 75000,
+      "married": 150000,
+      "hoh": 75000
+    },
     "phaseout_rate": 0.06,
     "married_must_file_jointly": true,
     "faq": {
@@ -291,7 +527,13 @@
         "irs_name": "Beginning in 2025, taxpayers who are age 65 or older may be eligible for the enhanced deduction for seniors.",
         "irs_both": "The maximum amount of the deduction is $6,000 per person ($12,000 if married filing jointly and both spouses are eligible)."
       },
-      "example": {"filing": "married", "seniors": 2, "ss": 40000, "other": 160000, "wages": 0}
+      "example": {
+        "filing": "married",
+        "seniors": 2,
+        "ss": 40000,
+        "other": 160000,
+        "wages": 0
+      }
     }
   },
   "additional_standard_deduction_65": {
@@ -299,48 +541,60 @@
     "source_name": "26 U.S.C. 63(f); IRS Rev. Proc. 2025-32 sec. 4.14(3) (IRB 2025-45)",
     "verified": "2026-12-04",
     "quote": "For taxable years beginning in 2026, the additional standard deduction amount under section 63(f) for the aged or the blind is $1,650. The additional standard deduction amount is increased to $2,050 if the individual is also unmarried and not a surviving spouse.",
-    "per_person": {"single": 2050, "married": 1650, "hoh": 2050},
+    "per_person": {
+      "single": 2050,
+      "married": 1650,
+      "hoh": 2050
+    },
     "note": "Per person age 65+ by year end. Blindness (a second amount) is not modeled."
   },
   "social_security_benefits": {
     "pub915": {
-        "source": "https://www.irs.gov/publications/p915",
-        "source_name": "IRS Publication 915 (2026), Social Security and Equivalent Railroad Retirement Benefits, Worksheet 1",
-        "verified": "2026-12-09",
-        "faq_url": "https://irs.gov/faqs/social-security-income",
-        "quotes": [
-          {
-            "url": "https://www.irs.gov/publications/p915",
-            "text": "If the total is more than your base amount, part of your benefits may be taxable."
-          },
-          {
-            "url": "https://www.irs.gov/publications/p915",
-            "text": "$25,000 if you are single, head of household, or qualifying surviving spouse;"
-          },
-          {
-            "url": "https://www.irs.gov/publications/p915",
-            "text": "$32,000 if you are married filing jointly; or"
-          },
-          {
-            "url": "https://www.irs.gov/publications/p915",
-            "text": "Enter $12,000 if married filing jointly"
-          },
-          {
-            "url": "https://www.irs.gov/publications/p915",
-            "text": "Taxable benefits. Enter the smaller of line 17 or line 18."
-          },
-          {
-            "url": "https://irs.gov/faqs/social-security-income",
-            "text": "Your benefits may be taxable if the total of (1) one-half of your benefits, plus (2) all of your other income, including tax-exempt interest, is greater than the base amount for your filing status."
-          }
-        ],
-        "worksheet_note": "Worksheet 1 lines: 1 benefits (SSA-1099 box 5); 2 = 50% of line 1; 3-5 other income, tax-exempt interest (Form 1040 line 2a) and exclusions; 6 = lines 2-5; 7 = certain Schedule 1 adjustments; 8 = line 6 - line 7; 9 base amount; 10 = line 8 - line 9; 11 = $9,000 ($12,000 joint); 12 = line 10 - line 11 (not below 0); 13 = smaller of line 10 or 11; 14 = 50% of line 13; 15 = smaller of line 2 or 14; 16 = 85% of line 12; 17 = 15 + 16; 18 = 85% of line 1; 19 = smaller of 17 or 18 (taxable benefits, Form 1040 line 6b)."
+      "source": "https://www.irs.gov/publications/p915",
+      "source_name": "IRS Publication 915 (2026), Social Security and Equivalent Railroad Retirement Benefits, Worksheet 1",
+      "verified": "2026-12-09",
+      "faq_url": "https://irs.gov/faqs/social-security-income",
+      "quotes": [
+        {
+          "url": "https://www.irs.gov/publications/p915",
+          "text": "If the total is more than your base amount, part of your benefits may be taxable."
+        },
+        {
+          "url": "https://www.irs.gov/publications/p915",
+          "text": "$25,000 if you are single, head of household, or qualifying surviving spouse;"
+        },
+        {
+          "url": "https://www.irs.gov/publications/p915",
+          "text": "$32,000 if you are married filing jointly; or"
+        },
+        {
+          "url": "https://www.irs.gov/publications/p915",
+          "text": "Enter $12,000 if married filing jointly"
+        },
+        {
+          "url": "https://www.irs.gov/publications/p915",
+          "text": "Taxable benefits. Enter the smaller of line 17 or line 18."
+        },
+        {
+          "url": "https://irs.gov/faqs/social-security-income",
+          "text": "Your benefits may be taxable if the total of (1) one-half of your benefits, plus (2) all of your other income, including tax-exempt interest, is greater than the base amount for your filing status."
+        }
+      ],
+      "worksheet_note": "Worksheet 1 lines: 1 benefits (SSA-1099 box 5); 2 = 50% of line 1; 3-5 other income, tax-exempt interest (Form 1040 line 2a) and exclusions; 6 = lines 2-5; 7 = certain Schedule 1 adjustments; 8 = line 6 - line 7; 9 base amount; 10 = line 8 - line 9; 11 = $9,000 ($12,000 joint); 12 = line 10 - line 11 (not below 0); 13 = smaller of line 10 or 11; 14 = 50% of line 13; 15 = smaller of line 2 or 14; 16 = 85% of line 12; 17 = 15 + 16; 18 = 85% of line 1; 19 = smaller of 17 or 18 (taxable benefits, Form 1040 line 6b)."
     },
     "source": "https://www.law.cornell.edu/uscode/text/26/86",
     "source_name": "26 U.S.C. 86",
     "verified": "2026-12-04",
-    "base_amount": {"single": 25000, "married": 32000, "hoh": 25000},
-    "adjusted_base_amount": {"single": 34000, "married": 44000, "hoh": 34000},
+    "base_amount": {
+      "single": 25000,
+      "married": 32000,
+      "hoh": 25000
+    },
+    "adjusted_base_amount": {
+      "single": 34000,
+      "married": 44000,
+      "hoh": 34000
+    },
     "tier1_rate": 0.5,
     "tier2_rate": 0.85,
     "formula": "Provisional = MAGI (AGI before benefits, plus tax-exempt interest) + 1/2 of benefits. Tier 1 (86(a)(1)): lesser of 1/2 of benefits or 1/2 of (provisional - base). If provisional > adjusted base (86(a)(2)): lesser of [85% of (provisional - adjusted base) + lesser of (tier 1, 1/2 of (adjusted base - base))] or 85% of benefits.",
@@ -398,10 +652,26 @@
     "source_name": "IRS Publication 334 (2025), Tax Guide for Small Business",
     "verified": "2026-12-10",
     "quotes": [
-      {"what": "ordinary", "where": "Chapter 8, Business Expenses, Introduction", "text": "An ordinary expense is one that is common and accepted in your field of business."},
-      {"what": "necessary", "where": "Chapter 8, Business Expenses, Introduction", "text": "A necessary expense is one that is helpful and appropriate for your business."},
-      {"what": "half of SE tax", "where": "Chapter 1, Self-Employment (SE) Tax", "text": "Deduct one-half of your SE tax as an adjustment to income on line 15 of Schedule 1 (Form 1040)."},
-      {"what": "personal", "where": "Chapter 8, Expenses You Cannot Deduct (list item)", "text": "Personal, living, and family expenses."}
+      {
+        "what": "ordinary",
+        "where": "Chapter 8, Business Expenses, Introduction",
+        "text": "An ordinary expense is one that is common and accepted in your field of business."
+      },
+      {
+        "what": "necessary",
+        "where": "Chapter 8, Business Expenses, Introduction",
+        "text": "A necessary expense is one that is helpful and appropriate for your business."
+      },
+      {
+        "what": "half of SE tax",
+        "where": "Chapter 1, Self-Employment (SE) Tax",
+        "text": "Deduct one-half of your SE tax as an adjustment to income on line 15 of Schedule 1 (Form 1040)."
+      },
+      {
+        "what": "personal",
+        "where": "Chapter 8, Expenses You Cannot Deduct (list item)",
+        "text": "Personal, living, and family expenses."
+      }
     ]
   },
   "standard_mileage_rate": {
@@ -414,8 +684,16 @@
     "medical_moving_jan_jun": 0.205,
     "medical_moving_jul_dec": 0.235,
     "quotes": [
-      {"url": "https://www.irs.gov/tax-professionals/standard-mileage-rates", "text": "2026 mileage rates (July 1 – Dec. 31) ... Self-employed and business: 76 cents/mile", "note": "IRS page last reviewed or updated 28-Jul-2026 (read 2026-12-08). Its 'Mileage rates for all years' table lists business 72.5 for 2026 (Jan. 1 – June 30) and 76 for 2026 (July 1 – Dec. 31); medical or military moving 20.5 then 23.5. The table cites IR-2026-29 for the July 1 row."},
-      {"url": "https://www.irs.gov/newsroom/irs-sets-2026-business-standard-mileage-rate-at-725-cents-per-mile-up-25-cents", "text": "72.5 cents per mile driven for business use, up 2.5 cents from 2025.", "note": "IR-2025-128, Dec. 29, 2025 (Notice 2026-10): rates 'Beginning Jan. 1, 2026'; still the rate for miles driven Jan. 1–June 30, 2026."}
+      {
+        "url": "https://www.irs.gov/tax-professionals/standard-mileage-rates",
+        "text": "2026 mileage rates (July 1 – Dec. 31) ... Self-employed and business: 76 cents/mile",
+        "note": "IRS page last reviewed or updated 28-Jul-2026 (read 2026-12-08). Its 'Mileage rates for all years' table lists business 72.5 for 2026 (Jan. 1 – June 30) and 76 for 2026 (July 1 – Dec. 31); medical or military moving 20.5 then 23.5. The table cites IR-2026-29 for the July 1 row."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/irs-sets-2026-business-standard-mileage-rate-at-725-cents-per-mile-up-25-cents",
+        "text": "72.5 cents per mile driven for business use, up 2.5 cents from 2025.",
+        "note": "IR-2025-128, Dec. 29, 2025 (Notice 2026-10): rates 'Beginning Jan. 1, 2026'; still the rate for miles driven Jan. 1–June 30, 2026."
+      }
     ],
     "jan_jun_source": "https://www.irs.gov/newsroom/irs-sets-2026-business-standard-mileage-rate-at-725-cents-per-mile-up-25-cents",
     "jan_jun_source_name": "IRS IR-2025-128 (Notice 2026-10)"
@@ -547,55 +825,55 @@
       ]
     },
     "doordash": {
-    "source": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
-    "source_name": "DoorDash: Dasher Guide to Taxes",
-    "stripe": "https://support.stripe.com/express/questions/guide-to-1099-tax-forms-for-doordash-dashers",
-    "tas": "https://www.taxpayeradvocate.irs.gov/news/tax-tips/employee-or-independent-contractor-what-are-the-tax-implications/2025/09",
-    "verified": "2026-12-10",
-    "quotes": [
-      {
-        "key": "withhold",
-        "url": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
-        "text": "DoorDash does not automatically withhold taxes from independent contractors."
-      },
-      {
-        "key": "threshold",
-        "url": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
-        "text": "If you earned $2,000 or more between January 1 and December 31, 2026"
-      },
-      {
-        "key": "old",
-        "url": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
-        "text": "(For the 2025 tax year and earlier, the reporting threshold was $600.)"
-      },
-      {
-        "key": "form",
-        "url": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
-        "text": "The only tax form DoorDash provides to eligible Dashers is Form 1099-NEC"
-      },
-      {
-        "key": "app",
-        "url": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
-        "text": "Your Form 1099-NEC will be available to download in the Dasher app."
-      },
-      {
-        "key": "stripe",
-        "url": "https://support.stripe.com/express/questions/guide-to-1099-tax-forms-for-doordash-dashers",
-        "text": "DoorDash uses Stripe to file 1099 tax forms that report your earnings or sales activity."
-      },
-      {
-        "key": "tas",
-        "url": "https://www.taxpayeradvocate.irs.gov/news/tax-tips/employee-or-independent-contractor-what-are-the-tax-implications/2025/09",
-        "text": "A business does not generally have to withhold or pay any federal taxes on payments made to independent contractors."
-      },
-      {
-        "key": "tas2",
-        "url": "https://www.taxpayeradvocate.irs.gov/news/tax-tips/employee-or-independent-contractor-what-are-the-tax-implications/2025/09",
-        "text": "the worker is responsible for paying income tax and the entire contribution for Social Security and Medicare taxes."
-      }
-    ]
-  },
-  "irs_gig": {
+      "source": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
+      "source_name": "DoorDash: Dasher Guide to Taxes",
+      "stripe": "https://support.stripe.com/express/questions/guide-to-1099-tax-forms-for-doordash-dashers",
+      "tas": "https://www.taxpayeradvocate.irs.gov/news/tax-tips/employee-or-independent-contractor-what-are-the-tax-implications/2025/09",
+      "verified": "2026-12-10",
+      "quotes": [
+        {
+          "key": "withhold",
+          "url": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
+          "text": "DoorDash does not automatically withhold taxes from independent contractors."
+        },
+        {
+          "key": "threshold",
+          "url": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
+          "text": "If you earned $2,000 or more between January 1 and December 31, 2026"
+        },
+        {
+          "key": "old",
+          "url": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
+          "text": "(For the 2025 tax year and earlier, the reporting threshold was $600.)"
+        },
+        {
+          "key": "form",
+          "url": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
+          "text": "The only tax form DoorDash provides to eligible Dashers is Form 1099-NEC"
+        },
+        {
+          "key": "app",
+          "url": "https://help.doordash.com/en-us/dashers/article/common-dasher-tax-questions?ctry=us",
+          "text": "Your Form 1099-NEC will be available to download in the Dasher app."
+        },
+        {
+          "key": "stripe",
+          "url": "https://support.stripe.com/express/questions/guide-to-1099-tax-forms-for-doordash-dashers",
+          "text": "DoorDash uses Stripe to file 1099 tax forms that report your earnings or sales activity."
+        },
+        {
+          "key": "tas",
+          "url": "https://www.taxpayeradvocate.irs.gov/news/tax-tips/employee-or-independent-contractor-what-are-the-tax-implications/2025/09",
+          "text": "A business does not generally have to withhold or pay any federal taxes on payments made to independent contractors."
+        },
+        {
+          "key": "tas2",
+          "url": "https://www.taxpayeradvocate.irs.gov/news/tax-tips/employee-or-independent-contractor-what-are-the-tax-implications/2025/09",
+          "text": "the worker is responsible for paying income tax and the entire contribution for Social Security and Medicare taxes."
+        }
+      ]
+    },
+    "irs_gig": {
       "source": "https://www.irs.gov/businesses/small-businesses-self-employed/manage-taxes-for-your-gig-work",
       "source_name": "IRS: Manage taxes for your gig work",
       "quotes": [
@@ -768,66 +1046,258 @@
     "worksheet_1a": "1c = wages this period x pay periods; 1e = 1c + Step 4(a); 1h = Step 4(b) + line 1g; 1i = 1e - 1h (not below 0) = Adjusted Annual Wage Amount. 2g = C + (1i - A) x D from the matching Annual table row; 2h = 2g / pay periods. 3b = Step 3 credits / pay periods; 3c = 2h - 3b (not below 0). 4b = 3c + Step 4(c) = withholding this period.",
     "standard": {
       "married": [
-        [0, 0, 0],
-        [19300, 0, 0.1],
-        [44100, 2480, 0.12],
-        [120100, 11600, 0.22],
-        [230700, 35932, 0.24],
-        [422850, 82048, 0.32],
-        [531750, 116896, 0.35],
-        [788000, 206583.5, 0.37]
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          19300,
+          0,
+          0.1
+        ],
+        [
+          44100,
+          2480,
+          0.12
+        ],
+        [
+          120100,
+          11600,
+          0.22
+        ],
+        [
+          230700,
+          35932,
+          0.24
+        ],
+        [
+          422850,
+          82048,
+          0.32
+        ],
+        [
+          531750,
+          116896,
+          0.35
+        ],
+        [
+          788000,
+          206583.5,
+          0.37
+        ]
       ],
       "single": [
-        [0, 0, 0],
-        [7500, 0, 0.1],
-        [19900, 1240, 0.12],
-        [57900, 5800, 0.22],
-        [113200, 17966, 0.24],
-        [209275, 41024, 0.32],
-        [263725, 58448, 0.35],
-        [648100, 192979.25, 0.37]
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          7500,
+          0,
+          0.1
+        ],
+        [
+          19900,
+          1240,
+          0.12
+        ],
+        [
+          57900,
+          5800,
+          0.22
+        ],
+        [
+          113200,
+          17966,
+          0.24
+        ],
+        [
+          209275,
+          41024,
+          0.32
+        ],
+        [
+          263725,
+          58448,
+          0.35
+        ],
+        [
+          648100,
+          192979.25,
+          0.37
+        ]
       ],
       "hoh": [
-        [0, 0, 0],
-        [15550, 0, 0.1],
-        [33250, 1770, 0.12],
-        [83000, 7740, 0.22],
-        [121250, 16155, 0.24],
-        [217300, 39207, 0.32],
-        [271750, 56631, 0.35],
-        [656150, 191171, 0.37]
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          15550,
+          0,
+          0.1
+        ],
+        [
+          33250,
+          1770,
+          0.12
+        ],
+        [
+          83000,
+          7740,
+          0.22
+        ],
+        [
+          121250,
+          16155,
+          0.24
+        ],
+        [
+          217300,
+          39207,
+          0.32
+        ],
+        [
+          271750,
+          56631,
+          0.35
+        ],
+        [
+          656150,
+          191171,
+          0.37
+        ]
       ]
     },
     "step2_checkbox": {
       "married": [
-        [0, 0, 0],
-        [16100, 0, 0.1],
-        [28500, 1240, 0.12],
-        [66500, 5800, 0.22],
-        [121800, 17966, 0.24],
-        [217875, 41024, 0.32],
-        [272325, 58448, 0.35],
-        [400450, 103291.75, 0.37]
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          16100,
+          0,
+          0.1
+        ],
+        [
+          28500,
+          1240,
+          0.12
+        ],
+        [
+          66500,
+          5800,
+          0.22
+        ],
+        [
+          121800,
+          17966,
+          0.24
+        ],
+        [
+          217875,
+          41024,
+          0.32
+        ],
+        [
+          272325,
+          58448,
+          0.35
+        ],
+        [
+          400450,
+          103291.75,
+          0.37
+        ]
       ],
       "single": [
-        [0, 0, 0],
-        [8050, 0, 0.1],
-        [14250, 620, 0.12],
-        [33250, 2900, 0.22],
-        [60900, 8983, 0.24],
-        [108938, 20512, 0.32],
-        [136163, 29224, 0.35],
-        [328350, 96489.63, 0.37]
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          8050,
+          0,
+          0.1
+        ],
+        [
+          14250,
+          620,
+          0.12
+        ],
+        [
+          33250,
+          2900,
+          0.22
+        ],
+        [
+          60900,
+          8983,
+          0.24
+        ],
+        [
+          108938,
+          20512,
+          0.32
+        ],
+        [
+          136163,
+          29224,
+          0.35
+        ],
+        [
+          328350,
+          96489.63,
+          0.37
+        ]
       ],
       "hoh": [
-        [0, 0, 0],
-        [12075, 0, 0.1],
-        [20925, 885, 0.12],
-        [45800, 3870, 0.22],
-        [64925, 8077.5, 0.24],
-        [112950, 19603.5, 0.32],
-        [140175, 28315.5, 0.35],
-        [332375, 95585.5, 0.37]
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          12075,
+          0,
+          0.1
+        ],
+        [
+          20925,
+          885,
+          0.12
+        ],
+        [
+          45800,
+          3870,
+          0.22
+        ],
+        [
+          64925,
+          8077.5,
+          0.24
+        ],
+        [
+          112950,
+          19603.5,
+          0.32
+        ],
+        [
+          140175,
+          28315.5,
+          0.35
+        ],
+        [
+          332375,
+          95585.5,
+          0.37
+        ]
       ]
     },
     "tables_check": "tests/test_paycheck.py rebuilds every STANDARD row from the 2026 standard deduction minus line 1g plus the Rev. Proc. 2025-32 brackets, and every checkbox row from half of each; all match."
@@ -1113,7 +1583,7 @@
           },
           {
             "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
-            "text": "2026 Taxable Wage Base ( UI and WF/SWF - workers and employers, TDI \u2013 employers ): $44,800"
+            "text": "2026 Taxable Wage Base ( UI and WF/SWF - workers and employers, TDI – employers ): $44,800"
           }
         ]
       },
@@ -1129,7 +1599,7 @@
         "quotes": [
           {
             "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
-            "text": "2026 Taxable Wage Base (TDI , FLI \u2013 workers only): $171,100"
+            "text": "2026 Taxable Wage Base (TDI , FLI – workers only): $171,100"
           },
           {
             "url": "https://www.nj.gov/labor/lwdhome/press/2025/20251229_newbenefitrates2026.shtml",
@@ -1149,7 +1619,7 @@
         "quotes": [
           {
             "url": "https://www.nj.gov/labor/ea/employer-services/rate-info",
-            "text": "2026 Taxable Wage Base (TDI , FLI \u2013 workers only): $171,100"
+            "text": "2026 Taxable Wage Base (TDI , FLI – workers only): $171,100"
           }
         ]
       }
@@ -1900,9 +2370,57 @@
       "page": "https://www.tax.nd.gov/income-tax-withholding",
       "verified": "2026-12-11",
       "annual_tables": {
-        "single": [[0, 0.0, 0.0], [57625, 0.0195, 0.0], [258450, 0.025, 3916.09]],
-        "married": [[0, 0.0, 0.0], [57500, 0.0195, 0.0], [168525, 0.025, 2164.99]],
-        "hoh": [[0, 0.0, 0.0], [78475, 0.0195, 0.0], [289675, 0.025, 4118.4]]
+        "single": [
+          [
+            0,
+            0.0,
+            0.0
+          ],
+          [
+            57625,
+            0.0195,
+            0.0
+          ],
+          [
+            258450,
+            0.025,
+            3916.09
+          ]
+        ],
+        "married": [
+          [
+            0,
+            0.0,
+            0.0
+          ],
+          [
+            57500,
+            0.0195,
+            0.0
+          ],
+          [
+            168525,
+            0.025,
+            2164.99
+          ]
+        ],
+        "hoh": [
+          [
+            0,
+            0.0,
+            0.0
+          ],
+          [
+            78475,
+            0.0195,
+            0.0
+          ],
+          [
+            289675,
+            0.025,
+            4118.4
+          ]
+        ]
       },
       "table_note": "How it works: North Dakota uses the filing status on your federal Form W-4 (Step 1(c)) and has no allowances. Your check is multiplied by the number of pay periods, the yearly table gives the year's withholding, and that is divided back over the year's checks and rounded to the nearest dollar (the booklet's worksheet). The 0% part of each table is the state's 0% bracket plus half the federal standard deduction ($8,050 single, $16,100 married, $12,075 head of household). The married table's 1.95% band ($57,500 to $168,525) is half as wide as the joint tax brackets, so a married couple with one earner may get some back at tax time. The booklet's own Section 2 example shows $14 for $1,800 a week single; its table math gives $13.49, which rounds to $13 (its wage-bracket table also shows $13 at $1,800), so we follow the table. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: Forms W-4 from before 2020 (Section 1, with North Dakota allowances) and bonus withholding at the 1.5% supplemental rate.",
       "quotes": [
@@ -1936,12 +2454,92 @@
       },
       "exemption_phaseout_wages": 290800,
       "rate_tables": {
-        "weekly": [[0, 0.0375, 0.0], [1578, 0.0475, 59.18], [3586, 0.0599, 154.56]],
-        "biweekly": [[0, 0.0375, 0.0], [3156, 0.0475, 118.35], [7171, 0.0599, 309.06]],
-        "semimonthly": [[0, 0.0375, 0.0], [3419, 0.0475, 128.21], [7769, 0.0599, 334.84]],
-        "monthly": [[0, 0.0375, 0.0], [6838, 0.0475, 256.43], [15538, 0.0599, 669.68]]
+        "weekly": [
+          [
+            0,
+            0.0375,
+            0.0
+          ],
+          [
+            1578,
+            0.0475,
+            59.18
+          ],
+          [
+            3586,
+            0.0599,
+            154.56
+          ]
+        ],
+        "biweekly": [
+          [
+            0,
+            0.0375,
+            0.0
+          ],
+          [
+            3156,
+            0.0475,
+            118.35
+          ],
+          [
+            7171,
+            0.0599,
+            309.06
+          ]
+        ],
+        "semimonthly": [
+          [
+            0,
+            0.0375,
+            0.0
+          ],
+          [
+            3419,
+            0.0475,
+            128.21
+          ],
+          [
+            7769,
+            0.0599,
+            334.84
+          ]
+        ],
+        "monthly": [
+          [
+            0,
+            0.0375,
+            0.0
+          ],
+          [
+            6838,
+            0.0475,
+            256.43
+          ],
+          [
+            15538,
+            0.0599,
+            669.68
+          ]
+        ]
       },
-      "annual_table": [[0, 0.0375, 0.0], [82050, 0.0475, 3076.88], [186450, 0.0599, 8035.88]],
+      "annual_table": [
+        [
+          0,
+          0.0375,
+          0.0
+        ],
+        [
+          82050,
+          0.0475,
+          3076.88
+        ],
+        [
+          186450,
+          0.0599,
+          8035.88
+        ]
+      ],
       "table_note": "How it works: each exemption on your Form RI W-4 takes $1,000 a year off your taxed wages (the booklet's per-check amount, e.g. $38.46 every two weeks). If your yearly wages are over $290,800, the exemptions drop to zero. One table is used for every filing status; it is the 3.75% / 4.75% / 5.99% tax schedule split over the year's checks. The tax is the row's base amount plus its rate on the rest, to the cent (the booklet's worked example: $2,195 weekly with one exemption = $87.57). Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: extra withholding you ask for on the RI W-4 and bonus withholding at the 5.99% supplemental rate.",
       "quotes": [
         {
@@ -1972,79 +2570,279 @@
       "rate_tables": {
         "two_earner": {
           "weekly": [
-            [0, 0.0211, 0],
-            [144, 0.0281, 3.04],
-            [361, 0.0316, 9.13],
-            [577, 0.0422, 15.95],
-            [866, 0.0458, 28.14]
+            [
+              0,
+              0.0211,
+              0
+            ],
+            [
+              144,
+              0.0281,
+              3.04
+            ],
+            [
+              361,
+              0.0316,
+              9.13
+            ],
+            [
+              577,
+              0.0422,
+              15.95
+            ],
+            [
+              866,
+              0.0458,
+              28.14
+            ]
           ],
           "biweekly": [
-            [0, 0.0211, 0],
-            [289, 0.0281, 6.09],
-            [722, 0.0316, 18.25],
-            [1154, 0.0422, 31.9],
-            [1731, 0.0458, 56.27]
+            [
+              0,
+              0.0211,
+              0
+            ],
+            [
+              289,
+              0.0281,
+              6.09
+            ],
+            [
+              722,
+              0.0316,
+              18.25
+            ],
+            [
+              1154,
+              0.0422,
+              31.9
+            ],
+            [
+              1731,
+              0.0458,
+              56.27
+            ]
           ],
           "semimonthly": [
-            [0, 0.0211, 0],
-            [313, 0.0281, 6.6],
-            [782, 0.0316, 19.77],
-            [1250, 0.0422, 34.58],
-            [1875, 0.0458, 60.95]
+            [
+              0,
+              0.0211,
+              0
+            ],
+            [
+              313,
+              0.0281,
+              6.6
+            ],
+            [
+              782,
+              0.0316,
+              19.77
+            ],
+            [
+              1250,
+              0.0422,
+              34.58
+            ],
+            [
+              1875,
+              0.0458,
+              60.95
+            ]
           ],
           "monthly": [
-            [0, 0.0211, 0],
-            [625, 0.0281, 13.18],
-            [1562, 0.0316, 39.53],
-            [2500, 0.0422, 69.15],
-            [3750, 0.0458, 121.91]
+            [
+              0,
+              0.0211,
+              0
+            ],
+            [
+              625,
+              0.0281,
+              13.18
+            ],
+            [
+              1562,
+              0.0316,
+              39.53
+            ],
+            [
+              2500,
+              0.0422,
+              69.15
+            ],
+            [
+              3750,
+              0.0458,
+              121.91
+            ]
           ]
         },
         "one_earner": {
           "weekly": [
-            [0, 0.0211, 0],
-            [192, 0.0281, 4.05],
-            [481, 0.0316, 12.17],
-            [769, 0.0422, 21.27],
-            [1154, 0.0458, 37.52]
+            [
+              0,
+              0.0211,
+              0
+            ],
+            [
+              192,
+              0.0281,
+              4.05
+            ],
+            [
+              481,
+              0.0316,
+              12.17
+            ],
+            [
+              769,
+              0.0422,
+              21.27
+            ],
+            [
+              1154,
+              0.0458,
+              37.52
+            ]
           ],
           "biweekly": [
-            [0, 0.0211, 0],
-            [385, 0.0281, 8.12],
-            [962, 0.0316, 24.34],
-            [1538, 0.0422, 42.54],
-            [2308, 0.0458, 75.03]
+            [
+              0,
+              0.0211,
+              0
+            ],
+            [
+              385,
+              0.0281,
+              8.12
+            ],
+            [
+              962,
+              0.0316,
+              24.34
+            ],
+            [
+              1538,
+              0.0422,
+              42.54
+            ],
+            [
+              2308,
+              0.0458,
+              75.03
+            ]
           ],
           "semimonthly": [
-            [0, 0.0211, 0],
-            [417, 0.0281, 8.8],
-            [1042, 0.0316, 26.36],
-            [1667, 0.0422, 46.11],
-            [2500, 0.0458, 81.26]
+            [
+              0,
+              0.0211,
+              0
+            ],
+            [
+              417,
+              0.0281,
+              8.8
+            ],
+            [
+              1042,
+              0.0316,
+              26.36
+            ],
+            [
+              1667,
+              0.0422,
+              46.11
+            ],
+            [
+              2500,
+              0.0458,
+              81.26
+            ]
           ],
           "monthly": [
-            [0, 0.0211, 0],
-            [833, 0.0281, 17.58],
-            [2083, 0.0316, 52.7],
-            [3333, 0.0422, 92.2],
-            [5000, 0.0458, 162.55]
+            [
+              0,
+              0.0211,
+              0
+            ],
+            [
+              833,
+              0.0281,
+              17.58
+            ],
+            [
+              2083,
+              0.0316,
+              52.7
+            ],
+            [
+              3333,
+              0.0422,
+              92.2
+            ],
+            [
+              5000,
+              0.0458,
+              162.55
+            ]
           ]
         }
       },
       "annual_tables": {
         "two_earner": [
-          [0, 0.0211, 0],
-          [7500, 0.0281, 158.25],
-          [18750, 0.0316, 474.38],
-          [30000, 0.0422, 829.88],
-          [45000, 0.0458, 1462.88]
+          [
+            0,
+            0.0211,
+            0
+          ],
+          [
+            7500,
+            0.0281,
+            158.25
+          ],
+          [
+            18750,
+            0.0316,
+            474.38
+          ],
+          [
+            30000,
+            0.0422,
+            829.88
+          ],
+          [
+            45000,
+            0.0458,
+            1462.88
+          ]
         ],
         "one_earner": [
-          [0, 0.0211, 0],
-          [10000, 0.0281, 211.0],
-          [25000, 0.0316, 632.5],
-          [40000, 0.0422, 1106.5],
-          [60000, 0.0458, 1950.5]
+          [
+            0,
+            0.0211,
+            0
+          ],
+          [
+            10000,
+            0.0281,
+            211.0
+          ],
+          [
+            25000,
+            0.0316,
+            632.5
+          ],
+          [
+            40000,
+            0.0422,
+            1106.5
+          ],
+          [
+            60000,
+            0.0458,
+            1950.5
+          ]
         ]
       },
       "table_note": "How it works: each exemption on your Form WV/IT-104 takes $2,000 a year off your taxed wages (the table's per-check amount, e.g. $76.92 every two weeks). West Virginia's default table is for two earners or two or more jobs and withholds more, to avoid owing at tax time; if you are single, head of household, or married with a spouse who doesn't work and have one job, you can check line 5 of the IT-104 to use the lower one earner/one job table. The tax is the row's base amount plus its rate on the rest, rounded to the nearest dollar (the Tax Division's instructions). These March 2026 tables use the lower 2026 rates from SB 392 (2.11% to 4.58%); checks paid before about April 2026 used the older, higher tables. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out (the Tax Division says pay subject to federal withholding is subject to West Virginia withholding). Not included: extra withholding on IT-104 line 6, local city fees, and bonuses.",
@@ -2079,13 +2877,41 @@
         "married": 6500
       },
       "brackets": [
-        [0, 0, 0],
-        [2000, 0.022, 0],
-        [5000, 0.039, 66],
-        [10000, 0.048, 261],
-        [20000, 0.052, 741],
-        [25000, 0.0555, 1001],
-        [60000, 0.066, 2943.5]
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2000,
+          0.022,
+          0
+        ],
+        [
+          5000,
+          0.039,
+          66
+        ],
+        [
+          10000,
+          0.048,
+          261
+        ],
+        [
+          20000,
+          0.052,
+          741
+        ],
+        [
+          25000,
+          0.0555,
+          1001
+        ],
+        [
+          60000,
+          0.066,
+          2943.5
+        ]
       ],
       "personal_credit": 110,
       "table_note": "How it works: your check is multiplied by the number of paychecks in a year, the standard deduction comes off ($6,500 if married filing jointly, $3,250 otherwise), Delaware's tax table is applied, $110 comes off for each allowance on your Delaware W-4, and the rest is divided back over the year's checks (to the cent, as the guide's examples are). The guide's table is dated January 1, 2025; its rates match Delaware law (30 Del. C. § 1102, unchanged since 2014), and the 2025 bill to change them (HB 13) did not pass. Delaware needs its own W-4 if your federal W-4 is from 2020 or later. Head of household uses the $3,250 deduction (Delaware's form has only single and married). Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out (the guide does not say; our assumption). Not included: Delaware Paid Leave (employers with 25 or more workers may take up to half of the 0.8% premium, 0.4%, from pay; smaller employers less or none), Wilmington's 1.25% city wage tax, extra withholding, and bonuses.",
@@ -2123,40 +2949,160 @@
       "verified": "2026-12-10",
       "annual_tables": {
         "single": [
-          [0, 0, 0],
-          [8050, 0.015, 0],
-          [13550, 0.032, 82.5],
-          [20550, 0.032, 306.5],
-          [24550, 0.043, 434.5],
-          [33550, 0.043, 821.5],
-          [41550, 0.047, 1165.5],
-          [58550, 0.047, 1964.5],
-          [74550, 0.049, 2716.5],
-          [218050, 0.059, 9748]
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            8050,
+            0.015,
+            0
+          ],
+          [
+            13550,
+            0.032,
+            82.5
+          ],
+          [
+            20550,
+            0.032,
+            306.5
+          ],
+          [
+            24550,
+            0.043,
+            434.5
+          ],
+          [
+            33550,
+            0.043,
+            821.5
+          ],
+          [
+            41550,
+            0.047,
+            1165.5
+          ],
+          [
+            58550,
+            0.047,
+            1964.5
+          ],
+          [
+            74550,
+            0.049,
+            2716.5
+          ],
+          [
+            218050,
+            0.059,
+            9748
+          ]
         ],
         "married": [
-          [0, 0, 0],
-          [16100, 0.015, 0],
-          [24100, 0.032, 120],
-          [32100, 0.032, 376],
-          [41100, 0.043, 664],
-          [57100, 0.043, 1352],
-          [66100, 0.047, 1739],
-          [102100, 0.047, 3431],
-          [116100, 0.049, 4089],
-          [331100, 0.059, 14624]
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            16100,
+            0.015,
+            0
+          ],
+          [
+            24100,
+            0.032,
+            120
+          ],
+          [
+            32100,
+            0.032,
+            376
+          ],
+          [
+            41100,
+            0.043,
+            664
+          ],
+          [
+            57100,
+            0.043,
+            1352
+          ],
+          [
+            66100,
+            0.047,
+            1739
+          ],
+          [
+            102100,
+            0.047,
+            3431
+          ],
+          [
+            116100,
+            0.049,
+            4089
+          ],
+          [
+            331100,
+            0.059,
+            14624
+          ]
         ],
         "hoh": [
-          [0, 0, 0],
-          [12075, 0.015, 0],
-          [20075, 0.032, 120],
-          [28075, 0.032, 376],
-          [37075, 0.043, 664],
-          [53075, 0.043, 1352],
-          [62075, 0.047, 1739],
-          [98075, 0.047, 3431],
-          [112075, 0.049, 4089],
-          [327075, 0.059, 14624]
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            12075,
+            0.015,
+            0
+          ],
+          [
+            20075,
+            0.032,
+            120
+          ],
+          [
+            28075,
+            0.032,
+            376
+          ],
+          [
+            37075,
+            0.043,
+            664
+          ],
+          [
+            53075,
+            0.043,
+            1352
+          ],
+          [
+            62075,
+            0.047,
+            1739
+          ],
+          [
+            98075,
+            0.047,
+            3431
+          ],
+          [
+            112075,
+            0.049,
+            4089
+          ],
+          [
+            327075,
+            0.059,
+            14624
+          ]
         ]
       },
       "table_note": "How it works: New Mexico uses the federal Form W-4 (marked \"For New Mexico State Withholding Only\" if you want a different status) and has no allowances. Each pay-period table in FYI-104 is the yearly table divided by the number of paychecks, so we build it the same way (row starts to the dollar, base amounts to the cent; this reproduces the printed weekly table) and take the base amount plus the row's rate on pay above the row start, to the cent. The untaxed first part of pay is half the federal standard deduction ($8,050 a year single, $16,100 married, $12,075 head of household), so a full year of withholding can run a little above the tax you owe on your return, which allows the full deduction. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out (FYI-104 does not say; our assumption). Not included: extra withholding you request, the $2 per quarter workers' compensation fee New Mexico employers take from pay (NMSA 52-5-19), and bonuses and other supplemental pay.",
@@ -2185,86 +3131,266 @@
       "rate_tables": {
         "single": {
           "monthly": [
-            [0, 0, 0],
-            [1342, 0.047, 0],
-            [5300, 0.0565, 187]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1342,
+              0.047,
+              0
+            ],
+            [
+              5300,
+              0.0565,
+              187
+            ]
           ],
           "semimonthly": [
-            [0, 0, 0],
-            [671, 0.047, 0],
-            [2650, 0.0565, 94]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              671,
+              0.047,
+              0
+            ],
+            [
+              2650,
+              0.0565,
+              94
+            ]
           ],
           "biweekly": [
-            [0, 0, 0],
-            [619, 0.047, 0],
-            [2446, 0.0565, 86]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              619,
+              0.047,
+              0
+            ],
+            [
+              2446,
+              0.0565,
+              86
+            ]
           ],
           "weekly": [
-            [0, 0, 0],
-            [310, 0.047, 0],
-            [1223, 0.0565, 43]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              310,
+              0.047,
+              0
+            ],
+            [
+              1223,
+              0.0565,
+              43
+            ]
           ]
         },
         "married": {
           "monthly": [
-            [0, 0, 0],
-            [2683, 0.047, 0],
-            [10600, 0.0565, 372]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              2683,
+              0.047,
+              0
+            ],
+            [
+              10600,
+              0.0565,
+              372
+            ]
           ],
           "semimonthly": [
-            [0, 0, 0],
-            [1342, 0.047, 0],
-            [5300, 0.0565, 187]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1342,
+              0.047,
+              0
+            ],
+            [
+              5300,
+              0.0565,
+              187
+            ]
           ],
           "biweekly": [
-            [0, 0, 0],
-            [1238, 0.047, 0],
-            [4892, 0.0565, 172]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1238,
+              0.047,
+              0
+            ],
+            [
+              4892,
+              0.0565,
+              172
+            ]
           ],
           "weekly": [
-            [0, 0, 0],
-            [619, 0.047, 0],
-            [2446, 0.0565, 86]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              619,
+              0.047,
+              0
+            ],
+            [
+              2446,
+              0.0565,
+              86
+            ]
           ]
         },
         "hoh": {
           "monthly": [
-            [0, 0, 0],
-            [2013, 0.047, 0],
-            [7950, 0.0565, 280]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              2013,
+              0.047,
+              0
+            ],
+            [
+              7950,
+              0.0565,
+              280
+            ]
           ],
           "semimonthly": [
-            [0, 0, 0],
-            [1006, 0.047, 0],
-            [3975, 0.0565, 140]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1006,
+              0.047,
+              0
+            ],
+            [
+              3975,
+              0.0565,
+              140
+            ]
           ],
           "biweekly": [
-            [0, 0, 0],
-            [929, 0.047, 0],
-            [3669, 0.0565, 129]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              929,
+              0.047,
+              0
+            ],
+            [
+              3669,
+              0.0565,
+              129
+            ]
           ],
           "weekly": [
-            [0, 0, 0],
-            [464, 0.047, 0],
-            [1835, 0.0565, 65]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              464,
+              0.047,
+              0
+            ],
+            [
+              1835,
+              0.0565,
+              65
+            ]
           ]
         }
       },
       "annual_tables": {
         "single": [
-          [0, 0, 0],
-          [16100, 0.047, 0],
-          [63600, 0.0565, 2233]
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            16100,
+            0.047,
+            0
+          ],
+          [
+            63600,
+            0.0565,
+            2233
+          ]
         ],
         "married": [
-          [0, 0, 0],
-          [32200, 0.047, 0],
-          [127200, 0.0565, 4465]
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            32200,
+            0.047,
+            0
+          ],
+          [
+            127200,
+            0.0565,
+            4465
+          ]
         ],
         "hoh": [
-          [0, 0, 0],
-          [24150, 0.047, 0],
-          [95400, 0.0565, 3349]
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            24150,
+            0.047,
+            0
+          ],
+          [
+            95400,
+            0.0565,
+            3349
+          ]
         ]
       },
       "table_note": "How it works: from 2026, Montana has no withholding allowances. Each pay-period table leaves your share of the federal standard deduction untaxed ($16,100 a year single, $32,200 married, $24,150 head of household), then takes 4.7%, and 5.65% on pay above the top line. The MW-4 status picks the table: single, married filing separately, and married with both spouses working all use the single table. We round to the nearest dollar, as both of the guide's worked examples do ($33.09 → $33, $114.48 → $114); the guide also says amounts must be rounded up, and its wage-bracket tables follow that, so your employer's number can be $1 higher. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out (the guide does not say; our assumption). Not included: extra withholding you ask for on Form MW-4, and bonuses and other supplemental pay.",
@@ -3326,7 +4452,40 @@
         "hoh": 24150,
         "spouse_not_working": 32200
       },
-      "brackets": [[0, 0.0], [1348, 0.02], [2696, 0.025], [4044, 0.03], [5392, 0.035], [6740, 0.04], [8088, 0.045], [9436, 0.047]],
+      "brackets": [
+        [
+          0,
+          0.0
+        ],
+        [
+          1348,
+          0.02
+        ],
+        [
+          2696,
+          0.025
+        ],
+        [
+          4044,
+          0.03
+        ],
+        [
+          5392,
+          0.035
+        ],
+        [
+          6740,
+          0.04
+        ],
+        [
+          8088,
+          0.045
+        ],
+        [
+          9436,
+          0.047
+        ]
+      ],
       "brackets_note": "Each entry is [taxable income over, rate]; same 2026 rate table as the Missouri state page (MO-1040ES 2026, https://dor.mo.gov/forms/MO-1040ES_2026.pdf).",
       "quotes": [
         {
@@ -4855,69 +6014,229 @@
       },
       "annual_tables": {
         "single": [
-          [0, 0, 0],
-          [10100, 0.025, 0],
-          [11250, 0.035, 28.75],
-          [13550, 0.045, 109.25]
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            10100,
+            0.025,
+            0
+          ],
+          [
+            11250,
+            0.035,
+            28.75
+          ],
+          [
+            13550,
+            0.045,
+            109.25
+          ]
         ],
         "married": [
-          [0, 0, 0],
-          [20200, 0.025, 0],
-          [22500, 0.035, 57.5],
-          [27100, 0.045, 218.5]
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            20200,
+            0.025,
+            0
+          ],
+          [
+            22500,
+            0.035,
+            57.5
+          ],
+          [
+            27100,
+            0.045,
+            218.5
+          ]
         ]
       },
       "rate_tables": {
         "single": {
           "weekly": [
-            [0, 0, 0],
-            [194, 0.025, 0],
-            [216, 0.035, 0.55],
-            [261, 0.045, 2.1]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              194,
+              0.025,
+              0
+            ],
+            [
+              216,
+              0.035,
+              0.55
+            ],
+            [
+              261,
+              0.045,
+              2.1
+            ]
           ],
           "biweekly": [
-            [0, 0, 0],
-            [388, 0.025, 0],
-            [433, 0.035, 1.11],
-            [521, 0.045, 4.2]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              388,
+              0.025,
+              0
+            ],
+            [
+              433,
+              0.035,
+              1.11
+            ],
+            [
+              521,
+              0.045,
+              4.2
+            ]
           ],
           "semimonthly": [
-            [0, 0, 0],
-            [421, 0.025, 0],
-            [469, 0.035, 1.2],
-            [565, 0.045, 4.55]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              421,
+              0.025,
+              0
+            ],
+            [
+              469,
+              0.035,
+              1.2
+            ],
+            [
+              565,
+              0.045,
+              4.55
+            ]
           ],
           "monthly": [
-            [0, 0, 0],
-            [842, 0.025, 0],
-            [938, 0.035, 2.4],
-            [1129, 0.045, 9.1]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              842,
+              0.025,
+              0
+            ],
+            [
+              938,
+              0.035,
+              2.4
+            ],
+            [
+              1129,
+              0.045,
+              9.1
+            ]
           ]
         },
         "married": {
           "weekly": [
-            [0, 0, 0],
-            [388, 0.025, 0],
-            [433, 0.035, 1.11],
-            [521, 0.045, 4.2]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              388,
+              0.025,
+              0
+            ],
+            [
+              433,
+              0.035,
+              1.11
+            ],
+            [
+              521,
+              0.045,
+              4.2
+            ]
           ],
           "biweekly": [
-            [0, 0, 0],
-            [777, 0.025, 0],
-            [865, 0.035, 2.21],
-            [1042, 0.045, 8.4]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              777,
+              0.025,
+              0
+            ],
+            [
+              865,
+              0.035,
+              2.21
+            ],
+            [
+              1042,
+              0.045,
+              8.4
+            ]
           ],
           "semimonthly": [
-            [0, 0, 0],
-            [842, 0.025, 0],
-            [938, 0.035, 2.4],
-            [1129, 0.045, 9.1]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              842,
+              0.025,
+              0
+            ],
+            [
+              938,
+              0.035,
+              2.4
+            ],
+            [
+              1129,
+              0.045,
+              9.1
+            ]
           ],
           "monthly": [
-            [0, 0, 0],
-            [1683, 0.025, 0],
-            [1875, 0.035, 4.79],
-            [2258, 0.045, 18.21]
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1683,
+              0.025,
+              0
+            ],
+            [
+              1875,
+              0.035,
+              4.79
+            ],
+            [
+              2258,
+              0.045,
+              18.21
+            ]
           ]
         }
       },
@@ -7051,18 +8370,58 @@
       "allowance": 5300,
       "annual_tables": {
         "single": [
-          [0, 0, 0],
-          [4700, 0.0535, 0],
-          [38010, 0.068, 1782.09],
-          [114130, 0.0785, 6958.25],
-          [207850, 0.0985, 14315.27]
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4700,
+            0.0535,
+            0
+          ],
+          [
+            38010,
+            0.068,
+            1782.09
+          ],
+          [
+            114130,
+            0.0785,
+            6958.25
+          ],
+          [
+            207850,
+            0.0985,
+            14315.27
+          ]
         ],
         "married": [
-          [0, 0, 0],
-          [14700, 0.0535, 0],
-          [63400, 0.068, 2605.45],
-          [208180, 0.0785, 12450.49],
-          [352630, 0.0985, 23789.82]
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            14700,
+            0.0535,
+            0
+          ],
+          [
+            63400,
+            0.068,
+            2605.45
+          ],
+          [
+            208180,
+            0.0785,
+            12450.49
+          ],
+          [
+            352630,
+            0.0985,
+            23789.82
+          ]
         ]
       },
       "table_note": "How it works: Minnesota's formula multiplies your check by the number of pay periods, subtracts $5,300 for each allowance on your W-4MN, applies the 2026 single or married chart, divides by the pay periods and rounds to the whole dollar (the booklet's wage tables round; the formula says you may). Allowances come from Form W-4MN, not the federal W-4; with no W-4MN, the employer uses single with zero allowances. The booklet has only single and married charts; we use single for head of household. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: bonus and other supplemental pay (withheld at 6.25%), and W-4MN extra withholding.",
@@ -7528,18 +8887,57 @@
     "irs": "https://irs.gov/newsroom/irs-reminder-permanent-charitable-contribution-deduction-begins-for-returns-filed-next-year-for-taxpayers-who-do-not-itemize",
     "irs_name": "IRS IR-2026-135 (Nov. 10, 2026), permanent charitable deduction for taxpayers who do not itemize",
     "verified": "2026-12-11",
-    "non_itemizer_cap": {"single": 1000, "hoh": 1000, "married": 2000},
+    "non_itemizer_cap": {
+      "single": 1000,
+      "hoh": 1000,
+      "married": 2000
+    },
     "floor_rate": 0.005,
-    "sec68_fraction": [2, 37],
+    "sec68_fraction": [
+      2,
+      37
+    ],
     "quotes": [
-      {"key": "p_title", "url": "https://www.law.cornell.edu/uscode/26/170.html", "text": "Special rule for taxpayers who do not elect to itemize deductions."},
-      {"key": "p_cap", "url": "https://uscode.house.gov/us/usc/t26/s170/", "text": "$1,000 ($2,000 in the case of a joint return)"},
-      {"key": "p_what", "url": "https://www.law.cornell.edu/uscode/26/170.html", "text": "contributions made in cash during such taxable year ... to an organization described in section 170(b)(1)(A) and not\u2014 (1) to an organization described in section 509(a)(3), or (2) for the establishment of a new, or maintenance of an existing, donor advised fund"},
-      {"key": "floor", "url": "https://www.law.cornell.edu/uscode/26/170.html", "text": "shall be allowed only to the extent that the aggregate of such contributions exceeds ... 0.5 percent of the taxpayer's contribution base for the taxable year."},
-      {"key": "sec68", "url": "https://www.law.cornell.edu/uscode/text/26/68", "text": "the amount of the itemized deductions otherwise allowable for the taxable year (determined without regard to this section) shall be reduced by 2/37 of the lesser of\u2014 (1) such amount of itemized deductions, or (2) so much of the taxable income of the taxpayer for the taxable year (determined without regard to this section and increased by such amount of itemized deductions) as exceeds the dollar amount at which the 37 percent rate bracket under section 1 begins with respect to the taxpayer."},
-      {"key": "irs_year", "url": "https://irs.gov/newsroom/irs-reminder-permanent-charitable-contribution-deduction-begins-for-returns-filed-next-year-for-taxpayers-who-do-not-itemize", "text": "Beginning with tax year 2026"},
-      {"key": "irs_noncash", "url": "https://irs.gov/newsroom/irs-reminder-permanent-charitable-contribution-deduction-begins-for-returns-filed-next-year-for-taxpayers-who-do-not-itemize", "text": "Noncash contributions do not qualify."},
-      {"key": "irs_records", "url": "https://irs.gov/newsroom/irs-reminder-permanent-charitable-contribution-deduction-begins-for-returns-filed-next-year-for-taxpayers-who-do-not-itemize", "text": "the organization's name, the date, and the amount of the contribution"}
+      {
+        "key": "p_title",
+        "url": "https://www.law.cornell.edu/uscode/26/170.html",
+        "text": "Special rule for taxpayers who do not elect to itemize deductions."
+      },
+      {
+        "key": "p_cap",
+        "url": "https://uscode.house.gov/us/usc/t26/s170/",
+        "text": "$1,000 ($2,000 in the case of a joint return)"
+      },
+      {
+        "key": "p_what",
+        "url": "https://www.law.cornell.edu/uscode/26/170.html",
+        "text": "contributions made in cash during such taxable year ... to an organization described in section 170(b)(1)(A) and not— (1) to an organization described in section 509(a)(3), or (2) for the establishment of a new, or maintenance of an existing, donor advised fund"
+      },
+      {
+        "key": "floor",
+        "url": "https://www.law.cornell.edu/uscode/26/170.html",
+        "text": "shall be allowed only to the extent that the aggregate of such contributions exceeds ... 0.5 percent of the taxpayer's contribution base for the taxable year."
+      },
+      {
+        "key": "sec68",
+        "url": "https://www.law.cornell.edu/uscode/text/26/68",
+        "text": "the amount of the itemized deductions otherwise allowable for the taxable year (determined without regard to this section) shall be reduced by 2/37 of the lesser of— (1) such amount of itemized deductions, or (2) so much of the taxable income of the taxpayer for the taxable year (determined without regard to this section and increased by such amount of itemized deductions) as exceeds the dollar amount at which the 37 percent rate bracket under section 1 begins with respect to the taxpayer."
+      },
+      {
+        "key": "irs_year",
+        "url": "https://irs.gov/newsroom/irs-reminder-permanent-charitable-contribution-deduction-begins-for-returns-filed-next-year-for-taxpayers-who-do-not-itemize",
+        "text": "Beginning with tax year 2026"
+      },
+      {
+        "key": "irs_noncash",
+        "url": "https://irs.gov/newsroom/irs-reminder-permanent-charitable-contribution-deduction-begins-for-returns-filed-next-year-for-taxpayers-who-do-not-itemize",
+        "text": "Noncash contributions do not qualify."
+      },
+      {
+        "key": "irs_records",
+        "url": "https://irs.gov/newsroom/irs-reminder-permanent-charitable-contribution-deduction-begins-for-returns-filed-next-year-for-taxpayers-who-do-not-itemize",
+        "text": "the organization's name, the date, and the amount of the contribution"
+      }
     ],
     "note": "Quotes read 2026-12-11 through a fetch tool that returns short excerpts; ellipses mark skipped words. Effective for taxable years beginning after Dec. 31, 2025 (P.L. 119-21 secs. 70424(b), 70425(c), 70111(c)). Contribution base treated as AGI. Not modeled: 60%/30%/20% AGI limits and carryforwards, noncash gifts, married filing separately."
   },
@@ -7846,7 +9244,7 @@
       {
         "key": "invest",
         "url": "https://www.irs.gov/irb/2025-45_IRB",
-        "text": "is not allowed under \u00a7 32(i) if the aggregate amount of certain investment income exceeds $12,200"
+        "text": "is not allowed under § 32(i) if the aggregate amount of certain investment income exceeds $12,200"
       },
       {
         "key": "pcts",
@@ -7864,18 +9262,66 @@
     "rate_table_note": "26 U.S.C. 2001(c) rows as [over, base tax, rate]. 26 U.S.C. 2502(a) computes gift tax with this table on all taxable gifts to date, minus the same on gifts before this year; 2505 gives a credit equal to the tax on the basic exclusion amount.",
     "statute_gift": "https://www.law.cornell.edu/uscode/text/26/2502",
     "rate_table": [
-      [0, 0, 0.18],
-      [10000, 1800, 0.2],
-      [20000, 3800, 0.22],
-      [40000, 8200, 0.24],
-      [60000, 13000, 0.26],
-      [80000, 18200, 0.28],
-      [100000, 23800, 0.3],
-      [150000, 38800, 0.32],
-      [250000, 70800, 0.34],
-      [500000, 155800, 0.37],
-      [750000, 248300, 0.39],
-      [1000000, 345800, 0.4]
+      [
+        0,
+        0,
+        0.18
+      ],
+      [
+        10000,
+        1800,
+        0.2
+      ],
+      [
+        20000,
+        3800,
+        0.22
+      ],
+      [
+        40000,
+        8200,
+        0.24
+      ],
+      [
+        60000,
+        13000,
+        0.26
+      ],
+      [
+        80000,
+        18200,
+        0.28
+      ],
+      [
+        100000,
+        23800,
+        0.3
+      ],
+      [
+        150000,
+        38800,
+        0.32
+      ],
+      [
+        250000,
+        70800,
+        0.34
+      ],
+      [
+        500000,
+        155800,
+        0.37
+      ],
+      [
+        750000,
+        248300,
+        0.39
+      ],
+      [
+        1000000,
+        345800,
+        0.4
+      ]
     ],
     "source": "https://www.irs.gov/businesses/small-businesses-self-employed/whats-new-estate-and-gift-tax",
     "source_name": "IRS, What's new — Estate and gift tax",
@@ -7984,7 +9430,22 @@
         "text": "the excess is subject to withholding at 37% (or the highest rate of income tax for the year)."
       }
     ],
-    "note": "Read through the fetch tool 2026-12-12 ('For use in 2026'). 37% applies to supplemental wages over $1 million paid to an employee in the calendar year (mandatory); 22% is the optional flat-rate method when the bonus is paid or identified separately from regular wages."
+    "note": "Read through the fetch tool 2026-12-12 ('For use in 2026'). 37% applies to supplemental wages over $1 million paid to an employee in the calendar year (mandatory); 22% is the optional flat-rate method when the bonus is paid or identified separately from regular wages.",
+    "severance_quotes": [
+      {
+        "url": "https://www.irs.gov/publications/p15",
+        "text": "Supplemental wages are wage payments to an employee that aren't regular wages."
+      },
+      {
+        "url": "https://www.irs.gov/publications/p15",
+        "text": "They include, but aren't limited to, bonuses, commissions, overtime pay, payments for accumulated sick leave, severance pay, awards, prizes, back pay"
+      },
+      {
+        "url": "https://www.irs.gov/publications/p15",
+        "text": "Severance payments are wages subject to social security and Medicare taxes, federal income tax withholding, and FUTA tax."
+      }
+    ],
+    "severance_verified": "2026-12-13"
   },
   "amt": {
     "exemption": {
@@ -8013,5 +9474,307 @@
       }
     ],
     "note": "2026 exemption $90,100 unmarried / $140,200 joint, phase-out from $500,000 / $1,000,000, 26%/28% breakpoint $244,500 (Rev. Proc. 2025-32 sec. 4.10, read 2026-12-12 through the fetch tool as a restated table, not verbatim). Cross-check: each 'fully phased out' amount in the Rev. Proc. ($680,200 single, $1,280,400 joint) = start + 2 x exemption, which is the 50% phase-out rate P.L. 119-21 put in 55(d)(2) for years after 2025 (was 25%). MFS and estates not modeled."
+  },
+  "savers_credit": {
+    "source": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
+    "source_name": "IRS Notice 2025-67 (2026 retirement plan limits), section 25B(b)(1) amounts; 26 U.S.C. 25B",
+    "statute": "https://www.law.cornell.edu/uscode/text/26/25B",
+    "release": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+    "verified": "2026-12-13",
+    "contribution_cap_per_person": 2000,
+    "note": "Rows are [AGI not over, credit rate]; above the last row the rate is 0%. Rates 50/20/10% from 25B(b)(1); 2026 AGI amounts from Notice 2025-67. Head of household = 75% and other filers = 50% of the joint amounts (25B(b)(2)).",
+    "tiers": {
+      "married": [
+        [
+          48500,
+          0.5
+        ],
+        [
+          52500,
+          0.2
+        ],
+        [
+          80500,
+          0.1
+        ]
+      ],
+      "hoh": [
+        [
+          36375,
+          0.5
+        ],
+        [
+          39375,
+          0.2
+        ],
+        [
+          60375,
+          0.1
+        ]
+      ],
+      "single": [
+        [
+          24250,
+          0.5
+        ],
+        [
+          26250,
+          0.2
+        ],
+        [
+          40250,
+          0.1
+        ]
+      ]
+    },
+    "quotes": [
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/25B",
+        "where": "26 U.S.C. 25B(a)",
+        "text": "an amount equal to the applicable percentage of so much of the qualified retirement savings contributions of the eligible individual for the taxable year as do not exceed $2,000."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+        "where": "IR-2025-111",
+        "text": "$80,500 for married couples filing jointly, up from $79,000 for 2025"
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+        "where": "IR-2025-111",
+        "text": "$60,375 for heads of household, up from $59,250 for 2025"
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+        "where": "IR-2025-111",
+        "text": "$40,250 for singles and married individuals filing separately, up from $39,500 for 2025"
+      }
+    ]
+  },
+  "contribution_limits": {
+    "source": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+    "source_name": "IRS IR-2025-111 / Notice 2025-67; HSA: Rev. Proc. 2025-19",
+    "verified": "2026-12-13",
+    "deferral": 24500,
+    "catch_up_50": 8000,
+    "catch_up_60_63": 11250,
+    "ira": 7500,
+    "ira_catch_up_50": 1100,
+    "hsa_self": 4400,
+    "hsa_family": 8750,
+    "hsa_catch_up_55": 1000,
+    "roth_catch_up_wage_threshold": 150000,
+    "quotes": [
+      {
+        "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+        "where": "IR-2025-111 (401(k), 403(b), gov. 457, TSP)",
+        "text": "is increased to $24,500, up from $23,500 for 2025."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+        "where": "IR-2025-111 (catch-up, age 50+)",
+        "text": "is increased to $8,000, up from $7,500 for 2025."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+        "where": "IR-2025-111 (catch-up, ages 60-63)",
+        "text": "this higher catch-up contribution limit remains $11,250 instead of the $8,000 noted above."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+        "where": "IR-2025-111 (IRA)",
+        "text": "The limit on annual contributions to an IRA is increased to $7,500 from $7,000."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+        "where": "IR-2025-111 (IRA catch-up, age 50+)",
+        "text": "increased to $1,100, up from $1,000 for 2025."
+      },
+      {
+        "url": "https://www.irs.gov/irb/2025-21_IRB",
+        "where": "Rev. Proc. 2025-19 (HSA self-only $4,400)",
+        "text": "For calendar year 2026, the annual limitation on deductions under § 223(b)(2)(A) for an individual with self-only coverage"
+      },
+      {
+        "url": "https://www.irs.gov/irb/2025-21_IRB",
+        "where": "Rev. Proc. 2025-19 (HSA family $8,750)",
+        "text": "the annual limitation on deductions under § 223(b)(2)(B) for an individual with family coverage"
+      },
+      {
+        "url": "https://www.irs.gov/publications/p969",
+        "where": "IRS Pub. 969 (HSA catch-up, age 55+; 26 U.S.C. 223(b)(3))",
+        "text": "If you are an eligible individual who is age 55 or older at the end of your tax year, your contribution limit is increased by $1,000."
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-irbs/irb25-49.pdf",
+        "where": "Notice 2025-67 (Roth catch-up wage threshold, 2025 wages)",
+        "text": "is increased from $145,000 to $150,000."
+      }
+    ]
+  },
+  "refund_timing": {
+    "verified": "2026-12-13",
+    "days": 21,
+    "filing_season_2027": null,
+    "filing_season_2027_checked": "2026-12-13",
+    "filing_season_2027_note": "Not announced as of 2026-12-13 (site:irs.gov 2027 filing season; IR-2026-149 of Dec. 7, 2026 gives no date). Last year's start (Jan. 26, 2026) was announced Jan. 8, 2026 (IR-2026-02).",
+    "quotes": [
+      {
+        "key": "21_days",
+        "url": "https://www.irs.gov/node/154686",
+        "where": "IRS IR-2026-12 (Jan. 26, 2026)",
+        "text": "While the IRS issues most refunds in fewer than 21 days, some returns require additional review and may take longer."
+      },
+      {
+        "key": "efile",
+        "url": "https://www.irs.gov/refunds/tax-season-refund-frequently-asked-questions",
+        "where": "IRS Tax season refund FAQs",
+        "text": "E-filed return - 3 weeks from the date you e-filed."
+      },
+      {
+        "key": "path_statute",
+        "url": "https://uscode.house.gov/us/usc/t26/s6402/",
+        "where": "26 U.S.C. 6402(m)",
+        "text": "before the 15th day of the second month following the close of such taxable year"
+      },
+      {
+        "key": "path_irs",
+        "url": "https://www.irs.gov/refunds/tax-season-refund-frequently-asked-questions",
+        "where": "IRS Tax season refund FAQs",
+        "text": "By law, refunds on tax returns that include this credit are held until mid-February to prevent fraud."
+      },
+      {
+        "key": "march_2026",
+        "url": "https://www.irs.gov/node/154686",
+        "where": "IRS IR-2026-12 (2026 season, for 2025 returns)",
+        "text": "by March 2, 2026, for taxpayers who chose direct deposit and have no other issues with their returns."
+      }
+    ]
+  },
+  "digital_assets": {
+    "verified": "2026-12-13",
+    "source": "https://www.irs.gov/filing/digital-assets",
+    "source_name": "IRS, Digital assets",
+    "quotes": [
+      "For U.S. tax purposes, digital assets are considered property, not currency.",
+      "Brokers must report gross proceeds for transactions effected on or after Jan. 1, 2025.",
+      "Brokers must report basis on certain transactions effected on or after Jan. 1, 2026."
+    ],
+    "form_source": "https://www.irs.gov/instructions/i1099da",
+    "form_source_name": "Instructions for Form 1099-DA",
+    "form_quotes": [
+      "a covered security is a digital asset acquired after 2025 for cash, stored-value cards, different digital assets",
+      "A digital asset is a covered security only if it was acquired in an account for which the broker provided custodial [services]",
+      "A broker reporting sales using an optional method is not required to report acquisition dates or basis amounts."
+    ],
+    "fix_source": "https://www.irs.gov/node/168591",
+    "fix_source_name": "IR-2026-151 (Dec. 11, 2026), IRS reminder: Taxpayers can correct digital asset reporting errors",
+    "fix_quotes": [
+      "should act promptly to correct their return",
+      "may need to file an amended return",
+      "before the IRS contacts them about an examination may avoid certain accuracy-related penalties"
+    ],
+    "faq_source": "https://www.irs.gov/individuals/international-taxpayers/frequently-asked-questions-on-digital-asset-transactions",
+    "faq_source_name": "IRS FAQs on digital asset transactions (FAQ 109: Form 8949 and Schedule D)"
+  },
+  "kiddie_tax": {
+    "verified": "2026-12-13",
+    "source": "https://www.irs.gov/irb/2025-45_IRB",
+    "source_name": "IRS Rev. Proc. 2025-32 (IRB 2025-45), Unearned Income of Minor Children Subject to the 'Kiddie Tax' and dependent standard deduction",
+    "quotes": [
+      "the amount in § 1(g)(4)(A)(ii)(I), which is used to reduce the net unearned income ... is $1,350",
+      "The same $1,350 amount is used for purposes of § 1(g)(7) to determine whether a parent may elect",
+      "must be more than $1,350 but less than $13,500",
+      "cannot exceed the greater of (1) $1,350, or (2) the sum of $450 and the individual's earned income"
+    ],
+    "reduction_amount": 1350,
+    "threshold": 2700,
+    "dependent_std_deduction": {
+      "minimum": 1350,
+      "earned_plus": 450
+    },
+    "parent_election_range": [
+      1350,
+      13500
+    ],
+    "form_source": "https://www.irs.gov/pub/irs-dft/i8615--dft.pdf",
+    "form_source_name": "Instructions for Form 8615 (2026), early draft dated June 11, 2026",
+    "form_quotes": [
+      "unearned income over $2,700 is taxed at the parent's rate if the parent's rate is higher than the child's",
+      "If the child doesn't itemize deductions on Schedule A (Form 1040), enter $2,700 on line 2.",
+      "A child's net unearned income can't be more than their taxable income.",
+      "Subtract line 10 from line 9 and enter the result on this line. This is the tentative tax.",
+      "Enter on line 18 the larger of line 16 or line 17."
+    ],
+    "who": [
+      "Was under age 18 at the end of 2026,",
+      "Was age 18 at the end of 2026 and didn't have earned income that was more than half of the child's support",
+      "Was a full-time student at least age 19 and under age 24 at the end of 2026"
+    ],
+    "statute": "https://www.law.cornell.edu/uscode/text/26/1",
+    "statute_name": "26 U.S.C. 1(g)",
+    "statute_quote": "either parent of such child is alive at the close of the taxable year, and",
+    "not_modeled": "Qualified dividends and capital gains (Form 8615 then uses the capital gain worksheet), sibling allocation (line 7), itemized deductions, the Form 8814 election math, and state tax."
+  },
+  "rmd": {
+    "verified": "2026-12-13",
+    "uniform_table": {
+      "72": 27.4,
+      "73": 26.5,
+      "74": 25.5,
+      "75": 24.6,
+      "76": 23.7,
+      "77": 22.9,
+      "78": 22.0,
+      "79": 21.1,
+      "80": 20.2,
+      "81": 19.4,
+      "82": 18.5,
+      "83": 17.7,
+      "84": 16.8,
+      "85": 16.0,
+      "86": 15.2,
+      "87": 14.4,
+      "88": 13.7,
+      "89": 12.9,
+      "90": 12.2,
+      "91": 11.5,
+      "92": 10.8,
+      "93": 10.1,
+      "94": 9.5,
+      "95": 8.9,
+      "96": 8.4,
+      "97": 7.8,
+      "98": 7.3,
+      "99": 6.8,
+      "100": 6.4
+    },
+    "table_source": "https://www.ecfr.gov/current/title-26/chapter-I/subchapter-A/part-1/subject-group-ECFR6f8c3724b50e44d/section-1.401(a)(9)-9",
+    "table_source_name": "26 CFR 1.401(a)(9)-9(c), Uniform Lifetime Table (distribution calendar years from 2022)",
+    "table_quotes": [
+      "The following table, referred to as the Uniform Lifetime Table, sets forth the applicable denominator.",
+      "apply for distribution calendar years beginning on or after January 1, 2022"
+    ],
+    "age_source": "https://www.law.cornell.edu/uscode/text/26/401",
+    "age_source_name": "26 U.S.C. 401(a)(9)(C)(v) (SECURE 2.0 Act sec. 107)",
+    "age_quote": "(I) In the case of an individual who attains age 72 after December 31, 2022, and age 73 before January 1, 2033, the applicable age is 73. (II) In the case of an individual who attains age 74 after December 31, 2032, the applicable age is 75.",
+    "age_note": "Birth years are our reading of the statute dates: born 1951-1959 reach 72 in 2023-2031 and 73 by 2032 -> 73; born 1960 or later reach 74 in 2034 or later -> 75.",
+    "start_age": {
+      "born_1951_1959": 73,
+      "born_1960_or_later": 75
+    },
+    "irs_source": "https://www.irs.gov/retirement-plans/retirement-plan-and-ira-required-minimum-distributions-faqs",
+    "irs_source_name": "IRS, Retirement plan and IRA required minimum distributions FAQs",
+    "irs_quotes": [
+      "a RMD is calculated for each account by dividing the prior December 31 balance of that IRA or retirement plan account",
+      "by a life expectancy factor that the IRS publishes in Tables",
+      "However, you can delay taking the first RMD until April 1 of the following year.",
+      "use this table if the sole beneficiary of the account is your spouse and your spouse is more than 10 years younger",
+      "The RMD rules do not apply to Roth IRAs or Designated Roth accounts while the owner is alive.",
+      "the amount not withdrawn may be subject to an excise tax of 25%, 10% if the RMD is timely corrected within two years."
+    ],
+    "excise_source": "https://www.law.cornell.edu/uscode/text/26/4974",
+    "excise_source_name": "26 U.S.C. 4974(a), (e)",
+    "excise_rate": 0.25,
+    "excise_rate_corrected": 0.1
   }
 }
