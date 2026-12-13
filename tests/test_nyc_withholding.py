@@ -49,7 +49,7 @@ def test_page_sitemap_hub():
     c = app.app.test_client()
     h = c.get('/paycheck-calculator/new-york-city').get_data(as_text=True)
     assert 'NYC Paycheck Calculator (2026)' in h and 'id="city-worksheet"' in h
-    assert 'canonical" href="https://statestaxcalc.com/paycheck-calculator/new-york-city"' in h
+    assert 'canonical" href="https://www.statestaxcalc.com/paycheck-calculator/new-york-city"' in h
     assert '/paycheck-calculator/new-york-city' in c.get('/paycheck-calculator/new-york').get_data(as_text=True)
     assert '/paycheck-calculator/new-york-city' in c.get('/sitemap.xml').get_data(as_text=True)
     assert '/paycheck-calculator/new-york-city' in c.get('/paycheck-calculator').get_data(as_text=True)

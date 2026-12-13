@@ -3,7 +3,7 @@
 {% block head_extra %}
 <meta name="robots" content="noindex">
 <meta name="description" content="Put the no tax on overtime or no tax on tips calculator on your own site with one copy-paste snippet. Free, no cookies, no sign-up.">
-<link rel="canonical" href="https://statestaxcalc.com/embed/">
+<link rel="canonical" href="{{ site_url }}/embed/">
 <style>
     .ot-wrap { max-width: 980px; }
     .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
@@ -23,8 +23,8 @@
     </ul>
     {% for slug, e in embeds.items() %}
     <h2 class="fw-bold text-white mt-5" id="{{ slug }}">{{ e.name }}</h2>
-    {% set snippet %}<iframe src="https://statestaxcalc.com/embed/{{ slug }}" title="{{ e.name }}" width="100%" height="560" style="border:0;max-width:520px" loading="lazy"></iframe>
-<p><a href="https://statestaxcalc.com{{ e.full }}">{{ e.name }}</a> by StatesTaxCalc</p>{% endset %}
+    {% set snippet %}<iframe src="{{ site_url }}/embed/{{ slug }}" title="{{ e.name }}" width="100%" height="560" style="border:0;max-width:520px" loading="lazy"></iframe>
+<p><a href="{{ site_url }}{{ e.full }}">{{ e.name }}</a> by StatesTaxCalc</p>{% endset %}
     <label for="code-{{ slug }}" class="form-label text-white">Copy this snippet:</label>
     <textarea id="code-{{ slug }}" class="em-code" readonly data-embed-snippet="{{ slug }}">{{ snippet }}</textarea>
     <p class="mt-3">Preview:</p>

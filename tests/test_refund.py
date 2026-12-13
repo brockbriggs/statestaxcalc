@@ -29,7 +29,7 @@ def test_overtime_deduction_and_balance_due():
 def test_page():
     html = client.get('/tax-refund-calculator').get_data(as_text=True)
     assert 'Tax Refund Calculator (2026)' in html and 'id="refund_total">$9,791<' in html
-    assert '<link rel="canonical" href="https://statestaxcalc.com/tax-refund-calculator">' in html
+    assert '<link rel="canonical" href="https://www.statestaxcalc.com/tax-refund-calculator">' in html
     h = client.get('/tax-refund-calculator?filing=single&wages=52000&withheld=3000&overtime=4000').get_data(as_text=True)
     assert 'You owe for 2026' in h and 'id="refund_total">$580<' in h
     assert '/tax-refund-calculator' in client.get('/sitemap.xml').get_data(as_text=True)

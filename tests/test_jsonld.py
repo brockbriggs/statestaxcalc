@@ -14,7 +14,7 @@ def _ld(h):
 
 def test_every_sitemap_page_has_jsonld():
     sm = client.get('/sitemap.xml').get_data(as_text=True)
-    for u in [u.replace('https://statestaxcalc.com', '') for u in re.findall(r'<loc>(.*?)</loc>', sm)]:
+    for u in [u.replace('https://www.statestaxcalc.com', '') for u in re.findall(r'<loc>(.*?)</loc>', sm)]:
         d = _ld(client.get(u).get_data(as_text=True))
         types = [g['@type'] for g in d['@graph']]
         assert 'BreadcrumbList' in types, u
@@ -31,5 +31,5 @@ def test_about_has_organization_and_nested_breadcrumb():
     d = _ld(client.get('/paycheck-calculator/ohio').get_data(as_text=True))
     items = d['@graph'][0]['itemListElement']
     assert [i['position'] for i in items] == [1, 2, 3]
-    assert items[1]['item'] == 'https://statestaxcalc.com/paycheck-calculator'
-    assert items[2]['item'] == 'https://statestaxcalc.com/paycheck-calculator/ohio'
+    assert items[1]['item'] == 'https://www.statestaxcalc.com/paycheck-calculator'
+    assert items[2]['item'] == 'https://www.statestaxcalc.com/paycheck-calculator/ohio'

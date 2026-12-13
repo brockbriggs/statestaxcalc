@@ -29,5 +29,5 @@ def test_37_percent_over_1_million_and_wage_base():
 def test_page():
     html = client.get('/bonus-tax-calculator').get_data(as_text=True)
     assert 'id="bonus_net">$3,518<' in html and 'Withhold a flat 22%' in html
-    assert '<link rel="canonical" href="https://statestaxcalc.com/bonus-tax-calculator">' in html
+    assert '<link rel="canonical" href="https://www.statestaxcalc.com/bonus-tax-calculator">' in html
     assert '/bonus-tax-calculator' in client.get('/sitemap.xml').get_data(as_text=True)

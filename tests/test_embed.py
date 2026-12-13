@@ -22,7 +22,7 @@ def test_embed_pages_noindex_no_cookies_no_chrome():
         assert 'Set-Cookie' not in r.headers
         assert '<nav' not in html and 'navbar' not in html  # no site chrome
         assert '<script' not in html  # no JS: math only on the server
-        assert f'href="https://statestaxcalc.com{e["full"]}"' in html
+        assert f'href="https://www.statestaxcalc.com{e["full"]}"' in html
     assert client.get('/embed/not-a-calculator').status_code == 404
 
 
@@ -44,8 +44,8 @@ def test_help_page_has_snippet_with_followed_link():
     for slug, e in EMBEDS.items():
         i = html.index(f'data-embed-snippet="{slug}"')
         snip = unescape(html[i:html.index('</textarea>', i)])
-        assert f'<iframe src="https://statestaxcalc.com/embed/{slug}"' in snip
-        assert f'<a href="https://statestaxcalc.com{e["full"]}">' in snip
+        assert f'<iframe src="https://www.statestaxcalc.com/embed/{slug}"' in snip
+        assert f'<a href="https://www.statestaxcalc.com{e["full"]}">' in snip
         assert 'nofollow' not in snip
         assert e['full'] in snip
     # embeds stay out of the sitemap

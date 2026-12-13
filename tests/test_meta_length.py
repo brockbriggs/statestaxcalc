@@ -8,7 +8,7 @@ client = app.test_client()
 
 def test_every_sitemap_meta_description_at_most_165():
     sm = client.get('/sitemap.xml').get_data(as_text=True)
-    urls = [u.replace('https://statestaxcalc.com', '') for u in re.findall(r'<loc>(.*?)</loc>', sm)]
+    urls = [u.replace('https://www.statestaxcalc.com', '') for u in re.findall(r'<loc>(.*?)</loc>', sm)]
     bad = []
     for u in urls:
         h = client.get(u).get_data(as_text=True)

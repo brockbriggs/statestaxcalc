@@ -9,8 +9,8 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
 {% block head_extra %}
 {% if stp %}<meta name="description" content="Are tips taxed in {{ stp.name }}? Yes: the state does not follow the federal deduction. See federal tax saved and {{ stp.name }} tax still owed, with FTB sources.">
-<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-tips-calculator/{{ stp.slug }}">{% else %}<meta name="description" content="2026 no tax on tips calculator: your tips deduction (up to $25,000) and how much lower your federal tax will be. Math shown with IRS and U.S. Code sources.">
-<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-tips-calculator">{% endif %}
+<link rel="canonical" href="{{ site_url }}/no-tax-on-tips-calculator/{{ stp.slug }}">{% else %}<meta name="description" content="2026 no tax on tips calculator: your tips deduction (up to $25,000) and how much lower your federal tax will be. Math shown with IRS and U.S. Code sources.">
+<link rel="canonical" href="{{ site_url }}/no-tax-on-tips-calculator">{% endif %}
 <style>
     .ot-wrap { max-width: 980px; }
     .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }

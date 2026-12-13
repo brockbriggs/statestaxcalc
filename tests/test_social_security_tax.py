@@ -42,7 +42,7 @@ def test_page_example_and_sources():
     html = client.get('/social-security-tax-calculator').get_data(as_text=True)
     assert '$22,350' in html and '79.8%' in html and '$2,682' in html and '$4,336.00' in html
     assert 'https://www.irs.gov/publications/p915' in html and 'Worksheet 1' in html
-    assert 'rel="canonical" href="https://statestaxcalc.com/social-security-tax-calculator"' in html
+    assert 'rel="canonical" href="https://www.statestaxcalc.com/social-security-tax-calculator"' in html
     none = client.get('/social-security-tax-calculator?filing=single&ss=20000&other=10000').get_data(as_text=True)
     assert 'none of your benefits is taxable' in none
     bad = client.get('/social-security-tax-calculator?filing=xx&ss=abc&seniors=9')
@@ -50,5 +50,5 @@ def test_page_example_and_sources():
 
 
 def test_listed_in_sitemap_and_directory():
-    assert 'https://statestaxcalc.com/social-security-tax-calculator' in client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://www.statestaxcalc.com/social-security-tax-calculator' in client.get('/sitemap.xml').get_data(as_text=True)
     assert '/social-security-tax-calculator' in client.get('/all-calculators').get_data(as_text=True)

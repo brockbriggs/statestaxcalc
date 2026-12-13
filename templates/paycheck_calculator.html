@@ -24,7 +24,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% if city %}<meta name="description" content="{{ yr }} NYC paycheck calculator: federal, New York State and NYC withholding plus FICA. Example: {{ usd(p.gross) }} gross → {{ usd(sw.city_tax) }} NYC tax, {{ usd(p.net) }} take-home.">
 {% elif swr %}<meta name="description" content="{{ yr }} {{ state.name }} paycheck calculator: take-home after federal and {{ state.name }} withholding and FICA. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home.">
 {% else %}<meta name="description" content="{{ yr }} {{ state.name }} paycheck calculator. No state income tax: pay minus federal tax, FICA{% if p.state_lines %} and state premiums{% endif %}. Example: {{ usd(p.gross) }} gross → {{ usd(p.net) }} take-home.">{% endif %}
-<link rel="canonical" href="https://statestaxcalc.com/paycheck-calculator/{{ page_slug }}">
+<link rel="canonical" href="{{ site_url }}/paycheck-calculator/{{ page_slug }}">
 <style>
     .pc-wrap { max-width: 980px; }
     .pc-card { background: #1e2937; border-radius: 16px; padding: 1.5rem; }

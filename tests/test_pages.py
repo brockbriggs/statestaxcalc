@@ -39,7 +39,7 @@ def test_overtime_page_bad_input_does_not_crash():
 
 def test_sitemap_lists_overtime_calculator():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
-    assert 'https://statestaxcalc.com/no-tax-on-overtime-calculator' in xml
+    assert 'https://www.statestaxcalc.com/no-tax-on-overtime-calculator' in xml
 
 
 def test_tips_page_worked_example_in_raw_html():
@@ -72,7 +72,7 @@ def test_tips_capped_at_total_pay():
 
 def test_sitemap_lists_tips_calculator():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
-    assert 'https://statestaxcalc.com/no-tax-on-tips-calculator' in xml
+    assert 'https://www.statestaxcalc.com/no-tax-on-tips-calculator' in xml
 
 
 def test_senior_page_worked_example_in_raw_html():
@@ -85,7 +85,7 @@ def test_senior_page_worked_example_in_raw_html():
         assert n in html, n
     assert 'https://www.law.cornell.edu/uscode/text/26/86' in html
     assert 'https://www.irs.gov/irb/2025-45_IRB' in html
-    assert 'https://statestaxcalc.com/senior-tax-deduction-calculator' in html
+    assert 'https://www.statestaxcalc.com/senior-tax-deduction-calculator' in html
 
 
 def test_senior_page_joint_inputs():
@@ -109,7 +109,7 @@ def test_senior_page_bad_input_does_not_crash():
 
 def test_sitemap_and_directory_list_senior_calculator():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
-    assert 'https://statestaxcalc.com/senior-tax-deduction-calculator' in xml
+    assert 'https://www.statestaxcalc.com/senior-tax-deduction-calculator' in xml
     html = client.get('/all-calculators').get_data(as_text=True)
     assert '/senior-tax-deduction-calculator' in html
 
@@ -120,7 +120,7 @@ def test_robots_txt_points_to_sitemap():
     r = client.get('/robots.txt')
     assert r.status_code == 200
     body = r.get_data(as_text=True)
-    assert 'Sitemap: https://statestaxcalc.com/sitemap.xml' in body
+    assert 'Sitemap: https://www.statestaxcalc.com/sitemap.xml' in body
     assert 'Disallow: /calculate' in body
 
 
@@ -163,7 +163,7 @@ def test_sitemap_lists_every_calculator():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
     for u in ('/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator',
               '/senior-tax-deduction-calculator', '/all-calculators'):
-        assert 'https://statestaxcalc.com' + u in xml
+        assert 'https://www.statestaxcalc.com' + u in xml
     for s in appmod.STATES:
         assert f'/tax-calculator/{s["slug"]}<' in xml
 
@@ -214,7 +214,7 @@ def test_doordash_worked_example_in_raw_html():
     for s in ('$5,437.50', '$5,700', '$11,137.50', '$18,262.50', '$2,580.41', '$400',
               '$47.23', '$2,627.64', '8.8%'):
         assert s in html, s
-    assert 'https://statestaxcalc.com/doordash-tax-calculator' in html
+    assert 'https://www.statestaxcalc.com/doordash-tax-calculator' in html
     assert 'irs.gov/newsroom/irs-sets-2026-business-standard-mileage-rate' in html
     assert 'irs.gov/tax-professionals/standard-mileage-rates' in html
     assert 'name="miles_h1"' in html and 'name="miles_h2"' in html
@@ -235,7 +235,7 @@ def test_doordash_custom_inputs_and_bad_input():
 
 def test_doordash_linked_and_in_sitemap():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
-    assert 'https://statestaxcalc.com/doordash-tax-calculator' in xml
+    assert 'https://www.statestaxcalc.com/doordash-tax-calculator' in xml
     html = client.get('/all-calculators').get_data(as_text=True)
     assert 'href="/doordash-tax-calculator"' in html
 
@@ -250,7 +250,7 @@ def test_uber_worked_example_in_raw_html():
     for s in ('$11,000', '$7,250', '$7,600', '$14,850', '$18,250', '$2,578.64', '$400',
               '$46.07', '$2,624.71', '$656.18', '7.7%', '1099-K'):
         assert s in html, s
-    assert 'https://statestaxcalc.com/uber-tax-calculator' in html
+    assert 'https://www.statestaxcalc.com/uber-tax-calculator' in html
     assert 'uber.com/drive/tax-information/tax-documents' in html
     assert 'irs.gov/businesses/small-businesses-self-employed/manage-taxes-for-your-gig-work' in html
 
@@ -269,7 +269,7 @@ def test_uber_custom_inputs_and_bad_input():
 
 def test_uber_linked_and_in_sitemap():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
-    assert 'https://statestaxcalc.com/uber-tax-calculator' in xml
+    assert 'https://www.statestaxcalc.com/uber-tax-calculator' in xml
     html = client.get('/all-calculators').get_data(as_text=True)
     assert 'href="/uber-tax-calculator"' in html
     html = client.get('/doordash-tax-calculator').get_data(as_text=True)
@@ -286,7 +286,7 @@ def test_estimated_tax_worked_example_in_raw_html():
               'January 18, 2028'):
         assert s in html, s
     assert 'law.cornell.edu/uscode/text/26/6654' in html
-    assert 'https://statestaxcalc.com/quarterly-estimated-tax-calculator' in html
+    assert 'https://www.statestaxcalc.com/quarterly-estimated-tax-calculator' in html
 
 
 def test_estimated_tax_custom_inputs():
@@ -309,7 +309,7 @@ def test_estimated_tax_custom_inputs():
 
 def test_estimated_tax_linked_and_in_sitemap():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
-    assert 'https://statestaxcalc.com/quarterly-estimated-tax-calculator' in xml
+    assert 'https://www.statestaxcalc.com/quarterly-estimated-tax-calculator' in xml
     for page in ('/all-calculators', '/doordash-tax-calculator', '/uber-tax-calculator'):
         html = client.get(page).get_data(as_text=True)
         assert 'href="/quarterly-estimated-tax-calculator"' in html, page
@@ -322,7 +322,7 @@ def test_s_corp_worked_example_in_raw_html():
         assert s in html, s
     assert 'irs.gov/taxtopics/tc759' in html
     assert 'S-Corporation-Compensation-and-Medical-Insurance-Issues' in html
-    assert 'https://statestaxcalc.com/s-corp-tax-calculator' in html
+    assert 'https://www.statestaxcalc.com/s-corp-tax-calculator' in html
 
 
 def test_s_corp_custom_inputs():
@@ -337,14 +337,14 @@ def test_s_corp_custom_inputs():
 
 def test_s_corp_linked_and_in_sitemap():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
-    assert 'https://statestaxcalc.com/s-corp-tax-calculator' in xml
+    assert 'https://www.statestaxcalc.com/s-corp-tax-calculator' in xml
     for page in ('/all-calculators', '/quarterly-estimated-tax-calculator'):
         assert 'href="/s-corp-tax-calculator"' in client.get(page).get_data(as_text=True), page
 
 
 def test_state_pages_canonical_and_description():
     html = client.get('/tax-calculator/nevada').get_data(as_text=True)
-    assert '<link rel="canonical" href="https://statestaxcalc.com/tax-calculator/nevada">' in html
+    assert '<link rel="canonical" href="https://www.statestaxcalc.com/tax-calculator/nevada">' in html
     # Sourced: NV Dept. of Taxation; example $150,000 MFJ -> $123,185 take-home
     assert 'content="Nevada has no state income tax on wages.' in html
     assert '$150,000 married → $123,185' in html
@@ -406,7 +406,7 @@ def test_capital_gains_custom_and_bad_input():
 
 def test_capital_gains_linked_and_in_sitemap():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
-    assert 'https://statestaxcalc.com/capital-gains-tax-calculator' in xml
+    assert 'https://www.statestaxcalc.com/capital-gains-tax-calculator' in xml
     assert 'href="/capital-gains-tax-calculator"' in client.get('/all-calculators').get_data(as_text=True)
 
 
@@ -418,7 +418,7 @@ def test_1099_worked_example_in_raw_html():
     html = client.get('/1099-tax-calculator').get_data(as_text=True)
     assert '$7,347.37' in html and '$6,445' in html and '$2,845.73' in html
     assert '$10,193.10' in html and '17.0%' in html
-    assert 'rel="canonical" href="https://statestaxcalc.com/1099-tax-calculator"' in html
+    assert 'rel="canonical" href="https://www.statestaxcalc.com/1099-tax-calculator"' in html
 
 
 def test_1099_custom_and_bad_input():
@@ -430,7 +430,7 @@ def test_1099_custom_and_bad_input():
 
 def test_1099_linked_and_in_sitemap():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
-    assert 'https://statestaxcalc.com/1099-tax-calculator' in xml
+    assert 'https://www.statestaxcalc.com/1099-tax-calculator' in xml
     assert 'href="/1099-tax-calculator"' in client.get('/').get_data(as_text=True)
 
 
@@ -453,7 +453,7 @@ def test_se_tax_page_w2_cap_and_bad_input():
 
 def test_se_tax_linked_and_in_sitemap():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
-    assert 'https://statestaxcalc.com/self-employment-tax-calculator' in xml
+    assert 'https://www.statestaxcalc.com/self-employment-tax-calculator' in xml
     assert 'href="/self-employment-tax-calculator"' in client.get('/1099-tax-calculator').get_data(as_text=True)
 
 
@@ -481,7 +481,7 @@ def test_car_loan_worked_example_in_raw_html():
               '$15,040.00', '$14,556.00', '$149,000', '$249,000'):
         assert s in html, s
     assert 'irs.gov/irb/2026-39_irb' in html and 'irs-pdf/p6126.pdf' in html
-    assert 'rel="canonical" href="https://statestaxcalc.com/car-loan-interest-deduction-calculator"' in html
+    assert 'rel="canonical" href="https://www.statestaxcalc.com/car-loan-interest-deduction-calculator"' in html
     assert html.count('<h1') == 1
 
 
@@ -494,7 +494,7 @@ def test_car_loan_custom_and_bad_input():
 
 def test_car_loan_linked_and_in_sitemap():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
-    assert 'https://statestaxcalc.com/car-loan-interest-deduction-calculator' in xml
+    assert 'https://www.statestaxcalc.com/car-loan-interest-deduction-calculator' in xml
     assert 'href="/car-loan-interest-deduction-calculator"' in client.get('/').get_data(as_text=True)
     assert 'href="/car-loan-interest-deduction-calculator"' in client.get('/no-tax-on-tips-calculator').get_data(as_text=True)
 
@@ -521,7 +521,7 @@ def test_overtime_pay_custom_and_bad_input():
 
 def test_overtime_pay_linked_and_in_sitemap():
     xml = client.get('/sitemap.xml').get_data(as_text=True)
-    assert 'https://statestaxcalc.com/overtime-calculator' in xml
+    assert 'https://www.statestaxcalc.com/overtime-calculator' in xml
     assert 'href="/overtime-calculator"' in client.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
 
 
@@ -554,7 +554,7 @@ def test_withdrawal_senior_deduction_interaction():
     html = client.get('/401k-withdrawal-tax-calculator?filing=single&wages=0&amount=100000'
                       '&age=67&account=ira').get_data(as_text=True)
     assert 'senior deduction by $1,500.00' in html
-    assert 'https://statestaxcalc.com/401k-withdrawal-tax-calculator' in client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://www.statestaxcalc.com/401k-withdrawal-tax-calculator' in client.get('/sitemap.xml').get_data(as_text=True)
 
 
 def test_texas_paycheck_worked_example_in_raw_html():
@@ -678,7 +678,7 @@ def test_child_tax_credit_example_in_raw_html():
     assert html.count('<h1') == 1
     assert 'id="ctc_total">$4,400<' in html and 'id="ctc_refundable">$2,120<' in html
     assert '$2,280' in html and '$7,875' in html
-    assert 'rel="canonical" href="https://statestaxcalc.com/child-tax-credit-calculator"' in html
+    assert 'rel="canonical" href="https://www.statestaxcalc.com/child-tax-credit-calculator"' in html
     assert 'the maximum amount of the credit allowed under § 24(a) is $2,200' in html
     assert 'may be refundable is $1,700' in html
     assert '/child-tax-credit-calculator<' in client.get('/sitemap.xml').get_data(as_text=True)
@@ -917,7 +917,7 @@ def test_1099_california_adds_state_tax():
     import json as _json
     import taxcalc as _tc
     html = client.get('/1099-tax-calculator/california').get_data(as_text=True)
-    assert 'rel="canonical" href="https://statestaxcalc.com/1099-tax-calculator/california"' in html
+    assert 'rel="canonical" href="https://www.statestaxcalc.com/1099-tax-calculator/california"' in html
     assert '<h1 class="fw-bold text-white">California 1099 Tax Calculator (2026)</h1>' in html
     # Example: $52,000 profit -> federal AGI $48,326.32; - $5,900 = $42,426.32;
     # California tax after the $158 credit = engine result; total = federal + CA.

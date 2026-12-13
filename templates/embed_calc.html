@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>{{ e.name }} (2026) | StatesTaxCalc</title>
-<link rel="canonical" href="https://statestaxcalc.com{{ e.full }}">
+<link rel="canonical" href="{{ site_url }}{{ e.full }}">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #e2e8f0; font-size: 16px; }
@@ -58,7 +58,7 @@
     <p>{{ out.amount_label }}: ${{ "{:,.0f}".format(out.amount) }}</p>
     <p>Deduction you can take: ${{ "{:,.0f}".format(out.deduction) }}</p>
   </div>
-  <p class="note">Estimate of federal income tax only, not tax advice. Social Security, Medicare and state tax still apply. See the math, the IRS sources and your state's rule in the <a href="https://statestaxcalc.com{{ e.full }}" target="_blank" rel="noopener">full {{ e.name | lower }}</a>.</p>
+  <p class="note">Estimate of federal income tax only, not tax advice. Social Security, Medicare and state tax still apply. See the math, the IRS sources and your state's rule in the <a href="{{ site_url }}{{ e.full }}" target="_blank" rel="noopener">full {{ e.name | lower }}</a>.</p>
 </div>
 </body>
 </html>

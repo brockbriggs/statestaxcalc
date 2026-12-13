@@ -9,7 +9,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
 {% block head_extra %}
 <meta name="description" content="1099 threshold for 2026: 1099-NEC and 1099-MISC rise from $600 to {{ usd(nm.threshold) }}; 1099-K needs over {{ usd(kt.amount) }} and over {{ kt.transactions }} transactions. Law quoted.">
-<link rel="canonical" href="https://statestaxcalc.com/1099-threshold-2026">
+<link rel="canonical" href="{{ site_url }}/1099-threshold-2026">
 <style>
     .ot-wrap { max-width: 980px; }
     .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
