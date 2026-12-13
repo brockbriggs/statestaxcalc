@@ -944,6 +944,7 @@ W4_EXAMPLE = {'frequency': 'biweekly', 'filing': 'single', 'pay': 2000.0, 'preta
 @app.route('/w4-calculator')
 def w4_calculator():
     a = request.args
+    yr = paycheck_year(a)
     is_example = 'pay' not in a
     inp = dict(W4_EXAMPLE)
     if not is_example:
@@ -962,11 +963,14 @@ def w4_calculator():
                         inp['step3'], inp['step4a'], inp['step4b'], inp['step4c'],
                         overtime_premium=inp['overtime'], tips=inp['tips'], seniors=inp['seniors'],
                         other_income=inp['other'], children=inp['children'],
-                        other_dependents=inp['others'], target_refund=inp['target'])
+                        other_dependents=inp['others'], target_refund=inp['target'], year=yr)
     e = W4_EXAMPLE
-    ex = taxcalc.w4_plan(e['frequency'], e['filing'], e['pay'], other_income=e['other'])
+    ex = taxcalc.w4_plan(e['frequency'], e['filing'], e['pay'], other_income=e['other'], year=yr)
+    # R59: ?year=2026|2027; default 2027 from 2027-01-01 (same switch as paycheck pages).
     return render_template('w4_calculator.html', p=p, inp=inp, is_example=is_example, ex=ex,
-                           rules=taxcalc.RULES, w=taxcalc.RULES['withholding_pub15t'])
+                           yr=yr, default_year=paycheck_default_year(),
+                           rules=taxcalc.tax_rules(yr),
+                           w=taxcalc._year_rules(yr)['withholding_pub15t'])
 
 
 # Roth conversion. Fictional married couple, both 66: $40,000 Social Security,

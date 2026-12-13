@@ -2824,5 +2824,25 @@
         "text": "1 qualifying child: 34 / 15.98; 2 qualifying children: 40 / 21.06; 3 or more qualifying children: 45 / 21.06; No qualifying children: 7.65 / 7.65 (credit percentage / phaseout percentage, 26 U.S.C. 32(b)(1))"
       }
     ]
+  },
+  "child_tax_credit": {
+    "source": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+    "source_name": "IRS Rev. Proc. 2026-35 sec. 3.05",
+    "verified": "2026-12-13",
+    "per_child": 2300,
+    "refundable_max_per_child": 1800,
+    "note": "Other-dependent credit ($500), phase-out ($200,000/$400,000, $50 per $1,000), $2,500 earned-income threshold and 15% rate are fixed by 26 U.S.C. 24 and not indexed; they come from rules_2026.json child_tax_credit.",
+    "quotes": [
+      {
+        "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+        "where": "Rev. Proc. 2026-35 sec. 3.05(1)",
+        "text": "For taxable years beginning in 2027, the maximum amount of the credit allowed under § 24(a) is $2,300."
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+        "where": "Rev. Proc. 2026-35 sec. 3.05(2)",
+        "text": "For taxable years beginning in 2027, the amount used in § 24(d)(1)(A) to determine the amount of the credit under § 24 that may be refundable is $1,800."
+      }
+    ]
   }
 }
