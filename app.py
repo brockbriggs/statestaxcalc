@@ -193,6 +193,8 @@ CALCULATORS = [
      'blurb': 'Every limit for 2026 and 2027 with catch-ups, and the federal tax a 401(k) contribution saves.'},
     {'url': '/scholarship-tax-credit-calculator', 'name': 'Federal Scholarship Tax Credit Calculator (2027)',
      'blurb': 'The new $1,700 credit for 2027 gifts to scholarship groups vs. the same gift as a charitable deduction.'},
+    {'url': '/rmd-calculator', 'name': 'RMD Calculator (2026)',
+     'blurb': 'Required minimum distribution from an IRA or 401(k) and the federal tax on it.'},
     {'url': '/kiddie-tax-calculator', 'name': 'Kiddie Tax Calculator (2026)',
      'blurb': "Investment income of a child over $2,700 taxed at the parent rate: Form 8615, line by line."},
     {'url': '/savers-match-calculator', 'name': "Saver's Match Calculator (2027)",
@@ -239,12 +241,15 @@ CALCULATORS = [
 TOPIC_LINKS = {'/401k-contribution-limits': ['/savers-match-calculator',
                                '/401k-withdrawal-tax-calculator',
                                '/roth-conversion-tax-calculator'],
- '/401k-withdrawal-tax-calculator': ['/401k-contribution-limits',
+ '/401k-withdrawal-tax-calculator': ['/rmd-calculator', '/401k-contribution-limits',
                                      '/roth-conversion-tax-calculator',
                                      '/capital-gains-tax-calculator'],
- '/roth-conversion-tax-calculator': ['/401k-withdrawal-tax-calculator',
+ '/roth-conversion-tax-calculator': ['/rmd-calculator', '/401k-withdrawal-tax-calculator',
                                      '/401k-contribution-limits',
                                      '/2026-tax-brackets'],
+ '/rmd-calculator': ['/401k-withdrawal-tax-calculator',
+                     '/social-security-tax-calculator',
+                     '/roth-conversion-tax-calculator'],
  '/kiddie-tax-calculator': ['/trump-account-calculator',
                             '/capital-gains-tax-calculator',
                             '/gift-tax-calculator'],
@@ -986,6 +991,28 @@ def scholarship_credit_calculator():
     sc = taxcalc.RULES_2027['scholarship_credit']
     return render_template('scholarship_credit_calculator.html', r=r, inp=inp, is_example=is_example,
                            sc=sc, q={x['key']: x for x in sc['quotes']}, rules=taxcalc.RULES)
+
+
+# RMD calculator, R81. Fictional single retiree born 1951 (75 in 2026),
+# $500,000 IRA balance on Dec. 31, 2025, $30,000 Social Security, $10,000 pension.
+RMD_EXAMPLE = {'balance': 500000.0, 'birth': 1951, 'filing': 'single', 'ss': 30000.0,
+               'other': 10000.0, 'spouse65': True}
+
+
+@app.route('/rmd-calculator')
+def rmd_calculator():
+    a = request.args
+    is_example = 'balance' not in a
+    inp = dict(RMD_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'balance': _num(a, 'balance', 0.0), 'birth': int(_num(a, 'birth', 1951, lo=1926, hi=1975)),
+               'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'ss': _num(a, 'ss', 0.0), 'other': _num(a, 'other', 0.0),
+               'spouse65': a.get('spouse65', 'yes') != 'no'}
+    r = taxcalc.rmd(inp['balance'], inp['birth'], inp['filing'], inp['other'], inp['ss'], inp['spouse65'])
+    return render_template('rmd_calculator.html', r=r, inp=inp, is_example=is_example,
+                           R=taxcalc.RULES['rmd'], rules=taxcalc.RULES)
 
 
 # Kiddie tax (Form 8615), R80. Fictional 15-year-old with $10,000 of interest

@@ -50,3 +50,4 @@ Rows 2026-12-11 and earlier were backfilled from data/raw file headers on 2026-1
 | 2026-12-13 b | WebSearch + fetch (subagent) | site:mass.gov 2026 Form 1 exemptions; site:tax.ohio.gov 2026 IT 1040 booklet | (none; docs/state_research.md) | dead end: MA/OH still draft; OH 1040ES conflicts with draft booklet |
 | 2026-12-13 b | WebSearch + fetch (subagent) | site:irs.gov IR-2026-151 digital asset; Form 1099-DA instructions basis; irs.gov digital assets FAQ | (none; rules_2026.json digital_assets) | used: R79 |
 | 2026-12-13 b | WebSearch + fetch (subagent) | site:irs.gov Rev. Proc. 2025-32 kiddie tax; Form 8615 instructions 2026 (draft); 26 USC 1(g) | (none; rules_2026.json kiddie_tax) | used: R80 |
+| 2026-12-13 b | WebSearch + fetch (subagent) | 26 CFR 1.401(a)(9)-9 Uniform Lifetime Table; 26 USC 401(a)(9)(C)(v); site:irs.gov RMD FAQs; 26 USC 4974 | (none; rules_2026.json rmd) | used: R81 |

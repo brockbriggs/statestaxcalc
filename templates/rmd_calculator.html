@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
+{% set fs = rules.filing_status_keys %}
+
+{% block title %}RMD Calculator 2026: Required Minimum Distribution + Tax | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 RMD calculator: your required minimum distribution from an IRA or 401(k) using the IRS Uniform Lifetime Table, the age 73/75 start, and the federal tax on it.">
+<link rel="canonical" href="{{ site_url }}/rmd-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-4 ot-body">
+    <h1 class="fw-bold text-white">RMD Calculator (2026)</h1>
+    <p>Your 2026 required minimum distribution from a traditional IRA or 401(k), and the federal income tax it adds.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/rmd-calculator">
+                <div class="mb-3">
+                    <label for="balance" class="form-label">Account balance on Dec. 31, 2025 ($)</label>
+                    <input id="balance" name="balance" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.balance }}" required>
+                    <div class="form-text">From your year-end statement. Work out each IRA or 401(k) separately.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="birth" class="form-label">Year you were born</label>
+                    <input id="birth" name="birth" type="number" min="1926" max="1975" step="1" class="form-control form-control-lg" value="{{ inp.birth }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}<option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="spouse65" class="form-label">Spouse 65 or older? (joint returns)</label>
+                    <select id="spouse65" name="spouse65" class="form-select form-select-lg">
+                        <option value="yes" {% if inp.spouse65 %}selected{% endif %}>Yes</option>
+                        <option value="no" {% if not inp.spouse65 %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="ss" class="form-label">Social Security benefits for 2026 ($)</label>
+                    <input id="ss" name="ss" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.ss }}">
+                </div>
+                <div class="mb-4">
+                    <label for="other" class="form-label">Other taxable income ($)</label>
+                    <input id="other" name="other" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.other }}">
+                    <div class="form-text">Pension, wages, interest. Leave out the RMD.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Example:</strong> single, born {{ inp.birth }}, {{ usd(inp.balance) }} IRA, {{ usd(inp.ss) }} Social Security, {{ usd(inp.other) }} pension <span class="text-secondary">(fictional)</span></p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> (born {{ inp.birth }}, {{ usd(inp.balance) }} balance, {{ fs[r.filing] }})</p>
+                {% endif %}
+                <div class="text-light">2026 required minimum distribution</div>
+                <div class="ot-big" id="rmd_total">{{ usd(r.amount) }}</div>
+                {% if r.required %}
+                <p class="text-light mt-3 mb-0">Federal income tax it adds: <strong>{{ usd(r.extra_tax) }}</strong> ({{ '%.1f' % (r.rate * 100) }}%). You keep about {{ usd(r.keep) }}.{% if r.first_year %} This is your first RMD year: you may wait until April 1, 2027, but then you take two RMDs in 2027.{% endif %}</p>
+                {% elif r.period is none and r.age > 100 %}
+                <p class="text-light mt-3 mb-0">Ages over 100 are not covered here; the IRS table continues to age 120.</p>
+                {% else %}
+                <p class="text-light mt-3 mb-0">No RMD for 2026: you are {{ r.age }} at the end of 2026 and your RMDs start at age {{ r.start_age }} (the year {{ inp.birth + r.start_age }}).</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got this number</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>1. Age reached in 2026: 2026 − {{ inp.birth }}</td><td class="text-end">{{ r.age }}</td></tr>
+                        <tr><td>2. RMD start age for people born {{ 'in 1960 or later' if inp.birth >= 1960 else 'before 1960' }}</td><td class="text-end">{{ r.start_age }}</td></tr>
+                        <tr><td>3. Uniform Lifetime Table period for age {{ r.age }}</td><td class="text-end">{{ r.period if r.period is not none else '—' }}</td></tr>
+                        <tr><td><strong>4. RMD: {{ usd(r.balance) }} ÷ {{ r.period if r.period is not none else '—' }}</strong></td><td class="text-end"><strong>{{ usd(r.amount) }}</strong></td></tr>
+                        {% if r.required %}
+                        <tr><td>5. Federal tax with the RMD minus tax without it{% if r.extra_taxable_ss %} (includes {{ usd(r.extra_taxable_ss) }} more of your Social Security becoming taxable){% endif %}</td><td class="text-end">{{ usd(r.extra_tax) }}</td></tr>
+                        <tr><td>Missed it? Excise tax 25% of the shortfall, 10% if corrected in time</td><td class="text-end">{{ usd(r.penalty_25) }} / {{ usd(r.penalty_10) }}</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Estimate only, not tax advice. Uses the 2026 standard deduction, the extra deduction for 65+ and the new senior deduction; assumes no after-tax money (basis) in the account and no itemized deductions. State tax not included.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = "2026 RMD" %}{% set mb_value = usd(r.amount) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">When RMDs start</h2>
+    <p>Federal law sets the start age by when you reach certain ages. If you reach 72 after 2022 and 73 before 2033, your start age is 73; if you reach 74 after 2032, it is 75. In birth years that works out to <strong>73 if you were born 1951–1959</strong> and <strong>75 if you were born in 1960 or later</strong>. Your first RMD is for the year you reach that age; you can wait until April 1 of the next year, but then two RMDs land in the same year.</p>
+
+    <h2 class="fw-bold text-white mt-5">How the RMD is figured</h2>
+    <p>Take the account balance on December 31 of last year and divide it by the distribution period for the age you reach this year, from the IRS Uniform Lifetime Table. If your spouse is your only beneficiary and is more than 10 years younger, a different table (Joint and Last Survivor) gives a smaller RMD; this calculator does not use it.</p>
+    <table class="table ot-table mt-3">
+        <thead><tr><th>Age</th><th>Period</th><th>Age</th><th>Period</th><th>Age</th><th>Period</th></tr></thead>
+        <tbody>
+            {% set ages = R.uniform_table|list %}
+            {% for i in range(0, 10) %}
+            <tr>{% for col in range(3) %}{% set j = i + col * 10 %}{% if j < ages|length %}<td>{{ ages[j] }}</td><td>{{ R.uniform_table[ages[j]] }}</td>{% else %}<td></td><td></td>{% endif %}{% endfor %}</tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2 class="fw-bold text-white mt-5">Good to know</h2>
+    <ul>
+        <li><strong>Roth accounts:</strong> Roth IRAs and Roth 401(k)s have no RMDs while the owner is alive.</li>
+        <li><strong>Taxes:</strong> the RMD is taxed as income in the year you take it (except any after-tax money). It can make more of your Social Security taxable and shrink the senior deduction; line 5 above includes both.</li>
+        <li><strong>Missing one</strong> can cost an excise tax of 25% of the amount not taken, cut to 10% if you fix it in time. The IRS can waive it for reasonable error (Form 5329).</li>
+        <li>Want to move money to a Roth before RMDs start? See the <a href="/roth-conversion-tax-calculator">Roth conversion tax calculator</a>.</li>
+    </ul>
+
+    <p class="ot-src mt-4">Sources: table, <a href="{{ R.table_source }}" rel="nofollow">{{ R.table_source_name }}</a>. Start age, <a href="{{ R.age_source }}" rel="nofollow">{{ R.age_source_name }}</a>. Method, first-year delay, spouse table, Roth rule and excise tax, <a href="{{ R.irs_source }}" rel="nofollow">{{ R.irs_source_name }}</a> and <a href="{{ R.excise_source }}" rel="nofollow">{{ R.excise_source_name }}</a>. Tax, <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>. Verified {{ R.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>Inherited accounts and the 10-year rule, the Joint and Last Survivor table, the "still working" delay for employer plans, qualified charitable distributions, after-tax basis, itemized deductions and state tax.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

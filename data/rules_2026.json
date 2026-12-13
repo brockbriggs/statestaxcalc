@@ -9699,5 +9699,67 @@
     "statute_name": "26 U.S.C. 1(g)",
     "statute_quote": "either parent of such child is alive at the close of the taxable year, and",
     "not_modeled": "Qualified dividends and capital gains (Form 8615 then uses the capital gain worksheet), sibling allocation (line 7), itemized deductions, the Form 8814 election math, and state tax."
+  },
+  "rmd": {
+    "verified": "2026-12-13",
+    "uniform_table": {
+      "72": 27.4,
+      "73": 26.5,
+      "74": 25.5,
+      "75": 24.6,
+      "76": 23.7,
+      "77": 22.9,
+      "78": 22.0,
+      "79": 21.1,
+      "80": 20.2,
+      "81": 19.4,
+      "82": 18.5,
+      "83": 17.7,
+      "84": 16.8,
+      "85": 16.0,
+      "86": 15.2,
+      "87": 14.4,
+      "88": 13.7,
+      "89": 12.9,
+      "90": 12.2,
+      "91": 11.5,
+      "92": 10.8,
+      "93": 10.1,
+      "94": 9.5,
+      "95": 8.9,
+      "96": 8.4,
+      "97": 7.8,
+      "98": 7.3,
+      "99": 6.8,
+      "100": 6.4
+    },
+    "table_source": "https://www.ecfr.gov/current/title-26/chapter-I/subchapter-A/part-1/subject-group-ECFR6f8c3724b50e44d/section-1.401(a)(9)-9",
+    "table_source_name": "26 CFR 1.401(a)(9)-9(c), Uniform Lifetime Table (distribution calendar years from 2022)",
+    "table_quotes": [
+      "The following table, referred to as the Uniform Lifetime Table, sets forth the applicable denominator.",
+      "apply for distribution calendar years beginning on or after January 1, 2022"
+    ],
+    "age_source": "https://www.law.cornell.edu/uscode/text/26/401",
+    "age_source_name": "26 U.S.C. 401(a)(9)(C)(v) (SECURE 2.0 Act sec. 107)",
+    "age_quote": "(I) In the case of an individual who attains age 72 after December 31, 2022, and age 73 before January 1, 2033, the applicable age is 73. (II) In the case of an individual who attains age 74 after December 31, 2032, the applicable age is 75.",
+    "age_note": "Birth years are our reading of the statute dates: born 1951-1959 reach 72 in 2023-2031 and 73 by 2032 -> 73; born 1960 or later reach 74 in 2034 or later -> 75.",
+    "start_age": {
+      "born_1951_1959": 73,
+      "born_1960_or_later": 75
+    },
+    "irs_source": "https://www.irs.gov/retirement-plans/retirement-plan-and-ira-required-minimum-distributions-faqs",
+    "irs_source_name": "IRS, Retirement plan and IRA required minimum distributions FAQs",
+    "irs_quotes": [
+      "a RMD is calculated for each account by dividing the prior December 31 balance of that IRA or retirement plan account",
+      "by a life expectancy factor that the IRS publishes in Tables",
+      "However, you can delay taking the first RMD until April 1 of the following year.",
+      "use this table if the sole beneficiary of the account is your spouse and your spouse is more than 10 years younger",
+      "The RMD rules do not apply to Roth IRAs or Designated Roth accounts while the owner is alive.",
+      "the amount not withdrawn may be subject to an excise tax of 25%, 10% if the RMD is timely corrected within two years."
+    ],
+    "excise_source": "https://www.law.cornell.edu/uscode/text/26/4974",
+    "excise_source_name": "26 U.S.C. 4974(a), (e)",
+    "excise_rate": 0.25,
+    "excise_rate_corrected": 0.1
   }
 }

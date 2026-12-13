@@ -2528,3 +2528,34 @@ def kiddie_tax(unearned, earned=0.0, parent_taxable=0.0, parent_filing='married'
             'rest': _r(rest), 'rest_tax': _r(rest_tax), 'line16': _r(line16), 'line17': _r(line17),
             'tax': _r(tax), 'extra': _r(tax - line17), 'parent_filing': pf,
             'parent_rate': marginal_rate(parent_taxable + nui, pf) if nui > 0 else None}
+
+
+def rmd_start_age(birth_year):
+    """401(a)(9)(C)(v): 73 if born 1951-1959, 75 if born 1960 or later (statute
+    dates read as birth years). Earlier birth years: already past 72/73 rules;
+    treated as 73 for this calculator (RMDs already required)."""
+    return 75 if int(birth_year) >= 1960 else 73
+
+
+def rmd(balance, birth_year, filing='single', other_income=0.0, ss_benefits=0.0,
+        spouse65=True, tax_year=2026):
+    """Required minimum distribution for tax_year from a traditional IRA/401(k):
+    prior Dec. 31 balance / Uniform Lifetime Table period for the age reached in
+    the year (26 CFR 1.401(a)(9)-9(c)), plus the extra 2026 federal income tax
+    on it (full engine with and without, like roth_conversion)."""
+    R = RULES['rmd']
+    balance = max(0.0, float(balance or 0))
+    age = int(tax_year) - int(birth_year)   # age reached in the distribution year
+    start = rmd_start_age(birth_year)
+    period = R['uniform_table'].get(str(age))
+    required = age >= start and period is not None
+    amount = balance / period if required else 0.0
+    seniors = (2 if spouse65 else 1) if filing == 'married' else 1
+    t = roth_conversion(amount, filing=filing, other_income=other_income,
+                        ss_benefits=ss_benefits, seniors=seniors)
+    return {'balance': _r(balance), 'age': age, 'start_age': start, 'period': period,
+            'required': required, 'amount': _r(amount), 'first_year': required and age == start,
+            'extra_tax': t['extra_tax'], 'rate': t['rate_on_conversion'],
+            'keep': _r(amount - t['extra_tax']), 'filing': t['filing'],
+            'extra_taxable_ss': t['extra_taxable_ss'], 'lost_senior': t['lost_senior'],
+            'penalty_25': _r(amount * R['excise_rate']), 'penalty_10': _r(amount * R['excise_rate_corrected'])}
