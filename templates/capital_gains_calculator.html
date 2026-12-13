@@ -119,6 +119,17 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     <h2 class="fw-bold text-white mt-5">Selling your home</h2>
     <p>If you sell your main home, you may be able to leave up to {{ usd(hs.exclusion.single) }} of gain out of your income ({{ usd(hs.exclusion.married) }} on a joint return). To qualify, you generally must have owned the home and lived in it as your main home for at least 2 of the 5 years before the sale, and not used the exclusion on another home in the 2 years before. Only gain above the exclusion is taxed: enter that amount as a long-term gain above. Selling a rental or land? The whole gain counts, and part of a rental's gain can be taxed at up to 25% (see below).</p>
 
+    {% set da = rules.digital_assets %}
+    <h2 class="fw-bold text-white mt-5" id="crypto">Crypto and other digital assets: Form 1099-DA</h2>
+    <p>The IRS treats crypto and other digital assets as property, not money. Selling, swapping or spending them is a sale: the profit is a capital gain, short-term or long-term by how long you held it, and the calculator above works the same way. Sales are listed on Form 8949 and totaled on Schedule D.</p>
+    <ul>
+        <li><strong>Sales in 2025:</strong> your broker's Form 1099-DA shows the gross proceeds (what you sold for). It does not show what you paid, so you supply the cost.</li>
+        <li><strong>Sales in 2026 and later:</strong> brokers must also report cost basis, but only for "covered" assets: bought after 2025 in an account where that broker holds the asset for you, and kept there until sold. Coins bought before 2026, or moved in from another wallet, usually still show no basis. A broker using an optional reporting method can also leave basis and dates blank.</li>
+        <li><strong>Found a mistake on a past return?</strong> The IRS (IR-2026-151, Dec. 11, 2026) says to act promptly; you may need an amended return (Form 1040-X). Fixing it before the IRS contacts you about an exam may avoid some accuracy-related penalties.</li>
+        <li>No Form 1099-DA? The gain is still taxable and still goes on your return.</li>
+    </ul>
+    <p class="ot-src">Sources: <a href="{{ da.source }}" rel="nofollow">{{ da.source_name }}</a>; <a href="{{ da.form_source }}" rel="nofollow">{{ da.form_source_name }}</a>; <a href="{{ da.fix_source }}" rel="nofollow">{{ da.fix_source_name }}</a>; <a href="{{ da.faq_source }}" rel="nofollow">{{ da.faq_source_name }}</a>. Verified {{ da.verified }}.</p>
+
     <h2 class="fw-bold text-white mt-5">Good to know</h2>
     <ul>
         <li><strong>One day can change the rate.</strong> Long-term means held more than one year. Sell one day too early and the gain is taxed as regular income.</li>

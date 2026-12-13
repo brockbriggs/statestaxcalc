@@ -9634,5 +9634,31 @@
         "text": "by March 2, 2026, for taxpayers who chose direct deposit and have no other issues with their returns."
       }
     ]
+  },
+  "digital_assets": {
+    "verified": "2026-12-13",
+    "source": "https://www.irs.gov/filing/digital-assets",
+    "source_name": "IRS, Digital assets",
+    "quotes": [
+      "For U.S. tax purposes, digital assets are considered property, not currency.",
+      "Brokers must report gross proceeds for transactions effected on or after Jan. 1, 2025.",
+      "Brokers must report basis on certain transactions effected on or after Jan. 1, 2026."
+    ],
+    "form_source": "https://www.irs.gov/instructions/i1099da",
+    "form_source_name": "Instructions for Form 1099-DA",
+    "form_quotes": [
+      "a covered security is a digital asset acquired after 2025 for cash, stored-value cards, different digital assets",
+      "A digital asset is a covered security only if it was acquired in an account for which the broker provided custodial [services]",
+      "A broker reporting sales using an optional method is not required to report acquisition dates or basis amounts."
+    ],
+    "fix_source": "https://www.irs.gov/node/168591",
+    "fix_source_name": "IR-2026-151 (Dec. 11, 2026), IRS reminder: Taxpayers can correct digital asset reporting errors",
+    "fix_quotes": [
+      "should act promptly to correct their return",
+      "may need to file an amended return",
+      "before the IRS contacts them about an examination may avoid certain accuracy-related penalties"
+    ],
+    "faq_source": "https://www.irs.gov/individuals/international-taxpayers/frequently-asked-questions-on-digital-asset-transactions",
+    "faq_source_name": "IRS FAQs on digital asset transactions (FAQ 109: Form 8949 and Schedule D)"
   }
 }
