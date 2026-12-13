@@ -189,6 +189,8 @@ CALCULATORS = [
      'blurb': 'Income tax and the 10% early withdrawal penalty on a withdrawal.'},
     {'url': '/401k-contribution-limits', 'name': '401(k), IRA and HSA Contribution Limits (2026 and 2027)',
      'blurb': 'Every limit for 2026 and 2027 with catch-ups, and the federal tax a 401(k) contribution saves.'},
+    {'url': '/scholarship-tax-credit-calculator', 'name': 'Federal Scholarship Tax Credit Calculator (2027)',
+     'blurb': 'The new $1,700 credit for 2027 gifts to scholarship groups vs. the same gift as a charitable deduction.'},
     {'url': '/savers-match-calculator', 'name': "Saver's Match Calculator (2027)",
      'blurb': 'The new 2027 federal match of up to $1,000 per person, and the 2026 credit it replaces.'},
     {'url': '/trump-account-calculator', 'name': 'Trump Account Calculator',
@@ -819,6 +821,27 @@ def contribution_limits_page():
     return render_template('contribution_limits.html', r=r, inp=inp, is_example=is_example,
                            l26=taxcalc.RULES['contribution_limits'],
                            l27=taxcalc.RULES_2027['contribution_limits'], rules=taxcalc.RULES)
+
+
+# Federal scholarship tax credit (R64). Fictional married couple, $90,000 AGI,
+# each gives $1,700 to a scholarship granting organization in 2027.
+FSTC_EXAMPLE = {'filing': 'married', 'agi': 90000.0, 'you': 1700.0, 'spouse': 1700.0, 'state': 0.0}
+
+
+@app.route('/scholarship-tax-credit-calculator')
+def scholarship_credit_calculator():
+    a = request.args
+    is_example = 'agi' not in a
+    inp = dict(FSTC_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'agi': _num(a, 'agi', 0.0), 'you': _num(a, 'you', 0.0, hi=1_000_000.0),
+               'spouse': _num(a, 'spouse', 0.0, hi=1_000_000.0), 'state': _num(a, 'state', 0.0)}
+    r = taxcalc.scholarship_credit(inp['filing'], inp['agi'], inp['you'], inp['spouse'], inp['state'])
+    sc = taxcalc.RULES_2027['scholarship_credit']
+    return render_template('scholarship_credit_calculator.html', r=r, inp=inp, is_example=is_example,
+                           sc=sc, q={x['key']: x for x in sc['quotes']}, rules=taxcalc.RULES)
 
 
 # Saver's Match (2027) + Saver's Credit (2026), R62. Fictional married couple,

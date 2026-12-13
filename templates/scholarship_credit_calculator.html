@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
+{% set fs = rules.filing_status_keys %}
+
+{% block title %}Federal Scholarship Tax Credit Calculator 2027 ($1,700) | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="Federal scholarship tax credit calculator: the 2027 credit of up to $1,700 per person for gifts to scholarship groups, the state offset, and which states take part.">
+<link rel="canonical" href="{{ site_url }}/scholarship-tax-credit-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-4 ot-body">
+    <h1 class="fw-bold text-white">Federal Scholarship Tax Credit Calculator (2027)</h1>
+    <p>From 2027, a gift to a scholarship granting organization can cut your federal tax dollar for dollar, up to {{ usd(sc.cap_per_person) }} a person.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/scholarship-tax-credit-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}<option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="agi" class="form-label">Adjusted gross income for 2027 ($)</label>
+                    <input id="agi" name="agi" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.agi }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="you" class="form-label">Your gift to a scholarship group ($)</label>
+                    <input id="you" name="you" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.you }}">
+                    <div class="form-text">Must be a cash gift to a group on your state's list (see below).</div>
+                </div>
+                <div class="mb-3">
+                    <label for="spouse" class="form-label">Spouse's gift ($, joint returns only)</label>
+                    <input id="spouse" name="spouse" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.spouse }}">
+                </div>
+                <div class="mb-4">
+                    <label for="state" class="form-label">State tax credit you get for the same gifts ($)</label>
+                    <input id="state" name="state" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.state }}">
+                    <div class="form-text">0 if your state gives none. It lowers the federal credit dollar for dollar.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Example:</strong> a married couple, {{ usd(inp.agi) }} income, each gives {{ usd(inp.you) }} <span class="text-secondary">(fictional)</span></p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, {{ usd(inp.agi) }} income, {{ usd(r.gifts) }} given)</p>
+                {% endif %}
+                <div class="text-light">Federal tax cut on your 2027 return</div>
+                <div class="ot-big">{{ usd(r.used) }}</div>
+                <p class="text-light mt-3 mb-0">The same {{ usd(r.gifts) }} as a regular charitable deduction would save about <strong>{{ usd(r.deduction_saved) }}</strong>.{% if r.carryforward > 0 %} <strong>{{ usd(r.carryforward) }}</strong> more carries forward to later years (your 2027 tax is only {{ usd(r.tax) }}).{% endif %}</p>
+            </div>
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>1. Gifts counted, up to {{ usd(sc.cap_per_person) }} per person{% if r.over_cap > 0 %} ({{ usd(r.over_cap) }} over the cap does not count){% endif %}</td><td class="text-end">{{ usd(r.counted) }}</td></tr>
+                        <tr><td>2. Minus state tax credit for the same gifts</td><td class="text-end">−{{ usd(r.state_credit) }}</td></tr>
+                        <tr><td>3. Federal scholarship credit</td><td class="text-end">{{ usd(r.credit) }}</td></tr>
+                        <tr><td>4. Limit: 2027 federal income tax on {{ usd(r.agi) }} (standard deduction, no other credits)</td><td class="text-end">{{ usd(r.tax) }}</td></tr>
+                        <tr><td><strong>Used on your 2027 return</strong></td><td class="text-end"><strong>{{ usd(r.used) }}</strong></td></tr>
+                        <tr><td>Carried forward (up to {{ sc.carryforward_years }} years)</td><td class="text-end">{{ usd(r.carryforward) }}</td></tr>
+                        <tr><td>Compare: tax saved by deducting {{ usd(r.gifts) }} as a charitable gift instead (2026 rules: {% if r.deduction.itemize %}itemizing{% else %}up to {{ usd(r.deduction.cap) }} without itemizing{% endif %})</td><td class="text-end">{{ usd(r.deduction_saved) }}</td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Estimate only, not tax advice. A gift that gets this credit can't also be deducted. Gifts over the cap can still be deducted as charity if the group is a qualifying charity. Other credits are not included.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Federal tax cut, 2027' %}{% set mb_value = usd(r.used) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">The rules</h2>
+    <table class="table ot-table mt-3">
+        <tbody>
+            <tr><td>Starts</td><td>Gifts made on or after Jan. 1, 2027 (claimed on 2027 returns, filed in 2028).</td></tr>
+            <tr><td>Amount</td><td>Up to {{ usd(sc.cap_per_person) }} per person; each spouse on a joint return can claim it ({{ usd(sc.cap_per_person * 2) }} total).</td></tr>
+            <tr><td>State credit</td><td>Any state tax credit for the same gift lowers the federal credit by that amount.</td></tr>
+            <tr><td>Not refundable</td><td>It can lower your tax to $0 but not below; the rest carries forward up to {{ sc.carryforward_years }} years.</td></tr>
+            <tr><td>No double benefit</td><td>The gift can't also be a charitable deduction.</td></tr>
+            <tr><td>Your state must opt in</td><td>Only gifts to groups on the list of a state that chose to take part count.</td></tr>
+        </tbody>
+    </table>
+    <ul class="ot-src">{% for x in sc.quotes if x.key != 'states' %}<li>“{{ x.text }}” ({{ x.where }}, <a href="{{ x.url }}" rel="nofollow">source</a>)</li>{% endfor %}</ul>
+
+    <h2 class="fw-bold text-white mt-5">States taking part in 2027</h2>
+    <p>As of {{ sc.states_as_of }}, the IRS lists {{ sc.states|length }} states: {{ sc.states|join(', ') }}. The list can change; check the <a href="{{ sc.states_source }}" rel="nofollow">IRS participating states page</a> before you give.</p>
+    <p class="ot-src">Sources: <a href="{{ sc.statute }}" rel="nofollow">{{ sc.statute_name }}</a>; <a href="{{ sc.source }}" rel="nofollow">{{ sc.source_name }}</a>; <a href="{{ sc.release }}" rel="nofollow">{{ sc.release_name }}</a>; <a href="{{ sc.states_source }}" rel="nofollow">{{ sc.states_source_name }}</a>. Checked {{ sc.verified }}.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

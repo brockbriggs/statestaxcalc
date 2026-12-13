@@ -2005,6 +2005,35 @@ def charitable_deduction(filing, agi, cash_gifts, other_itemized=0.0):
             'deduction_used': _r(w['itemized_net'] if w['itemize'] else w['nonitem'])}
 
 
+def scholarship_credit(filing, agi, gift_you=0.0, gift_spouse=0.0, state_credit=0.0):
+    """Federal scholarship tax credit for 2027 gifts to a scholarship granting
+    organization (26 U.S.C. 25F, R64): up to $1,700 per person (each spouse on
+    a joint return), minus any state credit for the same gifts (25F(b)(2));
+    nonrefundable, limited here to 2027 federal income tax on the AGI
+    (standard deduction, no other credits); the rest carries forward up to 5
+    years (25F(f)). Compared with the same gifts as a charitable deduction
+    (2026 rules, taxcalc.charitable_deduction) -- a gift that gets the credit
+    can't also be deducted (25F(e))."""
+    sc = RULES_2027['scholarship_credit']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    agi = max(0.0, float(agi or 0))
+    cap = sc['cap_per_person']
+    you = max(0.0, float(gift_you or 0))
+    sp = max(0.0, float(gift_spouse or 0)) if filing == 'married' else 0.0
+    before_state = min(you, cap) + min(sp, cap)
+    st = min(max(0.0, float(state_credit or 0)), before_state)
+    credit = before_state - st
+    tax = calculate(0.0, filing, other_income=agi, year=2027)['federal_income_tax']
+    used = min(credit, tax)
+    ded = charitable_deduction(filing, agi, you + sp)
+    return {'filing': filing, 'agi': _r(agi), 'gift_you': _r(you), 'gift_spouse': _r(sp),
+            'gifts': _r(you + sp), 'counted': _r(before_state), 'state_credit': _r(st),
+            'credit': _r(credit), 'tax': _r(tax), 'used': _r(used),
+            'carryforward': _r(credit - used), 'over_cap': _r(you + sp - before_state),
+            'deduction_saved': ded['saved'], 'deduction': ded}
+
+
 def salt_deduction(filing, magi, salt_paid, other_itemized=0.0):
     """2026 SALT deduction (26 U.S.C. 164(b)(6)-(7), P.L. 119-21): cap
     $40,400, reduced by 30% of MAGI over $505,000, never below $10,000.
