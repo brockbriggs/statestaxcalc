@@ -615,6 +615,22 @@ def calculate():
     r['state_verified'] = verified
     r['state_name'] = state['name'] if state else None
     r['table'] = tax_table(r, state, verified)
+    # R61: optional state tax withheld (W-2 box 17) -> state refund (+) or amount owed (-).
+    r['state_withheld'] = None
+    r['state_refund'] = None
+    sw = data.get('state_withheld')
+    if verified and state.get('has_income_tax') and sw not in (None, ''):
+        try:
+            sw = max(0.0, float(sw))
+        except (TypeError, ValueError):
+            sw = None
+        if sw is not None:
+            # Box 17 is state tax only; NYC and Indiana county tax are local (box 19).
+            sd = r.get('state_detail') or {}
+            local = sum((sd.get(k) or {}).get('tax', 0.0) for k in ('nyc', 'county') if isinstance(sd.get(k), dict))
+            r['state_only_tax'] = round(r['state_tax'] - local, 2)
+            r['state_withheld'] = round(sw, 2)
+            r['state_refund'] = round(sw - r['state_only_tax'], 2)
     if not verified:
         r['state_tax'] = None
     return jsonify(r)

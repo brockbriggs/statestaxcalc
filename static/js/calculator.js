@@ -20,6 +20,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (countySelect) countySelect.addEventListener('change', calculateTaxes);
     const nycCheck = document.getElementById('nyc');
     if (nycCheck) nycCheck.addEventListener('change', calculateTaxes);
+    const withheldInput = document.getElementById('state_withheld');
+    if (withheldInput) withheldInput.addEventListener('input', schedule);
 });
 
 let latestRequest = 0;
@@ -51,7 +53,8 @@ async function calculateTaxes() {
                 state_slug: stateSlug,
                 is_1099: is1099,
                 county: document.getElementById('county') ? document.getElementById('county').value : null,
-                nyc: document.getElementById('nyc') ? document.getElementById('nyc').checked : false
+                nyc: document.getElementById('nyc') ? document.getElementById('nyc').checked : false,
+                state_withheld: document.getElementById('state_withheld') ? document.getElementById('state_withheld').value : null
             })
         });
 
@@ -85,6 +88,19 @@ function updateResults(data, income) {
     const exMath = document.getElementById('example_math');
     if (exMath) exMath.classList.add('d-none');
     fillTaxTable(data.table);
+    // R61: state refund or amount owed when W-2 box 17 is filled in.
+    const refundLine = document.getElementById('state_refund_line');
+    if (refundLine) {
+        if (data.state_refund === null || data.state_refund === undefined) {
+            refundLine.hidden = true;
+        } else {
+            const st = refundLine.getAttribute('data-state');
+            refundLine.textContent = data.state_refund >= 0
+                ? st + ' refund: ' + formatCurrency(data.state_refund) + ' (' + formatCurrency(data.state_withheld) + ' withheld − ' + formatCurrency(data.state_only_tax) + ' state tax)'
+                : 'You owe ' + st + ': ' + formatCurrency(-data.state_refund) + ' (' + formatCurrency(data.state_only_tax) + ' state tax − ' + formatCurrency(data.state_withheld) + ' withheld)';
+            refundLine.hidden = false;
+        }
+    }
     // Keep the server-rendered state math in step with the new numbers.
     if (data.state_verified && data.state_detail) {
         const sd = data.state_detail;
