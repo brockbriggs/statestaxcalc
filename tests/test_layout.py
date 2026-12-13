@@ -342,3 +342,18 @@ def test_gig_pages_result_first_layout_and_balanced_html():
         assert 'What to do with this number' in html, path
         b = Bal(); b.feed(html)
         assert b.n == 0, path
+
+
+def test_capital_gains_result_first_live():
+    """Design 2026-12-13 b: capital gains page leads with the tax number, updates live,
+    and shows the next-step box; example numbers unchanged."""
+    from app import app as flask_app
+    c = flask_app.test_client()
+    html = c.get('/capital-gains-tax-calculator').get_data(as_text=True)
+    assert 'class="calc-layout' in html and 'class="calc-result"' in html
+    assert 'id="calcForm" data-live' in html and 'data-live-steps' in html
+    assert 'js/live.js' in html and 'calc-minibar' in html and 'type="submit"' in html
+    assert 'What to do with this number' in html
+    # result card comes before the long intro and before the form inputs in the HTML
+    assert html.index('id="cg_total"') < html.index('When you sell stock')
+    assert '$3,667.50' in html  # unchanged worked example

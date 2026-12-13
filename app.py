@@ -379,6 +379,18 @@ def next_steps(page, state=None):
              'url': 'https://www.irs.gov/payments/pay-personal-taxes-from-your-bank-account', 'link': 'IRS Direct Pay'},
             penalty, w4_extra,
         ]
+    if page == 'capital_gains':  # design 2026-12-13 b; links only
+        return [
+            {'title': 'No tax was taken out of the sale',
+             'text': 'A large gain can mean you owe a quarterly estimated tax payment.',
+             'url': '/quarterly-estimated-tax-calculator', 'link': 'Quarterly payment calculator'},
+            {'title': 'Add your state',
+             'text': 'Most states tax capital gains as regular income. This estimate is federal only.',
+             'url': '/all-calculators', 'link': 'Find your state calculator'},
+            {'title': 'See all your brackets',
+             'text': 'Short-term gains and your other income use the regular 10% to 37% brackets.',
+             'url': '/2026-tax-brackets', 'link': '2026 tax brackets'},
+        ]
     if page == 'paycheck':
         return [
             {'title': 'Check your whole-year tax',

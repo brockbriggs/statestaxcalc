@@ -28,11 +28,11 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
     <h1 class="fw-bold text-white">Capital Gains Tax Calculator (2026)</h1>
-    <p>When you sell stock, crypto, a rental or other property for more than you paid, the profit is a capital gain. If you owned it more than one year, it is a long-term gain, taxed at 0%, 15% or 20% depending on your total taxable income. If you owned it one year or less, it is taxed like your paycheck. This calculator estimates the federal tax on your gain for the {{ rules.tax_year }} tax year and shows every step, with IRS sources.</p>
+    <p>Federal tax on a stock, crypto or property gain at the 0%, 15% and 20% rates, plus the 3.8% NIIT.</p>
 
-    <div class="row g-4 mt-2">
-        <div class="col-lg-5">
-            <form class="ot-card" method="get" action="/capital-gains-tax-calculator">
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/capital-gains-tax-calculator">
                 <div class="mb-3">
                     <label for="filing" class="form-label">Filing status</label>
                     <select id="filing" name="filing" class="form-select form-select-lg">
@@ -60,18 +60,23 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             </form>
         </div>
 
-        <div class="col-lg-7">
-            <div class="ot-card" id="results">
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
                 {% if is_example %}
-                <p class="mb-2"><strong>Worked example</strong> (a fictional seller): single, {{ usd(inp.income) }} salary, sells shares owned for three years at a {{ usd(inp.long_term) }} long-term gain.</p>
+                <p class="mb-2"><strong>Example:</strong> single, {{ usd(inp.income) }} salary, sells shares owned three years at a {{ usd(inp.long_term) }} long-term gain <span class="text-secondary">(fictional)</span></p>
                 {% else %}
                 <p class="mb-2"><strong>Your estimate</strong> ({{ fs[c.filing] }}, {{ usd(c.other_income) }} other income, {{ usd(c.long_term) }} long-term, {{ usd(c.short_term) }} short-term)</p>
                 {% endif %}
                 <div class="text-light">Federal tax on your gain</div>
                 <div class="ot-big" id="cg_total">{{ usd(c.tax_on_gain, True) }}</div>
                 <div class="text-light mt-3">That is {{ c.rate_on_gain }}% of the gain. You keep {{ usd(c.keep, True) }}.</div>
+            </div>
+            {% set ns = next_steps("capital_gains") %}{% include "_next_steps.html" %}
+        </div>
 
-                <h2 class="h5 fw-bold text-white mt-4">How we got this number</h2>
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got this number</h2>
                 <table class="table ot-table">
                     <tbody>
                         <tr><td>1. Other income + short-term gain + long-term gain</td><td class="text-end">{{ usd(c.agi) }}</td></tr>
@@ -91,6 +96,10 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             </div>
         </div>
     </div>
+    {% set mb_label = 'Tax on your gain' %}{% set mb_value = usd(c.tax_on_gain, True) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <p class="mt-4">When you sell stock, crypto, a rental or other property for more than you paid, the profit is a capital gain. If you owned it more than one year, it is a long-term gain, taxed at 0%, 15% or 20% depending on your total taxable income. If you owned it one year or less, it is taxed like your paycheck. The calculator above estimates the federal tax on your gain for the {{ rules.tax_year }} tax year and shows every step, with IRS sources.</p>
 
     <h2 class="fw-bold text-white mt-5">2026 capital gains tax rates</h2>
     <p>The rate depends on your taxable income including the gain. Your other income fills the brackets first; the long-term gain sits on top. So part of a gain can be taxed at 0% and the rest at 15%.</p>
