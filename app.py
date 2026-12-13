@@ -3,6 +3,7 @@ from markupsafe import Markup
 import html as html_lib
 import json
 import math
+import os
 import re
 from config import SECRET_KEY
 import markdown
@@ -2784,6 +2785,56 @@ def paycheck_calculator(slug):
                            tx_ot=texas_overtime_example() if slug == 'texas' else None)
 
 
+
+# R83: honest <lastmod> values. State pages use the date their data was verified;
+# calculator pages use the last git commit date of the template the view renders.
+# Anything we cannot date is left without <lastmod>.
+_LASTMOD_CACHE = {}
+
+
+def _git_date(path):
+    if path in _LASTMOD_CACHE:
+        return _LASTMOD_CACHE[path]
+    import subprocess
+    d = None
+    try:
+        out = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', path],
+                             cwd=os.path.dirname(os.path.abspath(__file__)),
+                             capture_output=True, text=True, timeout=5).stdout.strip()
+        if re.fullmatch(r'\d{4}-\d{2}-\d{2}', out):
+            d = out
+    except Exception:
+        d = None
+    _LASTMOD_CACHE[path] = d
+    return d
+
+
+def _cap_today(d):
+    import datetime as _dt
+    if not d:
+        return None
+    today = _dt.date.today().isoformat()
+    return min(d, today)
+
+
+def page_lastmod(url):
+    """lastmod for a standalone page: git date of the template its view renders, else None."""
+    import inspect
+    try:
+        endpoint, _ = app.url_map.bind('localhost').match(url)
+        src = inspect.getsource(app.view_functions[endpoint])
+    except Exception:
+        return None
+    m = re.search(r"render_template\(\s*['\"]([\w/.-]+\.html)['\"]", src)
+    if not m:
+        return None
+    return _cap_today(_git_date(os.path.join('templates', m.group(1))))
+
+
+def _lm(d):
+    return f'<lastmod>{d}</lastmod>' if d else ''
+
+
 @app.route('/sitemap.xml')
 def sitemap():
     domain = SITE_URL
@@ -2805,7 +2856,7 @@ def sitemap():
 
     # Standalone calculators (one list: CALCULATORS)
     for c in CALCULATORS:
-        xml += f'  <url><loc>{domain}{c["url"]}</loc><priority>0.9</priority></url>\n'
+        xml += f'  <url><loc>{domain}{c["url"]}</loc>{_lm(page_lastmod(c["url"]))}<priority>0.9</priority></url>\n'
 
     # Paycheck pages beyond TX/FL (TX/FL are in CALCULATORS)
     for slug in PAYCHECK_EXAMPLES:
@@ -2823,7 +2874,8 @@ def sitemap():
 
     # 4. Add State Calculator Pages
     for s in STATES:
-        xml += f'  <url><loc>{domain}/tax-calculator/{s["slug"]}</loc><priority>0.8</priority></url>\n'
+        lm = _cap_today(s.get('verified')) if state_is_verified(s) else None
+        xml += f'  <url><loc>{domain}/tax-calculator/{s["slug"]}</loc>{_lm(lm)}<priority>0.8</priority></url>\n'
     
     # 5. Add All Blog Posts
     for post in blogs:

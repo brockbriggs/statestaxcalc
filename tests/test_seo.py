@@ -88,3 +88,23 @@ def test_sitemap_pages_have_open_graph_tags():
         if 'name="twitter:card"' not in html:
             problems.append(f'{path}: no twitter:card')
     assert not problems, '\n'.join(problems[:20])
+
+
+def test_sitemap_lastmod_honest():
+    """R83: <lastmod> is a YYYY-MM-DD date, never in the future, and state pages
+    carry their verified date (unverified states carry none)."""
+    import re, datetime
+    from app import app as flask_app, STATES, state_is_verified
+    xml = flask_app.test_client().get('/sitemap.xml').get_data(as_text=True)
+    dates = re.findall(r'<lastmod>([^<]*)</lastmod>', xml)
+    assert len(dates) >= 30
+    today = datetime.date.today().isoformat()
+    for d in dates:
+        assert re.fullmatch(r'\d{4}-\d{2}-\d{2}', d) and d <= today, d
+    for s in STATES:
+        m = re.search(r'/tax-calculator/' + re.escape(s['slug']) + r'</loc>(<lastmod>([^<]*)</lastmod>)?', xml)
+        assert m, s['slug']
+        if state_is_verified(s):
+            assert m.group(2) == s['verified'], s['slug']
+        else:
+            assert m.group(1) is None, s['slug']
