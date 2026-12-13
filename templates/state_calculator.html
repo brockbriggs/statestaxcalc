@@ -186,7 +186,9 @@
         {% if state_verified and state.has_income_tax and state.brackets %}{% set fsr = {'single': 'Single', 'married': 'Married filing jointly', 'hoh': 'Head of household'} %}
         <section class="row mt-5" id="state-rates">
             <div class="col-12 text-light">
-                <h2 class="h4 fw-bold text-white mb-3">2026 {{ state.name }} income tax rates</h2>
+                {% if rate_answer %}<h2 class="h4 fw-bold text-white mb-3" id="rate-answer">What is the {{ state.name }} income tax rate in 2026?</h2>
+                <p class="fs-5" data-rate-answer>{{ rate_answer }}</p>{% endif %}
+                <h2 class="h4 fw-bold text-white mb-3{% if rate_answer %} mt-4{% endif %}">2026 {{ state.name }} income tax rates</h2>
                 <p>{% if state.starting_point == 'federal_taxable_income' %}{{ state.name }} starts from your federal taxable income, then applies these rates.{% else %}These rates apply to {{ state.name }} taxable income (after the deductions below).{% endif %} They are the rates this page's math uses.</p>
                 <div class="table-responsive">
                 <table class="table table-dark table-sm" id="state-rate-table">

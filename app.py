@@ -622,6 +622,7 @@ def state_page(slug):
         conf_row=next((r for r in tracker_rows() if r['slug'] == slug), None),
         nyr=ny_recapture_example(state, STATE_EXAMPLE['income'], STATE_EXAMPLE['filing']) if verified and state.get('ny_recapture') else None,
         ot_tips_pages=OT_TIPS_STATE_PAGES,
+        rate_answer=state_rate_answer(state) if verified and state.get('has_income_tax') else None,
     )
 
 @app.route('/calculate', methods=['POST'])
@@ -705,6 +706,32 @@ def stat_row(r, name, used, cap):
 
 
 TABLE_STEP = 100.0  # marginal rate = extra tax on the next $100 of pay
+
+
+def state_rate_answer(state):
+    """R70: one-sentence answer to "What is the <State> income tax rate in
+    2026?" built only from states.json single-filer brackets (no new numbers)."""
+    rows = (state.get('brackets') or {}).get('single') or []
+    if not rows:
+        return None
+    pct = lambda r: ('%.3f' % (r * 100)).rstrip('0').rstrip('.') + '%'
+    money = lambda n: f"${n:,.0f}"
+    name = state['name']
+    rates = [r for _, _, r in rows]
+    if len(rows) == 1:
+        return f"{name} has a flat income tax: {pct(rates[0])} of taxable income in 2026."
+    zero = rows[0][2] == 0
+    body = rows[1:] if zero else rows
+    extra = ''
+    if len(body) > 2 and body[-1][0] >= 1_000_000:
+        extra = f", plus {pct(body[-1][2])} on taxable income over {money(body[-1][0])}"
+        body = body[:-1]
+    lo, hi = body[0][2], body[-1][2]
+    out = f"{name} taxes 2026 taxable income at rates from {pct(lo)} to {pct(hi)}{extra}."
+    if zero:
+        out += f" The first {money(rows[0][1])} (single) is taxed at 0%."
+    out += f" For a single filer the {pct(hi)} rate starts at {money(body[-1][0])}."
+    return out
 
 
 def tax_table(r, state=None, state_verified=False):
