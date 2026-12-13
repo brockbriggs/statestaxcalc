@@ -3,6 +3,7 @@ from markupsafe import Markup
 import html as html_lib
 import json
 import math
+import re
 from config import SECRET_KEY
 import markdown
 from data.blog_posts import blogs
@@ -389,6 +390,40 @@ app.jinja_env.filters['fit_title'] = fit_title
 # WebApplication on calculator pages, Organization on /about. No ratings.
 # Final host: apex 301s to www (Brock checked 2026-12-13, Inbox #29 item 2).
 SITE_URL = 'https://www.statestaxcalc.com'
+
+
+
+# R82: Open Graph / Twitter card tags on every HTML page, built from the page's
+# own <title>, meta description and canonical (no new copy).
+_OG_TITLE = re.compile(r'<title>(.*?)</title>', re.S)
+_OG_DESC = re.compile(r'<meta name="description" content="([^"]*)"')
+_OG_CAN = re.compile(r'<link rel="canonical" href="([^"]+)"')
+
+
+@app.after_request
+def add_open_graph(resp):
+    if resp.status_code != 200 or resp.direct_passthrough or not resp.mimetype == 'text/html':
+        return resp
+    html = resp.get_data(as_text=True)
+    if 'property="og:title"' in html or '</head>' not in html:
+        return resp
+    t, d, c = _OG_TITLE.search(html), _OG_DESC.search(html), _OG_CAN.search(html)
+    if not t:
+        return resp
+    tags = [f'<meta property="og:type" content="website">',
+            f'<meta property="og:site_name" content="StatesTaxCalc">',
+            f'<meta property="og:title" content="{t.group(1).strip()}">']
+    if d:
+        tags.append(f'<meta property="og:description" content="{d.group(1)}">')
+    if c:
+        tags.append(f'<meta property="og:url" content="{c.group(1)}">')
+    tags += [f'<meta property="og:image" content="{SITE_URL}/static/og-image.png">',
+             '<meta property="og:image:width" content="1200">',
+             '<meta property="og:image:height" content="630">',
+             '<meta name="twitter:card" content="summary_large_image">']
+    resp.set_data(html.replace('</head>', '    ' + '\n    '.join(tags) + '\n</head>', 1))
+    return resp
+
 JSONLD_PARENTS = {
     'tax-calculator': ('State tax calculators', '/all-calculators'),
     'paycheck-calculator': ('Paycheck calculators', '/paycheck-calculator'),
