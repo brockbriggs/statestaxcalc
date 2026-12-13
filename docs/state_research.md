@@ -61,6 +61,10 @@ None (all 51 researched as of 2026-12-06).
 - **Vermont** — 2026 return bracket thresholds still not found. Held.
 - **New York** — §614 prints base amounts $7,500/$15,000/$10,500 adjusted only through 2017; tax.ny.gov shows $8,000/$16,050/$11,200 labeled 2025. Usable, but NY still needs the §601(d-5) recapture in the engine. Held for the engine work.
 
+## Re-checked 2026-12-13 (R71–R76), still held
+- **Maryland** — 2026-12-13: still held. No 2026 Form 502/resident booklet or Comptroller notice with indexed 2026 return amounts; newest notice is the 2025-session tax alert (rev. Dec. 22, 2025: 'indexes future increases', lists only $3,350/$6,700). 2026 Withholding Guide (rev. Dec. 2025) and 2026 MW507 instructions say $3,400 for the percentage method only; no joint figure. https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/withholding/2026/withholding-guide.pdf
+- **Oregon** — 2026-12-13: still held. No 2026 OR-40 or instructions (searches return 2025 and earlier). Newest official item: 206-430 tables (Rev. 12-18-25), federal subtraction '$8,500'. No corrected 2026 or 2027 150-206-436. R16 stays blocked. https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-tables_206-430_2026.pdf
+
 ## 2027 withholding checks (backlog R8–R13)
 | Checked | State | Finding |
 |---|---|---|
