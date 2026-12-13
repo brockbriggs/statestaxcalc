@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
 
-{% block title %}Gift Tax Calculator 2026: $19,000 Annual Exclusion | StatesTaxCalc{% endblock %}
+{% block title %}Gift Tax Calculator 2026: ${{ '{:,.0f}'.format(g.annual_exclusion) }} Exclusion, ${{ '%g' % (g.basic_exclusion / 1000000) }}M Exemption | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
 <meta name="description" content="2026 gift tax calculator: whether your gift needs Form 709, how much of the $15 million lifetime exclusion it uses, and any tax due. $19,000 annual exclusion.">
@@ -91,6 +91,9 @@
     </div>
     {% set mb_label = 'Gift tax due' %}{% set mb_value = usd(r.tax) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
     <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5" id="estate-exemption">2026 estate and gift tax exemption: ${{ '%g' % (g.basic_exclusion / 1000000) }} million</h2>
+    <p>Gifts and estates share one lifetime amount: {{ usd(g.basic_exclusion) }} per person in 2026 ({{ usd(g.basic_exclusion * 2) }} for a married couple). Taxable gifts you make while alive use it up first; what is left shelters your estate at death. Gifts at or under the {{ usd(g.annual_exclusion) }} annual exclusion don't use any of it. For 2027 the annual exclusion rises to {{ usd(g27.amount) }} (<a href="{{ g27.source }}" rel="nofollow">{{ g27.source_name }}</a>: &ldquo;{{ g27.quote }}&rdquo;).</p>
 
     <h2 class="fw-bold text-white mt-5">Common 2026 gifts to one person</h2>
     <p>One giver, no gift splitting, no earlier taxable gifts:</p>
