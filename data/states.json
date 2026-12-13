@@ -1010,12 +1010,80 @@
     "has_income_tax": true,
     "top_rate": "3.8%",
     "competitiveness_rank": 17,
-    "description": "2026 marks a landmark year for Iowa as it has completed its transition to a flat 3.8% tax rate for all taxable income levels. This simplified system replaces the previous multi-bracket graduated structure, making it highly competitive for high earners.",
+    "description": "Iowa taxes 2026 income at a flat 3.8%. It starts from your federal taxable income, so the federal standard deduction and the new federal overtime, tips and senior deductions carry over. Then Iowa subtracts a $40 personal credit ($80 joint or head of household). Low incomes owe nothing: net income of $9,000 or less ($13,500 joint or head of household).",
     "brackets": {
-      "single": [[0, 999999999, 0.038]],
-      "married": [[0, 999999999, 0.038]],
-      "hoh": [[0, 999999999, 0.038]]
-    }
+      "single": [
+        [0, 999999999, 0.038]
+      ],
+      "married": [
+        [0, 999999999, 0.038]
+      ],
+      "hoh": [
+        [0, 999999999, 0.038]
+      ]
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-13",
+    "source": "https://www.legis.iowa.gov/docs/code/2026/422.5.pdf",
+    "source_name": "Iowa Code 2026, section 422.5 (rate, low-income exemption, alternate tax); section 422.12 (exemption credits)",
+    "starting_point": "federal_taxable_income",
+    "std_deduction_label": "federal standard deduction and other federal deductions (Iowa starts from federal taxable income)",
+    "personal_credit": {
+      "single": 40,
+      "married": 80,
+      "hoh": 80
+    },
+    "low_income": {
+      "no_tax_at_or_below": {
+        "single": 9000,
+        "married": 13500,
+        "hoh": 13500
+      },
+      "alternate_filing": [
+        "married",
+        "hoh"
+      ],
+      "alternate_over": 13500,
+      "alternate_rate": 0.043
+    },
+    "sources": [
+      {
+        "what": "3.8% flat rate for 2026",
+        "url": "https://revenue.iowa.gov/press-release/2025-10-21/idr-announces-2026-individual-income-tax-and-interest-rates",
+        "quote": "In 2026, all levels of taxable individual income will be subject to this rate."
+      },
+      {
+        "what": "Rate in statute (tax years from 2025)",
+        "url": "https://www.legis.iowa.gov/docs/code/2026/422.5.pdf",
+        "quote": "at a rate of three and eight-tenths percent."
+      },
+      {
+        "what": "Starts from federal taxable income; conforms to federal tips/overtime/senior deductions",
+        "url": "https://revenue.iowa.gov/taxes/tax-guidance/withholding-tax/impact-one-big-beautiful-bill-act-employee-withholding",
+        "quote": "The starting point for Iowa taxable income is federal taxable income. ... Iowa will conform with the federal tax provisions related to no tax on tips, no tax on overtime,"
+      },
+      {
+        "what": "No tax at low net income (under 65)",
+        "url": "https://www.legis.iowa.gov/docs/code/2026/422.5.pdf",
+        "quote": "thirteen thousand five hundred dollars or less in the case of married persons filing jointly ... nine thousand dollars or less in the case of all other persons"
+      },
+      {
+        "what": "Alternate tax for non-single filers",
+        "url": "https://www.legis.iowa.gov/docs/code/2026/422.5.pdf",
+        "quote": "the alternate state individual income tax rate of four and three-tenths percent ... the portion of the net income in excess of thirteen thousand five hundred dollars"
+      },
+      {
+        "what": "Personal exemption credits (fixed in statute)",
+        "url": "https://www.legis.iowa.gov/docs/code/2026/422.html",
+        "quote": "For an estate or trust, a single individual, or a married person filing a separate return, forty dollars. ... For a head of household, or a husband and wife filing a joint return, eighty dollars."
+      }
+    ],
+    "not_included": [
+      "School district and EMS surtax (a percentage of Iowa tax that depends on your school district)",
+      "Dependent credits ($40 each) and the extra $20 credit for age 65+ or blind",
+      "The higher no-tax floors for age 65+ ($24,000 single / $32,000 joint)",
+      "Iowa additions and subtractions to federal taxable income and other Iowa credits"
+    ]
   },
   {
     "name": "Kansas",

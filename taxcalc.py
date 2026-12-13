@@ -168,8 +168,20 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0,
         fti = agi if federal_taxable_income is None else federal_taxable_income
         taxable = max(0.0, fti)
         before = state_bracket_tax(taxable, state.get('brackets', {}).get(filing, []))
+        rule = state.get('low_income')
+        if rule:  # Iowa Code 422.5(2): net income (AGI before deductions) tests, under 65
+            net = agi
+            limit = rule['no_tax_at_or_below'][filing]
+            if net <= limit:
+                before = 0.0
+            else:
+                if filing in rule['alternate_filing']:  # 422.5(2)(b) alternate tax
+                    before = min(before, (net - rule['alternate_over']) * rule['alternate_rate'])
+                before = min(before, net - limit)  # tax may not drop net income below the floor
+        credit = min(before, float((state.get('personal_credit') or {}).get(filing, 0)))
         return dict(zero, deduction=max(0.0, agi - taxable), taxable=taxable,
-                    tax_before_credits=before, tax=before)
+                    tax_before_credits=before, credits=credit, state_only_tax=before - credit,
+                    tax=before - credit)
     deduction = state_std_deduction(agi, filing, state)
     filers = 2 if filing == 'married' else 1
     if state.get('exemption'):  # per-return amounts by filing status (e.g. Mississippi)

@@ -52,3 +52,4 @@ Rows 2026-12-11 and earlier were backfilled from data/raw file headers on 2026-1
 | 2026-12-13 b | WebSearch + fetch (subagent) | site:irs.gov Rev. Proc. 2025-32 kiddie tax; Form 8615 instructions 2026 (draft); 26 USC 1(g) | (none; rules_2026.json kiddie_tax) | used: R80 |
 | 2026-12-13 b | WebSearch + fetch (subagent) | 26 CFR 1.401(a)(9)-9 Uniform Lifetime Table; 26 USC 401(a)(9)(C)(v); site:irs.gov RMD FAQs; 26 USC 4974 | (none; rules_2026.json rmd) | used: R81 |
 | 2026-12-13 b | WebSearch + fetch (subagent) | site:irs.gov Publication 15 2027 supplemental 22%; Pub 15 severance supplemental; site:ssa.gov 2027 contribution and benefit base | (none; rules_2027.json supplemental_wages) | used: R78 (Pub. 15-T 2027 final; Pub. 15 2027 draft only) |
+| 2026-12-13 b | WebSearch + fetch (subagent) | site:revenue.iowa.gov 2026 rate 3.8%; site:legis.iowa.gov 422.5 / 422.12; IDR OBBBA conformity | (none; states.json iowa) | used: R75 (Iowa verified) |
