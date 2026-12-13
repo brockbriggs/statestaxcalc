@@ -665,6 +665,34 @@ def savers_match(filing, magi, contrib_you=0.0, contrib_spouse=0.0):
             'match': _r((you + sp) * pct / 100)}
 
 
+def contribution_tax_saved(wages, contribution, filing='single', age=40, year=2026):
+    """Federal income tax saved by a pre-tax 401(k) contribution (R65): the
+    engine run on wages and on wages minus the contribution (capped at the
+    year's elective deferral limit plus the catch-up for the age: 50+, or
+    the higher 60-63 amount). Social Security and Medicare still apply to
+    401(k) money, so only income tax changes. Limits: contribution_limits in
+    rules_2026.json / rules_2027.json."""
+    year = 2027 if int(year) == 2027 else 2026
+    lim = _year_rules(year)['contribution_limits']
+    age = int(age)
+    catch = lim['catch_up_60_63'] if 60 <= age <= 63 else (lim['catch_up_50'] if age >= 50 else 0)
+    limit = lim['deferral'] + catch
+    wages = max(0.0, float(wages or 0))
+    c = min(max(0.0, float(contribution or 0)), limit, wages)
+    without = calculate(wages, filing, year=year)
+    with_c = calculate(wages - c, filing, year=year)
+    saved = without['federal_income_tax'] - with_c['federal_income_tax']
+    return {'year': year, 'age': age, 'limit': limit, 'catch_up': catch,
+            'asked': _r(float(contribution or 0)), 'contribution': _r(c),
+            'capped': float(contribution or 0) > c + 0.005,
+            'tax_without': without['federal_income_tax'], 'tax_with': with_c['federal_income_tax'],
+            'taxable_without': without['taxable_income'], 'taxable_with': with_c['taxable_income'],
+            'saved': _r(saved), 'net_cost': _r(c - saved),
+            'rate': marginal_rate(without['taxable_income'], filing) if year == 2026 else
+                    next(rt for up, rt in tax_rules(year)['federal_brackets'][filing]
+                         if up is None or without['taxable_income'] < up)}
+
+
 def gambling_tax(wages, winnings, losses, filing='single', other_itemized=0.0,
                  withheld=0.0):
     """2026 federal income tax on gambling winnings (rules_2026.json gambling).

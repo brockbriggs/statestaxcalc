@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
+{% set fs = rules.filing_status_keys %}
+
+{% block title %}401(k) Contribution Limits 2026 and 2027 (+ IRA, HSA) | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="401(k) limit {{ usd(l26.deferral) }} in 2026, {{ usd(l27.deferral) }} in 2027; IRA {{ usd(l26.ira) }}; HSA {{ usd(l26.hsa_self) }}/{{ usd(l26.hsa_family) }}. Catch-ups for 50+ and 60–63, and the tax a 401(k) saves.">
+<link rel="canonical" href="{{ site_url }}/401k-contribution-limits">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-4 ot-body">
+    <h1 class="fw-bold text-white">401(k), IRA and HSA Contribution Limits (2026 and 2027)</h1>
+    <p>The 401(k) limit is {{ usd(l26.deferral) }} for 2026 and {{ usd(l27.deferral) }} for 2027. All the limits are below; first, see what a pre-tax 401(k) contribution saves you in federal tax.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/401k-contribution-limits">
+                <div class="mb-3">
+                    <label for="year" class="form-label">Tax year</label>
+                    <select id="year" name="year" class="form-select form-select-lg">
+                        {% for y in [2026, 2027] %}<option value="{{ y }}" {% if inp.year == y %}selected{% endif %}>{{ y }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}<option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="wages" class="form-label">Yearly wages before the 401(k) ($)</label>
+                    <input id="wages" name="wages" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.wages }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="contribution" class="form-label">Pre-tax 401(k) contribution for the year ($)</label>
+                    <input id="contribution" name="contribution" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.contribution }}">
+                    <div class="form-text">Traditional (not Roth) 401(k), 403(b), 457 or TSP.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="age" class="form-label">Your age at the end of the year</label>
+                    <input id="age" name="age" type="number" min="18" max="100" step="1" class="form-control form-control-lg" value="{{ inp.age }}">
+                    <div class="form-text">50 or older adds a catch-up; 60 to 63 gets a bigger one.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Example:</strong> single, age {{ inp.age }}, {{ usd(inp.wages) }} wages, puts {{ usd(inp.contribution) }} into a 401(k) in {{ inp.year }} <span class="text-secondary">(fictional)</span></p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ inp.year }}, {{ fs[inp.filing] }}, {{ usd(inp.wages) }} wages, age {{ inp.age }})</p>
+                {% endif %}
+                <div class="text-light">Federal income tax saved by {{ usd(r.contribution) }} in your 401(k)</div>
+                <div class="ot-big">{{ usd(r.saved) }}</div>
+                <p class="text-light mt-3 mb-0">So the {{ usd(r.contribution) }} costs your take-home about <strong>{{ usd(r.net_cost) }}</strong>. Your {{ r.year }} limit: <strong>{{ usd(r.limit) }}</strong>{% if r.catch_up %} (includes a {{ usd(r.catch_up) }} catch-up){% endif %}.{% if r.capped %} We lowered your amount to the limit.{% endif %}</p>
+            </div>
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>1. Taxable income without the 401(k) ({{ r.year }} standard deduction)</td><td class="text-end">{{ usd(r.taxable_without) }} → tax {{ usd(r.tax_without) }}</td></tr>
+                        <tr><td>2. Taxable income with {{ usd(r.contribution) }} taken out before tax</td><td class="text-end">{{ usd(r.taxable_with) }} → tax {{ usd(r.tax_with) }}</td></tr>
+                        <tr><td><strong>Federal income tax saved</strong></td><td class="text-end"><strong>{{ usd(r.saved) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Social Security and Medicare are still taken out of 401(k) money, so they do not change. The tax is owed later, when you withdraw. State tax and credits are not included. Estimate only, not tax advice.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Federal tax saved' %}{% set mb_value = usd(r.saved) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">2026 and 2027 contribution limits</h2>
+    <div class="table-responsive">
+    <table class="table ot-table" id="limits">
+        <thead><tr><th>Account</th><th class="text-end">2026</th><th class="text-end">2027</th></tr></thead>
+        <tbody>
+            <tr><td>401(k), 403(b), governmental 457, TSP: your own contributions</td><td class="text-end">{{ usd(l26.deferral) }}</td><td class="text-end">{{ usd(l27.deferral) }}</td></tr>
+            <tr><td>Catch-up, age 50 or older</td><td class="text-end">+{{ usd(l26.catch_up_50) }}</td><td class="text-end">+{{ usd(l27.catch_up_50) }}</td></tr>
+            <tr><td>Catch-up, age 60 to 63 (instead of the one above)</td><td class="text-end">+{{ usd(l26.catch_up_60_63) }}</td><td class="text-end">+{{ usd(l27.catch_up_60_63) }}</td></tr>
+            <tr><td>IRA (traditional and Roth combined)</td><td class="text-end">{{ usd(l26.ira) }}</td><td class="text-end">{{ usd(l27.ira) }}</td></tr>
+            <tr><td>IRA catch-up, age 50 or older</td><td class="text-end">+{{ usd(l26.ira_catch_up_50) }}</td><td class="text-end">+{{ usd(l27.ira_catch_up_50) }}</td></tr>
+            <tr><td>HSA, self-only coverage</td><td class="text-end">{{ usd(l26.hsa_self) }}</td><td class="text-end">{{ usd(l27.hsa_self) }}</td></tr>
+            <tr><td>HSA, family coverage</td><td class="text-end">{{ usd(l26.hsa_family) }}</td><td class="text-end">{{ usd(l27.hsa_family) }}</td></tr>
+            <tr><td>HSA catch-up, age 55 or older</td><td class="text-end">+{{ usd(l26.hsa_catch_up_55) }}</td><td class="text-end">+{{ usd(l27.hsa_catch_up_55) }}</td></tr>
+        </tbody>
+    </table>
+    </div>
+    <p>Total 401(k) contributions you can make: {{ usd(l26.deferral) }} under 50, {{ usd(l26.deferral + l26.catch_up_50) }} at 50 to 59 or 64 and older, and {{ usd(l26.deferral + l26.catch_up_60_63) }} at 60 to 63 in 2026 ({{ usd(l27.deferral) }}, {{ usd(l27.deferral + l27.catch_up_50) }} and {{ usd(l27.deferral + l27.catch_up_60_63) }} in 2027). The 60–63 catch-up is for workplace plans only, not IRAs.</p>
+
+    <h2 class="fw-bold text-white mt-5">Catch-ups may have to go in as Roth</h2>
+    <p>If your wages from the employer were over {{ usd(l26.roth_catch_up_wage_threshold) }} in 2025, your 2026 catch-up contributions to that employer's plan must be Roth (after-tax) money. For 2027 catch-ups the line is {{ usd(l27.roth_catch_up_wage_threshold) }} of 2026 wages. The regular limit is not affected. Final IRS rules apply from 2027; for 2026, plans follow a good-faith reading of the law.</p>
+
+    <h2 class="fw-bold text-white mt-5">Sources</h2>
+    <ul class="ot-src">
+        {% for x in l26.quotes %}<li>2026: “{{ x.text }}” ({{ x.where }}, <a href="{{ x.url }}" rel="nofollow">source</a>)</li>{% endfor %}
+        {% for x in l27.quotes %}<li>2027: “{{ x.text }}” ({{ x.where }}, <a href="{{ x.url }}" rel="nofollow">source</a>)</li>{% endfor %}
+        <li>Roth catch-up timing: IRS final regulations, <a href="https://www.irs.gov/newsroom/treasury-irs-issue-final-regulations-on-new-roth-catch-up-rule-other-secure-20-act-provisions" rel="nofollow">IR-2025-91</a>.</li>
+    </ul>
+    <p class="ot-src">Checked {{ l26.verified }}. Tax math: 2026 brackets from {{ rules.federal_brackets.source_name }}; 2027 from Rev. Proc. 2026-35.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

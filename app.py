@@ -187,6 +187,8 @@ CALCULATORS = [
      'blurb': 'Tax on 2026 winnings under the new 90% loss rule.'},
     {'url': '/401k-withdrawal-tax-calculator', 'name': '401(k) & IRA Withdrawal Tax Calculator',
      'blurb': 'Income tax and the 10% early withdrawal penalty on a withdrawal.'},
+    {'url': '/401k-contribution-limits', 'name': '401(k), IRA and HSA Contribution Limits (2026 and 2027)',
+     'blurb': 'Every limit for 2026 and 2027 with catch-ups, and the federal tax a 401(k) contribution saves.'},
     {'url': '/savers-match-calculator', 'name': "Saver's Match Calculator (2027)",
      'blurb': 'The new 2027 federal match of up to $1,000 per person, and the 2026 credit it replaces.'},
     {'url': '/trump-account-calculator', 'name': 'Trump Account Calculator',
@@ -790,6 +792,33 @@ def schedule_1a_guide():
     return render_template('schedule_1a.html', L=L, ex=e, rules=rules,
                            f=rules['schedule_1a'],
                            parts={p['part']: p for p in rules['schedule_1a']['parts']})
+
+
+# Contribution limits page (R65). Fictional single worker, age 40, $70,000
+# of wages, putting $6,000 a year into a traditional 401(k), 2026 rules.
+CL_EXAMPLE = {'filing': 'single', 'wages': 70000.0, 'contribution': 6000.0, 'age': 40, 'year': 2026}
+
+
+@app.route('/401k-contribution-limits')
+def contribution_limits_page():
+    a = request.args
+    is_example = 'wages' not in a
+    inp = dict(CL_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        try:
+            yr = int(a.get('year', 2026))
+        except ValueError:
+            yr = 2026
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'wages': _num(a, 'wages', 0.0), 'contribution': _num(a, 'contribution', 0.0),
+               'age': int(_num(a, 'age', 40.0, lo=18.0, hi=100.0)),
+               'year': yr if yr in (2026, 2027) else 2026}
+    r = taxcalc.contribution_tax_saved(inp['wages'], inp['contribution'], inp['filing'],
+                                       inp['age'], inp['year'])
+    return render_template('contribution_limits.html', r=r, inp=inp, is_example=is_example,
+                           l26=taxcalc.RULES['contribution_limits'],
+                           l27=taxcalc.RULES_2027['contribution_limits'], rules=taxcalc.RULES)
 
 
 # Saver's Match (2027) + Saver's Credit (2026), R62. Fictional married couple,

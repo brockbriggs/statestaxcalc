@@ -9534,5 +9534,66 @@
         "text": "$40,250 for singles and married individuals filing separately, up from $39,500 for 2025"
       }
     ]
+  },
+  "contribution_limits": {
+    "source": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+    "source_name": "IRS IR-2025-111 / Notice 2025-67; HSA: Rev. Proc. 2025-19",
+    "verified": "2026-12-13",
+    "deferral": 24500,
+    "catch_up_50": 8000,
+    "catch_up_60_63": 11250,
+    "ira": 7500,
+    "ira_catch_up_50": 1100,
+    "hsa_self": 4400,
+    "hsa_family": 8750,
+    "hsa_catch_up_55": 1000,
+    "roth_catch_up_wage_threshold": 150000,
+    "quotes": [
+      {
+        "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+        "where": "IR-2025-111 (401(k), 403(b), gov. 457, TSP)",
+        "text": "is increased to $24,500, up from $23,500 for 2025."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+        "where": "IR-2025-111 (catch-up, age 50+)",
+        "text": "is increased to $8,000, up from $7,500 for 2025."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+        "where": "IR-2025-111 (catch-up, ages 60-63)",
+        "text": "this higher catch-up contribution limit remains $11,250 instead of the $8,000 noted above."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+        "where": "IR-2025-111 (IRA)",
+        "text": "The limit on annual contributions to an IRA is increased to $7,500 from $7,000."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+        "where": "IR-2025-111 (IRA catch-up, age 50+)",
+        "text": "increased to $1,100, up from $1,000 for 2025."
+      },
+      {
+        "url": "https://www.irs.gov/irb/2025-21_IRB",
+        "where": "Rev. Proc. 2025-19 (HSA self-only $4,400)",
+        "text": "For calendar year 2026, the annual limitation on deductions under § 223(b)(2)(A) for an individual with self-only coverage"
+      },
+      {
+        "url": "https://www.irs.gov/irb/2025-21_IRB",
+        "where": "Rev. Proc. 2025-19 (HSA family $8,750)",
+        "text": "the annual limitation on deductions under § 223(b)(2)(B) for an individual with family coverage"
+      },
+      {
+        "url": "https://www.irs.gov/publications/p969",
+        "where": "IRS Pub. 969 (HSA catch-up, age 55+; 26 U.S.C. 223(b)(3))",
+        "text": "If you are an eligible individual who is age 55 or older at the end of your tax year, your contribution limit is increased by $1,000."
+      },
+      {
+        "url": "https://www.irs.gov/pub/irs-irbs/irb25-49.pdf",
+        "where": "Notice 2025-67 (Roth catch-up wage threshold, 2025 wages)",
+        "text": "is increased from $145,000 to $150,000."
+      }
+    ]
   }
 }
