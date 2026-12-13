@@ -558,7 +558,7 @@ def state_page(slug):
     # verified date (data/states.json is still being re-sourced, backlog T8).
     verified = state_is_verified(state)
     example = taxcalc.calculate(STATE_EXAMPLE['income'], STATE_EXAMPLE['filing'],
-                                state=state if verified else None)
+                                state=state if verified else None, state_payroll=verified)
     ex_nyc = None
     if verified and state.get('nyc_tax'):  # same example, living in New York City
         ex_nyc = taxcalc.calculate(STATE_EXAMPLE['income'], STATE_EXAMPLE['filing'],
@@ -606,6 +606,7 @@ def calculate():
         overtime_premium=data.get('overtime_premium', 0),
         tips=data.get('tips', 0),
         seniors=data.get('seniors', 0),
+        state_payroll=verified,
     )
     # Legacy keys kept for calculator.js
     r['federal_tax'] = r['federal_income_tax']
@@ -656,8 +657,9 @@ def tax_table(r, state=None, state_verified=False):
     rate (amount / gross pay). No new tax numbers or rules."""
     gross = r['gross_income']
     st = state if state_verified else None
+    with_sp = bool(st) and bool((r.get('state_payroll') or {}).get('items'))
     nxt = taxcalc.calculate(r['income'] + TABLE_STEP, r['filing_status'],
-                            is_1099=r['is_1099'], state=st)
+                            is_1099=r['is_1099'], state=st, state_payroll=with_sp)
 
     def row(key, label, amt, amt_next):
         marg = max(0.0, (amt_next - amt) / TABLE_STEP * 100)
@@ -673,8 +675,13 @@ def tax_table(r, state=None, state_verified=False):
         rows.append(row('state', f'{state_name} state + county tax' if state.get('county_tax') else
                         (f'{state_name} State + New York City tax' if state.get('nyc') else f'{state_name} state tax'),
                         r['state_tax'], nxt['state_tax']))
-    total_now = r['federal_income_tax'] + r['payroll']['total'] + (r['state_tax'] if state_verified else 0.0)
-    total_next = nxt['federal_income_tax'] + nxt['payroll']['total'] + (nxt['state_tax'] if state_verified else 0.0)
+    sp_now = r['state_payroll']['total'] if with_sp else 0.0
+    sp_next = nxt['state_payroll']['total'] if with_sp else 0.0
+    if with_sp:  # R60: employee-paid state payroll premiums (SDI, PFML, TDI ...)
+        names = ', '.join(i['short'] for i in r['state_payroll']['items'])
+        rows.append(row('payroll', f'{state_name} payroll premiums ({names})', sp_now, sp_next))
+    total_now = r['federal_income_tax'] + r['payroll']['total'] + (r['state_tax'] if state_verified else 0.0) + sp_now
+    total_next = nxt['federal_income_tax'] + nxt['payroll']['total'] + (nxt['state_tax'] if state_verified else 0.0) + sp_next
     total = row('total', 'Total tax', total_now, total_next)
     return {'rows': rows, 'total': total, 'take_home': r['take_home'],
             'take_home_pct': f"{(r['take_home'] / gross * 100) if gross else 0.0:.1f}",
@@ -691,6 +698,9 @@ def breakdown(r, state_name=None, state_verified=False):
     if state_verified:
         parts.append(('state', f"{state_name} state tax" if state_name else 'State tax', r['state_tax']))
     parts.append(('fica', 'Self-employment tax' if r['is_1099'] else 'FICA', r['payroll']['total']))
+    sp = r.get('state_payroll') or {}
+    if state_verified and sp.get('items'):
+        parts.append(('payroll', f"{state_name} payroll premiums" if state_name else 'State payroll premiums', sp['total']))
     out = []
     for key, label, amt in parts:
         share = max(0.0, amt) / gross * 100 if gross else 0.0

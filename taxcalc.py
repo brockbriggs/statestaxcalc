@@ -499,7 +499,7 @@ def qbi_deduction(qbi, taxable_before, filing, w2_wages=0.0):
 def calculate(income, filing='single', is_1099=False, state=None,
               overtime_premium=0.0, tips=0.0, seniors=0,
               other_income=0.0, ss_benefits=0.0, car_loan_interest=0.0,
-              tax_exempt_interest=0.0, year=2026):
+              tax_exempt_interest=0.0, year=2026, state_payroll=False):
     """Return a full breakdown. year=2027 uses tax_rules(2027) brackets,
     standard deduction and FICA wage base (W-4 calculator, R59). income = gross W-2 wages or 1099 net profit,
     including any overtime and tips. overtime_premium = only the 'half' of
@@ -508,7 +508,9 @@ def calculate(income, filing='single', is_1099=False, state=None,
     withdrawals, taxable interest). ss_benefits = Social Security benefits
     received (taxed under 26 U.S.C. 86). car_loan_interest = interest paid on
     a qualifying new-vehicle loan (26 U.S.C. 163(h)(4)). tax_exempt_interest
-    counts only in the Social Security test (86(b)(2)(B)); it is not taxed."""
+    counts only in the Social Security test (86(b)(2)(B)); it is not taxed.
+    state_payroll=True (state tax pages, R60) also subtracts the state's
+    employee-paid payroll premiums on W-2 wages (state_payroll_annual)."""
     if filing not in FILING_STATUSES:
         filing = 'single'
     income = max(0.0, float(income or 0))
@@ -559,7 +561,9 @@ def calculate(income, filing='single', is_1099=False, state=None,
     state_tax = st['tax']
 
     federal_total = income_tax + pay['total']
-    total = federal_total + state_tax
+    sp = state_payroll_annual(income, state.get('slug')) if (state_payroll and state and not is_1099) \
+        else {'items': [], 'total': 0.0}
+    total = federal_total + state_tax + sp['total']
 
     return {
         'filing_status': filing,
@@ -586,10 +590,34 @@ def calculate(income, filing='single', is_1099=False, state=None,
         'state_tax': _r(state_tax),
         'state_detail': {k: (_r(v) if isinstance(v, (int, float)) else v) for k, v in st.items()},
         'federal_total': _r(federal_total),
+        'state_payroll': sp,
         'total_tax': _r(total),
         'effective_rate': _r(total / gross * 100) if gross else 0.0,
         'take_home': _r(gross - total),
     }
+
+
+def state_payroll_annual(wages, slug, year=2026):
+    """Employee-paid state payroll premiums for a year of W-2 wages (R60):
+    wages (to the item's wage cap) x rate x employee share; a weekly maximum
+    (NY DBL) caps the year at 52 weeks. Rates from rules_2026.json
+    state_payroll (same data the paycheck pages use)."""
+    items = (_year_rules(year).get('state_payroll', {}) or {}).get(slug) or []
+    if not isinstance(items, list):
+        items = []
+    out = []
+    wages = max(0.0, float(wages or 0))
+    for it in items:
+        base = wages if it.get('wage_cap') is None else min(wages, it['wage_cap'])
+        amt = base * it['rate'] * it.get('employee_share', 1.0)
+        if it.get('weekly_max') is not None:
+            amt = min(amt, it['weekly_max'] * 52)
+        out.append({'key': it['key'], 'name': it['name'], 'short': it.get('short', it['name']),
+                    'rate': it['rate'], 'employee_share': it.get('employee_share', 1.0),
+                    'wage_cap': it.get('wage_cap'), 'weekly_max': it.get('weekly_max'),
+                    'base': _r(base), 'amount': _r(amt),
+                    'source': it.get('source'), 'source_name': it.get('source_name')})
+    return {'items': out, 'total': _r(sum(i['amount'] for i in out))}
 
 
 def gambling_tax(wages, winnings, losses, filing='single', other_itemized=0.0,

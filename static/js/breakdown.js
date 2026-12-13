@@ -7,7 +7,8 @@ window.updateBreakdown = function (el, data) {
         takehome: parseFloat(data.take_home) || 0,
         federal: parseFloat(data.federal_income_tax) || 0,
         state: data.state_verified ? (parseFloat(data.state_tax) || 0) : 0,
-        fica: parseFloat(data.payroll ? data.payroll.total : data.fica_tax) || 0
+        fica: parseFloat(data.payroll ? data.payroll.total : data.fica_tax) || 0,
+        payroll: data.state_verified && data.state_payroll ? (parseFloat(data.state_payroll.total) || 0) : 0
     };
     const fmt = function (x) { return '$' + Math.round(x).toLocaleString('en-US'); };
     const label = [];

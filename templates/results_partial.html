@@ -3,7 +3,7 @@
 <div>
     <h5 class="text-light mb-2">Estimated take-home pay</h5>
     <div id="takehome" class="mb-2" data-minibar-hero>{{ usd(ex.take_home) }}</div>
-    <h6 class="fw-bold text-light mb-3" id="takehome_label">{% if state_verified %}after federal income tax, state tax and FICA{% else %}after federal income tax and FICA ({{ state.name }} tax not included){% endif %}</h6>
+    <h6 class="fw-bold text-light mb-3" id="takehome_label">{% if state_verified and ex.state_payroll and ex.state_payroll['items'] %}after federal income tax, state tax, FICA and state payroll premiums{% elif state_verified %}after federal income tax, state tax and FICA{% else %}after federal income tax and FICA ({{ state.name }} tax not included){% endif %}</h6>
 </div>
 
 {% set bd_id = "state_breakdown" %}{% set bd_no_legend = true %}{% include "_breakdown_bar.html" %}

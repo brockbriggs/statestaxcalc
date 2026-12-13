@@ -76,8 +76,9 @@ function updateResults(data, income) {
     document.getElementById('takehome').textContent = formatCurrency(data.take_home);
     const thLabel = document.getElementById('takehome_label');
     const stateName = data.state_name || 'State';
+    const hasPremiums = data.state_payroll && data.state_payroll.items && data.state_payroll.items.length;
     if (thLabel) thLabel.textContent = data.state_verified
-        ? 'after federal income tax, state tax and FICA'
+        ? (hasPremiums ? 'after federal income tax, state tax, FICA and state payroll premiums' : 'after federal income tax, state tax and FICA')
         : 'after federal income tax and FICA (' + stateName + ' tax not included)';
     const exNote = document.getElementById('example_note');
     if (exNote) exNote.textContent = 'Your estimate: ' + formatCurrency(income) + (data.is_1099 ? ' self-employment income.' : ' in wages.');
