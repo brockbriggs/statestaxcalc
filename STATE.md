@@ -52,6 +52,7 @@ last_refill_fired: 2026-12-13T05:55Z
 decision: CHAIN — Boise date rolled to 2026-12-13 (count reset to 0, now 1); 15 items done; 19 unblocked items remain (>= 3).
 
 ## Waiting on Brock
+0. Merge PR #58 (checks green; self-merge refused by the permission check 2026-12-13; Inbox #29 item 3).
 1. TaxAct approval email from CJ (Inbox #29 item 1); optional TurboTax application.
 
 ## Links
