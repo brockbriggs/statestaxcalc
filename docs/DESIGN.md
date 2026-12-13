@@ -7,9 +7,33 @@ YMYL: a design task never changes a tax number, rule or source. Tests must pass.
 CSS/JS are self-hosted in static/vendor/ since 2026-12-08, so no --route flags are needed.
 
 ## Audit pages
-`/` `/no-tax-on-overtime-calculator` `/no-tax-on-tips-calculator` `/senior-tax-deduction-calculator` `/tax-calculator/idaho` `/compare/idaho-vs-utah` `/all-calculators` `/paycheck-calculator/texas` `/doordash-tax-calculator` `/states-that-tax-overtime-and-tips`
+`/` `/no-tax-on-overtime-calculator` `/no-tax-on-tips-calculator` `/senior-tax-deduction-calculator` `/tax-calculator/idaho` `/compare/idaho-vs-utah` `/all-calculators` `/paycheck-calculator/texas` `/doordash-tax-calculator` `/states-that-tax-overtime-and-tips` `/2026-tax-brackets` `/overtime-calculator` `/capital-gains-tax-calculator` `/w4-calculator` (last four added 2026-12-12 g)
 
 ## Audit log
+
+### 2026-12-12 g — 11/16 (weekly refill; local build of main @ 61ed05f; scope widened)
+Pages: the 10 audit pages + /tax-calculator/illinois + 10 high-volume calculators never audited before: /2026-tax-brackets, /w4-calculator, /tax-refund-calculator, /capital-gains-tax-calculator, /schedule-1-a, /overtime-calculator, /401k-withdrawal-tax-calculator, /quarterly-estimated-tax-calculator, /s-corp-tax-calculator, /child-tax-credit-calculator (21 routes; no sideways scroll, H1 on every first screen, largest HTML 90 KB on the tracker).
+Run because the Design section had 1 unblocked item left (stage 4: fewer than 6 tasks), not because of the 28-day trigger. The drop from 15 is the wider page set, not a regression on the 11 pages audited before (those still score as on 12-12 b).
+
+| # | Line | Score |
+|---|---|---|
+| 1 | Answer first | 1 |
+| 2 | Next step | 1 |
+| 3 | Fewest steps | 1 |
+| 4 | Show, don't tell | 1 |
+| 5 | Scannable | 2 |
+| 6 | Trust | 2 |
+| 7 | One look | 2 |
+| 8 | Fast and self-contained | 2 |
+
+Top problems:
+1. Five calculators still use the old form-first layout with a Calculate button and a 6–10 line intro, so no number is on the first phone screen: /overtime-calculator ("overtime calculator" 17k/KD2), /capital-gains-tax-calculator (15k/KD5), /401k-withdrawal-tax-calculator (6k/KD6), /quarterly-estimated-tax-calculator, /s-corp-tax-calculator (lines 1, 3, 5). Shots: {overtime-calculator,capital-gains-tax-calculator,401k-withdrawal-tax-calculator,quarterly-estimated-tax-calculator}-audit-phone-top.jpg.
+2. 20 calculators have no "What to do with this number" box (W-4, refund, child tax credit, brackets, EITC, SALT, AMT, bonus, gift, Roth, mileage, Social Security, Trump account, ...), so the result is a dead end (line 2). Affiliate still waits on TaxAct.
+3. /2026-tax-brackets (186k/KD36) explains brackets in a 4-line sentence; a bar showing taxable income filling each bracket would explain it faster (line 4). Shot: 2026-tax-brackets-audit-phone-top.jpg.
+4. W-4, refund, child tax credit and DoorDash result cards open with a 3–4 line example sentence before the number (line 5). Shots: {w4-calculator,tax-refund-calculator,child-tax-credit-calculator,doordash-tax-calculator}-audit-phone-top.jpg.
+5. Still no money step anywhere (line 2), unchanged since 12-11 e; needs the affiliate.
+Did not improve after its task shipped: line 2 (as 12-12 b). Research (stage 2) skipped: Ahrefs workspace at 88% (176,526 / 200,000 units, resets 2026-12-29), so no serp-overview calls.
+Shots: docs/design/shots/2026-12-12g/*-audit-{phone-top,desktop-top}.jpg.
 
 ### 2026-12-12 b — 15/16 (re-audit, nightly chain run 2, local build of main @ da61d13)
 Pages: the 10 audit pages + /tax-calculator/illinois (top GSC page) (11 routes; no sideways scroll, H1 on every first screen, largest HTML 90 KB on the tracker).
@@ -140,6 +164,7 @@ Visual check 2026-12-08 (phone, Chrome): jupid (#2 "no tax on overtime calculato
 3. Two hero numbers per calculator (what you keep, what the new law saves), then 3 summary stats, then the step table.
 4. A breakdown bar (take-home / federal / state / FICA) on state, compare, paycheck and gig pages.
 5. Keep the dark look and green accent; remove claims the site can't support.
+6. (2026-12-12 g) Every calculator, old or new, uses .calc-layout + data-live + the next-step box; no page keeps a Calculate button. Guide pages (brackets, Schedule 1-A) get one picture of the rule (bracket ladder, form outline).
 
 ### Calculator page, top to bottom
 1. Header (as today). 2. H1 + one line. 3. Result card (hero numbers + stats), sticky mini-bar on phone while editing inputs.

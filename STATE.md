@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-12 f (nightly, 22:38 Boise) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-12 g (weekly refill) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Thesis
@@ -9,17 +9,17 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 5,000 organic clicks Jan–Apr 2027. New calculators merged + deployed by 2027-01-05. Affiliate or ads live by 2027-01-15.
 
 ## Current numbers (dated)
+- 2026-12-12 GSC (11-14..12-11, data/raw/gsc_statestaxcalc_2026-11-14_2026-12-11.csv): 2 clicks; IL 1,167 impr pos 10.8; CA 642 pos 41.9; NY 616 pos 15.1 ("new york state tax refund calculator" pos 5.4); OK 330 pos 15.8; OR 71; MD 43. Unchanged vs 12-11.
 - 2026-12-11 GSC via Ahrefs (11-12..12-10, data/raw/gsc_statestaxcalc_2026-11-12_2026-12-10.csv): 3 clicks. IL 1,172 impr pos 10.8 (2 clicks; "tax calculator" 971 impr pos 6.0); NY 610 pos 14.8 with NYC queries at pos 3.5–6 and 0 clicks (NYC tax not modeled); CA 666 pos 40.5; OK 348 pos 15.7 ("tax calculator oklahoma" pos 4.7); FL 233 / TX 226 pos ~50; overtime calc 41 pos 27. GSC listed www URLs while canonicals said apex; fixed 12-12 f (R1: site now canonical on www).
 - 2026-11-30 GSC (6 mo): 10.4k impressions, 6 clicks. DR 0.
 - 2026-12-06/07 Ahrefs US (data/raw/): capital gains calc 15k/KD5; no tax on overtime calc 13k/KD2; overtime calculator 17k/KD2; SE tax calc 8.4k; 1099 calc 7.3k; schedule 1-a 6.3k/KD3; social security tax calc 2.4k/KD8.
 - 2026-12-08 Ahrefs (data/raw/ahrefs_paycheck_us_2026-12-08.csv): state paycheck calculators 157 kw, 579K/mo at KD<=20; missouri 7.8k, virginia 7.4k, wisconsin 6.8k, utah 5.9k.
 - 2026-12-10 Ahrefs US (data/raw/ahrefs_paycheck_states2_us_2026-12-10.csv): sc 2.1k+1.7k, ct 2.6k+0.7k, kansas 2.5k, hawaii 1.8k, mississippi 1.2k, montana 1.1k, new mexico 900, dc 900 paycheck calculator (KD 0–2).
-- Ahrefs units: 2026-12-12 f 0; 2026-12-12 e 0 (workspace still 176,526/200,000 on 12-12 15:03Z, resets 12-29); 2026-12-12 d 0; 2026-12-12 c 0; 2026-12-12 b 0; 2026-12-12 nightly 0; 2026-12-11 nightly h 0; nightly g 0; nightly f 0; nightly e 0; nightly c 0; refill #3 0 (no API keyword calls, Brock's request); refill #2 0 (88% used, keyword tools skipped); 2026-12-11 refill 0 (workspace 176,526/200,000 = 88% → keyword tools skipped, resets 2026-12-29); 12-11 nightly 0; 12-10 runs: k 0, j 465, others 0. 
+- Ahrefs units: 2026-12-12 g refill 0 (workspace 176,526/200,000 = 88% → keyword/SERP tools skipped; GSC free); 2026-12-12 f 0; 2026-12-12 e 0 (workspace still 176,526/200,000 on 12-12 15:03Z, resets 12-29); 2026-12-12 d 0; 2026-12-12 c 0; 2026-12-12 b 0; 2026-12-12 nightly 0; 2026-12-11 nightly h 0; nightly g 0; nightly f 0; nightly e 0; nightly c 0; refill #3 0 (no API keyword calls, Brock's request); refill #2 0 (88% used, keyword tools skipped); 2026-12-11 refill 0 (workspace 176,526/200,000 = 88% → keyword tools skipped, resets 2026-12-29); 12-11 nightly 0; 12-10 runs: k 0, j 465, others 0. 
 
 ## Code state (2026-12-12)
 - main @ PR #55 before this run. Agent PRs self-merge when checks pass and the diff has no major change (authorized 2026-12-10; DECISIONS.md). Hourly PA task deploys main within the hour.
 - Run 2026-12-12 f (agent/2026-12-12-f): R1 done from Brock's answer (apex forwards to www) — app.SITE_URL = https://www.statestaxcalc.com feeds canonicals ({{ site_url }}), sitemap, robots, JSON-LD, embeds, tracker JSON; tests/test_site_host.py. Design paycheck intro (lead line + #pc-covers below result; year switch in Example line; shots docs/design/shots/2026-12-12f/). 493 tests pass.
-- Run 2026-12-12 e (agent/2026-12-12-e): Design compare page (both take-home tiles above the salary box; "X keeps $N more a year" only when both states verified; shots docs/design/shots/2026-12-12e/). Only item: Agent section has nothing unblocked until 12-15; one design item per run. 490 tests pass.
 - Run 2026-12-12 c (agent/2026-12-12-c): Design tips page (grey second heading dropped; shots docs/design/shots/2026-12-12c/); R58 NYC 2027 withholding stored from the NYS-50-T-NYC (1/27) HTML edition (rate rows = 1/26; 6 printed examples pass), so NYC pages use 2027 state + city tables for ?year=2027. 489 tests pass.
 - Run 2026-12-12 b (agent/2026-12-12-b): design re-audit 15/16 (docs/DESIGN.md, 4 new design tasks); NY 2027 Method II tables (NYS-50-T-NYS 1/27) used by ?year=2027 (NYC stays 2026 until its 1/27 tables are readable, R58); new /paycheck-calculator/massachusetts (Circular M 2026, 68 table cells, PFML 0.46%). Oregon formula found but held (R16). 488 tests pass.
 - Nightly 2026-12-12: gig bar; 2027 EITC; paycheck pages switch to 2027 on 2027-01-01 (?year=); /w4-calculator, /tax-refund-calculator, /bonus-tax-calculator, /amt-calculator.
@@ -38,7 +38,7 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Not modeled: most credits (CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
 ## Backlog
-Run 2026-12-12 f: done R1 (www canonical), Design paycheck intro (2). Next up: Design re-audit (one per run). R13 RI 2027 booklet + R38 2027 mileage recheck 12-15; R16 Oregon held (data); R54 waits for the Ahrefs reset 2026-12-29. Still blocked: T8 + CO (2026 state forms ~Jan), affiliate (TaxAct), dated items (02-15, 03-01). Only 1 unblocked item left → refill fired. Fetch only URLs a WebSearch returned.
+Refill 2026-12-12 g: +25 Agent items (R59–R83: W-4 2027, state payroll in take-home, state refund line, Saver's Match, scholarship credit, contribution limits, held-state rechecks, brackets rate labels, internal links, OG tags) and a design audit (11/16 on 21 routes) with 7 new Design items. Backlog depth: 26 unblocked Agent items (ran out of justified work: Ahrefs keyword tools off until 2026-12-29, every other data source used); Design: 8 unblocked. Next up: Design overtime-calculator result-first, then R59.
 ## Blocked
 - Affiliate links: FreeTaxUSA declined 2026-12-09; TaxAct pending (Inbox #29 item 1). Reapply FreeTaxUSA after 2027-02-15 with traffic numbers.
 - Noindex of still-unverified state pages: not before 2027-02-15.
@@ -50,8 +50,8 @@ Run 2026-12-12 f: done R1 (www canonical), Design paycheck intro (2). Next up: D
 ## Chain
 chain_date: 2026-12-12
 chain_count: 4
-last_refill_fired: 2026-12-13T05:50Z
-decision: REFILL (run f, 05:50Z) — 2 items done; 1 unblocked item left (Design re-audit; Agent has none until 12-15) and the last refill was 28 h ago (> 20 h). Refill task fired; it chains the nightly.
+last_refill_fired: 2026-12-13T05:55Z
+decision: CHAIN — 26 unblocked Agent items (>= 3). Backlog depth: 26 (ran out of justified work). Nightly fired by the refill.
 
 ## Waiting on Brock
 1. TaxAct approval email from CJ (Inbox #29 item 1); optional TurboTax application.
