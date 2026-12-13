@@ -9595,5 +9595,44 @@
         "text": "is increased from $145,000 to $150,000."
       }
     ]
+  },
+  "refund_timing": {
+    "verified": "2026-12-13",
+    "days": 21,
+    "filing_season_2027": null,
+    "filing_season_2027_checked": "2026-12-13",
+    "filing_season_2027_note": "Not announced as of 2026-12-13 (site:irs.gov 2027 filing season; IR-2026-149 of Dec. 7, 2026 gives no date). Last year's start (Jan. 26, 2026) was announced Jan. 8, 2026 (IR-2026-02).",
+    "quotes": [
+      {
+        "key": "21_days",
+        "url": "https://www.irs.gov/node/154686",
+        "where": "IRS IR-2026-12 (Jan. 26, 2026)",
+        "text": "While the IRS issues most refunds in fewer than 21 days, some returns require additional review and may take longer."
+      },
+      {
+        "key": "efile",
+        "url": "https://www.irs.gov/refunds/tax-season-refund-frequently-asked-questions",
+        "where": "IRS Tax season refund FAQs",
+        "text": "E-filed return - 3 weeks from the date you e-filed."
+      },
+      {
+        "key": "path_statute",
+        "url": "https://uscode.house.gov/us/usc/t26/s6402/",
+        "where": "26 U.S.C. 6402(m)",
+        "text": "before the 15th day of the second month following the close of such taxable year"
+      },
+      {
+        "key": "path_irs",
+        "url": "https://www.irs.gov/refunds/tax-season-refund-frequently-asked-questions",
+        "where": "IRS Tax season refund FAQs",
+        "text": "By law, refunds on tax returns that include this credit are held until mid-February to prevent fraud."
+      },
+      {
+        "key": "march_2026",
+        "url": "https://www.irs.gov/node/154686",
+        "where": "IRS IR-2026-12 (2026 season, for 2025 returns)",
+        "text": "by March 2, 2026, for taxpayers who chose direct deposit and have no other issues with their returns."
+      }
+    ]
   }
 }
