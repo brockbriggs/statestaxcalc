@@ -620,6 +620,51 @@ def state_payroll_annual(wages, slug, year=2026):
     return {'items': out, 'total': _r(sum(i['amount'] for i in out))}
 
 
+def savers_credit(filing, agi, contrib_you=0.0, contrib_spouse=0.0):
+    """2026 Saver's Credit (26 U.S.C. 25B, Form 8880): AGI tier rate (50/20/10/0%)
+    x contributions up to $2,000 per person (spouse only on a joint return),
+    limited to federal income tax on the AGI (standard deduction, no other
+    credits; nonrefundable). Not modeled: the reduction for retirement
+    distributions received (Form 8880 line 4), dependents and students."""
+    c = RULES['savers_credit']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    agi = max(0.0, float(agi or 0))
+    rate = next((rt for top, rt in c['tiers'][filing] if agi <= top), 0.0)
+    cap = c['contribution_cap_per_person']
+    you = min(max(0.0, float(contrib_you or 0)), cap)
+    sp = min(max(0.0, float(contrib_spouse or 0)), cap) if filing == 'married' else 0.0
+    tentative = rate * (you + sp)
+    tax = calculate(0.0, filing, other_income=agi)['federal_income_tax']
+    credit = min(tentative, tax)
+    return {'filing': filing, 'agi': _r(agi), 'rate': rate, 'counted_you': _r(you),
+            'counted_spouse': _r(sp), 'tentative': _r(tentative), 'tax': _r(tax),
+            'credit': _r(credit), 'limited': credit < tentative - 0.005}
+
+
+def savers_match(filing, magi, contrib_you=0.0, contrib_spouse=0.0):
+    """2027 Saver's Match (26 U.S.C. 6433): 50% reduced by
+    floor(50 x (MAGI - applicable amount) / phaseout range) whole points, x
+    contributions up to $2,000 per person; deposited into the retirement
+    account, not limited by tax owed."""
+    m = RULES_2027['savers_match']
+    if filing not in FILING_STATUSES:
+        filing = 'single'
+    magi = max(0.0, float(magi or 0))
+    start, rng = m['applicable_dollar_amount'][filing], m['phaseout_range'][filing]
+    excess = max(0.0, magi - start)
+    cut = min(50, math.floor(50 * excess / rng + 1e-9)) if excess > 0 else 0
+    pct = max(0, 50 - cut)
+    cap = m['contribution_cap_per_person']
+    you = min(max(0.0, float(contrib_you or 0)), cap)
+    sp = min(max(0.0, float(contrib_spouse or 0)), cap) if filing == 'married' else 0.0
+    return {'filing': filing, 'magi': _r(magi), 'start': start, 'range': rng,
+            'end': start + rng, 'excess': _r(excess), 'cut': cut, 'pct': pct,
+            'counted_you': _r(you), 'counted_spouse': _r(sp),
+            'match_you': _r(you * pct / 100), 'match_spouse': _r(sp * pct / 100),
+            'match': _r((you + sp) * pct / 100)}
+
+
 def gambling_tax(wages, winnings, losses, filing='single', other_itemized=0.0,
                  withheld=0.0):
     """2026 federal income tax on gambling winnings (rules_2026.json gambling).

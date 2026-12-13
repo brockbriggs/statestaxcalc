@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
+{% set fs = rules.filing_status_keys %}
+
+{% block title %}Saver's Match Calculator 2027 + 2026 Saver's Credit | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="Saver's Match calculator: the 2027 federal match of up to $1,000 per person, the income limits, and the 2026 Saver's Credit it replaces. Math shown.">
+<link rel="canonical" href="{{ site_url }}/savers-match-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-4 ot-body">
+    <h1 class="fw-bold text-white">Saver's Match Calculator (2027)</h1>
+    <p>Starting in 2027 the federal government adds up to {{ usd(sm.rate * sm.contribution_cap_per_person) }} a person to your retirement account. See your match, and your 2026 Saver's Credit.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/savers-match-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in fs.items() %}<option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="agi" class="form-label">Adjusted gross income for the year ($)</label>
+                    <input id="agi" name="agi" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.agi }}" required>
+                    <div class="form-text">Form 1040 line 11. For most people this is wages minus 401(k) and other pre-tax money.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="you" class="form-label">Your retirement contributions for the year ($)</label>
+                    <input id="you" name="you" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.you }}">
+                    <div class="form-text">401(k), 403(b), 457, TSP or IRA. Only the first {{ usd(sm.contribution_cap_per_person) }} counts.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="spouse" class="form-label">Spouse's contributions ($, joint returns only)</label>
+                    <input id="spouse" name="spouse" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.spouse }}">
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Example:</strong> a married couple, {{ usd(inp.agi) }} income, each saves {{ usd(inp.you) }} <span class="text-secondary">(fictional)</span></p>
+                {% else %}
+                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, {{ usd(inp.agi) }} income)</p>
+                {% endif %}
+                <div class="text-light">2027 Saver's Match deposited into your account{% if m.filing == 'married' %}s{% endif %}</div>
+                <div class="ot-big">{{ usd(m.match) }}</div>
+                <div class="text-light mt-3">2026 Saver's Credit (lower tax on your 2026 return)</div>
+                <div class="ot-big">{{ usd(c.credit) }}</div>
+                <p class="text-light mt-3 mb-0">Match rate at this income: <strong>{{ m.pct }}%</strong>{% if m.pct == 0 %} (income is at or over {{ usd(m.end) }}){% endif %}. Credit rate for 2026: <strong>{{ "%.0f" % (c.rate * 100) }}%</strong>.</p>
+            </div>
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got the 2027 match</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>1. Income over the {{ usd(m.start) }} full-match limit ({{ fs[m.filing] }})</td><td class="text-end">{{ usd(m.excess) }}</td></tr>
+                        <tr><td>2. Cut to the 50%: {{ usd(m.excess) }} ÷ {{ usd(m.range) }} phase-out range × 50 points, rounded down</td><td class="text-end">{{ m.cut }} points</td></tr>
+                        <tr><td>3. Match rate: 50% − {{ m.cut }}</td><td class="text-end">{{ m.pct }}%</td></tr>
+                        <tr><td>4. You: {{ usd(m.counted_you) }} counted × {{ m.pct }}%</td><td class="text-end">{{ usd(m.match_you) }}</td></tr>
+                        {% if m.filing == 'married' %}<tr><td>5. Spouse: {{ usd(m.counted_spouse) }} counted × {{ m.pct }}%</td><td class="text-end">{{ usd(m.match_spouse) }}</td></tr>{% endif %}
+                        <tr><td><strong>Saver's Match</strong></td><td class="text-end"><strong>{{ usd(m.match) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <h2 class="h5 fw-bold text-white mt-4">How we got the 2026 credit</h2>
+                <table class="table ot-table">
+                    <tbody>
+                        <tr><td>1. Credit rate for {{ usd(c.agi) }} of AGI ({{ fs[c.filing] }})</td><td class="text-end">{{ "%.0f" % (c.rate * 100) }}%</td></tr>
+                        <tr><td>2. Contributions counted (up to {{ usd(sc.contribution_cap_per_person) }} each): {{ usd(c.counted_you + c.counted_spouse) }} × {{ "%.0f" % (c.rate * 100) }}%</td><td class="text-end">{{ usd(c.tentative) }}</td></tr>
+                        <tr><td>3. Limit: your 2026 federal income tax on {{ usd(c.agi) }} (standard deduction, no other credits)</td><td class="text-end">{{ usd(c.tax) }}</td></tr>
+                        <tr><td><strong>Saver's Credit</strong>{% if c.limited %} (cut to your tax: the credit is not refundable){% endif %}</td><td class="text-end"><strong>{{ usd(c.credit) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Estimate only, not tax advice. Not modeled: retirement withdrawals you took (they lower the contributions that count), other credits, and the rules that leave out people under 18, full-time students and dependents.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = "2027 Saver's Match" %}{% set mb_value = usd(m.match) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">What changes in 2027</h2>
+    <p>Through 2026, the Saver's Credit lowers your tax bill, but only if you owe tax. From 2027, the Saver's Match replaces it for 401(k)s and IRAs: the government deposits the money straight into your retirement account, whether or not you owe any tax. You claim it on your 2027 tax return, filed in 2028. The old credit stays only for contributions to your own ABLE account.</p>
+
+    <h2 class="fw-bold text-white mt-5">2027 Saver's Match income limits</h2>
+    <div class="table-responsive">
+    <table class="table ot-table">
+        <thead><tr><th>Filing status</th><th class="text-end">Full 50% match</th><th class="text-end">Smaller match</th><th class="text-end">No match</th></tr></thead>
+        <tbody>
+            {% for k in ['married', 'hoh', 'single'] %}<tr><td>{{ fs[k] }}</td><td class="text-end">up to {{ usd(sm.applicable_dollar_amount[k]) }}</td><td class="text-end">{{ usd(sm.applicable_dollar_amount[k] + 1) }} – {{ usd(sm.applicable_dollar_amount[k] + sm.phaseout_range[k] - 1) }}</td><td class="text-end">{{ usd(sm.applicable_dollar_amount[k] + sm.phaseout_range[k]) }} and up</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <p>The match is 50% of the first {{ usd(sm.contribution_cap_per_person) }} each person saves, so at most {{ usd(sm.rate * sm.contribution_cap_per_person) }} a person ({{ usd(2 * sm.rate * sm.contribution_cap_per_person) }} for a married couple who both save). Married filing separately uses the single limits.</p>
+    <ul class="ot-src">{% for x in sm.quotes %}<li>“{{ x.text }}” ({{ x.where }}, <a href="{{ x.url }}" rel="nofollow">source</a>)</li>{% endfor %}</ul>
+    <p class="ot-src">Sources: <a href="{{ sm.statute }}" rel="nofollow">{{ sm.statute_name }}</a>; <a href="{{ sm.source }}" rel="nofollow">{{ sm.source_name }}</a>; <a href="{{ sm.release }}" rel="nofollow">{{ sm.release_name }}</a>. Checked {{ sm.verified }}.</p>
+
+    <h2 class="fw-bold text-white mt-5">2026 Saver's Credit income limits</h2>
+    <div class="table-responsive">
+    <table class="table ot-table">
+        <thead><tr><th>Filing status</th><th class="text-end">50% credit</th><th class="text-end">20% credit</th><th class="text-end">10% credit</th></tr></thead>
+        <tbody>
+            {% for k in ['married', 'hoh', 'single'] %}{% set t = sc.tiers[k] %}<tr><td>{{ fs[k] }}</td><td class="text-end">up to {{ usd(t[0][0]) }}</td><td class="text-end">{{ usd(t[0][0] + 1) }} – {{ usd(t[1][0]) }}</td><td class="text-end">{{ usd(t[1][0] + 1) }} – {{ usd(t[2][0]) }}</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <p>Above the 10% limit there is no credit. The credit is figured on Form 8880 and cannot be more than your tax.</p>
+    <ul class="ot-src">{% for x in sc.quotes %}<li>“{{ x.text }}” ({{ x.where }}, <a href="{{ x.url }}" rel="nofollow">source</a>)</li>{% endfor %}</ul>
+    <p class="ot-src">Sources: <a href="{{ sc.source }}" rel="nofollow">{{ sc.source_name }}</a>; <a href="{{ sc.statute }}" rel="nofollow">26 U.S.C. 25B</a>. Checked {{ sc.verified }}.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

@@ -187,6 +187,8 @@ CALCULATORS = [
      'blurb': 'Tax on 2026 winnings under the new 90% loss rule.'},
     {'url': '/401k-withdrawal-tax-calculator', 'name': '401(k) & IRA Withdrawal Tax Calculator',
      'blurb': 'Income tax and the 10% early withdrawal penalty on a withdrawal.'},
+    {'url': '/savers-match-calculator', 'name': "Saver's Match Calculator (2027)",
+     'blurb': 'The new 2027 federal match of up to $1,000 per person, and the 2026 credit it replaces.'},
     {'url': '/trump-account-calculator', 'name': 'Trump Account Calculator',
      'blurb': 'Growth of the $1,000 seed plus yearly deposits, to age 18.'},
     {'url': '/dependent-care-fsa-calculator', 'name': 'Dependent Care FSA vs. Credit Calculator',
@@ -788,6 +790,28 @@ def schedule_1a_guide():
     return render_template('schedule_1a.html', L=L, ex=e, rules=rules,
                            f=rules['schedule_1a'],
                            parts={p['part']: p for p in rules['schedule_1a']['parts']})
+
+
+# Saver's Match (2027) + Saver's Credit (2026), R62. Fictional married couple,
+# $45,000 AGI, each puts $2,000 a year into an IRA or 401(k).
+SM_EXAMPLE = {'filing': 'married', 'agi': 45000.0, 'you': 2000.0, 'spouse': 2000.0}
+
+
+@app.route('/savers-match-calculator')
+def savers_match_calculator():
+    a = request.args
+    is_example = 'agi' not in a
+    inp = dict(SM_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in taxcalc.FILING_STATUSES else 'single',
+               'agi': _num(a, 'agi', 0.0), 'you': _num(a, 'you', 0.0, hi=100000.0),
+               'spouse': _num(a, 'spouse', 0.0, hi=100000.0)}
+    m = taxcalc.savers_match(inp['filing'], inp['agi'], inp['you'], inp['spouse'])
+    c = taxcalc.savers_credit(inp['filing'], inp['agi'], inp['you'], inp['spouse'])
+    return render_template('savers_match_calculator.html', m=m, c=c, inp=inp, is_example=is_example,
+                           sm=taxcalc.RULES_2027['savers_match'], sc=taxcalc.RULES['savers_credit'],
+                           rules=taxcalc.RULES)
 
 
 # Trump account calculator. Example: a child born in 2026, family puts in

@@ -2844,5 +2844,64 @@
         "text": "For taxable years beginning in 2027, the amount used in § 24(d)(1)(A) to determine the amount of the credit under § 24 that may be refundable is $1,800."
       }
     ]
+  },
+  "savers_match": {
+    "source": "https://www.irs.gov/credits-deductions/savers-match",
+    "source_name": "IRS, Saver's Match (2027 MAGI table)",
+    "statute": "https://www.law.cornell.edu/uscode/text/26/6433",
+    "statute_name": "26 U.S.C. 6433 (SECURE 2.0 sec. 103)",
+    "release": "https://www.irs.gov/newsroom/irs-reminder-savers-match-begins-in-2027",
+    "release_name": "IRS IR-2026-148 (Dec. 3, 2026)",
+    "verified": "2026-12-13",
+    "rate": 0.5,
+    "contribution_cap_per_person": 2000,
+    "applicable_dollar_amount": {
+      "married": 41000,
+      "hoh": 30750,
+      "single": 20500
+    },
+    "phaseout_range": {
+      "married": 30000,
+      "hoh": 22500,
+      "single": 15000
+    },
+    "note": "6433(b)(3): joint $41,000 and $30,000 range; head of household 3/4, others 1/2 of those. 6433(b)(2): the 50% is cut by the same share of 50 points as MAGI over the amount is of the range, the cut rounded down to a whole percentage point. Indexed only for years after 2027 (6433(h)).",
+    "quotes": [
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/6433",
+        "where": "26 U.S.C. 6433(b)(1)",
+        "text": "the applicable percentage is 50 percent"
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/6433",
+        "where": "26 U.S.C. 6433(b)(3)",
+        "text": "the applicable dollar amount is $41,000"
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/irs-reminder-savers-match-begins-in-2027",
+        "where": "IR-2026-148",
+        "text": "The Saver's Match will equal up to 50% of the first $2,000 in qualifying contributions."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/irs-reminder-savers-match-begins-in-2027",
+        "where": "IR-2026-148",
+        "text": "There is no minimum contribution amount to qualify."
+      },
+      {
+        "url": "https://www.irs.gov/newsroom/irs-reminder-savers-match-begins-in-2027",
+        "where": "IR-2026-148",
+        "text": "The statutory income thresholds are indexed for inflation for tax years after 2027."
+      },
+      {
+        "url": "https://www.irs.gov/credits-deductions/savers-match",
+        "where": "IRS Saver's Match page",
+        "text": "Matching funds will go into a retirement plan or IRA and grow alongside your own contributions."
+      },
+      {
+        "url": "https://www.irs.gov/credits-deductions/savers-match",
+        "where": "IRS Saver's Match page",
+        "text": "For the 2027 tax year, the Saver's Match replaces the Saver's Credit for eligible retirement contributions."
+      }
+    ]
   }
 }
