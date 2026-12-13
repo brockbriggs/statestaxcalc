@@ -229,6 +229,68 @@ CALCULATORS = [
 
 # /all-calculators headings: URL -> group. Any calculator not listed here lands in the last group,
 # so a new CALCULATORS entry is never dropped from the page.
+
+# R69: topical links shown first in the "Related calculators" block, so each
+# calculator gets contextual inbound links from its neighbors (report:
+# scripts/internal_links.py -> docs/internal_links.md).
+TOPIC_LINKS = {'/401k-contribution-limits': ['/savers-match-calculator',
+                               '/401k-withdrawal-tax-calculator',
+                               '/roth-conversion-tax-calculator'],
+ '/401k-withdrawal-tax-calculator': ['/401k-contribution-limits',
+                                     '/roth-conversion-tax-calculator',
+                                     '/capital-gains-tax-calculator'],
+ '/roth-conversion-tax-calculator': ['/401k-withdrawal-tax-calculator',
+                                     '/401k-contribution-limits',
+                                     '/2026-tax-brackets'],
+ '/savers-match-calculator': ['/401k-contribution-limits',
+                              '/trump-account-calculator',
+                              '/earned-income-credit-calculator'],
+ '/trump-account-calculator': ['/savers-match-calculator',
+                               '/child-tax-credit-calculator',
+                               '/gift-tax-calculator'],
+ '/child-tax-credit-calculator': ['/earned-income-credit-calculator',
+                                  '/dependent-care-fsa-calculator',
+                                  '/tax-refund-calculator'],
+ '/earned-income-credit-calculator': ['/child-tax-credit-calculator',
+                                      '/tax-refund-calculator',
+                                      '/savers-match-calculator'],
+ '/dependent-care-fsa-calculator': ['/child-tax-credit-calculator',
+                                    '/earned-income-credit-calculator',
+                                    '/w4-calculator'],
+ '/tax-refund-calculator': ['/w4-calculator',
+                            '/child-tax-credit-calculator',
+                            '/earned-income-credit-calculator'],
+ '/w4-calculator': ['/tax-refund-calculator', '/bonus-tax-calculator', '/dependent-care-fsa-calculator'],
+ '/charitable-deduction-calculator': ['/salt-deduction-calculator',
+                                      '/scholarship-tax-credit-calculator',
+                                      '/gift-tax-calculator'],
+ '/salt-deduction-calculator': ['/charitable-deduction-calculator',
+                                '/scholarship-tax-credit-calculator',
+                                '/amt-calculator',
+                                '/2026-tax-brackets'],
+ '/scholarship-tax-credit-calculator': ['/charitable-deduction-calculator',
+                                        '/salt-deduction-calculator',
+                                        '/child-tax-credit-calculator'],
+ '/gift-tax-calculator': ['/charitable-deduction-calculator',
+                          '/trump-account-calculator',
+                          '/capital-gains-tax-calculator'],
+ '/amt-calculator': ['/salt-deduction-calculator', '/capital-gains-tax-calculator', '/2026-tax-brackets'],
+ '/2026-tax-brackets': ['/2027-tax-brackets', '/amt-calculator', '/bonus-tax-calculator'],
+ '/capital-gains-tax-calculator': ['/amt-calculator',
+                                   '/gambling-winnings-tax-calculator',
+                                   '/2026-tax-brackets'],
+ '/gambling-winnings-tax-calculator': ['/capital-gains-tax-calculator',
+                                       '/1099-threshold-2026',
+                                       '/tax-refund-calculator'],
+ '/bonus-tax-calculator': ['/w4-calculator', '/2026-tax-brackets', '/401k-contribution-limits'],
+ '/w2-vs-1099-calculator': ['/1099-tax-calculator', '/1099-threshold-2026', '/mileage-deduction-calculator'],
+ '/1099-threshold-2026': ['/w2-vs-1099-calculator',
+                          '/gambling-winnings-tax-calculator',
+                          '/mileage-deduction-calculator'],
+ '/mileage-deduction-calculator': ['/1099-threshold-2026',
+                                   '/w2-vs-1099-calculator',
+                                   '/home-office-deduction-calculator']}
+
 CALC_GROUPS = [
     ('New deductions 2025–2028', [
         '/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator', '/senior-tax-deduction-calculator',
@@ -261,7 +323,9 @@ def grouped_calculators():
 
 @app.context_processor
 def inject_calculators():
-    return {'calculators': CALCULATORS, 'site_url': SITE_URL}
+    by_url = {c['url']: c for c in CALCULATORS}
+    topic = [by_url[u] for u in TOPIC_LINKS.get(request.path, []) if u in by_url]
+    return {'calculators': CALCULATORS, 'site_url': SITE_URL, 'topic_links': topic}
 
 
 def new_law_cards():
