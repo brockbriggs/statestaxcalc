@@ -43,23 +43,19 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 <div class="container pc-wrap py-4 pc-body">
     <h1 class="fw-bold text-white h2">{% if city %}NYC Paycheck Calculator ({{ yr }}){% else %}{{ state.name }} Paycheck Calculator ({{ yr }}){% endif %}</h1>
     {% if city %}
-    <p class="mb-3">Take-home pay for New York City residents: federal, New York State and New York City income tax withholding, {% for it in state_payroll %}{{ it.short }}, {% endfor %}Social Security and Medicare, from official {{ yr }} tables. Working in NYC but living outside the city? Use the <a href="/paycheck-calculator/new-york">New York paycheck calculator</a> (no city tax).</p>
+    <p class="mb-3">Take-home pay for New York City residents after federal, state and city tax.</p>
     {% elif swr %}
-    <p class="mb-3">Take-home pay after federal and {{ state.name }} income tax{% if state.slug == 'indiana' %} (state and county){% endif %}{% for it in state_payroll %}, {{ it.short }}{% endfor %}, Social Security and Medicare, from official {{ yr }} tables.</p>
-    {% elif state_payroll %}
-    <p class="mb-3">{{ state.name }} has no state income tax on wages, but {% if state_payroll|length > 1 %}two state premiums come{% else %}one state premium comes{% endif %} out of your check: {% for it in state_payroll %}{{ it.short }}{% if not loop.last %} and {% endif %}{% endfor %}.</p>
+    <p class="mb-3">Take-home pay after federal and {{ state.name }} income tax.</p>
     {% else %}
-    <p class="mb-3">{{ state.name }} has no state income tax on wages, so your check loses only federal income tax withholding, Social Security and Medicare (plus any pre-tax benefits you choose).</p>
+    <p class="mb-3">{{ state.name }} has no state income tax on wages.</p>
     {% endif %}
-
-    <p class="small mb-3" id="year-switch">Tax year: <strong>{{ yr }}</strong> · {% if yr == 2027 %}<a href="/paycheck-calculator/{{ page_slug }}?year=2026">see 2026</a>{% else %}<a href="/paycheck-calculator/{{ page_slug }}?year=2027">see 2027</a> (federal {{ 'tables are final' if yr_rules_2027_final else 'draft tables' }}){% endif %}</p>
     {% if yr == 2027 and swr and not city and p.state_wh_year != 2027 %}<p class="small mb-3" id="state-year-note">{{ state.name }} 2027 withholding tables not published yet; using 2026.</p>{% elif yr == 2027 and city and p.state_wh_year != 2027 %}<p class="small mb-3" id="state-year-note">New York City 2027 withholding tables (NYS-50-T-NYC) not published yet; using the 2026 state and city tables.</p>{% endif %}
     {% if yr == 2027 and state_payroll and payroll_year != 2027 %}<p class="small mb-3" id="payroll-year-note">{{ state.name }} 2027 payroll premium rates not stored yet; using 2026.</p>{% endif %}
     <div class="pc-card mb-4" id="result">
         {% if is_example %}
-        <p class="mb-1"><strong>Example:</strong> {% if inp.pay_type == 'salary' %}{{ usd(inp.salary, False) }} salary{% else %}{{ usd(inp.rate) }} an hour, {{ num(inp.hours) }} hours{% if inp.overtime %} + {{ num(inp.overtime) }} overtime hours{% endif %} a week{% endif %}, paid {{ inp.frequency if inp.frequency != 'semimonthly' else 'twice a month' }}, {{ fs[inp.filing] }} <span class="text-secondary">(fictional)</span></p>
+        <p class="mb-1"><strong>Example:</strong> {% if inp.pay_type == 'salary' %}{{ usd(inp.salary, False) }} salary{% else %}{{ usd(inp.rate) }} an hour, {{ num(inp.hours) }} hours{% if inp.overtime %} + {{ num(inp.overtime) }} overtime hours{% endif %} a week{% endif %}, paid {{ inp.frequency if inp.frequency != 'semimonthly' else 'twice a month' }}, {{ fs[inp.filing] }} <span class="text-secondary">(fictional)</span>, <span id="year-switch">tax year <strong>{{ yr }}</strong> · {% if yr == 2027 %}<a href="/paycheck-calculator/{{ page_slug }}?year=2026">see 2026</a>{% else %}<a href="/paycheck-calculator/{{ page_slug }}?year=2027">see 2027</a>{% if not yr_rules_2027_final %} (draft tables){% endif %}{% endif %}</span></p>
         {% else %}
-        <p class="mb-1"><strong>Your estimate</strong>, paid {{ freq_names[inp.frequency]|lower }}, {{ fs[inp.filing] }}.</p>
+        <p class="mb-1"><strong>Your estimate</strong>, paid {{ freq_names[inp.frequency]|lower }}, {{ fs[inp.filing] }}, <span id="year-switch">tax year <strong>{{ yr }}</strong> · {% if yr == 2027 %}<a href="/paycheck-calculator/{{ page_slug }}?year=2026">see 2026</a>{% else %}<a href="/paycheck-calculator/{{ page_slug }}?year=2027">see 2027</a>{% if not yr_rules_2027_final %} (draft tables){% endif %}{% endif %}</span></p>
         {% endif %}
         <div class="text-light">Take-home pay per check</div>
         <div class="pc-big" id="net">{{ usd(p.net) }}</div>
@@ -86,6 +82,15 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         {% for l in p.state_lines if l.hits_cap %}<p class="small mb-1">Your yearly pay is over the {{ usd(l.wage_cap, False) }} wage cap for the {{ l.name }}, so it stops once your {{ payroll_year }} pay reaches it: {{ usd(l.annual) }} for the year, not {{ usd(l.amount * p.periods) }}.</p>{% endfor %}
         {% if p.over_additional_medicare %}<p class="small mb-1">Once your {{ yr }} pay passes {{ usd(pd.additional_medicare_withholding_threshold, False) }}, your employer also withholds 0.9% Additional Medicare Tax: about {{ usd(p.annual.additional_medicare) }} for the year, not shown in the per-check table.</p>{% endif %}
     </div>
+    {% if city %}
+    <p class="mb-4" id="pc-covers">This estimate covers federal, New York State and New York City income tax withholding, {% for it in state_payroll %}{{ it.short }}, {% endfor %}Social Security and Medicare, from official {{ yr }} tables. Working in NYC but living outside the city? Use the <a href="/paycheck-calculator/new-york">New York paycheck calculator</a> (no city tax).</p>
+    {% elif swr %}
+    <p class="mb-4" id="pc-covers">This estimate covers federal and {{ state.name }} income tax{% if state.slug == 'indiana' %} (state and county){% endif %}{% for it in state_payroll %}, {{ it.short }}{% endfor %}, Social Security and Medicare, from official {{ yr }} tables.</p>
+    {% elif state_payroll %}
+    <p class="mb-4" id="pc-covers">{% if state_payroll|length > 1 %}Two state premiums still come{% else %}One state premium still comes{% endif %} out of your check: {% for it in state_payroll %}{{ it.short }}{% if not loop.last %} and {% endif %}{% endfor %}.</p>
+    {% else %}
+    <p class="mb-4" id="pc-covers">Your check loses only federal income tax withholding, Social Security and Medicare (plus any pre-tax benefits you choose).</p>
+    {% endif %}
     {% set ns = next_steps("paycheck", state) %}<div class="mb-4">{% include "_next_steps.html" %}</div>
 
     <form class="pc-card mb-4" method="get" action="/paycheck-calculator/{{ page_slug }}">
