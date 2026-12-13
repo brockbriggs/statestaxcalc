@@ -11,7 +11,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
 {% block head_extra %}
 <meta name="description" content="2026 W-2 vs 1099 calculator: employee vs contractor take-home, the extra self-employment tax and the break-even contract pay. Example: $70,000 W-2 = {{ usd(x.break_even) }}.">
-<link rel="canonical" href="https://statestaxcalc.com/w2-vs-1099-calculator">
+<link rel="canonical" href="{{ site_url }}/w2-vs-1099-calculator">
 <style>
     .ot-wrap { max-width: 980px; }
     .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }

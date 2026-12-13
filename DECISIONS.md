@@ -4,6 +4,7 @@ What the agent decided on its own (with how to reverse it) and what's been close
 ---
 
 ## Decided (FYI)
+- 2026-12-12 (nightly f) — **Site host switched to www (R1).** Brock checked 2026-12-13 (Inbox #29 item 2): https://www.statestaxcalc.com/tax-calculator/illinois and https://statestaxcalc.com/tax-calculator/illinois both end on the www address, so the hosting forwards apex → www and Google's www listings were right. Canonicals, sitemap, robots.txt, JSON-LD, embed snippets and the tracker JSON now all come from app.SITE_URL = https://www.statestaxcalc.com (guarded by tests/test_site_host.py). No URL paths changed and no redirect was added. Reverse: set SITE_URL back to the apex.
 - 2026-12-12 (nightly) — **R50 retirement tax calculator dropped as a duplicate.** /social-security-tax-calculator already combines Social Security, pensions/IRA withdrawals, wages and the 65+ senior deduction in one federal result; a second page would be thin. Reverse: build /retirement-tax-calculator if keyword data shows demand the SS page can't meet.
 - 2026-12-12 (nightly) — **Paycheck pages switch to 2027 on Jan. 1, 2027** (final Pub. 15-T 2027 confirmed; tables identical to the draft). States without a stored 2027 method keep their 2026 method with a visible "not published yet; using 2026" line. Reverse: set rules_2027.json withholding_pub15t.status back to "draft" (default stays 2026).
 - 2026-12-12 (nightly) — **AMT 2026 amounts stored from a restated Rev. Proc. 2025-32 table** (fetch tool would not copy verbatim), accepted because every phase-out end point equals start + 2 × exemption, the 50% rate in 26 U.S.C. 55(d)(2) after P.L. 119-21. Reverse: remove rules_2026.json amt and the /amt-calculator route.
@@ -113,6 +114,7 @@ What the agent decided on its own (with how to reverse it) and what's been close
 ---
 
 ## Closed
+- 2026-12-12 (nightly f) — Inbox #29 item 2 "Check which web address the site ends on": Brock found both addresses end on www; site now canonical on https://www.statestaxcalc.com (R1).
 - 2026-12-10 — Waiting: TaxAct affiliate approval (#10) → moved into the single Inbox issue (#29, item 1); closed as not planned (not an answer).
 - 2026-12-09 — Waiting: FreeTaxUSA and TaxAct affiliate approvals (#10) → FreeTaxUSA declined (Brock); issue kept open for TaxAct, retitled.
 - 2026-12-08 — To do: connect statestaxcalc.com Search Console to Ahrefs (#15) → done by Brock; agent confirmed data flows (Ahrefs project 10840874).

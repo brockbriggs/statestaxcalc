@@ -9,7 +9,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
 {% block head_extra %}
 <meta name="description" content="2026 IRS mileage rate: {{ cents(mr.business_jan_jun) }} a mile Jan.–June, {{ cents(mr.business_jul_dec) }} July–Dec. Enter your business miles to see your deduction and the income and self-employment tax it saves.">
-<link rel="canonical" href="https://statestaxcalc.com/mileage-deduction-calculator">
+<link rel="canonical" href="{{ site_url }}/mileage-deduction-calculator">
 <style>
     .ot-wrap { max-width: 980px; }
     .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }

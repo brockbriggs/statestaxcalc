@@ -254,7 +254,7 @@ def grouped_calculators():
 
 @app.context_processor
 def inject_calculators():
-    return {'calculators': CALCULATORS}
+    return {'calculators': CALCULATORS, 'site_url': SITE_URL}
 
 
 def new_law_cards():
@@ -381,7 +381,8 @@ app.jinja_env.filters['fit_title'] = fit_title
 
 # R45: JSON-LD on every page (base.html). BreadcrumbList everywhere,
 # WebApplication on calculator pages, Organization on /about. No ratings.
-SITE_URL = 'https://statestaxcalc.com'
+# Final host: apex 301s to www (Brock checked 2026-12-13, Inbox #29 item 2).
+SITE_URL = 'https://www.statestaxcalc.com'
 JSONLD_PARENTS = {
     'tax-calculator': ('State tax calculators', '/all-calculators'),
     'paycheck-calculator': ('Paycheck calculators', '/paycheck-calculator'),
@@ -485,7 +486,7 @@ app.jinja_env.globals['STATE_ABBR'] = STATE_ABBR
 
 @app.route('/robots.txt')
 def robots():
-    body = 'User-agent: *\nAllow: /\nDisallow: /calculate\n\nSitemap: https://statestaxcalc.com/sitemap.xml\n'
+    body = 'User-agent: *\nAllow: /\nDisallow: /calculate\n\nSitemap: ' + SITE_URL + '/sitemap.xml\n'
     return body, 200, {'Content-Type': 'text/plain; charset=utf-8'}
 
 
@@ -1849,7 +1850,7 @@ def states_tax_overtime_tips_csv():
 @app.route(TRACKER_URL + '.json')
 def states_tax_overtime_tips_json():
     return jsonify({'title': 'State income tax treatment of the federal tips and overtime deductions, tax year 2026',
-                    'source_page': 'https://statestaxcalc.com' + TRACKER_URL,
+                    'source_page': SITE_URL + TRACKER_URL,
                     'checked': CONFORMITY['verified'], 'states': tracker_flat(tracker_rows())})
 
 
@@ -2540,8 +2541,7 @@ def paycheck_calculator(slug):
 
 @app.route('/sitemap.xml')
 def sitemap():
-    # Use your actual production domain for SEO
-    domain = "https://statestaxcalc.com"
+    domain = SITE_URL
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
     xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     

@@ -45,4 +45,4 @@ def test_page_renders_example_in_raw_html():
               'code “TP”' if False else 'box 12, code &#34;TP&#34;']:
         assert s in html, s
     assert 'irs.gov/pub/irs-dft/f1040s1a--dft.pdf' in html
-    assert 'https://statestaxcalc.com/schedule-1-a' in client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://www.statestaxcalc.com/schedule-1-a' in client.get('/sitemap.xml').get_data(as_text=True)

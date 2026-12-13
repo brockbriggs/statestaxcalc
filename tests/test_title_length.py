@@ -8,7 +8,7 @@ client = app.test_client()
 
 def test_every_sitemap_title_at_most_65():
     sm = client.get('/sitemap.xml').get_data(as_text=True)
-    urls = [u.replace('https://statestaxcalc.com', '') for u in re.findall(r'<loc>(.*?)</loc>', sm)]
+    urls = [u.replace('https://www.statestaxcalc.com', '') for u in re.findall(r'<loc>(.*?)</loc>', sm)]
     assert len(urls) > 100
     long = []
     for u in urls:

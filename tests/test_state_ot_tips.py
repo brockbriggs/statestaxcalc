@@ -19,7 +19,7 @@ def test_ca_overtime_example_hand_checked():
     assert _cell(h) == round(4200 * 0.08)  # $336
     assert 'does not conform to the deduction for the overtime paid' in h
     assert 'ftb.ca.gov' in h
-    assert '<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-overtime-calculator/california">' in h
+    assert '<link rel="canonical" href="https://www.statestaxcalc.com/no-tax-on-overtime-calculator/california">' in h
     assert 'action="/no-tax-on-overtime-calculator/california"' in h
     assert h.count('<h1') == 1 and 'California Overtime Tax Calculator' in h
 
@@ -54,4 +54,4 @@ def test_only_listed_states_and_sitemap_tracker_links():
     # national pages unchanged
     h = client.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
     assert 'id="state-tax"' not in h
-    assert '<link rel="canonical" href="https://statestaxcalc.com/no-tax-on-overtime-calculator">' in h
+    assert '<link rel="canonical" href="https://www.statestaxcalc.com/no-tax-on-overtime-calculator">' in h

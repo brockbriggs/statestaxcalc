@@ -41,6 +41,6 @@ def test_over_withheld_uses_step3_credits_then_4b():
 def test_page():
     html = client.get('/w4-calculator').get_data(as_text=True)
     assert 'W-4 Calculator (2026)' in html and 'id="w4_now">$1,200' in html and 'Step 4(c) $47 per check' in html
-    assert '<link rel="canonical" href="https://statestaxcalc.com/w4-calculator">' in html
+    assert '<link rel="canonical" href="https://www.statestaxcalc.com/w4-calculator">' in html
     assert client.get('/w4-calculator?pay=3000&filing=married&children=2&frequency=weekly&target=500').status_code == 200
     assert '/w4-calculator' in client.get('/sitemap.xml').get_data(as_text=True)

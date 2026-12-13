@@ -86,7 +86,7 @@ def test_downloads_match_page_data():
 def test_linked_from_overtime_tips_and_directory_and_in_sitemap():
     for u in ('/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator', '/all-calculators'):
         assert 'href="/states-that-tax-overtime-and-tips"' in client.get(u).get_data(as_text=True), u
-    assert 'https://statestaxcalc.com/states-that-tax-overtime-and-tips<' in client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'https://www.statestaxcalc.com/states-that-tax-overtime-and-tips<' in client.get('/sitemap.xml').get_data(as_text=True)
 
 
 def test_r46_searched_states_show_dated_note_not_a_guess():
