@@ -9660,5 +9660,44 @@
     ],
     "faq_source": "https://www.irs.gov/individuals/international-taxpayers/frequently-asked-questions-on-digital-asset-transactions",
     "faq_source_name": "IRS FAQs on digital asset transactions (FAQ 109: Form 8949 and Schedule D)"
+  },
+  "kiddie_tax": {
+    "verified": "2026-12-13",
+    "source": "https://www.irs.gov/irb/2025-45_IRB",
+    "source_name": "IRS Rev. Proc. 2025-32 (IRB 2025-45), Unearned Income of Minor Children Subject to the 'Kiddie Tax' and dependent standard deduction",
+    "quotes": [
+      "the amount in § 1(g)(4)(A)(ii)(I), which is used to reduce the net unearned income ... is $1,350",
+      "The same $1,350 amount is used for purposes of § 1(g)(7) to determine whether a parent may elect",
+      "must be more than $1,350 but less than $13,500",
+      "cannot exceed the greater of (1) $1,350, or (2) the sum of $450 and the individual's earned income"
+    ],
+    "reduction_amount": 1350,
+    "threshold": 2700,
+    "dependent_std_deduction": {
+      "minimum": 1350,
+      "earned_plus": 450
+    },
+    "parent_election_range": [
+      1350,
+      13500
+    ],
+    "form_source": "https://www.irs.gov/pub/irs-dft/i8615--dft.pdf",
+    "form_source_name": "Instructions for Form 8615 (2026), early draft dated June 11, 2026",
+    "form_quotes": [
+      "unearned income over $2,700 is taxed at the parent's rate if the parent's rate is higher than the child's",
+      "If the child doesn't itemize deductions on Schedule A (Form 1040), enter $2,700 on line 2.",
+      "A child's net unearned income can't be more than their taxable income.",
+      "Subtract line 10 from line 9 and enter the result on this line. This is the tentative tax.",
+      "Enter on line 18 the larger of line 16 or line 17."
+    ],
+    "who": [
+      "Was under age 18 at the end of 2026,",
+      "Was age 18 at the end of 2026 and didn't have earned income that was more than half of the child's support",
+      "Was a full-time student at least age 19 and under age 24 at the end of 2026"
+    ],
+    "statute": "https://www.law.cornell.edu/uscode/text/26/1",
+    "statute_name": "26 U.S.C. 1(g)",
+    "statute_quote": "either parent of such child is alive at the close of the taxable year, and",
+    "not_modeled": "Qualified dividends and capital gains (Form 8615 then uses the capital gain worksheet), sibling allocation (line 7), itemized deductions, the Form 8814 election math, and state tax."
   }
 }

@@ -2497,3 +2497,34 @@ def amt(filing='single', income=0.0, itemized=0.0, salt=0.0, iso_spread=0.0, oth
             'amti': _r(amti), 'phaseout_start': start, 'reduction': _r(reduction),
             'exemption_full': a['exemption'][filing], 'exemption': _r(exemption), 'base': _r(base),
             'tmt': _r(tmt), 'amt': _r(max(0.0, tmt - regular)), 'total': _r(max(tmt, regular))}
+
+
+def kiddie_tax(unearned, earned=0.0, parent_taxable=0.0, parent_filing='married'):
+    """Form 8615 (2026), lines 1-18, for one child who does not itemize and has
+    no siblings filing Form 8615 (line 7 = 0). All unearned income is treated as
+    ordinary (no qualified dividends / capital gains worksheet). Amounts from
+    rules_2026.json kiddie_tax (Rev. Proc. 2025-32)."""
+    k = RULES['kiddie_tax']
+    br = RULES['federal_brackets']
+    pf = parent_filing if parent_filing in br else 'married'
+    unearned, earned, parent_taxable = max(0.0, unearned), max(0.0, earned), max(0.0, parent_taxable)
+    sd = k['dependent_std_deduction']
+    std = min(RULES['standard_deduction']['single'], max(sd['minimum'], earned + sd['earned_plus']))
+    gross = unearned + earned
+    taxable = max(0.0, gross - std)                       # line 4
+    line3 = max(0.0, unearned - k['threshold'])           # lines 1-3
+    nui = min(line3, taxable)                              # line 5
+    line9 = bracket_tax(parent_taxable + nui, br[pf])     # lines 8-9
+    line10 = bracket_tax(parent_taxable, br[pf])
+    tentative = max(0.0, line9 - line10)                   # line 11 (= line 13, no siblings)
+    rest = taxable - nui                                   # line 14
+    rest_tax = bracket_tax(rest, br['single'])             # line 15
+    line16 = tentative + rest_tax
+    line17 = bracket_tax(taxable, br['single'])
+    tax = max(line16, line17)                              # line 18
+    return {'std_deduction': _r(std), 'gross': _r(gross), 'taxable': _r(taxable),
+            'line3': _r(line3), 'nui': _r(nui), 'applies': nui > 0,
+            'parent_with': _r(line9), 'parent_without': _r(line10), 'tentative': _r(tentative),
+            'rest': _r(rest), 'rest_tax': _r(rest_tax), 'line16': _r(line16), 'line17': _r(line17),
+            'tax': _r(tax), 'extra': _r(tax - line17), 'parent_filing': pf,
+            'parent_rate': marginal_rate(parent_taxable + nui, pf) if nui > 0 else None}

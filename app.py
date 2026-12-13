@@ -193,6 +193,8 @@ CALCULATORS = [
      'blurb': 'Every limit for 2026 and 2027 with catch-ups, and the federal tax a 401(k) contribution saves.'},
     {'url': '/scholarship-tax-credit-calculator', 'name': 'Federal Scholarship Tax Credit Calculator (2027)',
      'blurb': 'The new $1,700 credit for 2027 gifts to scholarship groups vs. the same gift as a charitable deduction.'},
+    {'url': '/kiddie-tax-calculator', 'name': 'Kiddie Tax Calculator (2026)',
+     'blurb': "Investment income of a child over $2,700 taxed at the parent rate: Form 8615, line by line."},
     {'url': '/savers-match-calculator', 'name': "Saver's Match Calculator (2027)",
      'blurb': 'The new 2027 federal match of up to $1,000 per person, and the 2026 credit it replaces.'},
     {'url': '/trump-account-calculator', 'name': 'Trump Account Calculator',
@@ -243,10 +245,13 @@ TOPIC_LINKS = {'/401k-contribution-limits': ['/savers-match-calculator',
  '/roth-conversion-tax-calculator': ['/401k-withdrawal-tax-calculator',
                                      '/401k-contribution-limits',
                                      '/2026-tax-brackets'],
+ '/kiddie-tax-calculator': ['/trump-account-calculator',
+                            '/capital-gains-tax-calculator',
+                            '/gift-tax-calculator'],
  '/savers-match-calculator': ['/401k-contribution-limits',
                               '/trump-account-calculator',
                               '/earned-income-credit-calculator'],
- '/trump-account-calculator': ['/savers-match-calculator',
+ '/trump-account-calculator': ['/kiddie-tax-calculator', '/savers-match-calculator',
                                '/child-tax-credit-calculator',
                                '/gift-tax-calculator'],
  '/child-tax-credit-calculator': ['/earned-income-credit-calculator',
@@ -272,7 +277,7 @@ TOPIC_LINKS = {'/401k-contribution-limits': ['/savers-match-calculator',
  '/scholarship-tax-credit-calculator': ['/charitable-deduction-calculator',
                                         '/salt-deduction-calculator',
                                         '/child-tax-credit-calculator'],
- '/gift-tax-calculator': ['/charitable-deduction-calculator',
+ '/gift-tax-calculator': ['/kiddie-tax-calculator', '/charitable-deduction-calculator',
                           '/trump-account-calculator',
                           '/capital-gains-tax-calculator'],
  '/amt-calculator': ['/salt-deduction-calculator', '/capital-gains-tax-calculator', '/2026-tax-brackets'],
@@ -981,6 +986,26 @@ def scholarship_credit_calculator():
     sc = taxcalc.RULES_2027['scholarship_credit']
     return render_template('scholarship_credit_calculator.html', r=r, inp=inp, is_example=is_example,
                            sc=sc, q={x['key']: x for x in sc['quotes']}, rules=taxcalc.RULES)
+
+
+# Kiddie tax (Form 8615), R80. Fictional 15-year-old with $10,000 of interest
+# from a custodial account, no job; married parents with $150,000 taxable income.
+KT_EXAMPLE = {'unearned': 10000.0, 'earned': 0.0, 'parent': 150000.0, 'pfiling': 'married'}
+
+
+@app.route('/kiddie-tax-calculator')
+def kiddie_tax_calculator():
+    a = request.args
+    is_example = 'unearned' not in a
+    inp = dict(KT_EXAMPLE)
+    if not is_example:
+        f = a.get('pfiling', 'married')
+        inp = {'unearned': _num(a, 'unearned', 0.0), 'earned': _num(a, 'earned', 0.0),
+               'parent': _num(a, 'parent', 0.0),
+               'pfiling': f if f in taxcalc.FILING_STATUSES else 'married'}
+    k = taxcalc.kiddie_tax(inp['unearned'], inp['earned'], inp['parent'], inp['pfiling'])
+    return render_template('kiddie_tax_calculator.html', k=k, inp=inp, is_example=is_example,
+                           kt=taxcalc.RULES['kiddie_tax'], rules=taxcalc.RULES)
 
 
 # Saver's Match (2027) + Saver's Credit (2026), R62. Fictional married couple,
