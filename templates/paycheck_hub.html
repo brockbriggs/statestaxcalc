@@ -66,6 +66,7 @@
                     {% for l in hourly.state_lines %}<tr><td>{{ l.name }}</td><td class="text-end">−{{ usd(l.amount) }}</td></tr>{% endfor %}
                     <tr><td><strong>Take-home pay</strong></td><td class="text-end"><strong>{{ usd(hourly.net) }}</strong></td></tr>
                 </tbody></table>
+                {% if h_inp.overtime %}<p class="small mb-2" id="hub-ot-note">Overtime is withheld like the rest of your pay. The federal deduction for overtime (only the extra "half" of time and a half counts) comes when you file your return, not in each check, unless you list it on your W-4 in Step 4(b). See it in the <a href="/no-tax-on-overtime-calculator?filing={{ h_inp.filing }}&amp;wages={{ '%.0f' % (h_inp.rate * (h_inp.hours + 1.5 * h_inp.overtime) * 52) }}&amp;rate={{ '%g' % h_inp.rate }}&amp;hours={{ '%g' % h_inp.overtime }}&amp;weeks=52">no tax on overtime calculator</a>.</p>{% endif %}
                 <p class="small mb-0">Assumes no 401(k), health insurance or extra W-4 entries{% if hourly.state_withholding %} and the default {{ h_state.name }} withholding settings{% endif %}. Every step, plus those options: <a href="{{ h_link }}">open these numbers in the {{ h_state.name }} paycheck calculator</a>.</p>
             </div>
         </div>
