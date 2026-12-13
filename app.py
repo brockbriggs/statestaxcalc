@@ -207,8 +207,8 @@ CALCULATORS = [
      'blurb': 'The new $40,400 cap, the phase-down over $505,000, and whether to itemize.'},
     {'url': '/amt-calculator', 'name': 'AMT Calculator (2026)',
      'blurb': 'Alternative minimum tax with the new 50% exemption phase-out, SALT add-back and stock options.'},
-    {'url': '/bonus-tax-calculator', 'name': 'Bonus Tax Calculator (2026)',
-     'blurb': 'The 22% federal withholding on a bonus (37% over $1 million) vs. the tax you really owe on it.'},
+    {'url': '/bonus-tax-calculator', 'name': 'Bonus Tax Calculator (2026 and 2027)',
+     'blurb': 'The 22% federal withholding on a bonus or severance (37% over $1 million) vs. the tax you really owe on it.'},
     {'url': '/tax-refund-calculator', 'name': 'Tax Refund Calculator (2026)',
      'blurb': 'Your 2026 federal refund or amount owed from your W-2, kids, and the new overtime, tips and senior deductions.'},
     {'url': '/w4-calculator', 'name': 'W-4 Calculator (2026)',
@@ -1193,11 +1193,29 @@ def bonus_tax_calculator():
         inp = {'bonus': _num(a, 'bonus', 0.0), 'salary': _num(a, 'salary', 0.0),
                'filing': f if f in taxcalc.FILING_STATUSES else 'single',
                'prior': _num(a, 'prior', 0.0)}
-    b = taxcalc.bonus_tax(inp['bonus'], inp['salary'], inp['filing'], inp['prior'])
-    lo = taxcalc.bonus_tax(5000, 60000, 'single')
-    hi = taxcalc.bonus_tax(5000, 250000, 'single')
-    return render_template('bonus_tax_calculator.html', b=b, inp=inp, lo=lo, hi=hi,
+    yr = bonus_year(a)
+    b = taxcalc.bonus_tax(inp['bonus'], inp['salary'], inp['filing'], inp['prior'], year=yr)
+    lo = taxcalc.bonus_tax(5000, 60000, 'single', year=yr)
+    hi = taxcalc.bonus_tax(5000, 250000, 'single', year=yr)
+    s = taxcalc.RULES_2027['supplemental_wages'] if yr == 2027 else taxcalc.RULES['supplemental_wages']
+    return render_template('bonus_tax_calculator.html', b=b, inp=inp, lo=lo, hi=hi, yr=yr,
+                           default_year=bonus_default_year(), s=s, tr=taxcalc.tax_rules(yr),
                            is_example=is_example, rules=taxcalc.RULES)
+
+
+def bonus_default_year(today=None):
+    """R78: bonuses paid from Jan. 1, 2027 use 2027 rules (Pub. 15-T (2027) is
+    final; 2027 wage base and brackets in rules_2027.json)."""
+    today = today or _today()
+    return 2027 if today >= _date(2027, 1, 1) else 2026
+
+
+def bonus_year(args):
+    try:
+        y = int(args.get('year', ''))
+    except ValueError:
+        y = None
+    return y if y in (2026, 2027) else bonus_default_year()
 
 
 # Tax refund (R42). Fictional single parent (head of household), two children

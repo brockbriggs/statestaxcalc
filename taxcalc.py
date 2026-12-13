@@ -2424,7 +2424,7 @@ def refund_estimate(filing='single', wages=0.0, withheld=0.0, children=0, other_
             'refund': _r(refund)}
 
 
-def bonus_tax(bonus, salary=0.0, filing='single', prior_supplemental=0.0):
+def bonus_tax(bonus, salary=0.0, filing='single', prior_supplemental=0.0, year=2026):
     """Bonus paid separately from regular wages, 2026 (R49). Federal
     withholding: Pub. 15 sec. 7 flat 22%, and 37% on supplemental wages over
     $1,000,000 for the year (prior_supplemental = bonuses already paid this
@@ -2432,8 +2432,9 @@ def bonus_tax(bonus, salary=0.0, filing='single', prior_supplemental=0.0):
     Medicare 1.45%, plus 0.9% Additional Medicare withholding on wages over
     $200,000. Actual tax at filing: calculate(salary + bonus) - calculate(salary)
     (standard deduction, no other income) vs the 22%/37% withheld."""
-    s = RULES['supplemental_wages']
-    fica = RULES['fica']
+    TR = tax_rules(year)   # R78: 2027 wage base and brackets
+    s = RULES_2027['supplemental_wages'] if int(year) == 2027 else RULES['supplemental_wages']
+    fica = TR['fica']
     pd = RULES['payroll_deductions']
     if filing not in FILING_STATUSES:
         filing = 'single'
@@ -2451,8 +2452,8 @@ def bonus_tax(bonus, salary=0.0, filing='single', prior_supplemental=0.0):
     thr = pd['additional_medicare_withholding_threshold']
     addl_wages = max(0.0, before + bonus - max(before, thr))
     addl = addl_wages * fica['additional_medicare_rate']
-    with_b = calculate(salary + prior + bonus, filing)
-    without = calculate(salary + prior, filing)
+    with_b = calculate(salary + prior + bonus, filing, year=year)
+    without = calculate(salary + prior, filing, year=year)
     actual = with_b['federal_income_tax'] - without['federal_income_tax']
     net = bonus - fed - ss - med - addl
     return {'bonus': _r(bonus), 'salary': _r(salary), 'filing': filing, 'prior': _r(prior),
@@ -2460,7 +2461,8 @@ def bonus_tax(bonus, salary=0.0, filing='single', prior_supplemental=0.0):
             'ss_wages': _r(ss_wages), 'social_security': _r(ss), 'medicare': _r(med),
             'addl_medicare': _r(addl), 'net': _r(net),
             'actual_tax': _r(actual), 'difference': _r(fed - actual),
-            'marginal': next(r for up, r in RULES['federal_brackets'][filing]
+            'year': int(year), 'wage_base': wb,
+            'marginal': next(r for up, r in TR['federal_brackets'][filing]
                              if up is None or with_b['taxable_income'] <= up)}
 
 

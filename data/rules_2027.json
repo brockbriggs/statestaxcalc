@@ -3063,5 +3063,18 @@
         "text": "The following states have elected to participate under Section 25F for 2027:"
       }
     ]
+  },
+  "supplemental_wages": {
+    "flat_rate": 0.22,
+    "mandatory_rate": 0.37,
+    "mandatory_threshold": 1000000,
+    "source": "https://www.irs.gov/pub/irs-prior/p15t--2027.pdf",
+    "source_name": "IRS Publication 15-T (2027), Federal Income Tax Withholding Methods (Dec. 2, 2026)",
+    "verified": "2026-12-13",
+    "quotes": [
+      "the 22% optional flat rate withholding",
+      "the 37% mandatory flat rate withholding"
+    ],
+    "note": "Pub. 15-T (2027) is final and names both flat rates; the $1 million threshold is statutory and is restated in Pub. 15 (2026) section 7. Pub. 15 (2027) is only a draft (posted 12/10/2026); Pub. 15 (2026) says the law 'permanently extends the individual income tax rates enacted by the Tax Cuts and Jobs Act.'"
   }
 }
