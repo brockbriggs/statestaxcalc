@@ -80,6 +80,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 </table>
                 <p class="mt-3 mb-0">{% if x.difference < 0 %}The contract leaves you <strong>{{ usd(-x.difference) }} less</strong> a year.{% elif x.difference > 0 %}The contract leaves you <strong>{{ usd(x.difference) }} more</strong> a year, before benefits.{% else %}Both leave you the same.{% endif %}</p>
             </div>
+            {% set ns = next_steps("w2_vs_1099") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps">

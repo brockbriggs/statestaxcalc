@@ -370,3 +370,31 @@ def test_capital_gains_digital_asset_section():
     html = flask_app.test_client().get('/capital-gains-tax-calculator').get_data(as_text=True)
     assert 'id="crypto"' in html and 'Form 1099-DA' in html and 'IR-2026-151' in html
     assert da['fix_source'] in html and '$3,667.50' in html
+
+
+GUIDE_PAGES = {  # guides/hubs, not single-result calculators: no next-step box
+    '/states-that-tax-overtime-and-tips', '/1099-threshold-2026', '/paycheck-calculator',
+    '/schedule-1-a', '/401k-contribution-limits'}
+
+
+def test_every_calculator_has_next_steps_right_after_result():
+    # Design 2026-12-14: every CALCULATORS page (except the guides above) shows
+    # one "What to do with this number" box right after #results, first link a
+    # button, every link to a live page and none to the page itself.
+    import app as appmod
+    for e in appmod.CALCULATORS:
+        url = e['url']
+        if url in GUIDE_PAGES:
+            continue
+        html = client.get(url).get_data(as_text=True)
+        assert html.count('What to do with this number') == 1, url
+        i_ns = html.index('class="next-steps')
+        if not url.startswith('/paycheck-calculator/'):  # paycheck pages: order tested above
+            assert html.index('id="results"') < i_ns, url
+        ns = html[i_ns:html.index('</nav>', i_ns)]
+        assert ns.count('next-steps-btn') == 1, url
+        hrefs = re.findall(r'href="(/[^"]*)"', ns)
+        assert 2 <= ns.count('<li>') <= 3, url
+        for h in hrefs:
+            assert h != url, (url, 'links to itself')
+            assert client.get(h).status_code == 200, (url, h)

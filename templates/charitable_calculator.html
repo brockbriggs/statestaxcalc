@@ -64,6 +64,7 @@
                 <div class="ot-big" id="charity_saved">{{ usd(r.saved) }}</div>
                 <div class="text-light mt-3">{% if r.itemize %}Best way: itemize ({{ usd(r.itemized_net) }} of deductions beats the {{ usd(r.standard) }} standard deduction){% else %}Best way: standard deduction plus the new {{ usd(r.nonitem) }} charity deduction{% endif %}</div>
             </div>
+            {% set ns = next_steps("charitable") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

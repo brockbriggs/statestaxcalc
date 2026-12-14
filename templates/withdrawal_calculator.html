@@ -101,6 +101,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 {% if s.senior_lost > 0 %}<p class="small text-light">The withdrawal raises your income, which cuts your 65+ senior deduction by {{ usd(s.senior_lost, True) }}. That's included above.</p>{% endif %}
                 <p class="small text-light mb-0">Estimate only, not tax advice. Federal tax only; most states also tax withdrawals. Social Security and Medicare tax don't apply to withdrawals.</p>
             </div>
+            {% set ns = next_steps("withdrawal") %}{% include "_next_steps.html" %}
         </div>
     </div>
 

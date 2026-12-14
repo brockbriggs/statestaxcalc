@@ -74,6 +74,7 @@
                 <div class="ot-big" id="amt_total">{{ usd(m.amt) }}</div>
                 <div class="text-light mt-3">Regular tax {{ usd(m.regular_tax) }} vs. tentative minimum tax {{ usd(m.tmt) }}: you pay the higher, {{ usd(m.total) }}.</div>
             </div>
+            {% set ns = next_steps("amt") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

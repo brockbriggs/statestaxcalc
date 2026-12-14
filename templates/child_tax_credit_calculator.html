@@ -72,6 +72,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="ot-big" id="ctc_refundable">{{ usd(ctc.refundable) }}</div>
                 {% if ctc.lost > 0 %}<p class="small text-warning mt-2 mb-0">{{ usd(ctc.lost) }} of the credit goes unused: it is more than your tax, and the refundable part is limited (see steps 6–8).</p>{% endif %}
             </div>
+            {% set ns = next_steps("child_tax_credit") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps">

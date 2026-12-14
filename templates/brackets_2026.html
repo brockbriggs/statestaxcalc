@@ -64,6 +64,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="fw-bold text-white fs-5 mt-2" id="rate-labels">Marginal rate {{ pct(c.marginal) }} · Effective rate {{ "%.1f" % (c.effective_income * 100) }}%</div>
                 <div class="text-light mt-2">Federal income tax {{ usd(c.tax, True) }}: {{ "%.1f" % (c.effective_income * 100) }}% of your income ({{ "%.1f" % (c.effective_taxable * 100) }}% of taxable income). Only the dollars above {{ usd(c.parts[-1].lo if c.parts else 0) }} of taxable income are taxed at {{ pct(c.marginal) }}.</div>
             </div>
+            {% set ns = next_steps("brackets_2026") %}{% include "_next_steps.html" %}
             <div class="ot-card mt-3" data-live-steps>
                 <h2 class="h5 fw-bold text-white">How we got these numbers</h2>
                 <table class="table ot-table mb-2">

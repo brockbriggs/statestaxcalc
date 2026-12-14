@@ -87,6 +87,7 @@
                 {% if r.still_open %}<p class="small text-light mb-0">Paying the unpaid amount sooner stops the count. Each April 2027 day before you pay adds more, at a rate the IRS has not set yet.</p>{% endif %}
                 {% endif %}
             </div>
+            {% set ns = next_steps("underpayment") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

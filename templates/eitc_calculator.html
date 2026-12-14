@@ -79,6 +79,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="ot-big">{{ usd(c.credit, True) }}</div>
                 <div class="text-light mt-2">{% if c.blocked %}No credit: investment income is over {{ usd(e.investment_income_limit) }}.{% elif c.stage == 'phase-in' %}Phase-in: the credit grows with each dollar you earn, up to {{ usd(row.max_credit) }}.{% elif c.stage == 'plateau' %}The full credit for {{ c.children }}{% if c.children == 3 %}+{% endif %} children: {{ usd(row.max_credit) }}.{% else %}Phase-out: the credit shrinks {{ pct(row.phaseout_pct) }} of income over {{ usd(c.start) }} and ends at {{ usd(c.end) }}.{% endif %} It is refundable: you get it even if you owe no tax.</div>
             </div>
+            {% set ns = next_steps("eitc") %}{% include "_next_steps.html" %}
             <div class="ot-card mt-3" data-live-steps>
                 <h2 class="h5 fw-bold text-white">How we got these numbers</h2>
                 <table class="table ot-table mb-2">

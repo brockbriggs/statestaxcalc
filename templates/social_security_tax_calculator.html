@@ -87,6 +87,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="ot-big">{{ usd(tax_from_ss) }}</div>
                 <p class="mb-0 text-light">Total federal income tax {{ usd(r.federal_income_tax) }}, vs. {{ usd(w.federal_income_tax) }} if none of your benefits were taxed.</p>
             </div>
+            {% set ns = next_steps("social_security") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

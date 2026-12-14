@@ -62,6 +62,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="ot-big">{{ usd(c.difference, True) }}</div>
                 <div class="text-light mt-2">2027 tax {{ usd(c.tax_2027, True) }} vs. 2026 tax {{ usd(c.tax_2026, True) }} on the same income. Your top bracket in 2027: {{ pct(c.rate_2027) }}.</div>
             </div>
+            {% set ns = next_steps("brackets_2027") %}{% include "_next_steps.html" %}
             <div class="ot-card mt-3" data-live-steps>
                 <h2 class="h5 fw-bold text-white">How we got these numbers</h2>
                 <table class="table ot-table mb-2">

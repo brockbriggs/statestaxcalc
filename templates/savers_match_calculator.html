@@ -65,6 +65,7 @@
                 <div class="ot-big">{{ usd(c.credit) }}</div>
                 <p class="text-light mt-3 mb-0">Match rate at this income: <strong>{{ m.pct }}%</strong>{% if m.pct == 0 %} (income is at or over {{ usd(m.end) }}){% endif %}. Credit rate for 2026: <strong>{{ "%.0f" % (c.rate * 100) }}%</strong>.</p>
             </div>
+            {% set ns = next_steps("savers_match") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

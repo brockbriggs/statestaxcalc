@@ -81,6 +81,7 @@
                 </table>
                 {% if r.fsa_asked > r.fsa_used %}<p class="small text-light mb-0">FSA lowered to {{ usd(r.fsa_used) }}: it can't be more than {{ usd(d.fsa_limit) }}, your care costs or your pay.</p>{% endif %}
             </div>
+            {% set ns = next_steps("dependent_care") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>
