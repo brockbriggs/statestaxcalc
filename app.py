@@ -323,6 +323,31 @@ TOPIC_LINKS = {'/401k-contribution-limits': ['/savers-match-calculator',
                                    '/w2-vs-1099-calculator',
                                    '/home-office-deduction-calculator']}
 
+# R87 (2026-12-14): round 2, so the nine calculators with 3 contextual links get >= 5.
+# Only topical neighbors: retirement income (senior, Social Security, RMD, 401(k)),
+# QCDs (RMD -> charitable), kids' accounts and credits, 2027 planning.
+for _src, _extra in {
+        '/senior-tax-deduction-calculator': ['/social-security-tax-calculator', '/rmd-calculator',
+                                             '/401k-withdrawal-tax-calculator',
+                                             '/charitable-deduction-calculator',
+                                             '/roth-conversion-tax-calculator'],
+        '/social-security-tax-calculator': ['/senior-tax-deduction-calculator', '/rmd-calculator',
+                                            '/401k-withdrawal-tax-calculator'],
+        '/2027-tax-brackets': ['/2026-tax-brackets', '/amt-calculator', '/401k-contribution-limits',
+                               '/gift-tax-calculator', '/savers-match-calculator',
+                               '/roth-conversion-tax-calculator'],
+        '/charitable-deduction-calculator': ['/amt-calculator', '/rmd-calculator'],
+        '/rmd-calculator': ['/charitable-deduction-calculator'],
+        '/earned-income-credit-calculator': ['/dependent-care-fsa-calculator'],
+        '/tax-refund-calculator': ['/dependent-care-fsa-calculator'],
+        '/scholarship-tax-credit-calculator': ['/gift-tax-calculator'],
+        '/401k-withdrawal-tax-calculator': ['/savers-match-calculator'],
+        '/child-tax-credit-calculator': ['/trump-account-calculator'],
+        '/dependent-care-fsa-calculator': ['/trump-account-calculator'],
+        '/doordash-tax-calculator': ['/home-office-deduction-calculator']}.items():
+    TOPIC_LINKS.setdefault(_src, [])
+    TOPIC_LINKS[_src] += [u for u in _extra if u not in TOPIC_LINKS[_src] and u != _src]
+
 CALC_GROUPS = [
     ('New deductions 2025–2028', [
         '/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator', '/senior-tax-deduction-calculator',

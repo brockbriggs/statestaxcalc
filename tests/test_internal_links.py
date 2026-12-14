@@ -26,3 +26,12 @@ def test_r86_six_thin_linked_calculators_have_four():
     for u in ['/2027-tax-brackets', '/bonus-tax-calculator', '/gambling-winnings-tax-calculator',
               '/kiddie-tax-calculator', '/scholarship-tax-credit-calculator', '/w2-vs-1099-calculator']:
         assert len(links.get(u, set()) - il.HUBS) >= 4, u
+
+
+def test_r87_nine_calculators_have_five():
+    """R87 (2026-12-14): round 2 targets have >= 5 contextual links."""
+    _, links = il.inbound()
+    for u in ['/401k-withdrawal-tax-calculator', '/amt-calculator', '/charitable-deduction-calculator',
+              '/dependent-care-fsa-calculator', '/gift-tax-calculator', '/home-office-deduction-calculator',
+              '/mileage-deduction-calculator', '/rmd-calculator', '/roth-conversion-tax-calculator']:
+        assert len(links.get(u, set()) - il.HUBS) >= 5, u
