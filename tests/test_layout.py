@@ -398,3 +398,38 @@ def test_every_calculator_has_next_steps_right_after_result():
         for h in hrefs:
             assert h != url, (url, 'links to itself')
             assert client.get(h).status_code == 200, (url, h)
+
+
+def test_paycheck_pages_live_with_minibar():
+    """Design 2026-12-14 b: every paycheck page (states + NYC) recalculates live and
+    shows the take-home mini-bar on phone; the server still renders the example and
+    the Update button stays for no-JS visitors."""
+    import app as appmod
+    c = appmod.app.test_client()
+    paths = ['/paycheck-calculator/' + s['slug'] for s in appmod.STATES if appmod.paycheck_page_ok(s)]
+    paths.append('/paycheck-calculator/new-york-city')
+    assert len(paths) >= 40
+    for path in paths:
+        r = c.get(path)
+        assert r.status_code == 200, path
+        html = r.get_data(as_text=True)
+        assert 'id="calcForm" data-live' in html, path
+        assert 'id="result" data-minibar-hero data-live-swap' in html, path
+        assert html.count('data-live-steps') == 1, path
+        assert 'js/live.js' in html and 'calc-minibar' in html, path
+        assert 'Take-home per check' in html, path
+        assert 'Update my paycheck' in html, path
+        # the steps block holds the worksheet math, not the FAQ below it
+        steps = html.split('data-live-steps', 1)[1]
+        assert 'id="worksheet"' in steps, path
+    # the live fetch (same GET URL) returns the swap targets with new numbers
+    a = c.get('/paycheck-calculator/california?pay_type=salary&salary=60000&frequency=biweekly&filing=single').get_data(as_text=True)
+    b = c.get('/paycheck-calculator/california?pay_type=salary&salary=90000&frequency=biweekly&filing=single').get_data(as_text=True)
+    na = re.search(r'id="net">([^<]+)<', a).group(1)
+    nb = re.search(r'id="net">([^<]+)<', b).group(1)
+    assert na != nb
+
+
+def test_live_js_swaps_marked_elements():
+    js = open(os.path.join(os.path.dirname(__file__), '..', 'static', 'js', 'live.js')).read()
+    assert "[data-live-swap][id]" in js

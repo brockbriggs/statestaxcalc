@@ -51,7 +51,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     {% endif %}
     {% if yr == 2027 and swr and not city and p.state_wh_year != 2027 %}<p class="small mb-3" id="state-year-note">{{ state.name }} 2027 withholding tables not published yet; using 2026.</p>{% elif yr == 2027 and city and p.state_wh_year != 2027 %}<p class="small mb-3" id="state-year-note">New York City 2027 withholding tables (NYS-50-T-NYC) not published yet; using the 2026 state and city tables.</p>{% endif %}
     {% if yr == 2027 and state_payroll and payroll_year != 2027 %}<p class="small mb-3" id="payroll-year-note">{{ state.name }} 2027 payroll premium rates not stored yet; using 2026.</p>{% endif %}
-    <div class="pc-card mb-4" id="result">
+    <div class="pc-card mb-4" id="result" data-minibar-hero data-live-swap>
         {% if is_example %}
         <p class="mb-1"><strong>Example:</strong> {% if inp.pay_type == 'salary' %}{{ usd(inp.salary, False) }} salary{% else %}{{ usd(inp.rate) }} an hour, {{ num(inp.hours) }} hours{% if inp.overtime %} + {{ num(inp.overtime) }} overtime hours{% endif %} a week{% endif %}, paid {{ inp.frequency if inp.frequency != 'semimonthly' else 'twice a month' }}, {{ fs[inp.filing] }} <span class="text-secondary">(fictional)</span>, <span id="year-switch">tax year <strong>{{ yr }}</strong> · {% if yr == 2027 %}<a href="/paycheck-calculator/{{ page_slug }}?year=2026">see 2026</a>{% else %}<a href="/paycheck-calculator/{{ page_slug }}?year=2027">see 2027</a>{% if not yr_rules_2027_final %} (draft tables){% endif %}{% endif %}</span></p>
         {% else %}
@@ -93,7 +93,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     {% endif %}
     {% set ns = next_steps("paycheck", state) %}<div class="mb-4">{% include "_next_steps.html" %}</div>
 
-    <form class="pc-card mb-4" method="get" action="/paycheck-calculator/{{ page_slug }}">
+    <form class="pc-card mb-4" id="calcForm" data-live method="get" action="/paycheck-calculator/{{ page_slug }}">
         {% if yr != default_year %}<input type="hidden" name="year" value="{{ yr }}">{% endif %}
         <h2 class="h5 fw-bold text-white mb-3">Your pay</h2>
         <div class="row g-3">
@@ -273,6 +273,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold mt-4">Update my paycheck</button>
     </form>
 
+    <div data-live-steps>
     <h2 class="fw-bold text-white h3 mt-5">How the federal withholding is figured</h2>
     <p>Employers use the IRS percentage method in Publication 15-T ({{ yr }}), Worksheet 1A, for a Form W-4 from 2020 or later. Your numbers:</p>
     <table class="table pc-table" id="worksheet">
@@ -763,6 +764,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     {% endfor %}
     <p class="pc-src">Checked {{ rules.state_payroll.verified }}. Wages here are your pay minus pre-tax health premiums, the same amount Social Security uses; that is our assumption, so check your pay stub.</p>
     {% endif %}
+    </div>
 
 
     {% if tx_ot %}{% set x = tx_ot %}
@@ -797,5 +799,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
     {% if others %}<p>Paycheck calculators for <a href="/paycheck-calculator">other states</a>: {% for o in others %}<a href="/paycheck-calculator/{{ o.slug }}">{{ o.name }} paycheck calculator</a>{% if not loop.last %}, {% endif %}{% endfor %}. Full {{ state.name }} income tax estimate: <a href="/tax-calculator/{{ state.slug }}">{{ state.name }} income tax calculator</a>.</p>{% endif %}
     {% include "_related_calculators.html" %}
+    {% set mb_label = 'Take-home per check' %}{% set mb_value = usd(p.net) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
 </div>
 {% endblock %}
