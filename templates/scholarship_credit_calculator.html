@@ -67,6 +67,7 @@
                 <div class="ot-big">{{ usd(r.used) }}</div>
                 <p class="text-light mt-3 mb-0">The same {{ usd(r.gifts) }} as a regular charitable deduction would save about <strong>{{ usd(r.deduction_saved) }}</strong>.{% if r.carryforward > 0 %} <strong>{{ usd(r.carryforward) }}</strong> more carries forward to later years (your 2027 tax is only {{ usd(r.tax) }}).{% endif %}</p>
             </div>
+            {% set ns = next_steps("scholarship") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

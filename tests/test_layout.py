@@ -370,3 +370,80 @@ def test_capital_gains_digital_asset_section():
     html = flask_app.test_client().get('/capital-gains-tax-calculator').get_data(as_text=True)
     assert 'id="crypto"' in html and 'Form 1099-DA' in html and 'IR-2026-151' in html
     assert da['fix_source'] in html and '$3,667.50' in html
+
+
+GUIDE_PAGES = {  # guides/hubs, not single-result calculators: no next-step box
+    '/states-that-tax-overtime-and-tips', '/1099-threshold-2026', '/paycheck-calculator',
+    '/schedule-1-a', '/401k-contribution-limits'}
+
+
+def test_every_calculator_has_next_steps_right_after_result():
+    # Design 2026-12-14: every CALCULATORS page (except the guides above) shows
+    # one "What to do with this number" box right after #results, first link a
+    # button, every link to a live page and none to the page itself.
+    import app as appmod
+    for e in appmod.CALCULATORS:
+        url = e['url']
+        if url in GUIDE_PAGES:
+            continue
+        html = client.get(url).get_data(as_text=True)
+        assert html.count('What to do with this number') == 1, url
+        i_ns = html.index('class="next-steps')
+        if not url.startswith('/paycheck-calculator/'):  # paycheck pages: order tested above
+            assert html.index('id="results"') < i_ns, url
+        ns = html[i_ns:html.index('</nav>', i_ns)]
+        assert ns.count('next-steps-btn') == 1, url
+        hrefs = re.findall(r'href="(/[^"]*)"', ns)
+        assert 2 <= ns.count('<li>') <= 3, url
+        for h in hrefs:
+            assert h != url, (url, 'links to itself')
+            assert client.get(h).status_code == 200, (url, h)
+
+
+def test_paycheck_pages_live_with_minibar():
+    """Design 2026-12-14 b: every paycheck page (states + NYC) recalculates live and
+    shows the take-home mini-bar on phone; the server still renders the example and
+    the Update button stays for no-JS visitors."""
+    import app as appmod
+    c = appmod.app.test_client()
+    paths = ['/paycheck-calculator/' + s['slug'] for s in appmod.STATES if appmod.paycheck_page_ok(s)]
+    paths.append('/paycheck-calculator/new-york-city')
+    assert len(paths) >= 40
+    for path in paths:
+        r = c.get(path)
+        assert r.status_code == 200, path
+        html = r.get_data(as_text=True)
+        assert 'id="calcForm" data-live' in html, path
+        assert 'id="result" data-minibar-hero data-live-swap' in html, path
+        assert html.count('data-live-steps') == 1, path
+        assert 'js/live.js' in html and 'calc-minibar' in html, path
+        assert 'Take-home per check' in html, path
+        assert 'Update my paycheck' in html, path
+        # the steps block holds the worksheet math, not the FAQ below it
+        steps = html.split('data-live-steps', 1)[1]
+        assert 'id="worksheet"' in steps, path
+    # the live fetch (same GET URL) returns the swap targets with new numbers
+    a = c.get('/paycheck-calculator/california?pay_type=salary&salary=60000&frequency=biweekly&filing=single').get_data(as_text=True)
+    b = c.get('/paycheck-calculator/california?pay_type=salary&salary=90000&frequency=biweekly&filing=single').get_data(as_text=True)
+    na = re.search(r'id="net">([^<]+)<', a).group(1)
+    nb = re.search(r'id="net">([^<]+)<', b).group(1)
+    assert na != nb
+
+
+def test_live_js_swaps_marked_elements():
+    js = open(os.path.join(os.path.dirname(__file__), '..', 'static', 'js', 'live.js')).read()
+    assert "[data-live-swap][id]" in js
+
+
+def test_withdrawal_result_first_live():
+    """Design 2026-12-14 c: 401(k) withdrawal page leads with 'what you keep', updates live,
+    next-step box after the result; example numbers unchanged."""
+    from app import app as flask_app
+    c = flask_app.test_client()
+    html = c.get('/401k-withdrawal-tax-calculator').get_data(as_text=True)
+    assert 'class="calc-layout' in html and 'class="calc-result"' in html
+    assert 'id="calcForm" data-live' in html and 'data-live-steps' in html
+    assert 'js/live.js' in html and 'calc-minibar' in html and 'type="submit"' in html
+    assert html.index('id="wd_keep"') < html.index('What to do with this number') < html.index('How we got these numbers')
+    assert html.index('id="wd_keep"') < html.index('Money you take out of a traditional')
+    assert '$14,250.00' in html and '$5,750.00' in html  # unchanged worked example

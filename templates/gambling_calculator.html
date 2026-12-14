@@ -83,6 +83,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 {% if g.itemizes and g_std.extra_tax != g.extra_tax %}<p class="mt-3 mb-0" id="std_case">With the standard deduction instead, none of the losses would count: {{ usd(g_std.taxable_gambling) }} taxed and {{ usd(g_std.extra_tax, True) }} extra tax.</p>{% endif %}
                 {% if not g.itemizes and inp.losses %}<p class="mt-3 mb-0">You take the standard deduction, so <strong>none of your losses count</strong>.</p>{% endif %}
             </div>
+            {% set ns = next_steps("gambling") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps">

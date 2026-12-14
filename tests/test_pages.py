@@ -349,7 +349,9 @@ def test_state_pages_canonical_and_description():
     assert 'content="Nevada has no state income tax on wages.' in html
     assert '$150,000 married → $123,185' in html
     html = client.get('/tax-calculator/illinois').get_data(as_text=True)
-    assert 'content="2026 Illinois (IL) income tax calculator. Example: $150,000 married' in html
+    # R89 (2026-12-14): Illinois title/meta lead with the generic "tax calculator" intent.
+    assert 'content="2026 tax calculator: federal + Illinois 4.95% income tax and FICA. Example: $150,000 married' in html
+    assert '<title>Tax Calculator 2026: Federal + Illinois Income Tax (4.95%)</title>' in html
     # Unverified state never claims its state tax is included
     html = client.get('/tax-calculator/idaho').get_data(as_text=True)
     assert 'Idaho state tax is not included yet.' in html
@@ -360,7 +362,7 @@ def test_overtime_page_cites_schedule_1a_rounding():
     from app import app
     html = app.test_client().get('/no-tax-on-overtime-calculator').get_data(as_text=True)
     assert 'next lower whole number' in html
-    assert 'f1040s1a.pdf' in html
+    assert 'irs-dft/f1040s1a--dft.pdf' in html
 
 
 def test_home_page_links_every_calculator():
@@ -964,3 +966,69 @@ def test_compare_summary_shows_both_take_home_numbers_first():
     d = abs(rows[0]['r']['take_home'] - rows[1]['r']['take_home'])
     if d >= 1:
         assert 'keeps ${:,.0f} more a year.'.format(d) in h2
+
+
+def test_schedule_1a_page_shows_newest_draft_check():
+    """R84 (2026-12-14): newest IRS draft listing (posted 2026-09-04) and read date shown."""
+    import json, os
+    from app import app
+    r = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'data', 'rules_2026.json')))
+    f = r['schedule_1a']
+    assert f['status'] == 'draft' and f['draft_posted'] == '2026-09-04' and f['read'] == '2026-12-14'
+    assert f['magi_from_form_1040_line'] == '11b' and f['to_form_1040_line'] == '13a'
+    assert 'line 13' in r['no_tax_on_tips']['rounding']
+    html = app.test_client().get('/schedule-1-a').get_data(as_text=True)
+    assert 'posted 2026-09-04' in html and 'checked 2026-12-14' in html
+
+
+def test_form_1040_line_numbers_match_2026_draft():
+    """R85 (2026-12-14): every 'Form 1040 line N' printed on a 2026 page is a line on
+    the draft 2026 Form 1040 (rules_2026.json form_1040_2026); prior-year (2025) refs
+    must say 2025."""
+    import json, os, re
+    from app import app
+    r = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'data', 'rules_2026.json')))
+    f = r['form_1040_2026']
+    known = set(f['lines']) | set(f['lines_by_number_only'])
+    c = app.test_client()
+    pages = ['/schedule-1-a', '/savers-match-calculator', '/roth-conversion-tax-calculator',
+             '/kiddie-tax-calculator', '/social-security-tax-calculator',
+             '/quarterly-estimated-tax-calculator', '/underpayment-penalty-calculator',
+             '/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator']
+    seen = 0
+    for path in pages:
+        resp = c.get(path)
+        assert resp.status_code == 200, path
+        html = resp.get_data(as_text=True)
+        for m in re.finditer(r'(2025\)?,? ?)?Form 1040(?: \(2025\))?,? line (\d+[a-z]?)', html):
+            ctx = html[max(0, m.start() - 12):m.end()]
+            if '2025' in ctx:
+                continue
+            seen += 1
+            assert m.group(2) in known, (path, m.group(0))
+    assert seen >= 5
+    assert r['schedule_1a']['magi_from_form_1040_line'] in f['lines']
+    assert r['schedule_1a']['to_form_1040_line'] in f['lines']
+
+
+def test_senior_standard_deduction_answer_box():
+    """R88 (2026-12-14): each total = sourced standard deduction + 63(f) extra + $6,000 per senior."""
+    import json, os, re
+    from app import app
+    d = os.path.join(os.path.dirname(__file__), '..', 'data')
+    r26 = json.load(open(os.path.join(d, 'rules_2026.json')))
+    r27 = json.load(open(os.path.join(d, 'rules_2027.json')))
+    sen = r26['senior_deduction']['amount_per_person']
+    a26 = r26['additional_standard_deduction_65']['per_person']
+    a27 = r27['additional_standard_deduction_65']
+    s26, s27 = r26['standard_deduction'], r27['standard_deduction']
+    want = [s26['single'] + a26['single'] + sen, s27['single'] + a27['unmarried'] + sen,
+            s26['hoh'] + a26['hoh'] + sen, s27['hoh'] + a27['unmarried'] + sen,
+            s26['married'] + a26['married'] + sen, s27['married'] + a27['married'] + sen,
+            s26['married'] + 2 * a26['married'] + 2 * sen, s27['married'] + 2 * a27['married'] + 2 * sen]
+    assert want[:2] == [24150, 24700] and want[6] == 47500
+    html = app.test_client().get('/senior-tax-deduction-calculator').get_data(as_text=True)
+    box = html.split('id="senior-std-answer"', 1)[1].split('</section>', 1)[0]
+    got = [int(x) for x in re.findall(r'data-total="(\d+)"', box)]
+    assert got == want
+    assert html.index('id="senior-std-answer"') < html.index('The 2026 senior deduction rules')

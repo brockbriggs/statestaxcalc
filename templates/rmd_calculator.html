@@ -80,6 +80,7 @@
                 <p class="text-light mt-3 mb-0">No RMD for 2026: you are {{ r.age }} at the end of 2026 and your RMDs start at age {{ r.start_age }} (the year {{ inp.birth + r.start_age }}).</p>
                 {% endif %}
             </div>
+            {% set ns = next_steps("rmd") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

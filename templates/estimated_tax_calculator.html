@@ -64,7 +64,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="mb-3">
                     <label for="prior_agi" class="form-label">2025 adjusted gross income ($)</label>
                     <input id="prior_agi" name="prior_agi" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.prior_agi }}">
-                    <div class="form-text">Line 11 of your 2025 Form 1040.</div>
+                    <div class="form-text">The adjusted gross income line of your 2025 Form 1040 (line 11, or 11a on the new layout).</div>
                 </div>
                 <div class="form-check mb-4">
                     <input class="form-check-input" type="checkbox" id="no_prior" name="no_prior" value="1" {% if inp.no_prior %}checked{% endif %}>
@@ -156,7 +156,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             <tr><td>Who must pay</td><td>You expect to owe {{ usd(e.minimum_owed) }} or more after withholding and refundable credits</td></tr>
             <tr><td>Safe-harbor amount</td><td>The smaller of 90% of this year's tax or 100% of last year's tax (110% if last year's AGI was over {{ usd(e.high_agi_threshold) }}, or $75,000 married filing separately). Last year only counts if you filed a 12-month return.</td></tr>
             <tr><td>Payment size</td><td>25% of the safe-harbor amount on each due date; withholding counts as paid evenly on each date</td></tr>
-            <tr><td>"Tax" means</td><td>Total tax, including self-employment tax (Form 1040 line 24, less a few listed items and refundable credits)</td></tr>
+            <tr><td>"Tax" means</td><td>Total tax, including self-employment tax (2025 Form 1040 line 24, less a few listed items and refundable credits)</td></tr>
         </tbody>
     </table>
     <p class="ot-src">Sources: <a href="{{ e.source }}" rel="nofollow">{{ e.source_name }}</a>; <a href="{{ e.form_source }}" rel="nofollow">{{ e.form_source_name }}</a> (worksheet lines 9–15, payment dates); <a href="{{ e.faq_source }}" rel="nofollow">{{ e.faq_source_name }}</a> (weekend and holiday rule). Tax on profit: <a href="{{ rules.self_employment.source }}" rel="nofollow">{{ rules.self_employment.source_name }}</a>, <a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>, <a href="{{ rules.qbi_deduction.source }}" rel="nofollow">26 U.S.C. 199A</a>.</p>

@@ -66,6 +66,7 @@
                 <div class="fw-bold text-white fs-4">{{ usd(r.total_in) }}</div>
                 <p class="small text-light mt-3 mb-0">At a 0% return it would hold {{ usd(zero.balance) }}, just the money put in.{% if not r.pilot_eligible %} No {{ usd(t.pilot_amount) }} Treasury deposit: it is only for children born 2025–2028.{% endif %}{% if r.family + r.employer < inp.family + inp.employer %} We lowered your yearly deposits to the {{ usd(t.annual_limit) }} limit.{% endif %}</p>
             </div>
+            {% set ns = next_steps("trump_account") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

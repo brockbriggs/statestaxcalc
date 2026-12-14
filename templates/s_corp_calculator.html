@@ -107,6 +107,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 {% endif %}
                 <p class="small text-light mb-0">Estimate only, not tax advice. Federal taxes only: no state income tax, state S corp taxes or fees, or state unemployment tax.</p>
             </div>
+            {% set ns = next_steps("s_corp") %}{% include "_next_steps.html" %}
         </div>
     </div>
 

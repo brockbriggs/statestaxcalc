@@ -68,6 +68,7 @@
                 <p class="text-light mt-3 mb-0">No kiddie tax: unearned income is not over {{ usd(kt.threshold) }}{% if k.line3 > 0 %} after the child's deduction{% endif %}, so the child's own rates apply.</p>
                 {% endif %}
             </div>
+            {% set ns = next_steps("kiddie") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

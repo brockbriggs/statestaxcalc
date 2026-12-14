@@ -67,6 +67,7 @@
                 <div class="ot-big" id="bonus_net">{{ usd(b.net) }}</div>
                 <div class="text-light mt-3" id="bonus_diff">{% if b.difference > 0.5 %}The {{ usd(b.federal_withheld) }} withheld is about {{ usd(b.difference) }} more than the tax this bonus adds ({{ usd(b.actual_tax) }}): it comes back in your refund.{% elif b.difference < -0.5 %}The {{ usd(b.federal_withheld) }} withheld is about {{ usd(-b.difference) }} less than the tax this bonus adds ({{ usd(b.actual_tax) }}): you owe that at tax time unless other withholding covers it.{% else %}The {{ usd(b.federal_withheld) }} withheld matches the tax this bonus adds.{% endif %}</div>
             </div>
+            {% set ns = next_steps("bonus") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

@@ -67,6 +67,7 @@
                 <div class="fw-bold text-white fs-4">{{ usd(r.yours) }}</div>
                 <div class="text-light">{{ usd(r.lifetime_left) }} of {{ usd(r.basic_exclusion) }} left</div>
             </div>
+            {% set ns = next_steps("gift") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

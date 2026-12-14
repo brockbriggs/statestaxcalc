@@ -28,11 +28,11 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
     <h1 class="fw-bold text-white">401(k) &amp; IRA Early Withdrawal Penalty + Tax Calculator (2026)</h1>
-    <p>Money you take out of a traditional 401(k), 403(b) or IRA is added to your income and taxed at your normal rates. Take it out before age 59½ and you usually owe an extra 10% on top. This calculator shows both for the {{ rules.tax_year }} tax year, what your plan will withhold, and what you'll actually keep.</p>
+    <p>Federal tax and the 10% early penalty on a 401(k) or IRA withdrawal, and what you keep.</p>
 
-    <div class="row g-4 mt-2">
-        <div class="col-lg-5">
-            <form class="ot-card" method="get" action="/401k-withdrawal-tax-calculator">
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/401k-withdrawal-tax-calculator">
                 <div class="mb-3">
                     <label for="account" class="form-label">Where the money comes from</label>
                     <select id="account" name="account" class="form-select form-select-lg">
@@ -70,19 +70,23 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             </form>
         </div>
 
-        <div class="col-lg-7">
-            <div class="ot-card" id="results">
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
                 {% if is_example %}
-                <p class="mb-2"><strong>Worked example</strong> (a fictional saver): age {{ num(inp.age) }}, single, still working with {{ usd(inp.wages) }} of pay, takes {{ usd(inp.amount) }} out of a 401(k).</p>
+                <p class="mb-2"><strong>Example:</strong> age {{ num(inp.age) }}, single, still working with {{ usd(inp.wages) }} of pay, takes {{ usd(inp.amount) }} out of a 401(k) <span class="text-secondary">(fictional)</span></p>
                 {% else %}
                 <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, age {{ num(inp.age) }}, {{ usd(inp.amount) }} from a {{ acct_name }}, {{ usd(inp.wages) }} other pay)</p>
                 {% endif %}
-                <div class="text-light">Total federal tax on this withdrawal</div>
-                <div class="ot-big">{{ usd(s.total, True) }}</div>
-                <div class="text-light mt-3">You keep, after federal tax ({{ s.pct }}% goes to tax)</div>
-                <div class="ot-big">{{ usd(s.keep, True) }}</div>
+                <div class="text-light">You keep, after federal tax</div>
+                <div class="ot-big" id="wd_keep">{{ usd(s.keep, True) }}</div>
+                <div class="text-light mt-3">Total federal tax on this withdrawal: <strong class="text-white">{{ usd(s.total, True) }}</strong> ({{ s.pct }}% of it)</div>
+            </div>
+            {% set ns = next_steps("withdrawal") %}{% include "_next_steps.html" %}
+        </div>
 
-                <h2 class="h5 fw-bold text-white mt-4">How we got these numbers</h2>
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">How we got these numbers</h2>
                 <table class="table ot-table">
                     <tbody>
                         <tr><td>1. Taxable income without the withdrawal: {{ usd(base.agi) }} − {{ usd(base.standard_deduction + base.additional_standard_deduction + base.senior_deduction) }} deductions</td><td class="text-end">{{ usd(base.taxable_income) }} → tax {{ usd(base.federal_income_tax, True) }}</td></tr>
@@ -103,6 +107,10 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             </div>
         </div>
     </div>
+    {% set mb_label = 'You keep' %}{% set mb_value = usd(s.keep, True) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <p class="mt-4">Money you take out of a traditional 401(k), 403(b) or IRA is added to your income and taxed at your normal rates. Take it out before age 59½ and you usually owe an extra 10% on top. The calculator above shows both for the {{ rules.tax_year }} tax year, what your plan will withhold, and what you'll actually keep.</p>
 
     <h2 class="fw-bold text-white mt-5">The rules this uses</h2>
     <table class="table ot-table mt-3">

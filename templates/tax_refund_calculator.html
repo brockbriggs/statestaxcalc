@@ -81,6 +81,7 @@
                 <div class="ot-big{{ ' owe' if p.refund < 0 }}" id="refund_total">{{ usd(p.refund|abs) }}</div>
                 <div class="text-light mt-3">{{ usd(p.withheld) }} withheld − {{ usd(p.tax_after_credits) }} tax after credits{% if p.refundable %} + {{ usd(p.refundable) }} refundable credits{% endif %}</div>
             </div>
+            {% set ns = next_steps("refund") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

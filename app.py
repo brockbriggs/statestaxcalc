@@ -240,13 +240,14 @@ CALCULATORS = [
 # scripts/internal_links.py -> docs/internal_links.md).
 TOPIC_LINKS = {'/401k-contribution-limits': ['/savers-match-calculator',
                                '/401k-withdrawal-tax-calculator',
-                               '/roth-conversion-tax-calculator'],
+                               '/roth-conversion-tax-calculator',
+                               '/2027-tax-brackets'],
  '/401k-withdrawal-tax-calculator': ['/rmd-calculator', '/401k-contribution-limits',
                                      '/roth-conversion-tax-calculator',
                                      '/capital-gains-tax-calculator'],
  '/roth-conversion-tax-calculator': ['/rmd-calculator', '/401k-withdrawal-tax-calculator',
                                      '/401k-contribution-limits',
-                                     '/2026-tax-brackets'],
+                                     '/2026-tax-brackets', '/2027-tax-brackets'],
  '/rmd-calculator': ['/401k-withdrawal-tax-calculator',
                      '/social-security-tax-calculator',
                      '/roth-conversion-tax-calculator'],
@@ -261,7 +262,8 @@ TOPIC_LINKS = {'/401k-contribution-limits': ['/savers-match-calculator',
                                '/gift-tax-calculator'],
  '/child-tax-credit-calculator': ['/earned-income-credit-calculator',
                                   '/dependent-care-fsa-calculator',
-                                  '/tax-refund-calculator'],
+                                  '/tax-refund-calculator',
+                                  '/kiddie-tax-calculator'],
  '/earned-income-credit-calculator': ['/child-tax-credit-calculator',
                                       '/tax-refund-calculator',
                                       '/savers-match-calculator'],
@@ -270,8 +272,10 @@ TOPIC_LINKS = {'/401k-contribution-limits': ['/savers-match-calculator',
                                     '/w4-calculator'],
  '/tax-refund-calculator': ['/w4-calculator',
                             '/child-tax-credit-calculator',
-                            '/earned-income-credit-calculator'],
- '/w4-calculator': ['/tax-refund-calculator', '/bonus-tax-calculator', '/dependent-care-fsa-calculator'],
+                            '/earned-income-credit-calculator',
+                            '/bonus-tax-calculator',
+                            '/scholarship-tax-credit-calculator'],
+ '/w4-calculator': ['/tax-refund-calculator', '/bonus-tax-calculator', '/dependent-care-fsa-calculator', '/2027-tax-brackets'],
  '/charitable-deduction-calculator': ['/salt-deduction-calculator',
                                       '/scholarship-tax-credit-calculator',
                                       '/gift-tax-calculator'],
@@ -284,12 +288,14 @@ TOPIC_LINKS = {'/401k-contribution-limits': ['/savers-match-calculator',
                                         '/child-tax-credit-calculator'],
  '/gift-tax-calculator': ['/kiddie-tax-calculator', '/charitable-deduction-calculator',
                           '/trump-account-calculator',
-                          '/capital-gains-tax-calculator'],
+                          '/capital-gains-tax-calculator',
+                          '/scholarship-tax-credit-calculator', '/2027-tax-brackets'],
  '/amt-calculator': ['/salt-deduction-calculator', '/capital-gains-tax-calculator', '/2026-tax-brackets'],
  '/2026-tax-brackets': ['/2027-tax-brackets', '/amt-calculator', '/bonus-tax-calculator'],
  '/capital-gains-tax-calculator': ['/amt-calculator',
                                    '/gambling-winnings-tax-calculator',
-                                   '/2026-tax-brackets'],
+                                   '/2026-tax-brackets',
+                                   '/kiddie-tax-calculator'],
  '/gambling-winnings-tax-calculator': ['/capital-gains-tax-calculator',
                                        '/1099-threshold-2026',
                                        '/tax-refund-calculator'],
@@ -298,9 +304,49 @@ TOPIC_LINKS = {'/401k-contribution-limits': ['/savers-match-calculator',
  '/1099-threshold-2026': ['/w2-vs-1099-calculator',
                           '/gambling-winnings-tax-calculator',
                           '/mileage-deduction-calculator'],
+ '/1099-tax-calculator': ['/w2-vs-1099-calculator', '/self-employment-tax-calculator',
+                          '/quarterly-estimated-tax-calculator', '/mileage-deduction-calculator'],
+ '/self-employment-tax-calculator': ['/w2-vs-1099-calculator', '/s-corp-tax-calculator',
+                                     '/quarterly-estimated-tax-calculator'],
+ '/doordash-tax-calculator': ['/mileage-deduction-calculator', '/w2-vs-1099-calculator',
+                              '/quarterly-estimated-tax-calculator'],
+ '/uber-tax-calculator': ['/mileage-deduction-calculator', '/w2-vs-1099-calculator',
+                          '/quarterly-estimated-tax-calculator'],
+ '/s-corp-tax-calculator': ['/self-employment-tax-calculator', '/w2-vs-1099-calculator',
+                            '/home-office-deduction-calculator'],
+ '/quarterly-estimated-tax-calculator': ['/underpayment-penalty-calculator', '/1099-tax-calculator',
+                                         '/gambling-winnings-tax-calculator'],
+ '/underpayment-penalty-calculator': ['/quarterly-estimated-tax-calculator', '/w4-calculator',
+                                      '/gambling-winnings-tax-calculator', '/bonus-tax-calculator'],
+ '/overtime-calculator': ['/no-tax-on-overtime-calculator', '/bonus-tax-calculator', '/w4-calculator'],
  '/mileage-deduction-calculator': ['/1099-threshold-2026',
                                    '/w2-vs-1099-calculator',
                                    '/home-office-deduction-calculator']}
+
+# R87 (2026-12-14): round 2, so the nine calculators with 3 contextual links get >= 5.
+# Only topical neighbors: retirement income (senior, Social Security, RMD, 401(k)),
+# QCDs (RMD -> charitable), kids' accounts and credits, 2027 planning.
+for _src, _extra in {
+        '/senior-tax-deduction-calculator': ['/social-security-tax-calculator', '/rmd-calculator',
+                                             '/401k-withdrawal-tax-calculator',
+                                             '/charitable-deduction-calculator',
+                                             '/roth-conversion-tax-calculator'],
+        '/social-security-tax-calculator': ['/senior-tax-deduction-calculator', '/rmd-calculator',
+                                            '/401k-withdrawal-tax-calculator'],
+        '/2027-tax-brackets': ['/2026-tax-brackets', '/amt-calculator', '/401k-contribution-limits',
+                               '/gift-tax-calculator', '/savers-match-calculator',
+                               '/roth-conversion-tax-calculator'],
+        '/charitable-deduction-calculator': ['/amt-calculator', '/rmd-calculator'],
+        '/rmd-calculator': ['/charitable-deduction-calculator'],
+        '/earned-income-credit-calculator': ['/dependent-care-fsa-calculator'],
+        '/tax-refund-calculator': ['/dependent-care-fsa-calculator'],
+        '/scholarship-tax-credit-calculator': ['/gift-tax-calculator'],
+        '/401k-withdrawal-tax-calculator': ['/savers-match-calculator'],
+        '/child-tax-credit-calculator': ['/trump-account-calculator'],
+        '/dependent-care-fsa-calculator': ['/trump-account-calculator'],
+        '/doordash-tax-calculator': ['/home-office-deduction-calculator']}.items():
+    TOPIC_LINKS.setdefault(_src, [])
+    TOPIC_LINKS[_src] += [u for u in _extra if u not in TOPIC_LINKS[_src] and u != _src]
 
 CALC_GROUPS = [
     ('New deductions 2025–2028', [
@@ -354,6 +400,137 @@ def new_law_cards():
     ]
 
 
+def _ns(title, text, url, link, url2=None, link2=None):
+    st = {'title': title, 'text': text, 'url': url, 'link': link}
+    if url2:
+        st.update(url2=url2, link2=link2)
+    return st
+
+
+_NS_REFUND = _ns('See your whole refund', 'Put this together with your pay and withholding to see your refund or balance due.',
+                 '/tax-refund-calculator', 'Tax refund calculator')
+_NS_W4 = _ns('Change what comes out of each check', 'A new W-4 changes your withholding from the next paycheck on.',
+             '/w4-calculator', 'W-4 calculator')
+_NS_QUARTERLY = _ns('No tax taken out?', 'Tax that is not withheld is usually paid in quarterly estimated payments.',
+                    '/quarterly-estimated-tax-calculator', 'Quarterly payment calculator')
+_NS_BRACKETS = _ns('See your brackets', 'Each slice of taxable income is taxed at its own rate, 10% to 37%.',
+                   '/2026-tax-brackets', '2026 tax brackets')
+_NS_STATE = _ns('Add your state', 'This estimate is federal only.', '/all-calculators', 'Find your state calculator')
+_NS_CTC = _ns('Have children?', 'See the child tax credit for your income and number of kids.',
+              '/child-tax-credit-calculator', 'Child tax credit calculator')
+_NS_1099 = _ns('See your total 1099 tax', 'Income tax plus self-employment tax on your profit.',
+               '/1099-tax-calculator', '1099 tax calculator')
+
+# "What to do with this number" per calculator (design 2026-12-14). Links and
+# plain guidance only: no tax numbers, rules or sources live here.
+PAGE_NEXT_STEPS = {
+    'amt': [_NS_W4, _NS_QUARTERLY, _NS_BRACKETS],
+    'bonus': [_NS_REFUND,
+              _ns('See a regular paycheck', 'Your normal take-home pay, with federal, FICA and state lines.',
+                  '/paycheck-calculator', 'Paycheck calculator'),
+              _NS_W4],
+    'charitable': [_ns('Itemizing?', 'State and local taxes add to your itemized total too.',
+                       '/salt-deduction-calculator', 'SALT deduction calculator'),
+                   _NS_REFUND, _NS_BRACKETS],
+    'child_tax_credit': [_NS_REFUND,
+                         _ns('Get it in your paychecks', 'List the credit on your W-4 (Step 3) so less is withheld.',
+                             '/w4-calculator', 'W-4 calculator'),
+                         _ns('Paying for child care?', 'A dependent care FSA or the child care credit can cut your tax too.',
+                             '/dependent-care-fsa-calculator', 'Dependent care calculator')],
+    'dependent_care': [_NS_CTC, _NS_REFUND],
+    'eitc': [_NS_REFUND, _NS_CTC,
+             _ns('Saving for retirement?', 'Low and moderate earners may get a federal match on retirement savings.',
+                 '/savers-match-calculator', "Saver's Match calculator")],
+    'gambling': [_ns('No tax taken out of a win?', 'A quarterly estimated payment can cover tax that was not withheld.',
+                     '/quarterly-estimated-tax-calculator', 'Quarterly payment calculator'),
+                 _NS_REFUND, _NS_STATE],
+    'gift': [_ns('Gave investments to a child?', "A child's investment income over a set amount can be taxed at the parent's rate.",
+                 '/kiddie-tax-calculator', 'Kiddie tax calculator'),
+             _ns('Selling the gift later?', 'The person who gets a gift usually keeps the giver’s cost, so a later sale can owe capital gains tax.',
+                 '/capital-gains-tax-calculator', 'Capital gains calculator')],
+    'home_office': [_NS_1099,
+                    _ns('Drive for work too?', 'Business miles are another deduction for the self-employed.',
+                        '/mileage-deduction-calculator', 'Mileage deduction calculator'),
+                    _NS_QUARTERLY],
+    'mileage': [_NS_1099,
+                _ns('Work from home too?', 'A home office can be another deduction for the self-employed.',
+                    '/home-office-deduction-calculator', 'Home office calculator'),
+                _NS_QUARTERLY],
+    'roth': [_ns('Taking money out instead?', 'See the tax and any early-withdrawal penalty on a 401(k) withdrawal.',
+                 '/401k-withdrawal-tax-calculator', '401(k) withdrawal calculator'),
+             _ns('No tax withheld from the conversion?', 'Tax that is not withheld is usually paid in quarterly estimated payments.',
+                 '/quarterly-estimated-tax-calculator', 'Quarterly payment calculator'),
+             _NS_BRACKETS],
+    'salt': [_ns('Other itemized deductions', 'Gifts to charity add to your itemized total.',
+                 '/charitable-deduction-calculator', 'Charitable deduction calculator'),
+             _ns('Get it in your paychecks', 'If you itemize, list the extra deductions on your W-4 (Step 4(b)) so less is withheld.',
+                 '/w4-calculator', 'W-4 calculator'),
+             _NS_REFUND],
+    'social_security': [_ns('Age 65 or older?', 'See the new senior deduction for 2025–2028.',
+                            '/senior-tax-deduction-calculator', 'Senior deduction calculator'),
+                        _ns('Taking required withdrawals?', 'Retirement plan withdrawals count toward the income that makes benefits taxable.',
+                            '/rmd-calculator', 'RMD calculator'),
+                        _ns('Cover the tax during the year', 'Ask SSA to withhold tax (Form W-4V) or pay quarterly.',
+                            '/quarterly-estimated-tax-calculator', 'Quarterly payment calculator')],
+    'refund': [_ns('Change what comes out of each check', 'A big refund or a bill means your withholding is off. See what to put on a new W-4.',
+                   '/w4-calculator', 'W-4 calculator'),
+               _NS_CTC,
+               _ns('Working with a lower income?', 'See if you qualify for the earned income credit.',
+                   '/earned-income-credit-calculator', 'Earned income credit calculator')],
+    'trump_account': [_NS_CTC,
+                      _ns('Paying for child care?', 'A dependent care FSA or the child care credit can cut your tax.',
+                          '/dependent-care-fsa-calculator', 'Dependent care calculator')],
+    'underpayment': [_ns('Avoid it next year', 'See how much to pay each quarter.',
+                         '/quarterly-estimated-tax-calculator', 'Quarterly payment calculator'),
+                     _ns('Or raise your withholding', 'Extra withholding on your W-4 (Step 4(c)) also counts as paid.',
+                         '/w4-calculator', 'W-4 calculator')],
+    'w2_vs_1099': [_NS_1099,
+                   _ns('Self-employment tax alone', 'Social Security and Medicare on your own profit, both halves.',
+                       '/self-employment-tax-calculator', 'Self-employment tax calculator'),
+                   _ns('Earning more as a 1099?', 'Compare paying yourself as an S corporation.',
+                       '/s-corp-tax-calculator', 'S corp calculator')],
+    'w4': [_ns('See your take-home per check', 'Your paycheck with federal, FICA and state lines.',
+               '/paycheck-calculator', 'Paycheck calculator'),
+           _NS_REFUND,
+           _ns('Paid overtime or tips?', 'The new deductions can go on your W-4 (Step 4(b)) if you qualify.',
+               '/no-tax-on-overtime-calculator', 'Overtime', '/no-tax-on-tips-calculator', 'Tips')],
+    'brackets_2026': [_NS_REFUND,
+                      _ns('See it per paycheck', 'Your yearly tax, split into what comes out of each check.',
+                          '/paycheck-calculator', 'Paycheck calculator'),
+                      _ns('Planning ahead?', 'Next year’s brackets and standard deduction.',
+                          '/2027-tax-brackets', '2027 tax brackets')],
+    'brackets_2027': [_ns('Filing for 2026 now?', 'The return you file in 2027 uses the 2026 brackets.',
+                          '/2026-tax-brackets', '2026 tax brackets'),
+                      _ns('Set your 2027 withholding', 'A new W-4 changes your withholding from the next paycheck on.',
+                          '/w4-calculator', 'W-4 calculator'),
+                      _NS_REFUND],
+    'scholarship': [_ns('Giving to charity too?', 'See what other gifts save if you itemize.',
+                        '/charitable-deduction-calculator', 'Charitable deduction calculator'),
+                    _NS_REFUND],
+    'rmd': [_ns('Taking out more than the minimum?', 'See the tax on a larger withdrawal.',
+                '/401k-withdrawal-tax-calculator', '401(k) withdrawal calculator'),
+            _ns('Get Social Security too?', 'Withdrawals can make more of your benefits taxable.',
+                '/social-security-tax-calculator', 'Social Security tax calculator'),
+            _ns('No tax withheld?', 'Tax that is not withheld is usually paid in quarterly estimated payments.',
+                '/quarterly-estimated-tax-calculator', 'Quarterly payment calculator')],
+    'kiddie': [_NS_CTC,
+               _ns('Saving for a child?', 'See how a Trump account could grow.',
+                   '/trump-account-calculator', 'Trump account calculator')],
+    'savers_match': [_ns('How much can you put in?', 'This year’s 401(k) and IRA contribution limits.',
+                         '/401k-contribution-limits', 'Contribution limits'),
+                     _NS_REFUND],
+    's_corp': [_NS_QUARTERLY,
+               _ns('Self-employment tax alone', 'Social Security and Medicare on your own profit, both halves.',
+                   '/self-employment-tax-calculator', 'Self-employment tax calculator'),
+               _NS_1099],
+    'withdrawal': [_ns('Must take money out each year?', 'See your required minimum distribution.',
+                       '/rmd-calculator', 'RMD calculator'),
+                   _ns('Converting instead?', 'See the tax on moving money to a Roth IRA.',
+                       '/roth-conversion-tax-calculator', 'Roth conversion calculator'),
+                   _NS_QUARTERLY],
+}
+
+
 def next_steps(page, state=None):
     """'What to do with this number' links shown right after a result
     (design 2026-12-10 c). Links only; caps read from rules_2026.json, no new
@@ -402,6 +579,8 @@ def next_steps(page, state=None):
              'text': 'Short-term gains and your other income use the regular 10% to 37% brackets.',
              'url': '/2026-tax-brackets', 'link': '2026 tax brackets'},
         ]
+    if page in PAGE_NEXT_STEPS:  # design 2026-12-14; links only
+        return [dict(st) for st in PAGE_NEXT_STEPS[page]]
     if page == 'paycheck':
         return [
             {'title': 'Check your whole-year tax',
@@ -727,6 +906,12 @@ def calculate():
         state = dict(state, county=data.get('county'))
     if verified and state.get('nyc_tax'):  # New York: NYC resident box on the page
         state = dict(state, nyc=bool(data.get('nyc')))
+    if verified and state.get('dependent_credit'):  # California: dependent exemption credit
+        try:
+            deps = max(0, min(20, int(float(data.get('dependents') or 0))))
+        except (TypeError, ValueError):
+            deps = 0
+        state = dict(state, dependents=deps)
     r = taxcalc.calculate(
         income,
         filing=data.get('filing_status', 'single'),
@@ -1690,7 +1875,35 @@ def senior_calculator():
     fq['cut'] = round(fq['excess'] * sd['phaseout_rate'], 2)
     return render_template('senior_calculator.html', r=r, inp=inp, s=steps,
                            rules=rules, is_example=is_example, table=table,
-                           zero=zero, fq=fq)
+                           zero=zero, fq=fq, senior_std=senior_std_table())
+
+
+def senior_std_table():
+    """R88: total deductions for a 65+ filer who takes the standard deduction, per year:
+    standard deduction (63(c)) + additional 65+ amount (63(f)) + $6,000 senior deduction
+    (151(d)(5)(C), 2025-2028, not indexed) per person 65+. All parts from the rules files."""
+    sd = taxcalc.RULES['senior_deduction']
+    rows = [('Single, 65 or older', 'single', 1), ('Head of household, 65 or older', 'hoh', 1),
+            ('Married filing jointly, one spouse 65+', 'married', 1),
+            ('Married filing jointly, both 65+', 'married', 2)]
+    years = []
+    for yr, rr in ((2026, taxcalc.RULES), (2027, taxcalc.RULES_2027)):
+        if not (sd['years'][0] <= yr <= sd['years'][1]):
+            continue
+        add = rr['additional_standard_deduction_65']
+        if 'per_person' in add:
+            per = add['per_person']
+        else:
+            per = {'single': add['unmarried'], 'hoh': add['unmarried'], 'married': add['married']}
+        out = []
+        for label, f, n in rows:
+            std, extra, senior = rr['standard_deduction'][f], per[f] * n, sd['amount_per_person'] * n
+            out.append({'label': label, 'std': std, 'extra': extra, 'senior': senior,
+                        'total': std + extra + senior})
+        years.append({'year': yr, 'rows': out, 'std_src': rr['standard_deduction']['source'],
+                      'std_name': rr['standard_deduction']['source_name'],
+                      'add_src': add['source'], 'add_name': add['source_name']})
+    return {'years': years, 'sd': sd}
 
 
 # Fictional retiree, age 67, single: $28,000 Social Security, $40,000 from a
@@ -2566,6 +2779,12 @@ PAYCHECK_EXAMPLES = {
              'salary': 52000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
              'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
              'allowances': 1, 'extra_allowances': 0, 'both_working': False},
+    # South Carolina (2027 only): WH-1603F 2027 example, $1,000 a week with
+    # 3 SC W-4 allowances -> $29.81; filing status unused.
+    'south-carolina': {'frequency': 'weekly', 'filing': 'single', 'pay_type': 'hourly',
+                       'salary': 0.0, 'rate': 25.0, 'hours': 40.0, 'overtime': 0.0,
+                       'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                       'allowances': 3, 'extra_allowances': 0, 'both_working': False},
     # Kentucky: no allowances (2026 Withholding Formula); filing status unused.
     'kentucky': {'frequency': 'weekly', 'filing': 'single', 'pay_type': 'hourly',
                  'salary': 0.0, 'rate': 21.0, 'hours': 40.0, 'overtime': 0.0,
@@ -2687,10 +2906,23 @@ def paycheck_year(args):
     return y if y in PAYCHECK_YEARS else paycheck_default_year()
 
 
+def paycheck_2027_only(slug):
+    """True for a state whose only sourced withholding method is its 2027 one
+    (South Carolina: the 2026 tables used the old 3%/6% rates, DECISIONS
+    2026-12-10 j; R99). Its page always shows 2027."""
+    return (slug not in taxcalc.RULES.get('state_withholding', {})
+            and slug in taxcalc.RULES_2027.get('state_withholding', {}))
+
+
+app.jinja_env.globals['paycheck_2027_only'] = paycheck_2027_only
+
+
 def paycheck_for(slug, inp, year=2026):
     """One paycheck for a state page or the hub, from page inputs."""
+    if paycheck_2027_only(slug):
+        year = 2027
     state_wh = None
-    if slug in taxcalc.RULES.get('state_withholding', {}):
+    if slug in taxcalc.RULES.get('state_withholding', {}) or paycheck_2027_only(slug):
         state_wh = {'slug': slug, 'allowances': inp.get('allowances', 0),
                     'extra_allowances': inp.get('extra_allowances', 0),
                     'both_working': inp.get('both_working', False),
@@ -2709,7 +2941,8 @@ def paycheck_for(slug, inp, year=2026):
 def withholding_sourced(slug):
     """True when rules_2026.json has this state's employer withholding method
     with a source URL and at least one quote (backlog R14)."""
-    rule = taxcalc.RULES.get('state_withholding', {}).get(slug) or {}
+    rule = (taxcalc.RULES.get('state_withholding', {}).get(slug)
+            or taxcalc.RULES_2027.get('state_withholding', {}).get(slug) or {})
     return bool(rule.get('source') and rule.get('quotes'))
 
 
@@ -2761,6 +2994,7 @@ def paycheck_hub():
                            ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES, hourly=hourly,
                            h_inp=h_inp, h_state=h_state, h_example=h_example, h_link=h_link,
                            yr=year, default_year=paycheck_default_year(),
+                           rules27=taxcalc.RULES_2027,
                            yr_rules=taxcalc.RULES_2027 if year == 2027 else taxcalc.RULES)
 
 
@@ -2838,7 +3072,7 @@ def paycheck_calculator(slug):
         inp = paycheck_inputs(a)
     if city:
         inp['county'] = 'nyc'
-    year = paycheck_year(a)
+    year = 2027 if paycheck_2027_only(slug) else paycheck_year(a)
     p = paycheck_for(slug, inp, year)
     others = [s for s in STATES if paycheck_page_ok(s) and s['slug'] != slug]
     if p['state_withholding'] and p['state_withholding'].get('county'):

@@ -68,6 +68,7 @@
                 <div class="text-light mt-3">{% if r.itemize %}Itemize: {{ usd(r.itemized) }} beats the {{ usd(r.standard) }} standard deduction{% else %}Take the {{ usd(r.standard) }} standard deduction: itemizing gives only {{ usd(r.itemized) }}{% endif %}</div>
                 <div class="fw-bold text-white fs-4">{% if r.itemize %}{{ usd(r.tax_saved) }} less federal tax{% else %}No gain from itemizing{% endif %}</div>
             </div>
+            {% set ns = next_steps("salt") %}{% include "_next_steps.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

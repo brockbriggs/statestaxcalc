@@ -1,6 +1,7 @@
 // Live results for the GET calculators (overtime, tips, senior, car loan, Trump account,
 // Social Security). The server stays the only place the math runs: on input we fetch the
-// same page with the form's query string and swap in its result card (#results), its
+// same page with the form's query string and swap in its result card (#results, or any
+// element with an id and data-live-swap, as on the paycheck pages), its
 // math table ([data-live-steps]) and the phone mini-bar text. Without JS the form's
 // Calculate button and the server-rendered example still work as before.
 (function () {
@@ -13,7 +14,7 @@
   if (bar) {
     bar.querySelectorAll('button, .calc-minibar-hint').forEach(function (el) { el.remove(); });
   }
-  var results = document.getElementById('results');
+  var results = document.getElementById('results') || document.querySelector('[data-live-swap]');
   if (results) results.setAttribute('aria-live', 'polite');
   var timer = null, seq = 0;
 
@@ -35,6 +36,9 @@
         var doc = new DOMParser().parseFromString(html, 'text/html');
         swap(doc, '#results');
         swap(doc, '[data-live-steps]');
+        document.querySelectorAll('[data-live-swap][id]').forEach(function (el) {
+          swap(doc, '#' + el.id);
+        });
         swap(doc, '.calc-minibar-label');
         swap(doc, '.calc-minibar-value');
         try { history.replaceState(null, '', url); } catch (e) { /* ignore */ }
