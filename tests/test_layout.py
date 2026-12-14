@@ -433,3 +433,17 @@ def test_paycheck_pages_live_with_minibar():
 def test_live_js_swaps_marked_elements():
     js = open(os.path.join(os.path.dirname(__file__), '..', 'static', 'js', 'live.js')).read()
     assert "[data-live-swap][id]" in js
+
+
+def test_withdrawal_result_first_live():
+    """Design 2026-12-14 c: 401(k) withdrawal page leads with 'what you keep', updates live,
+    next-step box after the result; example numbers unchanged."""
+    from app import app as flask_app
+    c = flask_app.test_client()
+    html = c.get('/401k-withdrawal-tax-calculator').get_data(as_text=True)
+    assert 'class="calc-layout' in html and 'class="calc-result"' in html
+    assert 'id="calcForm" data-live' in html and 'data-live-steps' in html
+    assert 'js/live.js' in html and 'calc-minibar' in html and 'type="submit"' in html
+    assert html.index('id="wd_keep"') < html.index('What to do with this number') < html.index('How we got these numbers')
+    assert html.index('id="wd_keep"') < html.index('Money you take out of a traditional')
+    assert '$14,250.00' in html and '$5,750.00' in html  # unchanged worked example
