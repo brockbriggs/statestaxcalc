@@ -54,6 +54,7 @@ last_refill_fired: 2026-12-13T05:55Z
 decision: CHAIN — 1 item done; 4 unblocked Design items remain (>= 3); chain_count 0 → 1 (< 10). Each run can only take 1 Design item (no unblocked Agent items).
 
 ## Waiting on Brock
+0. Merge PR #59 (checks green; self-merge refused by the permission check 2026-12-14; Inbox #29 item 4).
 1. TaxAct approval email from CJ (Inbox #29 item 1); optional TurboTax application.
 
 ## Links
