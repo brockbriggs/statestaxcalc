@@ -18,3 +18,11 @@ def test_every_calculator_has_two_contextual_inbound_links():
 def test_strip_calc_lists():
     html = '<p><a href="/a">a</a></p><div class="x" data-calc-list><div><a href="/b">b</a></div></div><a href="/c">c</a>'
     assert il.strip_calc_lists(html) == '<p><a href="/a">a</a></p><a href="/c">c</a>'
+
+
+def test_r86_six_thin_linked_calculators_have_four():
+    """R86 (2026-12-14): the six calculators that had 2 contextual links now have >= 4."""
+    _, links = il.inbound()
+    for u in ['/2027-tax-brackets', '/bonus-tax-calculator', '/gambling-winnings-tax-calculator',
+              '/kiddie-tax-calculator', '/scholarship-tax-credit-calculator', '/w2-vs-1099-calculator']:
+        assert len(links.get(u, set()) - il.HUBS) >= 4, u
