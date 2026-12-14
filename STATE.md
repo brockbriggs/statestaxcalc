@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-14 (weekly refill) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-14 (chain run 2, nightly b) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Thesis
@@ -10,7 +10,6 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 
 ## Current numbers (dated)
 - 2026-12-14 GSC (11-16..12-13, data/raw/gsc_statestaxcalc_2026-11-16_2026-12-13.csv): 2 clicks; IL 1,179 impr pos 10.7 ("tax calculator" 971 pos 6.0, CTR 0.2%); CA 642 pos 42.5; NY 627 pos 15.6 (NYC queries pos 3.5–6); OK 336 pos 15.8; TX 223 / FL 199 pos 45–55; overtime 87 pos 29; senior "tax deductions for seniors over 65" pos 9.6. Flat vs 12-12.
-- 2026-12-11 GSC via Ahrefs (11-12..12-10, data/raw/gsc_statestaxcalc_2026-11-12_2026-12-10.csv): 3 clicks. IL 1,172 impr pos 10.8 (2 clicks; "tax calculator" 971 impr pos 6.0); NY 610 pos 14.8 with NYC queries at pos 3.5–6 and 0 clicks (NYC tax not modeled); CA 666 pos 40.5; OK 348 pos 15.7 ("tax calculator oklahoma" pos 4.7); FL 233 / TX 226 pos ~50; overtime calc 41 pos 27. GSC listed www URLs while canonicals said apex; fixed 12-12 f (R1: site now canonical on www).
 - 2026-11-30 GSC (6 mo): 10.4k impressions, 6 clicks. DR 0.
 - 2026-12-06/07 Ahrefs US (data/raw/): capital gains calc 15k/KD5; no tax on overtime calc 13k/KD2; overtime calculator 17k/KD2; SE tax calc 8.4k; 1099 calc 7.3k; schedule 1-a 6.3k/KD3; social security tax calc 2.4k/KD8.
 - 2026-12-08 Ahrefs (data/raw/ahrefs_paycheck_us_2026-12-08.csv): state paycheck calculators 157 kw, 579K/mo at KD<=20; missouri 7.8k, virginia 7.4k, wisconsin 6.8k, utah 5.9k.
@@ -22,6 +21,7 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Run 2026-12-13 (agent/2026-12-13): design overtime calculator result-first + live (shots docs/design/shots/2026-12-13/); R59 W-4 2027 switch (taxcalc.tax_rules(2027), CTC $2,300/$1,800); R60 state payroll premiums in state-page take-home (CA/NJ/NY/WA/RI/AK); R61 state refund from W-2 box 17; new pages /savers-match-calculator (R62), /scholarship-tax-credit-calculator (R64), /401k-contribution-limits (R65); R63/R67/R68 titles; R66 hub overtime note; R70 state rate answer; R77 refund timing; R82 OG tags (after_request); R69 TOPIC_LINKS + scripts/internal_links.py. 535 tests pass.
 - Chain run 1 2026-12-13 (same branch/PR #58): design capital gains result-first + live (docs/design/shots/2026-12-13b/); R71–R74, R76 held-state rechecks (all still held; docs/state_research.md 'Re-checked 2026-12-13'); R79 Form 1099-DA section; R83 sitemap lastmod (app.page_lastmod); R80 /kiddie-tax-calculator (taxcalc.kiddie_tax); R81 /rmd-calculator (taxcalc.rmd); R78 bonus 2027 switch + severance; R75 Iowa verified (low_income + personal_credit in FTI branch). 553 tests pass.
 - Run 2026-12-14 (agent/2026-12-14): design next-step box on 26 more calculators (app.PAGE_NEXT_STEPS; every CALCULATORS page except 5 guides now has one; shots docs/design/shots/2026-12-14/). Rechecks: SC still held (SCDOR WH-1603F Rev. 11/4/25 and Nov 6, 2025 news still 0/3/6%, not Act 110); DC no 2026 FR-230 found. 554 tests pass.
+- Chain run 2 2026-12-14 (same branch/PR #59): design paycheck pages live + take-home mini-bar (41 states + NYC; shots docs/design/shots/2026-12-14b/); R84 Schedule 1-A source (draft posted 09/04, still 6/16 version); R85 form_1040_2026 line map + 3 line refs fixed; R86/R87 TOPIC_LINKS (all calculators >= 4 contextual links); R88 senior std deduction table; R89 IL title/meta CTR test (review 2027-01-15); R91 CA $491 dependent credit + input; R92 CA renter's credit check; R93–R98, R100 rechecks NOT YET (docs/state_research.md); R90 (CA phase-out) blocked to 12-28; R99 SC 2027 PDFs posted but unreadable unattended. 566 tests pass.
 - 41 standalone calculators/guides (incl. W-4, refund, bonus, AMT, Saver's Match, scholarship credit, contribution limits, kiddie tax, RMD) (+ /2026-tax-brackets) + tracker + /about + /mileage-deduction-calculator + paycheck hub + 40 state paycheck pages (now incl. MA, OH, MD, AZ, IA, AL; gate = sourced withholding, R14) + NYC paycheck page (all verified income-tax states except DC, SC) + /1099-tax-calculator/california; 38 of 51 state tax pages verified (Iowa added 2026-12-13).
 - Blog: app.blog_helpers renders posts marked live=True through Jinja (numbers from taxcalc/rules at request time; unverified states raise). 19 of 20 posts live; Illinois post has an engine-checked static table.
 - Live results: static/js/live.js fetches the same GET URL and swaps #results, [data-live-steps] and the mini-bar; server stays the only place math runs. Used on overtime, tips, senior, car-loan, Trump account, Social Security, 1099 threshold.
@@ -48,12 +48,12 @@ Refill 2026-12-14: 21 Agent tasks added (R84–R104; 18 unblocked Agent items no
 
 ## Chain
 chain_date: 2026-12-14
-chain_count: 1
+chain_count: 2
 last_refill_fired: 2026-12-14T11:40Z
-decision: CHAIN — refill done: 18 unblocked Agent items + 7 unblocked Design items (>= 3).
+decision: CHAIN — 16 items done this run; unblocked left >= 3 (Design: 401(k) withdrawal, estimated/S-corp, brackets ladder, example sentence, CTC/gambling/W-2 vs 1099 live; Agent: T8, Colorado, paycheck-state list).
 
 ## Waiting on Brock
-0. Merge PR #59 (checks green; self-merge refused by the permission check 2026-12-14; Inbox #29 item 4).
+0. Merge PR #59 if the robot's self-merge is refused again (Inbox #29 item 4).
 1. TaxAct approval email from CJ (Inbox #29 item 1); optional TurboTax application.
 
 ## Links
