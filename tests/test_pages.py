@@ -977,3 +977,33 @@ def test_schedule_1a_page_shows_newest_draft_check():
     assert 'line 13' in r['no_tax_on_tips']['rounding']
     html = app.test_client().get('/schedule-1-a').get_data(as_text=True)
     assert 'posted 2026-09-04' in html and 'checked 2026-12-14' in html
+
+
+def test_form_1040_line_numbers_match_2026_draft():
+    """R85 (2026-12-14): every 'Form 1040 line N' printed on a 2026 page is a line on
+    the draft 2026 Form 1040 (rules_2026.json form_1040_2026); prior-year (2025) refs
+    must say 2025."""
+    import json, os, re
+    from app import app
+    r = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'data', 'rules_2026.json')))
+    f = r['form_1040_2026']
+    known = set(f['lines']) | set(f['lines_by_number_only'])
+    c = app.test_client()
+    pages = ['/schedule-1-a', '/savers-match-calculator', '/roth-conversion-tax-calculator',
+             '/kiddie-tax-calculator', '/social-security-tax-calculator',
+             '/quarterly-estimated-tax-calculator', '/underpayment-penalty-calculator',
+             '/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator']
+    seen = 0
+    for path in pages:
+        resp = c.get(path)
+        assert resp.status_code == 200, path
+        html = resp.get_data(as_text=True)
+        for m in re.finditer(r'(2025\)?,? ?)?Form 1040(?: \(2025\))?,? line (\d+[a-z]?)', html):
+            ctx = html[max(0, m.start() - 12):m.end()]
+            if '2025' in ctx:
+                continue
+            seen += 1
+            assert m.group(2) in known, (path, m.group(0))
+    assert seen >= 5
+    assert r['schedule_1a']['magi_from_form_1040_line'] in f['lines']
+    assert r['schedule_1a']['to_form_1040_line'] in f['lines']
