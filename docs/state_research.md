@@ -92,6 +92,7 @@ WebSearch on each revenue site, then fetches of result URLs only (unattended run
 - **Idaho** — 2026-12-14 b: still held. tax.idaho.gov release Mar. 11, 2026 gives the 2025 rate (5.3%) only; EPB00745 (07-23-2026) is a withholding table. No 2026 Form 40 instructions.
 - **Vermont** — 2026-12-14 b: still held. Rates-and-charts pages failed to load; no 2026 rate schedules found.
 - **Oregon** — 2026-12-14 b: still held. Results all 2025 (OR-40 2025, errata 01-29-2026). OR-ESTIMATE 2026 (Rev. 10-07-25, https://secure.dor.state.or.us/Services/draftforms/api/document/7381/download): exemption credit $260, std deduction $2,900 single / $4,650 HOH / $5,800 joint, Chart S 4.75% to $4,550, $216 + 6.75% to $11,400, $678 + 8.75% to $125,000, $10,618 + 9.9%. Conflict: $2,900 vs $2,910 in the 150-206-436 withholding formula; wait for the final OR-40.
+- **DC (paycheck)** — 2026-12-14 b: no official withholding formula. OTR 'income tax withholding instructions and tables' lists FR-230 for 2009–2018 only; Withholding Tax Forms page (https://otr.cfo.dc.gov/page/withholding-tax-forms) lists 2026 FR-900 forms, no FR-230, 'D-4 is currently under review'. /paycheck-calculator/district-of-columbia stays unbuilt.
 
 ## 2027 withholding checks (backlog R8–R13)
 | Checked | State | Finding |
