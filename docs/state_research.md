@@ -78,6 +78,10 @@ None (all 51 researched as of 2026-12-06).
 - **Massachusetts** — 2026-12-13: still held. Only DRAFT 2026 Form 1. DOR 'Personal Income Tax Exemptions' page (updated Oct. 30, 2026) lists $4,400 / $6,800 HOH / $8,800 joint with no year label (https://www.mass.gov/info-details/personal-income-tax-exemptions); waiting for the final Form 1 so the year is certain.
 - **Ohio** — 2026-12-13: still held. 2026 IT 1040 booklet still DRAFT ('subject to change until January 2027'; exemptions $2,400/$2,150/$1,900/$0; $332 + 2.75% over $26,050, while its letter says $26,650). The final 2026 IT 1040ES instructions disagree ($1,900 per exemption, $342 base, 3.125% over $100,000): https://dam.assets.ohio.gov/image/upload/v1735926006/tax.ohio.gov/forms/ohio_individual/individual/2026/ites-instructions-fi.pdf. Do not ship until the final booklet resolves it.
 
+## Re-checked 2026-12-14 b (R90, R93–R100), still held
+WebSearch on each revenue site, then fetches of result URLs only (unattended run: PDFs linked from a fetched page are refused).
+- **Nebraska** — 2026-12-14 b: still held, close. '2026 Final Income Tax Forms' (https://revenue.nebraska.gov/node/1585) lists final 2026_tax_calculation_schedule.pdf, 2026_tax_tables.pdf, f_1040n.pdf (updated 10/15/2026) under /sites/default/files/doc/tax-forms/2026/; fetch refused (link came from a fetched page, not a search result). Draft schedule ('DRAFT AS OF 8/17/2026') unchanged: single 2.46% to $4,130; $101.60 + 3.51% to $24,760; $825.71 + 4.55% over. Ship once the final matches.
+
 ## 2027 withholding checks (backlog R8–R13)
 | Checked | State | Finding |
 |---|---|---|
