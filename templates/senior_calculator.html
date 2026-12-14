@@ -122,6 +122,21 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     {% set mb_label = 'Federal tax saved' %}{% set mb_value = usd(r.new_law_savings) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
     <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
 
+    <section class="ot-card mt-5 mb-3" id="senior-std-answer">
+        <h2 class="h5 fw-bold text-white mb-2">How much is the standard deduction for seniors over 65?</h2>
+        {% set y0 = senior_std.years[0] %}
+        <table class="table ot-table mb-2">
+            <thead><tr><th>If you take the standard deduction</th>{% for y in senior_std.years %}<th class="text-end">{{ y.year }}</th>{% endfor %}</tr></thead>
+            <tbody>
+            {% for row in y0.rows %}{% set i = loop.index0 %}
+            <tr><td>{{ row.label }}</td>{% for y in senior_std.years %}<td class="text-end" data-total="{{ y.rows[i].total }}"><strong>{{ usd(y.rows[i].total, False) }}</strong></td>{% endfor %}</tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <p class="small mb-1">Each total = standard deduction + the extra amount for age 65+ + the new {{ usd(senior_std.sd.amount_per_person, False) }} senior deduction per person 65+. {{ y0.year }} single: {{ usd(y0.rows[0].std, False) }} + {{ usd(y0.rows[0].extra, False) }} + {{ usd(y0.rows[0].senior, False) }}. Married, both 65+: {{ usd(y0.rows[3].std, False) }} + {{ usd(y0.rows[3].extra, False) }} + {{ usd(y0.rows[3].senior, False) }}.</p>
+        <p class="small mb-1">The {{ usd(senior_std.sd.amount_per_person, False) }} part shrinks by {{ '%g' % (senior_std.sd.phaseout_rate * 100) }}% of income (MAGI) over {{ usd(senior_std.sd.phaseout_start.single, False) }} ({{ usd(senior_std.sd.phaseout_start.married, False) }} joint), runs {{ senior_std.sd.years[0] }}–{{ senior_std.sd.years[1] }}, needs a valid Social Security number (2026 Schedule 1-A line 42a), and married couples must file jointly. You also get it if you itemize. Blindness adds more (not shown).</p>
+        <p class="ot-src small mb-0">Sources: {% for y in senior_std.years %}<a href="{{ y.std_src }}" rel="nofollow">{{ y.std_name }}</a>; <a href="{{ y.add_src }}" rel="nofollow">{{ y.add_name }}</a>; {% endfor %}<a href="{{ senior_std.sd.source }}" rel="nofollow">{{ senior_std.sd.source_name }}</a>.</p>
+    </section>
     <h2 class="fw-bold text-white mt-5">The 2026 senior deduction rules</h2>
     <table class="table ot-table mt-3">
         <thead><tr><th>Rule</th><th>Single / Head of household</th><th>Married filing jointly</th></tr></thead>

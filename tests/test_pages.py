@@ -1007,3 +1007,26 @@ def test_form_1040_line_numbers_match_2026_draft():
     assert seen >= 5
     assert r['schedule_1a']['magi_from_form_1040_line'] in f['lines']
     assert r['schedule_1a']['to_form_1040_line'] in f['lines']
+
+
+def test_senior_standard_deduction_answer_box():
+    """R88 (2026-12-14): each total = sourced standard deduction + 63(f) extra + $6,000 per senior."""
+    import json, os, re
+    from app import app
+    d = os.path.join(os.path.dirname(__file__), '..', 'data')
+    r26 = json.load(open(os.path.join(d, 'rules_2026.json')))
+    r27 = json.load(open(os.path.join(d, 'rules_2027.json')))
+    sen = r26['senior_deduction']['amount_per_person']
+    a26 = r26['additional_standard_deduction_65']['per_person']
+    a27 = r27['additional_standard_deduction_65']
+    s26, s27 = r26['standard_deduction'], r27['standard_deduction']
+    want = [s26['single'] + a26['single'] + sen, s27['single'] + a27['unmarried'] + sen,
+            s26['hoh'] + a26['hoh'] + sen, s27['hoh'] + a27['unmarried'] + sen,
+            s26['married'] + a26['married'] + sen, s27['married'] + a27['married'] + sen,
+            s26['married'] + 2 * a26['married'] + 2 * sen, s27['married'] + 2 * a27['married'] + 2 * sen]
+    assert want[:2] == [24150, 24700] and want[6] == 47500
+    html = app.test_client().get('/senior-tax-deduction-calculator').get_data(as_text=True)
+    box = html.split('id="senior-std-answer"', 1)[1].split('</section>', 1)[0]
+    got = [int(x) for x in re.findall(r'data-total="(\d+)"', box)]
+    assert got == want
+    assert html.index('id="senior-std-answer"') < html.index('The 2026 senior deduction rules')

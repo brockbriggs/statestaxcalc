@@ -1869,7 +1869,35 @@ def senior_calculator():
     fq['cut'] = round(fq['excess'] * sd['phaseout_rate'], 2)
     return render_template('senior_calculator.html', r=r, inp=inp, s=steps,
                            rules=rules, is_example=is_example, table=table,
-                           zero=zero, fq=fq)
+                           zero=zero, fq=fq, senior_std=senior_std_table())
+
+
+def senior_std_table():
+    """R88: total deductions for a 65+ filer who takes the standard deduction, per year:
+    standard deduction (63(c)) + additional 65+ amount (63(f)) + $6,000 senior deduction
+    (151(d)(5)(C), 2025-2028, not indexed) per person 65+. All parts from the rules files."""
+    sd = taxcalc.RULES['senior_deduction']
+    rows = [('Single, 65 or older', 'single', 1), ('Head of household, 65 or older', 'hoh', 1),
+            ('Married filing jointly, one spouse 65+', 'married', 1),
+            ('Married filing jointly, both 65+', 'married', 2)]
+    years = []
+    for yr, rr in ((2026, taxcalc.RULES), (2027, taxcalc.RULES_2027)):
+        if not (sd['years'][0] <= yr <= sd['years'][1]):
+            continue
+        add = rr['additional_standard_deduction_65']
+        if 'per_person' in add:
+            per = add['per_person']
+        else:
+            per = {'single': add['unmarried'], 'hoh': add['unmarried'], 'married': add['married']}
+        out = []
+        for label, f, n in rows:
+            std, extra, senior = rr['standard_deduction'][f], per[f] * n, sd['amount_per_person'] * n
+            out.append({'label': label, 'std': std, 'extra': extra, 'senior': senior,
+                        'total': std + extra + senior})
+        years.append({'year': yr, 'rows': out, 'std_src': rr['standard_deduction']['source'],
+                      'std_name': rr['standard_deduction']['source_name'],
+                      'add_src': add['source'], 'add_name': add['source_name']})
+    return {'years': years, 'sd': sd}
 
 
 # Fictional retiree, age 67, single: $28,000 Social Security, $40,000 from a
