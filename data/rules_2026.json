@@ -366,7 +366,7 @@
       "hoh": 150000
     },
     "phaseout_per_1000": 100,
-    "rounding": "Excess MAGI divided by $1,000, rounded DOWN to a whole number (Schedule 1-A line 11).",
+    "rounding": "Excess MAGI divided by $1,000, rounded DOWN to a whole number (2026 Schedule 1-A line 13; line 11 is the $150,000/$300,000 threshold).",
     "final_regs": {
       "name": "T.D. 10044, 26 CFR 1.224-1 (final regulations), 91 FR 19026 (April 13, 2026)",
       "url": "https://www.govinfo.gov/content/pkg/FR-2026-04-13/html/2026-07104.htm",
@@ -421,8 +421,8 @@
     "phaseout_per_1000": 100,
     "rounding": "Excess MAGI divided by $1,000, rounded DOWN to a whole number, times $100 (2026 Schedule 1-A overtime part, lines 25-26; same as tips). 2025 Form 1040 instructions (read 2026-12-05) confirm the cap and thresholds: 'The deduction amount (after applying the $12,500 ($25,000 if married filing jointly) limit) is reduced if your MAGI is greater than ... Married filing jointly—$300,000. Single, Head of household, or Qualifying surviving spouse—$150,000.'",
     "rounding_source": {
-      "url": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "name": "IRS 2026 Schedule 1-A (Form 1040), created 6/16/26",
+      "url": "https://www.irs.gov/pub/irs-dft/f1040s1a--dft.pdf",
+      "name": "IRS draft 2026 Schedule 1-A (Form 1040), created 6/16/26",
       "read": "2026-12-06",
       "quote": "Divide line 24 by $1,000. If the resulting number isn't a whole number, decrease the result to the next lower whole number. ... Multiply line 25 by $100"
     },
@@ -8489,7 +8489,10 @@
     "source_name": "IRS draft 2026 Schedule 1-A (Form 1040), Additional Deductions (created 6/16/26, marked 'DRAFT—NOT FOR FILING')",
     "status": "draft",
     "form_created": "2026-06-16",
-    "read": "2026-12-09",
+    "read": "2026-12-14",
+    "draft_posted": "2026-09-04",
+    "draft_listing": "https://www.irs.gov/draft-tax-forms?find=1040",
+    "check_2026_12_14": {"url": "https://www.irs.gov/pub/irs-efile/ty26-1040-ats-scenario-13.pdf", "name": "IRS Tax Year 2026 Form 1040 e-file test scenario 13 (dated 11/13/2026)", "note": "IRS draft-forms list shows the 2026 Schedule 1-A draft posted 09/04/2026 (no final form yet; no draft instructions). The IRS 11/13/2026 test scenario prints the draft Schedule 1-A created 6/16/26 with the same amounts and lines: L1 from Form 1040 line 11b; L9 $25,000; L11/L23 $150,000 ($300,000 MFJ); L21 $12,500 ($25,000 MFJ); L30 $10,000; L32 $100,000 ($200,000 MFJ), L35 x $200; L38 $75,000 ($150,000 MFJ), L40 6%, L41 $6,000; L44 to Form 1040 line 13a."},
     "news_page": "https://www.irs.gov/newsroom/schedule-1-a-additional-deductions-what-to-know-about-the-new-form",
     "to_form_1040_line": "13a",
     "magi_from_form_1040_line": "11b",

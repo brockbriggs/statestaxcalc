@@ -360,7 +360,7 @@ def test_overtime_page_cites_schedule_1a_rounding():
     from app import app
     html = app.test_client().get('/no-tax-on-overtime-calculator').get_data(as_text=True)
     assert 'next lower whole number' in html
-    assert 'f1040s1a.pdf' in html
+    assert 'irs-dft/f1040s1a--dft.pdf' in html
 
 
 def test_home_page_links_every_calculator():
@@ -964,3 +964,16 @@ def test_compare_summary_shows_both_take_home_numbers_first():
     d = abs(rows[0]['r']['take_home'] - rows[1]['r']['take_home'])
     if d >= 1:
         assert 'keeps ${:,.0f} more a year.'.format(d) in h2
+
+
+def test_schedule_1a_page_shows_newest_draft_check():
+    """R84 (2026-12-14): newest IRS draft listing (posted 2026-09-04) and read date shown."""
+    import json, os
+    from app import app
+    r = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'data', 'rules_2026.json')))
+    f = r['schedule_1a']
+    assert f['status'] == 'draft' and f['draft_posted'] == '2026-09-04' and f['read'] == '2026-12-14'
+    assert f['magi_from_form_1040_line'] == '11b' and f['to_form_1040_line'] == '13a'
+    assert 'line 13' in r['no_tax_on_tips']['rounding']
+    html = app.test_client().get('/schedule-1-a').get_data(as_text=True)
+    assert 'posted 2026-09-04' in html and 'checked 2026-12-14' in html
