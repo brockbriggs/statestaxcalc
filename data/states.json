@@ -86,6 +86,23 @@
       "married": 316,
       "hoh": 158
     },
+      "dependent_credit": {
+        "per_dependent": 491,
+        "url": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+        "source_name": "FTB Tax News October 2026, 2026 Indexing (R&TC 17054(d))",
+        "quote": "Dependent exemption credit | $475 | $491",
+        "verified": "2026-12-14"
+      },
+      "renters_credit": {
+        "amount": {"single": 60, "married": 120, "hoh": 120},
+        "agi_limit": {"single": 55830, "married": 111660, "hoh": 111660},
+        "url": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+        "source_name": "FTB Tax News October 2026, 2026 Indexing (R&TC 17053.5)",
+        "quote": "Renter's Credit is available for single filers with adjusted gross incomes of | $53,994 or less | $55,830 or less ... Renter's Credit is available for joint filers with adjusted gross incomes of | $107,988 or less | $111,660 or less",
+        "rules_url": "https://www.ftb.ca.gov/file/personal/credits/nonrefundable-renters-credit.html",
+        "rules_quote": "$60 credit if you are: Single; Married/RDP filing separately. $120 credit if you are: Head of household; Married/RDP filing jointly; Widow(er). ... You paid rent in California for at least 1/2 the year; The property was not tax exempt; You did not live with someone who can claim you as a dependent",
+        "verified": "2026-12-14"
+      },
     "personal_credit_label": "personal exemption credit",
     "sources": [
       {
@@ -116,8 +133,8 @@
     ],
     "not_included": [
       "itemized deductions (in California they are often larger than the standard deduction)",
-      "the exemption credit shrinks at very high incomes (2025: above $252,203 single, $504,411 joint; 2026 levels come out in late December), so above those incomes this estimate may be up to $158 ($316 joint) low",
-      "dependent credits, renter's credit and the California earned income credit",
+      "the exemption credit shrinks at very high incomes (2025: above $252,203 single, $504,411 joint; 2026 levels come out in late December), so above those incomes this estimate may be up to $158 ($316 joint) plus $491 per dependent low",
+      "the renter's credit (shown as a check below the calculator, not subtracted) and the California earned income credit",
       "below $100,000 of taxable income the official California tax table can differ from the rate schedule by a few dollars"
     ]
   },

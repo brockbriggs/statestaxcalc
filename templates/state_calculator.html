@@ -115,6 +115,13 @@
                             <div class="form-text text-secondary">From box 17 of your W-2s (all jobs). Shows your {{ state.name }} refund or amount owed{% if state.nyc_tax or state.county_tax %} (state tax only; local tax is in box 19){% endif %}.</div>
                         </div>
                         {% endif %}
+                        {% if state.dependent_credit and state_verified %}
+                        <div class="mb-4">
+                            <label for="dependents" class="form-label fw-semibold text-light">Number of dependents</label>
+                            <input type="number" id="dependents" min="0" max="20" step="1" value="0" class="form-control form-control-lg bg-dark text-white border-secondary">
+                            <div class="form-text text-secondary">Each one takes ${{ state.dependent_credit.per_dependent }} off your {{ state.name }} tax (2026 dependent exemption credit, <a href="{{ state.dependent_credit.url }}" rel="nofollow">FTB</a>).</div>
+                        </div>
+                        {% endif %}
                         {% if state.county_tax and state_verified %}
                         <div class="mb-4">
                             <label for="county" class="form-label fw-semibold text-light">{{ state.county_tax.label }}</label>

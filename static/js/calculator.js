@@ -20,6 +20,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (countySelect) countySelect.addEventListener('change', calculateTaxes);
     const nycCheck = document.getElementById('nyc');
     if (nycCheck) nycCheck.addEventListener('change', calculateTaxes);
+    const depInput = document.getElementById('dependents');
+    if (depInput) depInput.addEventListener('input', calculateTaxes);
     const withheldInput = document.getElementById('state_withheld');
     if (withheldInput) withheldInput.addEventListener('input', schedule);
 });
@@ -54,6 +56,7 @@ async function calculateTaxes() {
                 is_1099: is1099,
                 county: document.getElementById('county') ? document.getElementById('county').value : null,
                 nyc: document.getElementById('nyc') ? document.getElementById('nyc').checked : false,
+                dependents: document.getElementById('dependents') ? document.getElementById('dependents').value : 0,
                 state_withheld: document.getElementById('state_withheld') ? document.getElementById('state_withheld').value : null
             })
         });

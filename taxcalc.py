@@ -234,6 +234,9 @@ def state_income_tax(agi, filing, state, federal_income_tax=0.0,
         addbacks += recaptured - before
     before += addbacks
     credit = min(before, float((state.get('personal_credit') or {}).get(filing, 0)))
+    rule = state.get('dependent_credit')
+    if rule and state.get('dependents'):  # California R&TC 17054(d): flat credit per dependent
+        credit = min(before, credit + rule['per_dependent'] * int(state['dependents']))
     pct_rows = (state.get('personal_credit_pct') or {}).get(filing)
     if pct_rows:  # Connecticut: credit is a percentage of tax, chosen by AGI
         pct = next((p for over, not_over, p in pct_rows

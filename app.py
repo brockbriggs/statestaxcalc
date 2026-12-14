@@ -906,6 +906,12 @@ def calculate():
         state = dict(state, county=data.get('county'))
     if verified and state.get('nyc_tax'):  # New York: NYC resident box on the page
         state = dict(state, nyc=bool(data.get('nyc')))
+    if verified and state.get('dependent_credit'):  # California: dependent exemption credit
+        try:
+            deps = max(0, min(20, int(float(data.get('dependents') or 0))))
+        except (TypeError, ValueError):
+            deps = 0
+        state = dict(state, dependents=deps)
     r = taxcalc.calculate(
         income,
         filing=data.get('filing_status', 'single'),
