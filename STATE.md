@@ -36,7 +36,6 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - New engines: taxcalc.w4_plan, refund_estimate (CTC + EITC), bonus_tax (rules supplemental_wages), amt (rules amt). EITC 2027 via eitc(year=2027).
 - Not modeled: most credits (CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
-
 ## Backlog
 Nightly 2026-12-14: 1 Design item done; no unblocked Agent items (R38 mileage + R13 rechecks due 12-15; R54 waits for the 2026-12-29 Ahrefs reset; SC/DC paycheck, R16, T8, CO wait on state publications). Left: 4 unblocked Design items (one per run) + the re-audit after them. Next refill can make tasks to read Nebraska's 2026 final forms and Maine's phase-out worksheet.
 ## Blocked
