@@ -2,7 +2,7 @@
 
 {% set ab = STATE_ABBR.get(state.slug) %}
 {% macro usd(x, cents=False) -%}${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}{%- endmacro %}
-{% block title %}{% if ex_nyc %}New York State + NYC Income Tax Calculator 2026 | StatesTaxCalc{% elif state.slug == 'oklahoma' and state_verified %}Oklahoma Income Tax Calculator 2026 (Rates + Take-Home){% else %}{{ state.name }}{% if ab %} ({{ STATE_ABBR[state.slug] }}){% endif %} Income Tax Calculator 2026 | StatesTaxCalc{% endif %}{% endblock %}
+{% block title %}{% if ex_nyc %}New York State + NYC Income Tax Calculator 2026 | StatesTaxCalc{% elif state.slug == 'illinois' and state_verified %}Tax Calculator 2026: Federal + Illinois Income Tax ({{ state.top_rate }}){% elif state.slug == 'oklahoma' and state_verified %}Oklahoma Income Tax Calculator 2026 (Rates + Take-Home){% else %}{{ state.name }}{% if ab %} ({{ STATE_ABBR[state.slug] }}){% endif %} Income Tax Calculator 2026 | StatesTaxCalc{% endif %}{% endblock %}
 
 {% block head_extra %}
 <link rel="canonical" href="{{ site_url }}/tax-calculator/{{ state.slug }}">
@@ -10,6 +10,8 @@
 <meta name="description" content="{{ state.name }} has no state income tax on wages. 2026 take-home after federal tax and FICA: ${{ '{:,.0f}'.format(ex_inp.income) }} married → ${{ '{:,.0f}'.format(ex.take_home) }}. Math and sources shown.">
 {% elif ex_nyc %}
 <meta name="description" content="2026 New York State + NYC income tax calculator. Example: ${{ '{:,.0f}'.format(ex_inp.income) }} {{ 'married' if ex_inp.filing == 'married' else ex_inp.filing }} → ${{ '{:,.0f}'.format(ex.state_tax) }} NY State + ${{ '{:,.0f}'.format(ex_nyc.tax) }} NYC tax. Add W-2 box 17 to see your NY refund or amount owed.">
+{% elif state_verified and state.slug == 'illinois' %}
+<meta name="description" content="2026 tax calculator: federal + Illinois {{ state.top_rate }} income tax and FICA. Example: ${{ '{:,.0f}'.format(ex_inp.income) }} {{ 'married' if ex_inp.filing == 'married' else ex_inp.filing }} → ${{ '{:,.0f}'.format(ex.state_tax) }} Illinois tax, ${{ '{:,.0f}'.format(ex.take_home) }} take-home. Math shown.">
 {% elif state_verified %}
 <meta name="description" content="2026 {{ state.name }} ({{ STATE_ABBR.get(state.slug, '') }}) income tax calculator. Example: ${{ '{:,.0f}'.format(ex_inp.income) }} {{ 'married' if ex_inp.filing == 'married' else ex_inp.filing }} → ${{ '{:,.0f}'.format(ex.state_tax) }} {{ state.name }} tax, ${{ '{:,.0f}'.format(ex.take_home) }} take-home. Math shown.">
 {% else %}

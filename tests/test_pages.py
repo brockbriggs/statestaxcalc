@@ -349,7 +349,9 @@ def test_state_pages_canonical_and_description():
     assert 'content="Nevada has no state income tax on wages.' in html
     assert '$150,000 married → $123,185' in html
     html = client.get('/tax-calculator/illinois').get_data(as_text=True)
-    assert 'content="2026 Illinois (IL) income tax calculator. Example: $150,000 married' in html
+    # R89 (2026-12-14): Illinois title/meta lead with the generic "tax calculator" intent.
+    assert 'content="2026 tax calculator: federal + Illinois 4.95% income tax and FICA. Example: $150,000 married' in html
+    assert '<title>Tax Calculator 2026: Federal + Illinois Income Tax (4.95%)</title>' in html
     # Unverified state never claims its state tax is included
     html = client.get('/tax-calculator/idaho').get_data(as_text=True)
     assert 'Idaho state tax is not included yet.' in html
