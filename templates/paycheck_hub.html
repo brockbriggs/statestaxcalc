@@ -54,7 +54,7 @@
         </div>
         <div class="col-lg-7">
             <div class="pc-card" id="hourly">
-                <p class="mb-2"><strong>{% if h_example %}Worked example</strong> (a fictional worker){% else %}Your estimate</strong>{% endif %}: {{ usd(h_inp.rate) }} an hour, {{ '%g' % h_inp.hours }} regular + {{ '%g' % h_inp.overtime }} overtime hours a week, paid {{ freq[h_inp.frequency] }}, {{ fs[h_inp.filing] }}, {{ h_state.name }}.</p>
+                <p class="mb-2"><strong>{% if h_example %}Worked example</strong> (a fictional worker){% else %}Your estimate</strong>{% endif %}: {{ usd(h_inp.rate) }} an hour, {{ '%g' % h_inp.hours }} regular + {{ '%g' % h_inp.overtime }} overtime hours a week, paid {{ freq[h_inp.frequency] }}, {{ fs[h_inp.filing] }}, {{ h_state.name }}.{% if hourly.year != yr %} Uses {{ hourly.year }} federal and {{ h_state.name }} tables (pay from Jan. 1, {{ hourly.year }}).{% endif %}</p>
                 <div class="text-light">Take-home pay per check</div>
                 <div class="pc-big">{{ usd(hourly.net) }}</div>
                 <table class="table pc-table mt-3"><tbody>
@@ -80,7 +80,7 @@
         {% for s in pages %}{% set e = examples[s.slug] %}{% set i = ex_inp[s.slug] %}
             <tr>
                 <td><a href="/paycheck-calculator/{{ s.slug }}" class="fw-bold">{{ s.name }}</a></td>
-                <td>{% if e.state_withholding %}<a href="{{ rules.state_withholding[s.slug].source }}" rel="nofollow">{{ usd(e.state_income_tax) }} withheld{% if e.state_withholding.county_name %} (state + county){% endif %}</a>{% else %}<a href="{{ s.source }}" rel="nofollow" title="{{ s.source_name }}">None</a>{% endif %}{% if e.state_lines %}<span class="d-block small">employee premiums: {% for l in e.state_lines %}{{ l.name }}{% if not loop.last %}; {% endif %}{% endfor %}</span>{% endif %}</td>
+                <td>{% if e.state_withholding %}<a href="{{ (rules.state_withholding.get(s.slug) or rules27.state_withholding[s.slug]).source }}" rel="nofollow">{{ usd(e.state_income_tax) }} withheld{% if e.state_withholding.county_name %} (state + county){% endif %}</a>{% if e.year != yr %}<span class="d-block small">{{ e.year }} tables (pay from Jan. 1, {{ e.year }})</span>{% endif %}{% else %}<a href="{{ s.source }}" rel="nofollow" title="{{ s.source_name }}">None</a>{% endif %}{% if e.state_lines %}<span class="d-block small">employee premiums: {% for l in e.state_lines %}{{ l.name }}{% if not loop.last %}; {% endif %}{% endfor %}</span>{% endif %}</td>
                 <td class="text-end"><strong>{{ usd(e.net) }}</strong><span class="d-block small">from {{ usd(e.gross) }}, {{ freq[i.frequency] }}</span></td>
             </tr>
             {% if s.slug == 'new-york' and nyc_example %}{% set e = nyc_example %}

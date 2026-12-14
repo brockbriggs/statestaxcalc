@@ -2779,6 +2779,12 @@ PAYCHECK_EXAMPLES = {
              'salary': 52000.0, 'rate': 0.0, 'hours': 40.0, 'overtime': 0.0,
              'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
              'allowances': 1, 'extra_allowances': 0, 'both_working': False},
+    # South Carolina (2027 only): WH-1603F 2027 example, $1,000 a week with
+    # 3 SC W-4 allowances -> $29.81; filing status unused.
+    'south-carolina': {'frequency': 'weekly', 'filing': 'single', 'pay_type': 'hourly',
+                       'salary': 0.0, 'rate': 25.0, 'hours': 40.0, 'overtime': 0.0,
+                       'k401': 0.0, 'health': 0.0, 'step2': False, 'step3': 0.0, 'step4c': 0.0,
+                       'allowances': 3, 'extra_allowances': 0, 'both_working': False},
     # Kentucky: no allowances (2026 Withholding Formula); filing status unused.
     'kentucky': {'frequency': 'weekly', 'filing': 'single', 'pay_type': 'hourly',
                  'salary': 0.0, 'rate': 21.0, 'hours': 40.0, 'overtime': 0.0,
@@ -2900,10 +2906,23 @@ def paycheck_year(args):
     return y if y in PAYCHECK_YEARS else paycheck_default_year()
 
 
+def paycheck_2027_only(slug):
+    """True for a state whose only sourced withholding method is its 2027 one
+    (South Carolina: the 2026 tables used the old 3%/6% rates, DECISIONS
+    2026-12-10 j; R99). Its page always shows 2027."""
+    return (slug not in taxcalc.RULES.get('state_withholding', {})
+            and slug in taxcalc.RULES_2027.get('state_withholding', {}))
+
+
+app.jinja_env.globals['paycheck_2027_only'] = paycheck_2027_only
+
+
 def paycheck_for(slug, inp, year=2026):
     """One paycheck for a state page or the hub, from page inputs."""
+    if paycheck_2027_only(slug):
+        year = 2027
     state_wh = None
-    if slug in taxcalc.RULES.get('state_withholding', {}):
+    if slug in taxcalc.RULES.get('state_withholding', {}) or paycheck_2027_only(slug):
         state_wh = {'slug': slug, 'allowances': inp.get('allowances', 0),
                     'extra_allowances': inp.get('extra_allowances', 0),
                     'both_working': inp.get('both_working', False),
@@ -2922,7 +2941,8 @@ def paycheck_for(slug, inp, year=2026):
 def withholding_sourced(slug):
     """True when rules_2026.json has this state's employer withholding method
     with a source URL and at least one quote (backlog R14)."""
-    rule = taxcalc.RULES.get('state_withholding', {}).get(slug) or {}
+    rule = (taxcalc.RULES.get('state_withholding', {}).get(slug)
+            or taxcalc.RULES_2027.get('state_withholding', {}).get(slug) or {})
     return bool(rule.get('source') and rule.get('quotes'))
 
 
@@ -2974,6 +2994,7 @@ def paycheck_hub():
                            ex_inp=PAYCHECK_EXAMPLES, rules=taxcalc.RULES, hourly=hourly,
                            h_inp=h_inp, h_state=h_state, h_example=h_example, h_link=h_link,
                            yr=year, default_year=paycheck_default_year(),
+                           rules27=taxcalc.RULES_2027,
                            yr_rules=taxcalc.RULES_2027 if year == 2027 else taxcalc.RULES)
 
 
@@ -3051,7 +3072,7 @@ def paycheck_calculator(slug):
         inp = paycheck_inputs(a)
     if city:
         inp['county'] = 'nyc'
-    year = paycheck_year(a)
+    year = 2027 if paycheck_2027_only(slug) else paycheck_year(a)
     p = paycheck_for(slug, inp, year)
     others = [s for s in STATES if paycheck_page_ok(s) and s['slug'] != slug]
     if p['state_withholding'] and p['state_withholding'].get('county'):

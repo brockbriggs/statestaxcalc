@@ -1101,3 +1101,50 @@ def test_ma_circular_m_matches_wage_brackets_and_page():
     assert r['surtax'] and r['annual_tax'] == round(1107750 * 0.05 + (annual - 1107750) * 0.09, 2)
     h = client.get('/paycheck-calculator/massachusetts').get_data(as_text=True)
     assert 'Circular M' in h and '$112.69' in h and 'Massachusetts Paid Family and Medical Leave' in h
+
+
+# R99: South Carolina 2027 (WH-1603F Rev. 10/28/26; WH-1603 Rev. 11/19/26).
+def test_south_carolina_2027_formula_example():
+    # WH-1603F 2027 example: $1,000 a week, 3 allowances -> taxable $41,500.00,
+    # yearly tax $1,550.35, weekly $29.81.
+    r = taxcalc.state_withholding('south-carolina', 1000, 'weekly', 'single', 3, year=2027)
+    assert r['annual_wages'] == 52000.00 and r['allowance_total'] == 6750.00
+    assert r['sciad'] == 3750.00 and r['taxable'] == 41500.00
+    assert r['annual_tax'] == 1550.35 and r['withholding'] == 29.81
+    # filing status does not change it; no 2026 rule (old 3%/6% tables not used)
+    assert taxcalc.state_withholding('south-carolina', 1000, 'weekly', 'married', 3, year=2027)['withholding'] == 29.81
+    assert taxcalc.state_withholding('south-carolina', 1000, 'weekly', 'single', 3, year=2026) is None
+
+
+def test_south_carolina_2027_weekly_table_cells():
+    # WH-1603 2027 weekly table rows read 2026-12-14: the formula at the row's
+    # upper wage, rounded to the dollar, equals the printed cell.
+    cells = {(1180, 0): 50, (1180, 1): 44, (1180, 2): 41, (1180, 3): 39,
+             (1220, 0): 52, (1220, 1): 46, (1220, 2): 44, (1220, 3): 41}
+    for (wage, allow), cell in cells.items():
+        w = taxcalc.state_withholding('south-carolina', wage, 'weekly', 'single', allow, year=2027)['withholding']
+        assert math.floor(w + 0.5) == cell, (wage, allow, w)
+
+
+def test_south_carolina_zero_allowances_and_low_bracket():
+    # Zero allowances: no allowance and no SCIAD. 0-30 row: $1 at 0 allowances.
+    r = taxcalc.state_withholding('south-carolina', 30, 'weekly', 'single', 0, year=2027)
+    assert r['sciad'] == 0 and r['allowance_total'] == 0
+    assert r['row_rate'] == 0.0199 and math.floor(r['withholding'] + 0.5) == 1
+    # SCIAD is 10% of yearly wages below the $3,750 cap
+    r = taxcalc.state_withholding('south-carolina', 500, 'biweekly', 'single', 1, year=2027)
+    assert r['sciad'] == 1300.00 and r['taxable'] == 13000 - 2250 - 1300
+
+
+def test_south_carolina_paycheck_page_is_2027_only():
+    c = app.test_client()
+    html = c.get('/paycheck-calculator/south-carolina').get_data(as_text=True)
+    assert 'South Carolina Paycheck Calculator (2027)' in html
+    assert '$29.81' in html and '$41,500.00' in html and '$1,550.35' in html
+    assert 'WH1603F_2027.pdf' in html and 'see 2026' not in html
+    # ?year=2026 still shows 2027 (no 2026 page with the old rates)
+    html = c.get('/paycheck-calculator/south-carolina?year=2026').get_data(as_text=True)
+    assert 'South Carolina Paycheck Calculator (2027)' in html
+    hub = c.get('/paycheck-calculator').get_data(as_text=True)
+    assert '/paycheck-calculator/south-carolina' in hub and '2027 tables (pay from Jan. 1, 2027)' in hub
+    assert '/paycheck-calculator/south-carolina' in c.get('/sitemap.xml').get_data(as_text=True)

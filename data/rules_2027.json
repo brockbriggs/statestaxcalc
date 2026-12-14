@@ -2529,6 +2529,61 @@
         ],
         "examples_note": "Daily examples (single $750/2 ex = $29.51; married $750/2 ex = $29.43) also printed; daily payroll not offered on our pages."
       }
+    },
+    "south-carolina": {
+      "method": "sc_formula",
+      "name": "South Carolina income tax withholding (WH-1603F formula, 2027)",
+      "source": "https://dor.sc.gov/sites/dor/files/forms/WH1603F_2027.pdf",
+      "source_name": "South Carolina Department of Revenue, WH-1603F (Rev. 10/28/26), Formula for Computing South Carolina 2027 Withholding Tax",
+      "tables": "https://dor.sc.gov/sites/dor/files/forms/WH1603_2027.pdf",
+      "tables_name": "SCDOR WH-1603 (Rev. 11/19/26), 2027 Withholding Tax Tables",
+      "page": "https://dor.sc.gov/news/south-carolina-withholding-tables-updated-2027",
+      "effective": "2027-01-01",
+      "verified": "2026-12-14",
+      "allowance": 2250,
+      "sciad_rate": 0.1,
+      "sciad_max": 3750,
+      "rate_table": [
+        [
+          0,
+          0.0199,
+          0.0
+        ],
+        [
+          19000,
+          0.0521,
+          378.1
+        ]
+      ],
+      "rate_table_note": "Each entry is [taxable income at least, rate, tax on the amount below]. WH-1603F prints the same table two ways: subtraction method (1.99% under $19,000; $19,000 and above 5.21% minus $611.80) and addition method (amount over $19,000 x 5.21% plus $378.10). Checked: 19,000 x 1.99% = 378.10 and 19,000 x (5.21% - 1.99%) = 611.80.",
+      "verification_note": "Read 2026-12-14 through a fetch tool after both PDFs appeared in a site:dor.sc.gov search (formula PDF: stored copy retrieved 2026-12-13, text extraction out of order; tables PDF: fresh fetch). The formula's worked example ($1,000 a week, 3 allowances: taxable $41,500.00, tax $1,550.35, weekly $29.81) is reproduced by the engine, and 8 cells of the WH-1603 2027 weekly table (rows $1,160-$1,180 and $1,200-$1,220, 0-3 allowances) equal the formula at the row's upper wage rounded to the dollar (tests/test_state_withholding.py).",
+      "table_note": "How it works: South Carolina's 2027 formula multiplies your check by the number of pay periods, subtracts $2,250 for each SC W-4 allowance and, if you claim at least one allowance, a deduction of 10% of wages up to $3,750 (the form calls it SCIAD; with zero allowances both are $0), applies 1.99% to taxable income under $19,000 and 5.21% minus $611.80 at $19,000 and above, then divides by the pay periods. We keep cents, as the formula's example does ($1,550.35 / 52 = $29.81); the printed wage-bracket tables round to the dollar. Filing status does not change South Carolina withholding. These are the tables employers use for pay from Jan. 1, 2027; South Carolina's 2026 tables (WH-1603F 2026) still used the older 3% and 6% rates, so this page shows 2027 only. Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: extra withholding you ask for on the SC W-4, and bonuses or other supplemental pay.",
+      "quotes": [
+        {
+          "url": "https://dor.sc.gov/sites/dor/files/forms/WH1603F_2027.pdf",
+          "text": "FORMULA FOR COMPUTING SOUTH CAROLINA 2027 WITHHOLDING TAX"
+        },
+        {
+          "url": "https://dor.sc.gov/sites/dor/files/forms/WH1603F_2027.pdf",
+          "text": "$2,250 per personal allowance claimed."
+        },
+        {
+          "url": "https://dor.sc.gov/sites/dor/files/forms/WH1603F_2027.pdf",
+          "text": "10% of gross wages if claiming one or more allowances, up to $3,750 total."
+        },
+        {
+          "url": "https://dor.sc.gov/sites/dor/files/forms/WH1603F_2027.pdf",
+          "text": "$0 if zero allowances claimed"
+        },
+        {
+          "url": "https://dor.sc.gov/sites/dor/files/forms/WH1603F_2027.pdf",
+          "text": "Divide the Withholding Tax by 52"
+        },
+        {
+          "url": "https://dor.sc.gov/sites/dor/files/forms/WH1603_2027.pdf",
+          "text": "2027 WEEKLY TABLE"
+        }
+      ]
     }
   },
   "state_payroll": {

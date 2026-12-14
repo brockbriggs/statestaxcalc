@@ -1125,7 +1125,9 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     local (allowances = MW507 exemptions, county = rules counties key).
     Ohio: percentage method from Aug. 1, 2026 (allowances = IT-4
     exemptions). year=2027 uses rules_2027.json state_withholding (California
-    EDD 2027 Method B only so far); other states return None for 2027."""
+    EDD 2027 Method B, Missouri, New York; South Carolina WH-1603F 2027 formula
+    (2027 only: allowances = SC W-4 allowances, filing status unused));
+    other states return None for 2027."""
     rule = _year_rules(year).get('state_withholding', {}).get(slug)
     if not rule:
         return None
@@ -1608,6 +1610,22 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'exemption_each': each, 'exemption_total': _r(allow), 'net': _r(net),
                 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'withholding': _r(row[2] + (net - row[0]) * row[1] + 1e-9)}
+    if rule['method'] == 'sc_formula':
+        # SC WH-1603F 2027: wages x periods - $2,250 per allowance - SCIAD
+        # (10% of wages up to $3,750, only with 1+ allowances); 1.99% under
+        # $19,000, else $378.10 + 5.21% over $19,000; / periods, to the cent
+        # (the form's example: $1,550.35 / 52 = $29.81). Filing status unused.
+        annual = wages * periods
+        allow = allowances * rule['allowance']
+        sciad = min(annual * rule['sciad_rate'], rule['sciad_max']) if allowances >= 1 else 0.0
+        taxable = max(0.0, annual - allow - sciad)
+        row = [t for t in rule['rate_table'] if taxable >= t[0]][-1]
+        annual_tax = row[2] + (taxable - row[0]) * row[1]
+        return {'method': 'sc_formula', 'wages': _r(wages), 'periods': periods,
+                'annual_wages': _r(annual), 'allowance_each': rule['allowance'],
+                'allowance_total': _r(allow), 'sciad': _r(sciad), 'taxable': _r(taxable),
+                'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
+                'annual_tax': _r(annual_tax), 'withholding': _r(annual_tax / periods + 1e-9)}
     if rule['method'] == 'ky_formula':
         # KY 2026 Withholding Formula: wages x periods - $3,360 standard
         # deduction, x 3.5%, / periods (to the cent, as the monthly example).
