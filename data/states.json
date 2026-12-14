@@ -103,7 +103,7 @@
         "rules_quote": "$60 credit if you are: Single; Married/RDP filing separately. $120 credit if you are: Head of household; Married/RDP filing jointly; Widow(er). ... You paid rent in California for at least 1/2 the year; The property was not tax exempt; You did not live with someone who can claim you as a dependent",
         "verified": "2026-12-14"
       },
-    "personal_credit_label": "personal exemption credit",
+    "personal_credit_label": "exemption credits (personal + dependents)",
     "sources": [
       {
         "what": "2026 rate schedules X (single), Y (joint), Z (head of household): 1% to 12.3%",

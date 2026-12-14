@@ -23,6 +23,7 @@
 <p class="mb-1" id="state_math">{{ state.name }} has no state income tax on wages, so the state tax is $0.</p>
 {% endif %}
 {% if state.not_included %}<p class="mb-1">Not included: {{ state.not_included|join('; ') }}.</p>{% endif %}
+{% if state.renters_credit %}{% set rc = state.renters_credit %}<p class="mb-1" id="renters_credit">Renter's credit check: if you paid rent in {{ state.name }} for at least half of 2026 and your {{ state.name }} AGI is {{ usd(rc.agi_limit.single) }} or less ({{ usd(rc.agi_limit.married) }} or less if married filing jointly or head of household), you may also get a {{ usd(rc.amount.single) }} credit ({{ usd(rc.amount.married) }} joint or head of household). It is nonrefundable (it can only lower tax you owe) and is not subtracted above. Other conditions: the home was not tax-exempt property, nobody can claim you as a dependent, and you got no property tax exemption that year. Sources: <a href="{{ rc.url }}" rel="nofollow">{{ rc.source_name }}</a> (2026 income limits); <a href="{{ rc.rules_url }}" rel="nofollow">FTB: Nonrefundable renter's credit</a> (amounts and conditions; checked {{ rc.verified }}).</p>{% endif %}
 <p class="mb-0">{{ state.name }} sources (checked {{ state.verified }}): {% for s in state.sources %}<a href="{{ s.url }}" rel="nofollow">{{ s.what }}</a>{% if not loop.last %}; {% endif %}{% endfor %}.</p>
 </div>
 {% endif %}

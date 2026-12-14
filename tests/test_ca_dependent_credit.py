@@ -35,3 +35,15 @@ def test_calculate_endpoint_and_page_input():
     html = c.get('/tax-calculator/california').get_data(as_text=True)
     assert 'id="dependents"' in html and '$491' in html
     assert 'id="dependents"' not in c.get('/tax-calculator/illinois').get_data(as_text=True)
+
+
+def test_renters_credit_check_line():
+    """R92: renter's credit shown as a check from FTB 2026 limits, not subtracted."""
+    rc = CA['renters_credit']
+    assert rc['agi_limit'] == {'single': 55830, 'married': 111660, 'hoh': 111660}
+    assert rc['amount'] == {'single': 60, 'married': 120, 'hoh': 120}
+    assert '$55,830' in rc['quote'] and '$111,660' in rc['quote']
+    html = app.test_client().get('/tax-calculator/california').get_data(as_text=True)
+    line = html.split('id="renters_credit"', 1)[1].split('</p>', 1)[0]
+    assert '$55,830 or less' in line and '$111,660 or less' in line and '$60 credit' in line and '$120' in line
+    assert 'id="renters_credit"' not in app.test_client().get('/tax-calculator/oregon').get_data(as_text=True)
