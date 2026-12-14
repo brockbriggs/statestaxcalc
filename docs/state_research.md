@@ -85,6 +85,10 @@ WebSearch on each revenue site, then fetches of result URLs only (unattended run
 - **Arizona** — 2026-12-14 b: still held. ADOR 'Individual income tax highlights' still tax year 2025; no 2026 Form 140 instructions or 2026 standard deduction release on azdor.gov. Recheck late December.
 - **Massachusetts** — 2026-12-14 b: still held. DOR list 'DRAFT 2026 Personal Income Tax Forms and Instructions' still drafts only; exemptions page (Updated: October 30, 2026) $4,400 / $6,800 HOH / $8,800 MFJ, dependent $1,000, 65+ $700, no year label.
 - **Ohio** — 2026-12-14 b: still held. Only https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/DRAFTS/2026/it1040-booklet-draft.pdf ('DRAFT SUBJECT TO CHANGE UNTIL JANUARY 2027'): 0% to $26,050, '$ 332.00 plus 2.750% of the amount in excess of $ 26,050'; letter says $26,650; 1040-ES conflict ($342, 3.125%) stands. No final booklet.
+- **Maryland** — 2026-12-14 b: still held. Comptroller '2026 Tax Season' page covers tax year 2025 filing; no 2026 Form 502 standard deduction.
+- **Louisiana** — 2026-12-14 b: still held. LDR FAQ says the deduction is 'adjusted annually based on the percentage increase in the CPI', no 2026 amount; only R-1210 (1/26) $12,875 / $25,750.
+- **Arkansas** — 2026-12-14 b: still held. DFA individual forms page lists 2019–2025; only 2026 item AR1000ES (06/02/2026).
+- **Alabama** — 2026-12-14 b: still held. Newest booklets tax year 2025; DOR page (updated 2026-04-29) gives 2%/4%/5%, $1,500/$3,000 exemptions with no year label.
 
 ## 2027 withholding checks (backlog R8–R13)
 | Checked | State | Finding |
