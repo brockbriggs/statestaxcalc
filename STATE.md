@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-14 (nightly) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-14 (weekly refill) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Thesis
@@ -9,13 +9,13 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 5,000 organic clicks Jan–Apr 2027. New calculators merged + deployed by 2027-01-05. Affiliate or ads live by 2027-01-15.
 
 ## Current numbers (dated)
-- 2026-12-12 GSC (11-14..12-11, data/raw/gsc_statestaxcalc_2026-11-14_2026-12-11.csv): 2 clicks; IL 1,167 impr pos 10.8; CA 642 pos 41.9; NY 616 pos 15.1 ("new york state tax refund calculator" pos 5.4); OK 330 pos 15.8; OR 71; MD 43. Unchanged vs 12-11.
+- 2026-12-14 GSC (11-16..12-13, data/raw/gsc_statestaxcalc_2026-11-16_2026-12-13.csv): 2 clicks; IL 1,179 impr pos 10.7 ("tax calculator" 971 pos 6.0, CTR 0.2%); CA 642 pos 42.5; NY 627 pos 15.6 (NYC queries pos 3.5–6); OK 336 pos 15.8; TX 223 / FL 199 pos 45–55; overtime 87 pos 29; senior "tax deductions for seniors over 65" pos 9.6. Flat vs 12-12.
 - 2026-12-11 GSC via Ahrefs (11-12..12-10, data/raw/gsc_statestaxcalc_2026-11-12_2026-12-10.csv): 3 clicks. IL 1,172 impr pos 10.8 (2 clicks; "tax calculator" 971 impr pos 6.0); NY 610 pos 14.8 with NYC queries at pos 3.5–6 and 0 clicks (NYC tax not modeled); CA 666 pos 40.5; OK 348 pos 15.7 ("tax calculator oklahoma" pos 4.7); FL 233 / TX 226 pos ~50; overtime calc 41 pos 27. GSC listed www URLs while canonicals said apex; fixed 12-12 f (R1: site now canonical on www).
 - 2026-11-30 GSC (6 mo): 10.4k impressions, 6 clicks. DR 0.
 - 2026-12-06/07 Ahrefs US (data/raw/): capital gains calc 15k/KD5; no tax on overtime calc 13k/KD2; overtime calculator 17k/KD2; SE tax calc 8.4k; 1099 calc 7.3k; schedule 1-a 6.3k/KD3; social security tax calc 2.4k/KD8.
 - 2026-12-08 Ahrefs (data/raw/ahrefs_paycheck_us_2026-12-08.csv): state paycheck calculators 157 kw, 579K/mo at KD<=20; missouri 7.8k, virginia 7.4k, wisconsin 6.8k, utah 5.9k.
 - 2026-12-10 Ahrefs US (data/raw/ahrefs_paycheck_states2_us_2026-12-10.csv): sc 2.1k+1.7k, ct 2.6k+0.7k, kansas 2.5k, hawaii 1.8k, mississippi 1.2k, montana 1.1k, new mexico 900, dc 900 paycheck calculator (KD 0–2).
-- Ahrefs units: 2026-12-14 nightly 0; 2026-12-13 chain 1: 0; 2026-12-13 nightly 0 (no keyword pulls); 2026-12-12 g refill 0 (workspace 176,526/200,000 = 88% → keyword/SERP tools skipped; GSC free); 2026-12-12 f 0; 2026-12-12 e 0 (workspace still 176,526/200,000 on 12-12 15:03Z, resets 12-29); 2026-12-12 d 0; 2026-12-12 c 0; 2026-12-12 b 0; 2026-12-12 nightly 0; 2026-12-11 nightly h 0; nightly g 0; nightly f 0; nightly e 0; nightly c 0; refill #3 0 (no API keyword calls, Brock's request); refill #2 0 (88% used, keyword tools skipped); 2026-12-11 refill 0 (workspace 176,526/200,000 = 88% → keyword tools skipped, resets 2026-12-29); 12-11 nightly 0; 12-10 runs: k 0, j 465, others 0. 
+- Ahrefs units: 2026-12-14 refill 0 (workspace 176,526/200,000 = 88% → keyword/SERP tools skipped; GSC free; resets 2026-12-29); every run since 12-11 used 0; 12-10 j 465.
 
 ## Code state (2026-12-14)
 - main @ PR #58 (merged by Brock) before this run. Agent PRs self-merge when checks pass and the diff has no major change (DECISIONS.md 2026-12-11). Hourly PA task deploys main within the hour.
@@ -37,7 +37,7 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Not modeled: most credits (CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
 ## Backlog
-Nightly 2026-12-14: 1 Design item done; no unblocked Agent items (R38 mileage + R13 rechecks due 12-15; R54 waits for the 2026-12-29 Ahrefs reset; SC/DC paycheck, R16, T8, CO wait on state publications). Left: 4 unblocked Design items (one per run) + the re-audit after them. Next refill can make tasks to read Nebraska's 2026 final forms and Maine's phase-out worksheet.
+Refill 2026-12-14: 21 Agent tasks added (R84–R104; 18 unblocked Agent items now) + 2 Design items (7 unblocked incl. re-audit). Design audit skipped (trigger not fired: newest audit 12-12 g, 2 days old; 7 unchecked items). Backlog depth: 18 (ran out of justified work): the 12-06..12-13 refills already turned every uncovered KD<=20 keyword into a page; left = source rechecks (Schedule 1-A, Form 1040 drafts, 1040-ES 2027, held states, SC/DC paycheck), internal links, senior/CA/IL depth. New keyword work waits for the 12-29 Ahrefs reset (R101, R102).
 ## Blocked
 - Affiliate links: FreeTaxUSA declined 2026-12-09; TaxAct pending (Inbox #29 item 1). Reapply FreeTaxUSA after 2027-02-15 with traffic numbers.
 - Noindex of still-unverified state pages: not before 2027-02-15.
@@ -49,8 +49,8 @@ Nightly 2026-12-14: 1 Design item done; no unblocked Agent items (R38 mileage + 
 ## Chain
 chain_date: 2026-12-14
 chain_count: 1
-last_refill_fired: 2026-12-13T05:55Z
-decision: CHAIN — 1 item done; 4 unblocked Design items remain (>= 3); chain_count 0 → 1 (< 10). Each run can only take 1 Design item (no unblocked Agent items).
+last_refill_fired: 2026-12-14T11:40Z
+decision: CHAIN — refill done: 18 unblocked Agent items + 7 unblocked Design items (>= 3).
 
 ## Waiting on Brock
 0. Merge PR #59 (checks green; self-merge refused by the permission check 2026-12-14; Inbox #29 item 4).
