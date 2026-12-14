@@ -81,6 +81,7 @@ None (all 51 researched as of 2026-12-06).
 ## Re-checked 2026-12-14 b (R90, R93–R100), still held
 WebSearch on each revenue site, then fetches of result URLs only (unattended run: PDFs linked from a fetched page are refused).
 - **Nebraska** — 2026-12-14 b: still held, close. '2026 Final Income Tax Forms' (https://revenue.nebraska.gov/node/1585) lists final 2026_tax_calculation_schedule.pdf, 2026_tax_tables.pdf, f_1040n.pdf (updated 10/15/2026) under /sites/default/files/doc/tax-forms/2026/; fetch refused (link came from a fetched page, not a search result). Draft schedule ('DRAFT AS OF 8/17/2026') unchanged: single 2.46% to $4,130; $101.60 + 3.51% to $24,760; $825.71 + 4.55% over. Ship once the final matches.
+- **Maine** — 2026-12-14 b: still held. '2026 Individual Income Tax Rates' (Revised: May 20, 2026, https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf): single 5.8% under $27,400, '$1,589 plus 6.75% of excess over $27,400', '$4,117 plus 7.15% of excess over $64,850'; std deduction $15,700/$31,400/$23,550; exemption '$5,300'. Phase-out worksheet PDF (26_item_stand_ ded_phaseout_wksht_0.pdf) client_error. Exemption phase-out worksheet (Rev. Dec 2025): $341,000 single / $375,050 HOH / $409,150 MFJ. Tax Alert Aug 2026: 2% surcharge above $1M single, $750,000 MFS, $1.5M HOH/MFJ (states.json may need per-status thresholds when ME verifies).
 
 ## 2027 withholding checks (backlog R8–R13)
 | Checked | State | Finding |
