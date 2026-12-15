@@ -273,3 +273,12 @@ small, .small {
 /* Paycheck breakdown bar extras (design 2026-12-11 c) */
 .bd-payroll { background: #22d3ee; }
 .bd-pretax { background: #a3a3a3; }
+
+/* Bracket ladder (design 2026-12-15 b): one color per federal rate, cool to hot. */
+.bd-r10 { background: #34d399; }
+.bd-r12 { background: #a3e635; }
+.bd-r22 { background: #facc15; }
+.bd-r24 { background: #fb923c; }
+.bd-r32 { background: #f87171; }
+.bd-r35 { background: #e879f9; }
+.bd-r37 { background: #a78bfa; }

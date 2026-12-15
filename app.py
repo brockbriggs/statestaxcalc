@@ -2434,6 +2434,32 @@ def brackets_2026_result(income, filing):
             'effective_income': tax / income if income else 0.0}
 
 
+def bracket_ladder(taxable, brackets):
+    """Display-only bracket ladder (design 2026-12-15 b): taxable income split
+    into the bracket slices it fills, for _breakdown_bar.html. Each slice's
+    amount and tax come from the same brackets as taxcalc.bracket_tax; widths
+    are shares of taxable income. No new tax numbers."""
+    out, lower = [], 0.0
+    for upper, rate in brackets:
+        top = taxable if upper is None else min(taxable, upper)
+        if top > lower:
+            amt = top - lower
+            share = amt / taxable * 100 if taxable else 0.0
+            t = amt * rate
+            t_txt = f'{t:,.0f}' if abs(t - round(t)) < 0.005 else f'{t:,.2f}'
+            out.append({'key': f"r{'%g' % (rate * 100)}",
+                        'label': f"{'%g' % (rate * 100)}% bracket · ${t_txt} tax",
+                        'amount': amt, 'tax': amt * rate,
+                        'pct': f'{share + 1e-9:.1f}', 'width': f'{share:.2f}'})
+        if upper is None or taxable <= upper:
+            break
+        lower = upper
+    return {'parts': out, 'state_note': None}
+
+
+app.jinja_env.globals['bracket_ladder'] = bracket_ladder
+
+
 @app.route('/2026-tax-brackets')
 def brackets_2026():
     a = request.args

@@ -61,6 +61,8 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="text-light">Lower federal income tax in 2027</div>
                 <div class="ot-big">{{ usd(c.difference, True) }}</div>
                 <div class="text-light mt-2">2027 tax {{ usd(c.tax_2027, True) }} vs. 2026 tax {{ usd(c.tax_2026, True) }} on the same income. Your top bracket in 2027: {{ pct(c.rate_2027) }}.</div>
+                {% if c.taxable_2027 > 0 %}<div class="text-light mt-3 mb-1">Your {{ usd(c.taxable_2027) }} of 2027 taxable income, by bracket</div>
+                {% set bd = bracket_ladder(c.taxable_2027, r27.federal_brackets[c.filing]) %}{% set bd_id = "bracket_ladder" %}{% include "_breakdown_bar.html" %}{% endif %}
             </div>
             {% set ns = next_steps("brackets_2027") %}{% include "_next_steps.html" %}
             <div class="ot-card mt-3" data-live-steps>

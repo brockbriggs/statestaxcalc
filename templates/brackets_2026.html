@@ -62,6 +62,8 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="text-light">Your 2026 tax bracket</div>
                 <div class="ot-big">{{ pct(c.marginal) }}</div>
                 <div class="fw-bold text-white fs-5 mt-2" id="rate-labels">Marginal rate {{ pct(c.marginal) }} · Effective rate {{ "%.1f" % (c.effective_income * 100) }}%</div>
+                {% if c.taxable > 0 %}<div class="text-light mt-3 mb-1">Your {{ usd(c.taxable) }} of taxable income, by bracket</div>
+                {% set bd = bracket_ladder(c.taxable, r26.federal_brackets[c.filing]) %}{% set bd_id = "bracket_ladder" %}{% include "_breakdown_bar.html" %}{% endif %}
                 <div class="text-light mt-2">Federal income tax {{ usd(c.tax, True) }}: {{ "%.1f" % (c.effective_income * 100) }}% of your income ({{ "%.1f" % (c.effective_taxable * 100) }}% of taxable income). Only the dollars above {{ usd(c.parts[-1].lo if c.parts else 0) }} of taxable income are taxed at {{ pct(c.marginal) }}.</div>
             </div>
             {% set ns = next_steps("brackets_2026") %}{% include "_next_steps.html" %}
