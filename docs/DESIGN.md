@@ -11,6 +11,31 @@ CSS/JS are self-hosted in static/vendor/ since 2026-12-08, so no --route flags a
 
 ## Audit log
 
+### 2026-12-15 c — 13/16 (weekly refill; local build of main @ b308433)
+Pages: the 14 audit pages + 7 never or rarely audited calculators: /child-tax-credit-calculator, /gambling-winnings-tax-calculator, /w2-vs-1099-calculator, /tax-refund-calculator, /schedule-1-a, /mileage-deduction-calculator, /social-security-tax-calculator, /bonus-tax-calculator (21 routes after dropping a wrong /eitc-calculator URL — the page is /earned-income-credit-calculator; no sideways scroll, H1 on every first screen, largest HTML 93 KB on the tracker).
+Run because the Design section had 3 unblocked items (stage 4: fewer than 6), not because of the 28-day trigger.
+
+| # | Line | Score |
+|---|---|---|
+| 1 | Answer first | 2 |
+| 2 | Next step | 1 |
+| 3 | Fewest steps | 1 |
+| 4 | Show, don't tell | 2 |
+| 5 | Scannable | 1 |
+| 6 | Trust | 2 |
+| 7 | One look | 2 |
+| 8 | Fast and self-contained | 2 |
+
+Score rose 11 → 13: line 1 to 2 (overtime, capital gains, 401(k) withdrawal, quarterly, S corp now result-first; every audited phone-top shows a hero number, gambling's at the bottom edge) and line 4 to 2 (bracket ladder on /2026-tax-brackets, breakdown bars on paycheck/state/compare/gig pages).
+Top problems:
+1. /child-tax-credit-calculator, /gambling-winnings-tax-calculator and /w2-vs-1099-calculator still form-first with a Calculate/Compare button (line 3) and 7-line intros on gambling and W-2 vs 1099 (line 5). Already tasked (Design item 2026-12-14 refill). Shots: {child-tax-credit-calculator,gambling-winnings-tax-calculator,w2-vs-1099-calculator}-audit-{phone-top,desktop-top}.jpg.
+2. 4–5 line intros before the result on /2026-tax-brackets, /mileage-deduction-calculator, /social-security-tax-calculator, /w4-calculator, /tax-refund-calculator (line 5). Shots: *-audit-phone-top.jpg.
+3. Social Security, refund and child tax credit results are text-only where one bar would explain the split (taxable vs tax-free benefits; withheld + refundable credits → refund) (line 4).
+4. /schedule-1-a opens with a callout and a long table; no outline of the form's parts (plan rule 6) (line 4). Shot: schedule-1-a-audit-phone-top.jpg.
+5. Still no money step (line 2): next-step boxes are on every calculator, but the affiliate waits on TaxAct (Inbox #29 item 1).
+Did not improve after its task shipped: line 2 (next-step boxes shipped 12-14; needs the affiliate). Line 3 stays 1 only because of the three pages in problem 1.
+Shots: docs/design/shots/2026-12-15c/*-audit-{phone-top,desktop-top}.jpg. Research (stage 2) skipped: Ahrefs workspace at 88% (176,526 / 200,000, resets 2026-12-29), so no serp-overview calls. Plan unchanged (rules 1–6 still cover every problem).
+
 ### 2026-12-12 g — 11/16 (weekly refill; local build of main @ 61ed05f; scope widened)
 Pages: the 10 audit pages + /tax-calculator/illinois + 10 high-volume calculators never audited before: /2026-tax-brackets, /w4-calculator, /tax-refund-calculator, /capital-gains-tax-calculator, /schedule-1-a, /overtime-calculator, /401k-withdrawal-tax-calculator, /quarterly-estimated-tax-calculator, /s-corp-tax-calculator, /child-tax-credit-calculator (21 routes; no sideways scroll, H1 on every first screen, largest HTML 90 KB on the tracker).
 Run because the Design section had 1 unblocked item left (stage 4: fewer than 6 tasks), not because of the 28-day trigger. The drop from 15 is the wider page set, not a regression on the 11 pages audited before (those still score as on 12-12 b).
