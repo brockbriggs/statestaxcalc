@@ -28,11 +28,11 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
     <h1 class="fw-bold text-white">Quarterly Estimated Tax Calculator</h1>
-    <p>If no one withholds tax from your pay (freelance, 1099 or gig work), the IRS expects you to pay during the year in four estimated payments. Pay at least the "safe harbor" amount on time and there is no underpayment penalty, even if you owe more when you file. This calculator figures that amount for {{ rules.tax_year }} with the rules on Form 1040-ES, then shows a simple plan for 2027.</p>
+    <p>Your {{ rules.tax_year }} quarterly payments under the IRS safe-harbor rules (Form 1040-ES), plus a simple plan for 2027.</p>
 
-    <div class="row g-4 mt-2">
-        <div class="col-lg-5">
-            <form class="ot-card" method="get" action="/quarterly-estimated-tax-calculator">
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/quarterly-estimated-tax-calculator">
                 <div class="mb-3">
                     <label for="filing" class="form-label">Filing status</label>
                     <select id="filing" name="filing" class="form-select form-select-lg">
@@ -74,7 +74,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             </form>
         </div>
 
-        <div class="col-lg-7">
+        <div class="calc-result">
             <div class="ot-card" id="results">
                 {% if is_example %}
                 <p class="mb-2"><strong>Worked example</strong> (a fictional freelancer): single, {{ usd(inp.profit) }} profit in 2026, 2025 total tax {{ usd(inp.prior_tax) }}, 2025 AGI {{ usd(inp.prior_agi) }}, no withholding.</p>
@@ -93,7 +93,10 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
             </div>
             {% set ns = next_steps("estimated") %}{% include "_next_steps.html" %}
-            <div class="ot-card mt-3">
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
                 <h2 class="h5 fw-bold text-white mt-0">How we got this</h2>
                 <table class="table ot-table">
                     <tbody>
@@ -122,6 +125,11 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         </div>
     </div>
 
+    {% if p.payments_needed %}{% set mb_label = 'Each 2026 payment' %}{% set mb_value = usd(p.installment, True) %}{% else %}{% set mb_label = '2026 estimated payments' %}{% set mb_value = 'Not required' %}{% endif %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <p class="mt-4">If no one withholds tax from your pay (freelance, 1099 or gig work), the IRS expects you to pay during the year in four estimated payments. Pay at least the "safe harbor" amount on time and there is no underpayment penalty, even if you owe more when you file. This calculator figures that amount for {{ rules.tax_year }} with the rules on Form 1040-ES, then shows a simple plan for 2027.</p>
+
     <h2 class="fw-bold text-white mt-5">2026 due dates</h2>
     <table class="table ot-table mt-3">
         <thead><tr><th>Payment</th><th>Covers income earned</th><th>Due</th></tr></thead>
@@ -136,12 +144,14 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
     <h2 class="fw-bold text-white mt-5">Planning 2027</h2>
     <p>The 2027 brackets and standard deduction are out: see <a href="/2027-tax-brackets">2027 tax brackets vs. 2026</a>.</p>
+    <div id="plan2027" data-live-swap>
     {% if ny.agi_known %}
     <p>The simplest safe harbor for 2027 is last year's tax. Pay {{ "%d" % (ny.rate * 100) }}% of your 2026 tax ({{ usd(p.current_tax, True) }}{% if ny.rate > 1 %}, 110% because your 2026 AGI of {{ usd(r.agi) }} is over {{ usd(e.high_agi_threshold) }}{% endif %}) in four equal parts and there is no penalty, even if you earn more in 2027:</p>
     <div class="ot-card my-3"><div class="text-light">Each 2027 payment</div><div class="ot-big">{{ usd(ny.installment, True) }}</div><div class="text-light mt-2">{{ usd(ny.annual, True) }} for the year</div></div>
     {% else %}
     <p>The simplest safe harbor for 2027 is last year's tax. Pay 100% of your 2026 tax ({{ usd(p.current_tax, True) }}) in four equal parts, {{ usd(ny.installment, True) }} each, and there is no penalty, even if you earn more in 2027. If your 2026 AGI is over {{ usd(e.high_agi_threshold) }}, use 110% instead: {{ usd(ny.installment_110, True) }} each.</p>
     {% endif %}
+    </div>
     <table class="table ot-table mt-3">
         <thead><tr><th>2027 payment</th><th>Due</th></tr></thead>
         <tbody>

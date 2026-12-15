@@ -447,3 +447,19 @@ def test_withdrawal_result_first_live():
     assert html.index('id="wd_keep"') < html.index('What to do with this number') < html.index('How we got these numbers')
     assert html.index('id="wd_keep"') < html.index('Money you take out of a traditional')
     assert '$14,250.00' in html and '$5,750.00' in html  # unchanged worked example
+
+
+def test_estimated_and_s_corp_result_first_live():
+    """Design 2026-12-15: quarterly estimated tax and S corp pages lead with the hero
+    number, update live (form, steps, mini-bar), keep the long intro below; numbers unchanged."""
+    est = client.get('/quarterly-estimated-tax-calculator').get_data(as_text=True)
+    sc = client.get('/s-corp-tax-calculator').get_data(as_text=True)
+    for html in (est, sc):
+        assert 'class="calc-layout' in html and 'class="calc-result"' in html
+        assert 'id="calcForm" data-live' in html and 'data-live-steps' in html
+        assert 'js/live.js' in html and 'calc-minibar' in html
+    assert 'id="plan2027" data-live-swap' in est
+    assert est.index('id="results"') < est.index('If no one withholds tax from your pay')
+    assert sc.index('id="results"') < sc.index('As a sole proprietor (or a one-person LLC')
+    assert '$2,000.00' in est and '$8,000.00 for the year' in est  # unchanged worked example
+    assert '$3,147' in sc and '$22,364.55' in sc and '$17,717.41' in sc
