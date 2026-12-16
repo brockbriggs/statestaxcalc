@@ -1,6 +1,7 @@
 # BACKLOG — tax-calcs
 
 **Research record:** before ANY keyword, SERP, Ahrefs or GSC pull, read docs/SEARCH_LOG.md and skip seeds already logged (60-day rule); log every pull, dead ends included, in the same commit.
+**Unreadable tax agency pages:** if the fetch tool cannot read a source page, do not skip or guess: follow docs/BROWSER_BATCH.md (one `brock` issue, mark the item `blocked: browser batch`).
 Priority order, top = next. Agent takes the top unchecked Agent item that isn't blocked.
 Check off in the same commit that finishes it, with evidence. Never delete items; mark dropped ones `[x] ~~...~~ dropped: why`.
 Every task: `python -m pytest -q tests` passes; new math gets hand-checked tests; every number sourced in data/rules_2026.json.
