@@ -7,12 +7,6 @@ so these are contextual links from page text, tables and next-step boxes.
 
 | Calculator | Inbound (not counting hubs) | Inbound (all) |
 |---|---:|---:|
-| /1099-threshold-2026 | 4 | 6 |
-| /car-loan-interest-deduction-calculator | 4 | 6 |
-| /gambling-winnings-tax-calculator | 4 | 6 |
-| /kiddie-tax-calculator | 4 | 6 |
-| /salt-deduction-calculator | 4 | 6 |
-| /scholarship-tax-credit-calculator | 4 | 6 |
 | /401k-contribution-limits | 5 | 7 |
 | /401k-withdrawal-tax-calculator | 5 | 7 |
 | /amt-calculator | 5 | 7 |
@@ -27,16 +21,22 @@ so these are contextual links from page text, tables and next-step boxes.
 | /s-corp-tax-calculator | 5 | 7 |
 | /savers-match-calculator | 5 | 7 |
 | /self-employment-tax-calculator | 5 | 7 |
-| /trump-account-calculator | 5 | 7 |
 | /2027-tax-brackets | 6 | 8 |
 | /capital-gains-tax-calculator | 6 | 8 |
 | /child-tax-credit-calculator | 6 | 8 |
 | /doordash-tax-calculator | 6 | 8 |
+| /gambling-winnings-tax-calculator | 6 | 8 |
+| /kiddie-tax-calculator | 6 | 8 |
 | /mileage-deduction-calculator | 6 | 8 |
+| /salt-deduction-calculator | 6 | 8 |
+| /scholarship-tax-credit-calculator | 6 | 8 |
 | /social-security-tax-calculator | 6 | 8 |
+| /trump-account-calculator | 6 | 8 |
 | /uber-tax-calculator | 6 | 8 |
 | /underpayment-penalty-calculator | 6 | 8 |
+| /1099-threshold-2026 | 7 | 9 |
 | /2026-tax-brackets | 7 | 9 |
+| /car-loan-interest-deduction-calculator | 7 | 9 |
 | /w2-vs-1099-calculator | 7 | 9 |
 | /1099-tax-calculator | 9 | 11 |
 | /schedule-1-a | 9 | 11 |
