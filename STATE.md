@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-15 (weekly refill c, after chain run 1) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-16 (nightly, chain run 0 of the day) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Thesis
@@ -14,9 +14,10 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - 2026-12-06/07 Ahrefs US (data/raw/): capital gains calc 15k/KD5; no tax on overtime calc 13k/KD2; overtime calculator 17k/KD2; SE tax calc 8.4k; 1099 calc 7.3k; schedule 1-a 6.3k/KD3; social security tax calc 2.4k/KD8.
 - 2026-12-08 Ahrefs (data/raw/ahrefs_paycheck_us_2026-12-08.csv): state paycheck calculators 157 kw, 579K/mo at KD<=20; missouri 7.8k, virginia 7.4k, wisconsin 6.8k, utah 5.9k.
 - 2026-12-10 Ahrefs US (data/raw/ahrefs_paycheck_states2_us_2026-12-10.csv): sc 2.1k+1.7k, ct 2.6k+0.7k, kansas 2.5k, hawaii 1.8k, mississippi 1.2k, montana 1.1k, new mexico 900, dc 900 paycheck calculator (KD 0–2).
-- Ahrefs units: 2026-12-15 refill c 0 (176,526/200,000 = 88%; keyword/SERP tools skipped); 2026-12-15 b 0; 2026-12-15 0; 2026-12-14 c 0; 2026-12-14 refill 0 (workspace 176,526/200,000 = 88% → keyword/SERP tools skipped; GSC free; resets 2026-12-29); every run since 12-11 used 0; 12-10 j 465.
+- Ahrefs units: 2026-12-16 0; 2026-12-15 refill c 0 (176,526/200,000 = 88%; keyword/SERP tools skipped); 2026-12-15 b 0; 2026-12-15 0; 2026-12-14 c 0; 2026-12-14 refill 0 (workspace 176,526/200,000 = 88% → keyword/SERP tools skipped; GSC free; resets 2026-12-29); every run since 12-11 used 0; 12-10 j 465.
 
-## Code state (2026-12-14)
+## Code state (2026-12-16)
+- Run 2026-12-16 (agent/2026-12-16): design example line moved under the H1 on W-4, refund, child tax credit, DoorDash (p#example_note, live-swapped; hero 110–134 px higher on phone; shots docs/design/shots/2026-12-16/); R105 NY meta leads with NYC 3.078%–3.876% + NYS 3.9%–10.9% from data (baseline in DECISIONS, review with R104); R106 "In 2027" lines (states.json change_2027) on IN, MT, VA, MS, NC — NE/HI/KY/GA/OK skipped (docs/state_research.md); R107 internal links round 3 (six pages now >= 6). R38 2027 mileage NOT YET (12-16). 619 tests pass. Agent items left are all date-blocked (R38/R13 12-18, R90 12-28, R103 01-05).
 - main @ PR #60 (self-merged 2026-12-15) before this run. Agent PRs self-merge when checks pass and the diff has no major change (DECISIONS.md 2026-12-11). Hourly PA task deploys main within the hour.
 - Chain run 1 2026-12-15 (agent/2026-12-15-b): design bracket ladder on /2026-tax-brackets + /2027-tax-brackets (app.bracket_ladder via _breakdown_bar.html inside #results, live; shots docs/design/shots/2026-12-15b/). 610 tests pass. Agent items all date/source-blocked: ran out of non-thin work. (Older: 2026-12-14 run added next-step boxes on 26 calculators; SC/DC rechecks held.)
 - Chain run 2 2026-12-14 (same branch/PR #59): design paycheck pages live + take-home mini-bar (41 states + NYC; shots docs/design/shots/2026-12-14b/); R84 Schedule 1-A source (draft posted 09/04, still 6/16 version); R85 form_1040_2026 line map + 3 line refs fixed; R86/R87 TOPIC_LINKS (all calculators >= 4 contextual links); R88 senior std deduction table; R89 IL title/meta CTR test (review 2027-01-15); R91 CA $491 dependent credit + input; R92 CA renter's credit check; R93–R98, R100 rechecks NOT YET (docs/state_research.md); R90 (CA phase-out) blocked to 12-28; R99 SC 2027 PDFs posted but unreadable unattended. 566 tests pass.
@@ -47,13 +48,12 @@ Refill 2026-12-15 c: 3 Agent tasks added (R105 NY snippet CTR test, R106 enacted
 - 2026-12-11: Tracker lists a state only with an official source (revenue dept, legislature, fiscal office); AGI starting point alone is not proof. MT rests on the Legislative Fiscal Division estimate. Embeds noindex/out of sitemap. ND follows table math over its one printed example ($13 vs $14). Self-merge rule logged.
 
 ## Chain
-chain_date: 2026-12-15
+chain_date: 2026-12-16
 chain_count: 1
 last_refill_fired: 2026-12-15T09:40Z
-decision: CHAIN — 3 unchecked, unblocked Agent items (R105, R106, R107) + 6 unblocked Design items after refill c.
+decision: CHAIN — 5 unchecked, unblocked Design items remain (CTC/gambling/W-2 vs 1099 result-first, intros on 5 pages, SS bar, refund picture, Schedule 1-A outline); Agent items all date-blocked.
 
 ## Waiting on Brock
-0. Merge PR #59 if the robot's self-merge is refused again (Inbox #29 item 4).
 1. TaxAct approval email from CJ (Inbox #29 item 1); optional TurboTax application.
 
 ## Links
