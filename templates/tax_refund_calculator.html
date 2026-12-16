@@ -26,7 +26,8 @@
 {% block content %}
 <div class="container ot-wrap py-4 ot-body">
     <h1 class="fw-bold text-white">Tax Refund Calculator (2026)</h1>
-    <p>For the return you file in early 2027. Enter what your W-2 shows and your family. See your federal refund, or what you owe, with every step shown.</p>
+    <p>For the return you file in early 2027.</p>
+    <p class="example-note mb-2" id="example_note" data-live-swap>{% if is_example %}<strong>Example:</strong> head of household, 2 children, {{ usd(inp.wages) }} wages, {{ usd(inp.withheld) }} withheld <span class="text-secondary">(fictional)</span>{% else %}<strong>Your estimate:</strong> {{ fs[p.filing] }}, {{ usd(p.wages) }} wages, {{ usd(p.withheld) }} withheld{% endif %}</p>
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
@@ -72,11 +73,6 @@
 
         <div class="calc-result">
             <div class="ot-card" id="results" data-minibar-hero>
-                {% if is_example %}
-                <p class="mb-2"><strong>Example:</strong> single parent filing as head of household, 2 children, {{ usd(inp.wages) }} in wages, {{ usd(inp.withheld) }} withheld <span class="text-secondary">(fictional)</span></p>
-                {% else %}
-                <p class="mb-2"><strong>Your estimate:</strong> {{ fs[p.filing] }}, {{ usd(p.wages) }} wages, {{ usd(p.withheld) }} withheld</p>
-                {% endif %}
                 <div class="text-light">{{ 'Your 2026 federal refund' if p.refund >= 0 else 'You owe for 2026' }}</div>
                 <div class="ot-big{{ ' owe' if p.refund < 0 }}" id="refund_total">{{ usd(p.refund|abs) }}</div>
                 <div class="text-light mt-3">{{ usd(p.withheld) }} withheld − {{ usd(p.tax_after_credits) }} tax after credits{% if p.refundable %} + {{ usd(p.refundable) }} refundable credits{% endif %}</div>
@@ -107,6 +103,7 @@
             </div>
         </div>
     </div>
+    <p class="mt-4">Enter what your W-2 shows and your family. You see your federal refund, or what you owe, with every step shown.</p>
     {% set mb_label = 'Refund' if p.refund >= 0 else 'You owe' %}{% set mb_value = usd(p.refund|abs) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
     <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
 

@@ -26,9 +26,10 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% endblock %}
 
 {% block content %}
-<div class="container ot-wrap py-5 ot-body">
+<div class="container ot-wrap py-4 ot-body">
     <h1 class="fw-bold text-white">DoorDash Tax Calculator (2026)</h1>
-    <p>Your 2026 self-employment tax and federal income tax on DoorDash pay, and how much to set aside (IRS 2026 rules, math shown).</p>
+    <p>Your 2026 self-employment tax and federal income tax on DoorDash pay.</p>
+    <p class="example-note mb-2" id="example_note" data-live-swap>{% if is_example %}<strong>Example:</strong> single, {{ usd(inp.earnings) }} DoorDash pay, {{ "{:,.0f}".format(inp.miles) }} miles, {{ usd(inp.expenses) }} other costs, no other job <span class="text-secondary">(fictional)</span>{% else %}<strong>Your estimate:</strong> {{ fs[inp.filing] }}, {{ usd(inp.earnings) }} pay, {{ "{:,.0f}".format(inp.miles) }} miles, {{ usd(inp.expenses) }} other costs{% endif %}</p>
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
@@ -58,11 +59,6 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 
         <div class="calc-result">
             <div class="ot-card" id="results">
-                {% if is_example %}
-                <p class="mb-2"><strong>Worked example</strong> (a fictional Dasher): single, {{ usd(inp.earnings) }} DoorDash pay, {{ "{:,.0f}".format(inp.miles) }} business miles, {{ usd(inp.expenses) }} other costs, no other job.</p>
-                {% else %}
-                <p class="mb-2"><strong>Your estimate</strong> ({{ fs[inp.filing] }}, {{ usd(inp.earnings) }} pay, {{ "{:,.0f}".format(inp.miles) }} miles, {{ usd(inp.expenses) }} other costs)</p>
-                {% endif %}
                 <div class="text-light">Total federal tax on your DoorDash income</div>
                 <div class="ot-big" id="dd_total">{{ usd(s.total) }}</div>
                 <div class="text-light mt-3">Set aside about this share of each payout</div>
@@ -95,7 +91,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             </div>
         </div>
     </div>
-
+    <p class="mt-4">The result also shows how much of each payout to set aside, using IRS 2026 rules with the math shown.</p>
     {% set mb_label = 'Total federal tax' %}{% set mb_value = usd(s.total) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
     <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
 

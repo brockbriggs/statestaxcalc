@@ -282,3 +282,6 @@ small, .small {
 .bd-r32 { background: #f87171; }
 .bd-r35 { background: #e879f9; }
 .bd-r37 { background: #a78bfa; }
+
+/* Example line under the H1 (design 2026-12-16): one short line instead of a sentence inside the result card. */
+.ot-body p.example-note, p.example-note { font-size: .95rem; line-height: 1.35; color: #cbd5e1; }
