@@ -197,6 +197,7 @@
             <div class="col-12 text-light">
                 {% if rate_answer %}<h2 class="h4 fw-bold text-white mb-3" id="rate-answer">What is the {{ state.name }} income tax rate in 2026?</h2>
                 <p class="fs-5" data-rate-answer>{{ rate_answer }}</p>{% endif %}
+                {% if state.change_2027 %}<p data-change-2027><strong>In 2027:</strong> {{ state.change_2027.text }} (<a href="{{ state.change_2027.url }}" rel="nofollow">{{ state.change_2027.where }}</a>: &ldquo;{{ state.change_2027.quote }}&rdquo;). This page's math still uses the 2026 rules.</p>{% endif %}
                 <h2 class="h4 fw-bold text-white mb-3{% if rate_answer %} mt-4{% endif %}">2026 {{ state.name }} income tax rates</h2>
                 <p>{% if state.starting_point == 'federal_taxable_income' %}{{ state.name }} starts from your federal taxable income, then applies these rates.{% else %}These rates apply to {{ state.name }} taxable income (after the deductions below).{% endif %} They are the rates this page's math uses.</p>
                 <div class="table-responsive">
