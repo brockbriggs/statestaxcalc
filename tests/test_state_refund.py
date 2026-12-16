@@ -36,7 +36,7 @@ def test_no_tax_state_and_blank_input():
 def test_page_has_input_and_hidden_line():
     html = c.get('/tax-calculator/new-york').get_data(as_text=True)
     assert 'id="state_withheld"' in html and 'id="state_refund_line"' in html
-    assert 'NY refund or amount owed' in html
+    assert 'with your W-2 box 17 refund' in html  # meta (R105, was 'NY refund or amount owed')
     assert 'id="state_withheld"' not in c.get('/tax-calculator/texas').get_data(as_text=True)
 
 
