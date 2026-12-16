@@ -9,7 +9,7 @@
 {% if state_verified and not state.has_income_tax %}
 <meta name="description" content="{{ state.name }} has no state income tax on wages. 2026 take-home after federal tax and FICA: ${{ '{:,.0f}'.format(ex_inp.income) }} married → ${{ '{:,.0f}'.format(ex.take_home) }}. Math and sources shown.">
 {% elif ex_nyc %}
-<meta name="description" content="2026 New York State + NYC income tax calculator. Example: ${{ '{:,.0f}'.format(ex_inp.income) }} {{ 'married' if ex_inp.filing == 'married' else ex_inp.filing }} → ${{ '{:,.0f}'.format(ex.state_tax) }} NY State + ${{ '{:,.0f}'.format(ex_nyc.tax) }} NYC tax. Add W-2 box 17 to see your NY refund or amount owed.">
+{% set nyc_r = state.nyc_tax.schedule.single|map(attribute=2)|list %}{% set nys_r = state.brackets.single|map(attribute=2)|list %}{% macro pct(r) %}{{ '{:g}'.format((r * 100)|round(3)) }}%{% endmacro %}<meta name="description" content="NYC tax calculator 2026: NYC tax {{ pct(nyc_r|min) }}–{{ pct(nyc_r|max) }} plus NY State {{ pct(nys_r|min) }}–{{ pct(nys_r|max) }}, with your W-2 box 17 refund. Example: ${{ '{:,.0f}'.format(ex_inp.income) }} {{ 'married' if ex_inp.filing == 'married' else ex_inp.filing }} → ${{ '{:,.0f}'.format(ex.state_tax) }} NY + ${{ '{:,.0f}'.format(ex_nyc.tax) }} NYC.">
 {% elif state_verified and state.slug == 'illinois' %}
 <meta name="description" content="2026 tax calculator: federal + Illinois {{ state.top_rate }} income tax and FICA. Example: ${{ '{:,.0f}'.format(ex_inp.income) }} {{ 'married' if ex_inp.filing == 'married' else ex_inp.filing }} → ${{ '{:,.0f}'.format(ex.state_tax) }} Illinois tax, ${{ '{:,.0f}'.format(ex.take_home) }} take-home. Math shown.">
 {% elif state_verified %}
@@ -197,6 +197,7 @@
             <div class="col-12 text-light">
                 {% if rate_answer %}<h2 class="h4 fw-bold text-white mb-3" id="rate-answer">What is the {{ state.name }} income tax rate in 2026?</h2>
                 <p class="fs-5" data-rate-answer>{{ rate_answer }}</p>{% endif %}
+                {% if state.change_2027 %}<p data-change-2027><strong>In 2027:</strong> {{ state.change_2027.text }} (<a href="{{ state.change_2027.url }}" rel="nofollow">{{ state.change_2027.where }}</a>: &ldquo;{{ state.change_2027.quote }}&rdquo;). This page's math still uses the 2026 rules.</p>{% endif %}
                 <h2 class="h4 fw-bold text-white mb-3{% if rate_answer %} mt-4{% endif %}">2026 {{ state.name }} income tax rates</h2>
                 <p>{% if state.starting_point == 'federal_taxable_income' %}{{ state.name }} starts from your federal taxable income, then applies these rates.{% else %}These rates apply to {{ state.name }} taxable income (after the deductions below).{% endif %} They are the rates this page's math uses.</p>
                 <div class="table-responsive">

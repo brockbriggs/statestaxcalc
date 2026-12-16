@@ -348,6 +348,28 @@ for _src, _extra in {
     TOPIC_LINKS.setdefault(_src, [])
     TOPIC_LINKS[_src] += [u for u in _extra if u not in TOPIC_LINKS[_src] and u != _src]
 
+# R107 (2026-12-16): round 3, so six calculators with 4 contextual links get >= 6.
+# Topical neighbors only: the new-law deductions (car loan), lump-sum withholding and
+# brackets (gambling), itemizing and MAGI (SALT), gig income (1099 threshold), kids'
+# money (kiddie tax, scholarship credit).
+for _src, _extra in {
+        '/no-tax-on-overtime-calculator': ['/car-loan-interest-deduction-calculator'],
+        '/no-tax-on-tips-calculator': ['/car-loan-interest-deduction-calculator'],
+        '/senior-tax-deduction-calculator': ['/car-loan-interest-deduction-calculator'],
+        '/bonus-tax-calculator': ['/gambling-winnings-tax-calculator'],
+        '/2026-tax-brackets': ['/gambling-winnings-tax-calculator', '/salt-deduction-calculator',
+                               '/kiddie-tax-calculator'],
+        '/roth-conversion-tax-calculator': ['/salt-deduction-calculator'],
+        '/1099-tax-calculator': ['/1099-threshold-2026'],
+        '/uber-tax-calculator': ['/1099-threshold-2026'],
+        '/self-employment-tax-calculator': ['/1099-threshold-2026'],
+        '/scholarship-tax-credit-calculator': ['/kiddie-tax-calculator', '/trump-account-calculator'],
+        '/child-tax-credit-calculator': ['/scholarship-tax-credit-calculator'],
+        '/kiddie-tax-calculator': ['/scholarship-tax-credit-calculator'],
+        }.items():
+    TOPIC_LINKS.setdefault(_src, [])
+    TOPIC_LINKS[_src] += [u for u in _extra if u not in TOPIC_LINKS[_src] and u != _src]
+
 CALC_GROUPS = [
     ('New deductions 2025–2028', [
         '/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator', '/senior-tax-deduction-calculator',

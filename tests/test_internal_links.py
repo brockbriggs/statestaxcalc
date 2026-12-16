@@ -35,3 +35,12 @@ def test_r87_nine_calculators_have_five():
               '/dependent-care-fsa-calculator', '/gift-tax-calculator', '/home-office-deduction-calculator',
               '/mileage-deduction-calculator', '/rmd-calculator', '/roth-conversion-tax-calculator']:
         assert len(links.get(u, set()) - il.HUBS) >= 5, u
+
+
+def test_r107_six_calculators_have_six():
+    """R107 (2026-12-16): round 3 targets have >= 6 contextual links."""
+    _, links = il.inbound()
+    for u in ['/car-loan-interest-deduction-calculator', '/gambling-winnings-tax-calculator',
+              '/salt-deduction-calculator', '/1099-threshold-2026', '/kiddie-tax-calculator',
+              '/scholarship-tax-credit-calculator']:
+        assert len(links.get(u, set()) - il.HUBS) >= 6, u

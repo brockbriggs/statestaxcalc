@@ -857,6 +857,7 @@
   {
     "name": "Indiana",
     "slug": "indiana",
+    "change_2027": {"text": "the flat rate drops from 2.95% to 2.90%", "url": "https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/", "quote": "The Indiana Individual adjusted gross income tax rate for 2026 is 2.95% and will adjust in 2027 to 2.90%.", "where": "Indiana Department of Revenue", "read": "2026-12-16"},
     "has_income_tax": true,
     "top_rate": "2.95%",
     "competitiveness_rank": 10,
@@ -1367,6 +1368,7 @@
   {
     "name": "Mississippi",
     "slug": "mississippi",
+    "change_2027": {"text": "the rate on taxable income over $10,000 drops from 4% to 3.75%", "url": "https://dor.ms.gov/forms-resources/laws-regulations/2025-legislation", "quote": "For calendar year 2027, a rate of 3.75%;", "where": "Mississippi Department of Revenue, 2025 Legislation (HB 1)", "read": "2026-12-16"},
     "has_income_tax": true,
     "top_rate": "4%",
     "competitiveness_rank": 27,
@@ -1496,6 +1498,7 @@
   {
     "name": "Montana",
     "slug": "montana",
+    "change_2027": {"text": "the top rate drops from 5.65% to 5.4%, and the 4.7% bracket widens from $47,500 to $65,000 single and from $95,000 to $130,000 married filing jointly", "url": "https://revenue.mt.gov/news/recent-news/HB-337", "quote": "$0.00 to $130,000 ... $0.00 to $65,000 ... 4.7% on taxable income* ... over $130,000 ... over $65,000 ... 5.4% on taxable income*", "where": "Montana Department of Revenue, HB 337", "read": "2026-12-16"},
     "has_income_tax": true,
     "top_rate": "5.65%",
     "competitiveness_rank": 6,
@@ -1965,6 +1968,7 @@
   {
     "name": "North Carolina",
     "slug": "north-carolina",
+    "change_2027": {"text": "the flat rate drops from 3.99% to 3.49% (and stays 3.49% through 2029)", "url": "https://ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_105/GS_105-153.7.html", "quote": "In 2026 3.99% ... In 2027, 2028, and 2029 3.49%", "where": "N.C. Gen. Stat. 105-153.7(a)", "read": "2026-12-16"},
     "has_income_tax": true,
     "top_rate": "3.99%",
     "competitiveness_rank": 13,
@@ -2465,6 +2469,7 @@
   {
     "name": "Virginia",
     "slug": "virginia",
+    "change_2027": {"text": "the standard deduction rises from $8,750 to $9,200 single and from $17,500 to $18,400 married filing jointly; tax rates stay the same", "url": "https://www.tax.virginia.gov/sites/default/files/inline-files/2026-legislative-summary.pdf", "quote": "increases the standard deduction from $8,750 to $9,200 for single filers ... from $17,500 to $18,400 for married filers filing jointly ... effective for taxable years beginning on and after January 1, 2027, but before January 1, 2028.", "where": "Virginia Tax, 2026 Legislative Summary", "read": "2026-12-16"},
     "has_income_tax": true,
     "top_rate": "5.75%",
     "competitiveness_rank": 30,

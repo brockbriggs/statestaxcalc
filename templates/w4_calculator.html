@@ -27,7 +27,8 @@
 {% block content %}
 <div class="container ot-wrap py-4 ot-body">
     <h1 class="fw-bold text-white">W-4 Calculator ({{ yr }})</h1>
-    <p>Enter one paycheck and your Form W-4. See if the tax taken out will cover your {{ yr }} federal income tax, and the W-4 change that gets you to the refund you want. <span id="year-switch">Tax year <strong>{{ yr }}</strong> · {% if yr == 2027 %}<a href="/w4-calculator?year=2026">see 2026</a>{% else %}<a href="/w4-calculator?year=2027">see 2027</a>{% endif %}</span></p>
+    <p>Enter one paycheck and your Form W-4. <span id="year-switch">Tax year <strong>{{ yr }}</strong> · {% if yr == 2027 %}<a href="/w4-calculator?year=2026">see 2026</a>{% else %}<a href="/w4-calculator?year=2027">see 2027</a>{% endif %}</span></p>
+    <p class="example-note mb-2" id="example_note" data-live-swap>{% if is_example %}<strong>Example:</strong> single, {{ usd(inp.pay) }} every 2 weeks, {{ usd(inp.other) }} side income, nothing withheld on it, plain W-4 <span class="text-secondary">(fictional)</span>{% else %}<strong>Your estimate:</strong> {{ fs[p.filing] }}, {{ usd(p.pay) }} {{ freq[p.frequency]|lower }}{% endif %}</p>
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
@@ -94,11 +95,6 @@
 
         <div class="calc-result">
             <div class="ot-card" id="results" data-minibar-hero>
-                {% if is_example %}
-                <p class="mb-2"><strong>Example:</strong> single, {{ usd(inp.pay) }} every two weeks, {{ usd(inp.other) }} of side income with no tax taken out, a W-4 with nothing else filled in <span class="text-secondary">(fictional)</span></p>
-                {% else %}
-                <p class="mb-2"><strong>Your estimate:</strong> {{ fs[p.filing] }}, {{ usd(p.pay) }} {{ freq[p.frequency]|lower }}</p>
-                {% endif %}
                 <div class="text-light">With your W-4 as it is now, at tax time you {{ 'get back' if p.refund_now >= 0 else 'owe' }}</div>
                 <div class="ot-big" id="w4_now">{{ usd(p.refund_now|abs) }}</div>
                 <div class="text-light mt-3" id="w4_fix">{% set fix = [] %}{% if p.new4c > p.step4c or p.new4c < p.step4c %}{% set _ = fix.append('Step 4(c) ' ~ usd(p.new4c) ~ ' per check') %}{% endif %}{% if p.new3 > p.step3 %}{% set _ = fix.append('Step 3 ' ~ usd(p.new3)) %}{% endif %}{% if p.new4b > p.step4b %}{% set _ = fix.append('Step 4(b) ' ~ usd(p.new4b)) %}{% endif %}{% if p.change == 'none' %}Your W-4 already hits your target.{% else %}{% if p.change == 'more' %}You are short of your target by {{ usd(p.gap) }}.{% else %}You are on track for {{ usd(p.refund_now - p.target) }} more back than you want.{% endif %} New W-4: <strong>{{ fix|join(', ') }}</strong>. Then you {{ 'get back' if p.refund_new >= 0 else 'owe' }} about {{ usd(p.refund_new|abs) }}.{% endif %}</div>
@@ -132,6 +128,7 @@
             </div>
         </div>
     </div>
+    <p class="mt-4">This calculator checks whether the tax taken out will cover your {{ yr }} federal income tax, and finds the W-4 change that gets you to the refund you want.</p>
     {% set mb_label = 'Refund now' if p.refund_now >= 0 else 'Owe now' %}{% set mb_value = usd(p.refund_now|abs) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
     <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
 
