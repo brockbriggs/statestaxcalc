@@ -5,7 +5,8 @@ import pytest
 from app import app
 
 ROUTES = ["/w4-calculator", "/tax-refund-calculator",
-          "/child-tax-credit-calculator", "/doordash-tax-calculator"]
+          "/child-tax-credit-calculator", "/doordash-tax-calculator",
+          "/gambling-winnings-tax-calculator", "/w2-vs-1099-calculator"]  # + 2026-12-16 b
 
 
 @pytest.mark.parametrize("route", ROUTES)
