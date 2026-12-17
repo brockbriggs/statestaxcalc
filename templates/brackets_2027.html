@@ -29,7 +29,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
     <h1 class="fw-bold text-white">2027 Tax Brackets and Standard Deduction</h1>
-    <p>The IRS's 2027 numbers (<a href="{{ r27.source }}" rel="nofollow">Rev. Proc. 2026-35</a>) next to 2026, and what they change for you.</p>
+    <p>2027 IRS numbers next to 2026.</p>
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
@@ -81,6 +81,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         </div>
     </div>
     {% set mb_label = 'Lower tax in 2027' %}{% set mb_value = usd(c.difference) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <p class="mt-4">The IRS's 2027 numbers (<a href="{{ r27.source }}" rel="nofollow">Rev. Proc. 2026-35</a>) next to 2026, and what they change for you.</p>
     <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
 
     <h2 class="fw-bold text-white mt-5">2027 standard deduction</h2>

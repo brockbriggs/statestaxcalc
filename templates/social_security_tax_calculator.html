@@ -28,7 +28,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
     <h1 class="fw-bold text-white">Social Security Tax Calculator (2026)</h1>
-    <p>How much of your Social Security is taxable, and how much federal income tax it adds. Uses the IRS Publication 915 worksheet, shown line by line.</p>
+    <p>How much of your Social Security is taxed, and the tax it adds.</p>
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
@@ -136,6 +136,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         </div>
     </div>
     {% set mb_label = 'Taxable Social Security' %}{% set mb_value = usd(r.taxable_ss) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <p class="mt-4">How much of your Social Security is taxable, and how much federal income tax it adds. Uses the IRS Publication 915 worksheet, shown line by line.</p>
     <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
 
     <h2 class="fw-bold text-white mt-5">When is Social Security taxable?</h2>

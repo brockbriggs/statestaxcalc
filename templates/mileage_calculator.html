@@ -27,7 +27,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
     <h1 class="fw-bold text-white">IRS Mileage Rate 2026 + Deduction Calculator</h1>
-    <p>2026 has two business rates: <strong>{{ cents(mr.business_jan_jun) }} a mile</strong> for Jan. 1–June 30 and <strong>{{ cents(mr.business_jul_dec) }} a mile</strong> for July 1–Dec. 31. Enter your miles to see the deduction and the tax it saves.</p>
+    <p>2026 business rate: <strong>{{ cents(mr.business_jan_jun) }}</strong> a mile Jan.–June, <strong>{{ cents(mr.business_jul_dec) }}</strong> July–Dec.</p>
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
@@ -89,6 +89,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         </div>
     </div>
     {% set mb_label = 'Mileage deduction' %}{% set mb_value = usd(m.deduction) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <p class="mt-4">2026 has two business rates: <strong>{{ cents(mr.business_jan_jun) }} a mile</strong> for Jan. 1–June 30 and <strong>{{ cents(mr.business_jul_dec) }} a mile</strong> for July 1–Dec. 31. Enter your miles to see the deduction and the tax it saves.</p>
     <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
 
     <h2 class="fw-bold text-white mt-5">2026 IRS standard mileage rates</h2>
