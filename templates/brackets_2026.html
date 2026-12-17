@@ -30,7 +30,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% block content %}
 <div class="container ot-wrap py-5 ot-body">
     <h1 class="fw-bold text-white">2026 Tax Brackets and Standard Deduction</h1>
-    <p>For income earned in 2026, on the return you file in early 2027. Enter your income to see your bracket, then the IRS tables (<a href="{{ b26.source }}" rel="nofollow">Rev. Proc. 2025-32</a>) are below.</p>
+    <p>For income earned in 2026, on the return you file in early 2027.</p>
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
@@ -84,6 +84,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         </div>
     </div>
     {% set mb_label = 'Your 2026 bracket' %}{% set mb_value = pct(c.marginal) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <p class="mt-4">Enter your income to see your bracket, then the IRS tables (<a href="{{ b26.source }}" rel="nofollow">Rev. Proc. 2025-32</a>) are below.</p>
     <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
 
     <h2 class="fw-bold text-white mt-5" id="marginal-vs-effective">Marginal vs. effective tax rate</h2>

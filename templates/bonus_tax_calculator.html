@@ -26,7 +26,7 @@
 {% block content %}
 <div class="container ot-wrap py-4 ot-body">
     <h1 class="fw-bold text-white">Bonus Tax Calculator ({{ yr }})</h1>
-    <p>What comes out of a bonus or severance paid as its own check, and whether the 22% withheld beats the tax you really owe. <span id="year-switch">Paid in <strong>{{ yr }}</strong> · {% if yr == 2027 %}<a href="/bonus-tax-calculator?year=2026">see 2026</a>{% else %}<a href="/bonus-tax-calculator?year=2027">see 2027</a>{% endif %}</span></p>
+    <p>Tax on a bonus paid as its own check. <span id="year-switch">Paid in <strong>{{ yr }}</strong> · {% if yr == 2027 %}<a href="/bonus-tax-calculator?year=2026">see 2026</a>{% else %}<a href="/bonus-tax-calculator?year=2027">see 2027</a>{% endif %}</span></p>
 
     <div class="calc-layout mt-2">
         <div class="calc-form">
@@ -91,6 +91,7 @@
         </div>
     </div>
     {% set mb_label = 'You keep' %}{% set mb_value = usd(b.net) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <p class="mt-4">What comes out of a bonus or severance paid as its own check, and whether the 22% withheld beats the tax you really owe.</p>
     <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
 
     <h2 class="fw-bold text-white mt-5">The {{ yr }} bonus withholding rules</h2>
