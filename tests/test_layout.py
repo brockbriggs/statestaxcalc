@@ -1,6 +1,7 @@
 """Design 2026-12-09: result card first on phone, sticky mini-result bar."""
 import os
 import re
+import pytest
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
@@ -463,3 +464,22 @@ def test_estimated_and_s_corp_result_first_live():
     assert sc.index('id="results"') < sc.index('As a sole proprietor (or a one-person LLC')
     assert '$2,000.00' in est and '$8,000.00 for the year' in est  # unchanged worked example
     assert '$3,147' in sc and '$22,364.55' in sc and '$17,717.41' in sc
+
+
+@pytest.mark.parametrize("route,hero,intro_moved,example", [
+    ("/child-tax-credit-calculator", 'id="ctc_total"', "Up to $1,700 of the credit", "$4,400"),
+    ("/gambling-winnings-tax-calculator", 'id="extra_tax"', "So even if you broke even", "$120.00"),
+    ("/w2-vs-1099-calculator", 'id="break_even"', "your employer pays half", "$73,141"),
+])
+def test_last_three_calculators_live(route, hero, intro_moved, example):
+    """Design 2026-12-16 b: CTC, gambling and W-2 vs 1099 update live; the hero number comes
+    before the long explanation; the short intro is one sentence; worked examples unchanged."""
+    from app import app as flask_app
+    html = flask_app.test_client().get(route).get_data(as_text=True)
+    assert 'id="calcForm" data-live' in html and 'data-live-steps' in html
+    assert 'js/live.js' in html and 'type="submit"' in html and 'calc-minibar' in html
+    assert html.index(hero) < html.index(intro_moved)
+    h1_end = html.index('</h1>')
+    intro = html[h1_end:html.rindex('<p', 0, html.index('id="example_note"'))]
+    assert len(re.sub(r'<[^>]+>', '', intro).strip()) <= 80, intro
+    assert example in html
