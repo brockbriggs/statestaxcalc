@@ -4,6 +4,18 @@ Tax calculators for new federal deductions (overtime, tips, seniors) and gig/109
 ## Goal
 5,000 organic clicks Jan–Apr 2027; display ads or tax-software affiliate live by 2027-01-15. New calculators must ship (merged + deployed) by 2027-01-05. Kill if < 500 clicks total by 2027-04-15.
 
+## Monetization mandate (Brock, 2026-12-18; master: SEO Master project playbooks/monetization-mandate.md)
+Work toward revenue, not page count. Pages are not the constraint; authority (links) and a way to get paid are. Portfolio goal: a couple hundred dollars a month. Every run and every refill asks first: "what is the shortest path to this site's first dollar, and what is blocking it?" and takes work in this order:
+1. A working way to pay or be paid (checkout, lead form, listing offer, affiliate link that is approved and live).
+2. Conversion of traffic the site already has.
+3. Links and partnerships (drafted outreach, see below).
+4. New pages, only where Search Console shows impressions to win.
+A site with no traffic and no money path gets items 1 and 3, not more pages or design.
+Agents may on their own: build offer, pricing, checkout and lead-capture code (payment and auth code goes on an `agent/major-<date>` PR that Brock merges), on-site experiments, email capture, prospect lists, drafted emails, affiliate research (programs that auto-approve or accept new sites).
+Always through Brock (one Inbox item, one tap): sending any email; anything that spends money, signs or accepts terms, creates an account, or touches Stripe, DNS, hosting or production data; price changes on a live checkout (agent proposes the next ladder step, Brock applies it).
+Outreach (OFF for this repo): never email or contact anyone until Brock says otherwise. Prospect lists and drafts as text in `data/outreach/` are fine; nothing is sent and no Gmail drafts are created.
+Repo specifics: YMYL: tax figures stay sourced and dated; monetization never changes a calculation. Work: which ads or affiliate (payroll, tax software) programs accept a new site, email capture on calculators that already get traffic, and links to the overtime/tips/senior/paycheck pages. Deadline: ship the rest of the calculators by 2027-01-05.
+
 ## Audience
 W-2 hourly workers, tipped workers, seniors and gig drivers trying to estimate what the 2025–2026 law changes mean for their refund or tax bill. Not tax experts; want a number and to trust it.
 
