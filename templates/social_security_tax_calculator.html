@@ -83,6 +83,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="text-light">Taxable Social Security</div>
                 <div class="ot-big">{{ usd(r.taxable_ss) }}</div>
                 <p class="mb-3 text-light">{{ pct }}% of your benefits{% if r.taxable_ss == 0 %}: none is taxed{% endif %}</p>
+                {% if bd.parts %}<div class="mb-3">{% set bd_id = "ss_split" %}{% include "_breakdown_bar.html" %}</div>{% endif %}
                 <div class="text-light">Federal income tax added by your Social Security</div>
                 <div class="ot-big">{{ usd(tax_from_ss) }}</div>
                 <p class="mb-0 text-light">Total federal income tax {{ usd(r.federal_income_tax) }}, vs. {{ usd(w.federal_income_tax) }} if none of your benefits were taxed.</p>

@@ -1125,7 +1125,7 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     local (allowances = MW507 exemptions, county = rules counties key).
     Ohio: percentage method from Aug. 1, 2026 (allowances = IT-4
     exemptions). year=2027 uses rules_2027.json state_withholding (California
-    EDD 2027 Method B, Missouri, New York; South Carolina WH-1603F 2027 formula
+    EDD 2027 Method B, Missouri, New York, Connecticut (TPG-211 2027 = 2026 tables); South Carolina WH-1603F 2027 formula
     (2027 only: allowances = SC W-4 allowances, filing status unused));
     other states return None for 2027."""
     rule = _year_rules(year).get('state_withholding', {}).get(slug)

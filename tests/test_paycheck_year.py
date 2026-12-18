@@ -135,3 +135,24 @@ def test_nyc_2027_method_ii_matches_nys50_t_nyc_examples():
     # state + city on the same check, 2027 rules
     r = state_withholding('new-york', 5000, 'semimonthly', 'single', 1, county='nyc', year=2027)
     assert r['city_tax'] == 188.80 and r['withholding'] == round(r['state_tax'] + 188.80, 2)
+
+
+def test_2027_connecticut_tpg211_unchanged_from_2026():
+    """TPG-211 (Rev. 12/26), effective Jan. 1, 2027: 'The 2027 withholding
+    calculation rules and 2027 withholding tables are unchanged from 2026.'"""
+    import json
+    from taxcalc import state_withholding
+    r26 = json.load(open('data/rules_2026.json'))['state_withholding']['connecticut']
+    r27 = json.load(open('data/rules_2027.json'))['state_withholding']['connecticut']
+    for k in ('codes', 'table_a_exemption', 'table_b_initial_tax', 'table_c_phaseout_addback',
+              'table_d_recapture', 'table_e_credit'):
+        assert r27[k] == r26[k], k
+    assert 'tpg-211_1226' in r27['source']
+    assert any('unchanged from 2026' in q['text'] for q in r27['quotes'])
+    for wages, freq, filing in [(1500, 'biweekly', 'single'), (4000, 'monthly', 'married'), (900, 'weekly', 'hoh')]:
+        assert state_withholding('connecticut', wages, freq, filing, year=2027) == \
+            state_withholding('connecticut', wages, freq, filing, year=2026)
+    h = client.get('/paycheck-calculator/connecticut?year=2027').get_data(as_text=True)
+    assert 'id="state-year-note"' not in h
+    assert 'use the 2027 withholding calculation rules (TPG-211)' in h
+    assert 'tpg-211_1226.pdf' in h

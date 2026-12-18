@@ -1959,6 +1959,22 @@ def ss_worksheet(benefits, other, exempt, filing):
     return {k: round(v, 2) for k, v in L.items()}, stop
 
 
+def ss_split(benefits, taxable):
+    """Display-only benefits bar (design 2026-12-18): benefits split into the
+    taxable part (taxcalc taxable_ss, Pub. 915 Worksheet 1) and the tax-free
+    rest, for _breakdown_bar.html. No new tax numbers."""
+    if benefits <= 0:
+        return {'parts': [], 'state_note': None}
+    taxable = min(max(0.0, taxable), benefits)
+    free = benefits - taxable
+    out = []
+    for key, label, amt in (('ss-taxable', 'Taxable', taxable), ('ss-free', 'Tax-free', free)):
+        share = amt / benefits * 100
+        out.append({'key': key, 'label': label, 'amount': amt,
+                    'pct': f'{share + 1e-9:.1f}', 'width': f'{share:.2f}'})
+    return {'parts': out, 'state_note': None}
+
+
 @app.route('/social-security-tax-calculator')
 def social_security_tax_calculator():
     a = request.args
@@ -1980,6 +1996,7 @@ def social_security_tax_calculator():
     pct = round(r['taxable_ss'] / inp['ss'] * 100, 1) if inp['ss'] else 0.0
     return render_template('social_security_tax_calculator.html', r=r, w=without, inp=inp,
                            ws=ws, stop=stop, tax_from_ss=tax_from_ss, pct=pct,
+                           bd=ss_split(inp['ss'], r['taxable_ss']),
                            rules=taxcalc.RULES, is_example=is_example)
 
 

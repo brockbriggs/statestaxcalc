@@ -408,7 +408,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     </table>
     <p>{{ swr.table_note }}</p>
     {% elif sw.method == 'ct_tpg211' %}
-    <p>Connecticut employers use the 2026 withholding calculation rules (TPG-211). Your {{ freq_names[inp.frequency]|lower }} pay, Form CT-W4 Code {{ sw.code }}:</p>
+    <p>Connecticut employers use the {{ p.state_wh_year or 2026 }} withholding calculation rules (TPG-211). Your {{ freq_names[inp.frequency]|lower }} pay, Form CT-W4 Code {{ sw.code }}:</p>
     <table class="table pc-table" id="state-worksheet">
         <tbody>
             <tr><td>1–3. Wages this check{% if p.pretax_401k or p.pretax_health %} (gross minus pre-tax 401(k) and health){% endif %} × {{ sw.periods }} pay periods</td><td class="text-end">{{ usd(sw.annual_wages) }}</td></tr>
