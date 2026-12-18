@@ -11,6 +11,30 @@ CSS/JS are self-hosted in static/vendor/ since 2026-12-08, so no --route flags a
 
 ## Audit log
 
+### 2026-12-18 b — 14/16 (weekly refill; local build of main @ 5ac3468; money-first page set)
+Pages (11): the 6 pages with the most Search Console impressions 2026-11-20..12-17 (/tax-calculator/illinois, /california, /new-york, /oklahoma, /no-tax-on-overtime-calculator, /senior-tax-deduction-calculator) + /, /w4-calculator, /tax-refund-calculator, /doordash-tax-calculator, /paycheck-calculator/texas. Run because the Design section had 3 unblocked items (stage 4), not the 28-day trigger. shots.py: no sideways scroll, H1 on every first screen, largest HTML 60 KB (overtime).
+
+| # | Line | Score |
+|---|---|---|
+| 1 | Answer first | 2 |
+| 2 | Next step | 1 |
+| 3 | Fewest steps | 2 |
+| 4 | Show, don't tell | 2 |
+| 5 | Scannable | 1 |
+| 6 | Trust | 2 |
+| 7 | One look | 2 |
+| 8 | Fast and self-contained | 2 |
+
+Score 13 → 14: line 3 to 2 (every audited page now recalculates as you type; the last three form-first pages shipped 12-16 b).
+Top problems:
+1. State pages (Illinois, California, New York, Oklahoma = 2,538 of 3,495 impressions) — the next-step box sits below the 5-row tax table, two phone screens down; nothing to do after the number on the first screen (line 2). Shots: tax-calculator-{illinois,oklahoma}-audit-phone-top.jpg.
+2. State and senior pages start ~100 px lower than the calculator pages (extra space above the H1 on phone) and state pages add a second subtitle line ("2026 federal and <State> rules, with the sources shown below.") above the example line (line 5). Shots: tax-calculator-illinois-audit-phone-top.jpg vs no-tax-on-overtime-calculator-audit-phone-top.jpg.
+3. Gig pages: the breakdown bar pushed the next-step button below the first phone screen (12-12 trade-off); this is where a gig-app affiliate row will go (line 2). Shot: doordash-tax-calculator-audit-phone-top.jpg.
+4. Senior page answers "standard deduction for seniors over 65" (GSC pos 15, and "tax deductions for seniors over 65" pos 9.3) only in a table below the calculator; the first screen shows no standard-deduction number (line 1/5). Shot: senior-tax-deduction-calculator-audit-phone-top.jpg.
+5. Still no money step (line 2): TaxAct pending; Keeper/FlyFin/AdSense now asked of Brock (Inbox #29 items 11–12).
+Did not improve: line 2 (needs an approved offer). Research (stage 2) skipped: Ahrefs at 88% until 2026-12-29. Plan unchanged.
+Shots: docs/design/shots/2026-12-18b/*-audit-{phone-top,desktop-top}.jpg.
+
 ### 2026-12-15 c — 13/16 (weekly refill; local build of main @ b308433)
 Pages: the 14 audit pages + 7 never or rarely audited calculators: /child-tax-credit-calculator, /gambling-winnings-tax-calculator, /w2-vs-1099-calculator, /tax-refund-calculator, /schedule-1-a, /mileage-deduction-calculator, /social-security-tax-calculator, /bonus-tax-calculator (21 routes after dropping a wrong /eitc-calculator URL — the page is /earned-income-credit-calculator; no sideways scroll, H1 on every first screen, largest HTML 93 KB on the tracker).
 Run because the Design section had 3 unblocked items (stage 4: fewer than 6), not because of the 28-day trigger.
