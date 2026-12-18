@@ -52,3 +52,18 @@ def test_page_example_and_sources():
 def test_listed_in_sitemap_and_directory():
     assert 'https://www.statestaxcalc.com/social-security-tax-calculator' in client.get('/sitemap.xml').get_data(as_text=True)
     assert '/social-security-tax-calculator' in client.get('/all-calculators').get_data(as_text=True)
+
+
+def test_benefits_split_bar_adds_up():
+    """Design 2026-12-18: the taxable / tax-free bar under the hero is display
+    only; its two slices add up to the benefits entered (0%, 50% tier, 85% tier, cap)."""
+    import re
+    cases = [('20000', '5000', 0.0), ('24000', '20000', 3500.0),
+             ('28000', '40000&exempt=1000', 22350.0), ('40000', '200000', 34000.0)]
+    for ss, other, taxable in cases:  # other may carry &exempt=
+        h = client.get(f'/social-security-tax-calculator?filing=single&ss={ss}&other={other}').get_data(as_text=True)
+        bar = h.split('id="ss_split"')[1].split('</ul>')[0]
+        amts = dict(re.findall(r'bd-name">([^<]+)</span><span class="bd-amt">\$([\d,]+)</span>', bar))
+        t, f = (float(amts[k].replace(',', '')) for k in ('Taxable', 'Tax-free'))
+        assert t == taxable and t + f == float(ss), (ss, other, amts)
+        assert h.index('id="ss_split"') < h.index('Federal income tax added by your Social Security')
