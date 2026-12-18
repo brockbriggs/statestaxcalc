@@ -23,3 +23,52 @@ Apply first to FreeTaxUSA and TaxAct (both on CJ, official terms, no traffic min
 - TaxAct links must use the current tax year's tracking code — refresh every season.
 - CJ may deactivate publishers with no sales in the first 6 months (secondary).
 - The CJ signup form itself could not be read in an unattended run; form steps are from a secondary guide.
+
+---
+
+# Round 2 — programs that accept a new, low-traffic site (research 2026-12-18, weekly refill)
+Why: FreeTaxUSA declined 2026-12-09, TurboTax declined 2026-12-16, TaxAct still pending. Site traffic 2026-11-20..12-17: 3,495 impressions, 2 clicks (data/raw/gsc_statestaxcalc_2026-11-20_2026-12-17.csv). All pages read 2026-12-18 by a research subagent; URLs came from WebSearch results. "Secondary" = not the company's or network's own page. Nothing was signed up for.
+
+## Display ads
+| Program | Stated minimum | Other requirements | Source |
+|---|---|---|---|
+| Google AdSense | none | original content, HTML access, policies, 18+; eligibility page says nothing specific on finance/YMYL | support.google.com/adsense/answer/9724 |
+| Ezoic | 250,000 monthly active users (sites added after 2026-02-19); "Incubator" for smaller sites, rules not stated | — | support.ezoic.com/kb/article/getting-started-ezoics-requirements |
+| Journey by Mediavine | 5,000 sessions/mo (US/UK/CA/AU/DE/FR/NL) | domain 4+ months old | mediavine.com/?p=6458 |
+| Raptive | 25,000 pageviews/mo | domain 6+ months, ~50% tier-1 traffic | help.raptive.com/hc/en-us/articles/360032840891 |
+| Monumetric Propel | 10,000 pageviews/mo | WordPress/Blogger only, $99 setup | monumetric.com/?p=20356 |
+| Media.net | not stated (secondary: English, US/UK/CA traffic) | — | playwire.com (secondary) |
+
+## Tax software (all via FlexOffers: one signup, manual approval, no stated minimum)
+| Program | Commission as listed | Cookie | Note |
+|---|---|---|---|
+| H&R Block | "0.4%" (looks garbled vs. stated EPC $0.16–0.23) | 30 d | flexoffers.com/affiliate-programs/hr-block-affiliate-program/ |
+| TaxSlayer | 0.8% of paid e-files | 30 d | flexoffers.com/affiliate-programs/taxslayer-affiliate-program/ |
+| Jackson Hewitt | $20/sale | 7 d | listed "New" |
+| Liberty Tax | 0.8% online sales; $0.08/appointment | 45 d | — |
+| Cash App Taxes | $8 | 30 d | FlexOffers says not currently offered |
+
+## Gig / 1099 apps (fit DoorDash, Uber, 1099, self-employment, quarterly pages)
+| Program | Network | Commission as stated | Requirements | Source |
+|---|---|---|---|---|
+| Keeper | Tune (HasOffers), self-signup keepertax.hasoffers.com/signup | "up to $50" per referral | none stated; "60 seconds", link right away | keepertax.com/become-an-affiliate |
+| FlyFin | direct (Google Form on page) | $25 per new subscriber | no bidding on brand terms in paid ads | flyfin.tax/flyfin-affiliate-program |
+| Found | Impact | not stated | publishers/creators | found.com/partners |
+| MileIQ | FlexOffers | $6–$240 per lead | manual approval | flexoffers.com |
+| Everlance | Impact | $2/install (secondary) | — | linkclicky.com (secondary) |
+| QuickBooks product referrals | Intuit direct | $25–$300/subscription | US EIN + compliance review | quickbooks.intuit.com/partners/qbbusinessaffiliates |
+| Gusto / Patriot / ADP | Impact / Impact / PartnerStack | $200+ / $150 / up to $1,000 | small-business-owner audience (poor fit) | gusto.com/affiliates, patriotsoftware.com/affiliates, market.partnerstack.com/page/adp |
+| Stride, Hurdlr, OnPay | none usable (no program / customer referral / accountant-only) | — | — | — |
+
+## Email capture (free tier, plain HTML form, no JS)
+| Tool | Free tier | Plain form POST | Source |
+|---|---|---|---|
+| Buttondown | 100 subscribers | yes, documented: `<form method="post" action="https://buttondown.com/api/emails/embed-subscribe/<username>">`; do not submit via fetch (CAPTCHA page) | buttondown.com/pricing; docs.buttondown.com/building-your-subscriber-base |
+| MailerLite | 250 subscribers, 2,500 emails/mo | HTML embed exists; no-JS not confirmed | mailerlite.com/pricing |
+| Kit | 10,000 subscribers | not confirmed (guide page not readable unattended) | help.kit.com/en/articles/16627071-the-kit-free-plan |
+
+## Decision (2026-12-18)
+1. Keeper and FlyFin first: self-serve, no stated minimum, direct fit for the gig calculators → Inbox item for Brock (accounts are his).
+2. Google AdSense: the only ad network with no traffic minimum; needs a privacy page first (agent builds it) → Decide item for Brock.
+3. FlexOffers (Jackson Hewitt $20/sale, TaxSlayer): optional backup; terms look unreliable, not asked yet.
+4. Email: Buttondown (only tool with a documented no-JS form) → Inbox item; the form ships hidden until Brock gives the username.

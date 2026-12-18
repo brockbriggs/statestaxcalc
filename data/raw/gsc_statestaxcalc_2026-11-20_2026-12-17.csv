@@ -1,0 +1,126 @@
+# Google Search Console via Ahrefs API (gsc-pages, gsc-keywords), project 10840874, 2026-11-20..2026-12-17, web, all countries. Pulled 2026-12-18 (weekly refill b). 0 Ahrefs units (GSC endpoints are free).
+# Section 1: pages (all 23 rows returned). Section 2: queries (top 100 by impressions returned; all kept).
+type,url_or_query,top_url,clicks,impressions,ctr_pct,position
+page,https://www.statestaxcalc.com/tax-calculator/illinois,,2,1194,0.17,10.7
+page,https://www.statestaxcalc.com/tax-calculator/california,,0,652,0.0,43.5
+page,https://www.statestaxcalc.com/tax-calculator/new-york,,0,391,0.0,21.9
+page,https://www.statestaxcalc.com/tax-calculator/oklahoma,,0,301,0.0,15.5
+page,https://www.statestaxcalc.com/tax-calculator/texas,,0,227,0.0,44.0
+page,https://www.statestaxcalc.com/tax-calculator/florida,,0,193,0.0,53.3
+page,https://www.statestaxcalc.com/no-tax-on-overtime-calculator,,0,133,0.0,28.4
+page,https://www.statestaxcalc.com/tax-calculator/new-mexico,,0,97,0.0,49.2
+page,https://www.statestaxcalc.com/tax-calculator/oregon,,0,71,0.0,52.4
+page,https://www.statestaxcalc.com/tax-calculator/maryland,,0,49,0.0,54.5
+page,https://www.statestaxcalc.com/senior-tax-deduction-calculator,,0,48,0.0,15.1
+page,https://www.statestaxcalc.com/tax-calculator/south-carolina,,0,29,0.0,45.1
+page,https://www.statestaxcalc.com/tax-calculator/pennsylvania,,0,26,0.0,66.0
+page,https://statestaxcalc.com/senior-tax-deduction-calculator,,0,18,0.0,36.3
+page,https://www.statestaxcalc.com/no-tax-on-tips-calculator,,0,14,0.0,22.0
+page,https://www.statestaxcalc.com/tax-calculator/iowa,,0,12,0.0,60.8
+page,https://www.statestaxcalc.com/tax-calculator/kentucky,,0,11,0.0,23.4
+page,https://www.statestaxcalc.com/,,0,9,0.0,18.7
+page,https://www.statestaxcalc.com/tax-calculator/district-of-columbia,,0,7,0.0,36.6
+page,https://statestaxcalc.com/no-tax-on-tips-calculator,,0,7,0.0,18.4
+page,https://www.statestaxcalc.com/all-calculators,,0,4,0.0,13.5
+page,https://www.statestaxcalc.com/tax-refund-calculator,,0,1,0.0,75.0
+page,https://www.statestaxcalc.com/charitable-deduction-calculator,,0,1,0.0,43.0
+query,tax calculator,https://www.statestaxcalc.com/tax-calculator/illinois,2,971,20.59,6.0
+query,california state tax calculator,https://www.statestaxcalc.com/tax-calculator/california,0,77,0.0,48.5
+query,california income tax calculator,https://www.statestaxcalc.com/tax-calculator/california,0,65,0.0,40.2
+query,no tax on overtime calculator,https://www.statestaxcalc.com/no-tax-on-overtime-calculator,0,56,0.0,18.3
+query,california tax calculator,https://www.statestaxcalc.com/tax-calculator/california,0,52,0.0,47.5
+query,oklahoma income tax calculator,https://www.statestaxcalc.com/tax-calculator/oklahoma,0,49,0.0,17.4
+query,tax calculator oklahoma,https://www.statestaxcalc.com/tax-calculator/oklahoma,0,48,0.0,4.4
+query,tax deductions for seniors over 65,https://www.statestaxcalc.com/senior-tax-deduction-calculator,0,47,0.0,9.3
+query,income tax calculator california,https://www.statestaxcalc.com/tax-calculator/california,0,40,0.0,34.3
+query,texas income tax calculator,https://www.statestaxcalc.com/tax-calculator/texas,0,39,0.0,39.2
+query,illinois income tax calculator,https://www.statestaxcalc.com/tax-calculator/illinois,0,38,0.0,40.2
+query,new york income tax calculator,https://www.statestaxcalc.com/tax-calculator/new-york,0,36,0.0,22.2
+query,oklahoma income tax,https://www.statestaxcalc.com/tax-calculator/oklahoma,0,34,0.0,13.9
+query,oklahoma tax calculator,https://www.statestaxcalc.com/tax-calculator/oklahoma,0,33,0.0,9.2
+query,florida income tax,https://www.statestaxcalc.com/tax-calculator/florida,0,33,0.0,65.4
+query,tax calculator california,https://www.statestaxcalc.com/tax-calculator/california,0,28,0.0,52.0
+query,income tax calculator texas,https://www.statestaxcalc.com/tax-calculator/texas,0,28,0.0,42.6
+query,florida income tax calculator,https://www.statestaxcalc.com/tax-calculator/florida,0,25,0.0,40.8
+query,new york taxes calculator,https://www.statestaxcalc.com/tax-calculator/new-york,0,20,0.0,4.8
+query,new york city tax calculator,https://www.statestaxcalc.com/tax-calculator/new-york,0,20,0.0,16.9
+query,how to calculate income tax in texas,https://www.statestaxcalc.com/tax-calculator/texas,0,19,0.0,47.1
+query,calculate tax,https://www.statestaxcalc.com/tax-calculator/illinois,0,19,0.0,9.1
+query,ca income tax calculator,https://www.statestaxcalc.com/tax-calculator/california,0,19,0.0,42.9
+query,ny state tax calculator,https://www.statestaxcalc.com/tax-calculator/new-york,0,18,0.0,26.9
+query,new york state tax calculator,https://www.statestaxcalc.com/tax-calculator/new-york,0,18,0.0,19.0
+query,income tax calculator florida,https://www.statestaxcalc.com/tax-calculator/florida,0,18,0.0,39.0
+query,ca tax calculator,https://www.statestaxcalc.com/tax-calculator/california,0,18,0.0,50.7
+query,new york tax calculator,https://www.statestaxcalc.com/tax-calculator/new-york,0,17,0.0,12.2
+query,ca state income tax calculator,https://www.statestaxcalc.com/tax-calculator/california,0,17,0.0,42.8
+query,california tax rate calculator,https://www.statestaxcalc.com/tax-calculator/california,0,16,0.0,49.8
+query,ca state tax calculator,https://www.statestaxcalc.com/tax-calculator/california,0,16,0.0,52.0
+query,new york city taxes calculator,https://www.statestaxcalc.com/tax-calculator/new-york,0,15,0.0,4.5
+query,tax cal,https://www.statestaxcalc.com/tax-calculator/illinois,0,14,0.0,7.4
+query,florida tax calculator,https://www.statestaxcalc.com/tax-calculator/florida,0,14,0.0,49.6
+query,texas income tax,https://www.statestaxcalc.com/tax-calculator/texas,0,13,0.0,62.3
+query,illinois tax calculator,https://www.statestaxcalc.com/tax-calculator/illinois,0,13,0.0,38.4
+query,oregon income tax,https://www.statestaxcalc.com/tax-calculator/oregon,0,12,0.0,41.6
+query,oklahoma state income tax rates 2026,https://www.statestaxcalc.com/tax-calculator/oklahoma,0,12,0.0,14.3
+query,tax calculator illinois,https://www.statestaxcalc.com/tax-calculator/illinois,0,11,0.0,43.9
+query,tax calculator for nyc,https://www.statestaxcalc.com/tax-calculator/new-york,0,11,0.0,4.1
+query,oklahoma state income tax rate,https://www.statestaxcalc.com/tax-calculator/oklahoma,0,11,0.0,25.3
+query,no tax on tips calculator,https://statestaxcalc.com/no-tax-on-tips-calculator,0,11,0.0,19.2
+query,new mexico income tax calculator,https://www.statestaxcalc.com/tax-calculator/new-mexico,0,11,0.0,38.8
+query,california taxes calculator,https://www.statestaxcalc.com/tax-calculator/california,0,11,0.0,45.5
+query,new york city income tax calculator,https://www.statestaxcalc.com/tax-calculator/new-york,0,10,0.0,4.2
+query,california state income tax calculator,https://www.statestaxcalc.com/tax-calculator/california,0,10,0.0,41.1
+query,ca tax estimator,https://www.statestaxcalc.com/tax-calculator/california,0,10,0.0,50.7
+query,nys income tax calculator,https://www.statestaxcalc.com/tax-calculator/new-york,0,9,0.0,18.2
+query,ny income tax calculator,https://www.statestaxcalc.com/tax-calculator/new-york,0,9,0.0,35.6
+query,how much is california tax,https://www.statestaxcalc.com/tax-calculator/california,0,9,0.0,18.6
+query,california tax estimator,https://www.statestaxcalc.com/tax-calculator/california,0,9,0.0,47.9
+query,taxes new york city calculator,https://www.statestaxcalc.com/tax-calculator/new-york,0,8,0.0,4.9
+query,oklahoma income tax rate,https://www.statestaxcalc.com/tax-calculator/oklahoma,0,8,0.0,19.4
+query,income taxes texas,https://www.statestaxcalc.com/tax-calculator/texas,0,8,0.0,61.8
+query,how to calculate overtime tax deduction,https://www.statestaxcalc.com/no-tax-on-overtime-calculator,0,8,0.0,11.8
+query,california income tax brackets,https://www.statestaxcalc.com/tax-calculator/california,0,8,0.0,18.4
+query,calculate nyc tax,https://www.statestaxcalc.com/tax-calculator/new-york,0,8,0.0,4.5
+query,calculate income tax nyc,https://www.statestaxcalc.com/tax-calculator/new-york,0,8,0.0,15.0
+query,tax tips calculator,https://www.statestaxcalc.com/no-tax-on-tips-calculator,0,7,0.0,15.0
+query,tax calculation,https://www.statestaxcalc.com/tax-calculator/illinois,0,7,0.0,6.6
+query,oregon income tax rate,https://www.statestaxcalc.com/tax-calculator/oregon,0,7,0.0,48.6
+query,oklahoma state income tax,https://www.statestaxcalc.com/tax-calculator/oklahoma,0,7,0.0,10.0
+query,ny state tax estimator,https://www.statestaxcalc.com/tax-calculator/new-york,0,7,0.0,7.4
+query,income tax calculator illinois,https://www.statestaxcalc.com/tax-calculator/illinois,0,7,0.0,39.4
+query,il tax estimator,https://www.statestaxcalc.com/tax-calculator/illinois,0,7,0.0,45.4
+query,florida state income tax,https://www.statestaxcalc.com/tax-calculator/florida,0,7,0.0,67.0
+query,does new mexico have state income tax,https://www.statestaxcalc.com/tax-calculator/new-mexico,0,7,0.0,70.3
+query,calculate income tax california,https://www.statestaxcalc.com/tax-calculator/california,0,7,0.0,43.9
+query,ca state tax calculator 2026,https://www.statestaxcalc.com/tax-calculator/california,0,7,0.0,49.4
+query,tax in ny calculator,https://www.statestaxcalc.com/tax-calculator/new-york,0,6,0.0,5.0
+query,overtime tax calculator,https://www.statestaxcalc.com/no-tax-on-overtime-calculator,0,6,0.0,17.5
+query,nyc tax calculator 2026,https://www.statestaxcalc.com/tax-calculator/new-york,0,6,0.0,16.0
+query,ny tax calculator,https://www.statestaxcalc.com/tax-calculator/new-york,0,6,0.0,51.7
+query,new york tax refund calculator,https://www.statestaxcalc.com/tax-calculator/new-york,0,6,0.0,27.0
+query,new mexico state tax rate,https://www.statestaxcalc.com/tax-calculator/new-mexico,0,6,0.0,40.2
+query,does nm have state income tax,https://www.statestaxcalc.com/tax-calculator/new-mexico,0,6,0.0,78.8
+query,calculate tax return california,https://www.statestaxcalc.com/tax-calculator/california,0,6,0.0,56.8
+query,annual tax calculator,https://www.statestaxcalc.com/tax-calculator/illinois,0,6,0.0,5.8
+query,us tax calculator california,https://www.statestaxcalc.com/tax-calculator/california,0,5,0.0,41.2
+query,texas tax calculator,https://www.statestaxcalc.com/tax-calculator/texas,0,5,0.0,45.0
+query,texas state tax calculator,https://www.statestaxcalc.com/tax-calculator/texas,0,5,0.0,46.4
+query,tax calculator with overtime deduction,https://www.statestaxcalc.com/no-tax-on-overtime-calculator,0,5,0.0,43.4
+query,tax calculator income,https://www.statestaxcalc.com/tax-calculator/texas,0,5,0.0,7.4
+query,state of texas tax calculator,https://www.statestaxcalc.com/tax-calculator/texas,0,5,0.0,52.0
+query,state of maryland tax calculator,https://www.statestaxcalc.com/tax-calculator/maryland,0,5,0.0,39.0
+query,oregon income taxes,https://www.statestaxcalc.com/tax-calculator/oregon,0,5,0.0,51.0
+query,oregon income tax calculator,https://www.statestaxcalc.com/tax-calculator/oregon,0,5,0.0,46.4
+query,oklahoma standard deduction 2026,https://www.statestaxcalc.com/tax-calculator/oklahoma,0,5,0.0,31.6
+query,oklahoma income tax estimator,https://www.statestaxcalc.com/tax-calculator/oklahoma,0,5,0.0,8.4
+query,oklahoma income tax brackets 2026,https://www.statestaxcalc.com/tax-calculator/oklahoma,0,5,0.0,35.4
+query,nyc income tax calculator,https://www.statestaxcalc.com/tax-calculator/new-york,0,5,0.0,20.6
+query,nm state income tax brackets 2026,https://www.statestaxcalc.com/tax-calculator/new-mexico,0,5,0.0,34.8
+query,new mexico tax calculator,https://www.statestaxcalc.com/tax-calculator/new-mexico,0,5,0.0,43.4
+query,maryland income tax calculator,https://www.statestaxcalc.com/tax-calculator/maryland,0,5,0.0,65.6
+query,income tax in florida,https://www.statestaxcalc.com/tax-calculator/florida,0,5,0.0,62.8
+query,income tax florida,https://www.statestaxcalc.com/tax-calculator/florida,0,5,0.0,60.0
+query,how much are taxes,https://www.statestaxcalc.com/tax-calculator/illinois,0,5,0.0,11.2
+query,dc income tax calculator,https://www.statestaxcalc.com/tax-calculator/district-of-columbia,0,5,0.0,37.4
+query,california state tax estimator,https://www.statestaxcalc.com/tax-calculator/california,0,5,0.0,52.0
+query,calculate new york state tax,https://www.statestaxcalc.com/tax-calculator/new-york,0,5,0.0,3.2
