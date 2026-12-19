@@ -1,9 +1,10 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-18 (weekly refill b) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-19 (nightly, agent/2026-12-19) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Money (monetization mandate, Brock 2026-12-18)
 - Shortest path to first dollar (target: ads or affiliate live by 2027-01-15): a self-serve gig-app affiliate (Keeper or FlyFin) on the 1099/DoorDash/Uber/self-employment/quarterly pages, plus Google AdSense (no traffic minimum) — docs/affiliate_research.md Round 2.
+- Built 2026-12-19, all hidden until switched on: paid-link slot (data/affiliates.json → first row of next-step box on 5 gig pages, labeled "Paid link"), /privacy (footer + sitemap; data/site_config.json adsense_client/buttondown_username), Buttondown email form (state/paycheck/overtime/tips/senior pages). Each goes live by filling one JSON value.
 - Blocking it: accounts only Brock can open (Inbox #29 items 11 Keeper/FlyFin, 12 AdSense decide, 13 Buttondown email); TaxAct pending; FreeTaxUSA + TurboTax declined; traffic ~2 clicks/28 days.
 
 ## Thesis
@@ -18,8 +19,9 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Ahrefs US 12-06..12-10 (data/raw/): capital gains calc 15k/KD5; no tax on overtime calc 13k/KD2; overtime calculator 17k/KD2; 157 state paycheck kw 579K/mo at KD<=20.
 - Ahrefs units: 2026-12-18 refill b 0 (176,526/200,000 = 88%, keyword/SERP tools skipped; resets 2026-12-29); every run since 12-11 used 0; 12-10 j 465.
 
-## Code state (2026-12-18)
+## Code state (2026-12-19)
 
+- Run 2026-12-19 (agent/2026-12-19): housekeeping (310 checked BACKLOG items → docs/BACKLOG_DONE.md; BACKLOG 266→56 KB); M1 paid-link slot (app.affiliate_offer, tests/test_affiliates.py); M2 /privacy (app.site_config, tests/test_privacy.py, no Set-Cookie on any sitemap page); M3 email capture hidden (templates/_email_capture.html, tests/test_email_capture.py); L1 data/outreach/prospects.csv 20 rows (6 with published address; 4 LINK_TARGETS rows not re-checked); L2 5 drafts in data/outreach/drafts/ (text only, outreach OFF, nothing sent). 645 tests pass.
 - Run 2026-12-18 (agent/2026-12-18): design Social Security taxable vs tax-free bar under the hero (app.ss_split → _breakdown_bar.html id ss_split; shots docs/design/shots/2026-12-18/); R13 Connecticut 2027 withholding stored (TPG-211 Rev. 12/26: 2027 rules and tables unchanged from 2026; CT page shows 2027 rules from Jan. 1); HI/MS/MT/NM/ND/WV/DE/OK 2027, DC withholding and R38 2027 mileage all NOT YET (12-18; recheck 12-21). 626 tests pass. Ran out of non-thin Agent work (everything else date/batch-blocked).
 - main @ PR #64 (self-merged 2026-12-16) before this run. Agent PRs self-merge when checks pass and the diff has no major change (DECISIONS.md 2026-12-11). Hourly PA task deploys main within the hour.
 - 41 standalone calculators/guides (incl. W-4, refund, bonus, AMT, Saver's Match, scholarship credit, contribution limits, kiddie tax, RMD) (+ /2026-tax-brackets) + tracker + /about + /mileage-deduction-calculator + paycheck hub + 41 state paycheck pages (now incl. MA, OH, MD, AZ, IA, AL; gate = sourced withholding, R14) + NYC paycheck page (all verified income-tax states except DC; SC is 2027-only) + /1099-tax-calculator/california; 38 of 51 state tax pages verified (Iowa added 2026-12-13).
@@ -37,17 +39,17 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Not modeled: most credits (CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
 ## Backlog
-Refill 2026-12-18 b: 8 Agent tasks added in mandate order (M1 paid-link slot, M2 /privacy, M3 email capture — all ship hidden; M4/M5 wait on Inbox 11/12; L1–L3 link prospects as text, outreach OFF) = 6 unblocked Agent items; design mini-audit 14/16 (docs/DESIGN.md 2026-12-18 b), 3 Design items added → 6 unblocked incl. re-audit. Backlog depth: 6 (ran out of justified work): no GSC page-level gap without a task; the rest waits on R38/R13 (12-21), R90 (12-28), Ahrefs reset (12-29: R54, R101, R102) and 2026 state forms.
+2026-12-19: 1 unblocked Agent item left (L3 resource-page prospects) + 6 Design items (Tuesdays). M4/M5 wait on Inbox #29 items 11/12/13; R38/R13 recheck 12-21; R90 12-28; Ahrefs reset 12-29 (R54, R101, R102).
 
 ## Decisions (newest first, keep)
 - 2026-12-11 e: paycheck pages gate on sourced withholding (R14); MD uses guide table-rate round-up for local rates, AA/Frederick not modeled; OH uses Aug 2026 tables; CA 2027 tables verified cell-by-cell via fetch tool.
 - 2026-12-11: Tracker lists a state only with an official source (revenue dept, legislature, fiscal office); AGI starting point alone is not proof. MT rests on the Legislative Fiscal Division estimate. Embeds noindex/out of sitemap. ND follows table math over its one printed example ($13 vs $14). Self-merge rule logged.
 
 ## Chain
-chain_date: 2026-12-18
+chain_date: 2026-12-19
 chain_count: 0
 last_refill_fired: 2026-12-18T14:22Z
-decision: CHAIN (6 unblocked Agent items + 6 unblocked Design items)
+decision: NO CHAIN 2026-12-19 — 5 items done but only 1 unblocked Agent item remains (needs 3).
 
 ## Waiting on Brock
 1. Inbox #29: 11 Keeper/FlyFin signup, 12 AdSense decide, 13 Buttondown signup; 1 TaxAct approval (CJ).
