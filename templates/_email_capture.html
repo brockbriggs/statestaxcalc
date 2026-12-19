@@ -1,0 +1,18 @@
+{# Email capture (BACKLOG M3). Renders only when data/site_config.json buttondown_username is set.
+   Buttondown's documented no-JS form: plain POST to embed-subscribe/<username> with name="email".
+   Included after the next-step box on verified state pages, paycheck pages and the overtime, tips
+   and senior calculators only; never inside #results or on /embed. No pop-ups, no pre-ticked boxes. #}
+{% set bd_user = site_config('buttondown_username') %}
+{% if bd_user %}
+<section class="email-capture mt-3 p-3 border rounded" aria-labelledby="email-capture-h">
+    <h2 class="h5" id="email-capture-h">Know when the numbers change</h2>
+    <form method="post" action="https://buttondown.com/api/emails/embed-subscribe/{{ bd_user|urlencode }}">
+        <label class="form-label" for="email-capture-input">Get one email when the 2027 tax numbers or filing dates change.</label>
+        <div class="d-flex gap-2">
+            <input class="form-control form-control-lg" type="email" name="email" id="email-capture-input" autocomplete="email" required>
+            <button class="btn btn-success btn-lg" type="submit">Sign up</button>
+        </div>
+        <p class="small mb-0 mt-3">No spam. Unsubscribe any time. See our <a href="/privacy">privacy page</a>.</p>
+    </form>
+</section>
+{% endif %}

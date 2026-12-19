@@ -38,6 +38,9 @@ def site_config(key):
     return v.strip() if isinstance(v, str) else ''
 
 
+app.jinja_env.globals['site_config'] = site_config
+
+
 # Exact paths only: /1099-tax-calculator/<state> shares a template but is not listed.
 AFFILIATE_PAGES = frozenset({
     '/doordash-tax-calculator', '/uber-tax-calculator', '/1099-tax-calculator',

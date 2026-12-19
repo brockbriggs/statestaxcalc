@@ -158,7 +158,7 @@
                 <div id="resultsContainer" class="right-panel p-4 p-lg-5">
                     {% include "results_partial.html" %}
                 </div>
-                {% set ns = next_steps("state", state) %}{% include "_next_steps.html" %}
+                {% set ns = next_steps("state", state) %}{% include "_next_steps.html" %}{% if state_verified %}{% include "_email_capture.html" %}{% endif %}
 
                 <div id="placeholder" class="d-none"></div>
                 <div class="mt-3">
