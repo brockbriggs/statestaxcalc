@@ -26,6 +26,18 @@ with open('data/state_conformity.json') as f:
 with open('data/affiliates.json') as f:
     AFFILIATES = json.load(f)
 
+# Site switches (BACKLOG M2): ads (M5) and the email list (M3) are off while
+# their value is empty. Read through site_config() so features share one source.
+with open('data/site_config.json') as f:
+    SITE_CONFIG = json.load(f)
+
+
+def site_config(key):
+    """Return a site switch value as a stripped string ('' means off)."""
+    v = SITE_CONFIG.get(key) or ''
+    return v.strip() if isinstance(v, str) else ''
+
+
 # Exact paths only: /1099-tax-calculator/<state> shares a template but is not listed.
 AFFILIATE_PAGES = frozenset({
     '/doordash-tax-calculator', '/uber-tax-calculator', '/1099-tax-calculator',
@@ -2641,6 +2653,13 @@ def about():
                            rules=taxcalc.RULES)
 
 
+@app.route('/privacy')
+def privacy():
+    return render_template('privacy.html', ads_on=bool(site_config('adsense_client')),
+                           email_on=bool(site_config('buttondown_username')),
+                           updated='2026-12-19')
+
+
 @app.route('/all-calculators')
 def all_calculators():
     # Sort states alphabetically for the directory page
@@ -3254,6 +3273,7 @@ def sitemap():
     # 2. Add All-Calculators Directory
     xml += f'  <url><loc>{domain}/all-calculators</loc><priority>0.9</priority></url>\n'
     xml += f'  <url><loc>{domain}/about</loc><priority>0.5</priority></url>\n'
+    xml += f'  <url><loc>{domain}/privacy</loc><priority>0.3</priority></url>\n'
     
     # 3. Add Blog Index
     xml += f'  <url><loc>{domain}/blog</loc><priority>0.9</priority></url>\n'
