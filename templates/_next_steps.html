@@ -1,7 +1,14 @@
-{# "What to do with this number" (design 2026-12-10 c). Expects ns = app.next_steps(...). Links only; no tax numbers of its own. First link is a full-width button (design 2026-12-11 e). #}
+{# "What to do with this number" (design 2026-12-10 c). Expects ns = app.next_steps(...). Links only; no tax numbers of its own. Optional first row: app.affiliate_offer (labeled 'Paid link', rel sponsored). First link is a full-width button (design 2026-12-11 e). #}
 <nav class="next-steps mt-3" aria-labelledby="next-steps-h">
     <h2 class="next-steps-h" id="next-steps-h">What to do with this number</h2>
     <ul class="next-steps-list">
+        {% if paid_offer %}
+        <li class="next-steps-paid">
+            <div class="next-steps-title"><span class="badge bg-secondary">Paid link</span> {{ paid_offer.name }}</div>
+            <div class="next-steps-text">{{ paid_offer.description }} This link does not change any number on this page.</div>
+            <a class="next-steps-link" href="{{ paid_offer.url }}" rel="sponsored nofollow noopener" target="_blank">Go to {{ paid_offer.name }} &rarr;</a>
+        </li>
+        {% endif %}
         {% for st in ns %}
         <li>
             <div class="next-steps-title">{{ st.title }}</div>

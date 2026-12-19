@@ -20,6 +20,43 @@ with open('data/states.json') as f:
 with open('data/state_conformity.json') as f:
     CONFORMITY = json.load(f)
 
+# Paid-link slot (BACKLOG M1). Ships empty. Each offer: id, name, url, pages,
+# description (one plain line), approved_date, source_url (the program's own
+# page). Monetization never touches taxcalc.py or data/rules_*.json.
+with open('data/affiliates.json') as f:
+    AFFILIATES = json.load(f)
+
+# Exact paths only: /1099-tax-calculator/<state> shares a template but is not listed.
+AFFILIATE_PAGES = frozenset({
+    '/doordash-tax-calculator', '/uber-tax-calculator', '/1099-tax-calculator',
+    '/self-employment-tax-calculator', '/quarterly-estimated-tax-calculator',
+})
+_PRESSURE_WORDS = ('best', 'free', 'today only', 'limited time', 'act now', 'hurry')
+
+
+def _offer_ok(o):
+    if not (o.get('url') and o.get('approved_date') and o.get('name') and o.get('description')):
+        return False
+    words = (o['name'] + ' ' + o['description']).lower()
+    return not any(re.search(r'\b' + re.escape(w) + r'\b', words) for w in _PRESSURE_WORDS)
+
+
+def affiliate_offer(page):
+    """The paid offer for this exact path, or None. Returns an offer only when
+    url and approved_date are set, the page is listed on the offer, the page is
+    one of AFFILIATE_PAGES, and the copy has no pressure words."""
+    if page not in AFFILIATE_PAGES:
+        return None
+    for o in AFFILIATES.get('offers', []):
+        if page in (o.get('pages') or []) and _offer_ok(o):
+            return o
+    return None
+
+
+def paid_links_live():
+    return any(_offer_ok(o) and AFFILIATE_PAGES.intersection(o.get('pages') or [])
+               for o in AFFILIATES.get('offers', []))
+
 
 def state_conformity(kind):
     """Rows for "Does my state tax overtime/tips?" (kind = 'overtime' or 'tips').
@@ -404,7 +441,8 @@ def grouped_calculators():
 def inject_calculators():
     by_url = {c['url']: c for c in CALCULATORS}
     topic = [by_url[u] for u in TOPIC_LINKS.get(request.path, []) if u in by_url]
-    return {'calculators': CALCULATORS, 'site_url': SITE_URL, 'topic_links': topic}
+    return {'calculators': CALCULATORS, 'site_url': SITE_URL, 'topic_links': topic,
+            'paid_offer': affiliate_offer(request.path), 'paid_links_live': paid_links_live()}
 
 
 def new_law_cards():
