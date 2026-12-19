@@ -20,6 +20,58 @@ with open('data/states.json') as f:
 with open('data/state_conformity.json') as f:
     CONFORMITY = json.load(f)
 
+# Paid-link slot (BACKLOG M1). Ships empty. Each offer: id, name, url, pages,
+# description (one plain line), approved_date, source_url (the program's own
+# page). Monetization never touches taxcalc.py or data/rules_*.json.
+with open('data/affiliates.json') as f:
+    AFFILIATES = json.load(f)
+
+# Site switches (BACKLOG M2): ads (M5) and the email list (M3) are off while
+# their value is empty. Read through site_config() so features share one source.
+with open('data/site_config.json') as f:
+    SITE_CONFIG = json.load(f)
+
+
+def site_config(key):
+    """Return a site switch value as a stripped string ('' means off)."""
+    v = SITE_CONFIG.get(key) or ''
+    return v.strip() if isinstance(v, str) else ''
+
+
+app.jinja_env.globals['site_config'] = site_config
+
+
+# Exact paths only: /1099-tax-calculator/<state> shares a template but is not listed.
+AFFILIATE_PAGES = frozenset({
+    '/doordash-tax-calculator', '/uber-tax-calculator', '/1099-tax-calculator',
+    '/self-employment-tax-calculator', '/quarterly-estimated-tax-calculator',
+})
+_PRESSURE_WORDS = ('best', 'free', 'today only', 'limited time', 'act now', 'hurry')
+
+
+def _offer_ok(o):
+    if not (o.get('url') and o.get('approved_date') and o.get('name') and o.get('description')):
+        return False
+    words = (o['name'] + ' ' + o['description']).lower()
+    return not any(re.search(r'\b' + re.escape(w) + r'\b', words) for w in _PRESSURE_WORDS)
+
+
+def affiliate_offer(page):
+    """The paid offer for this exact path, or None. Returns an offer only when
+    url and approved_date are set, the page is listed on the offer, the page is
+    one of AFFILIATE_PAGES, and the copy has no pressure words."""
+    if page not in AFFILIATE_PAGES:
+        return None
+    for o in AFFILIATES.get('offers', []):
+        if page in (o.get('pages') or []) and _offer_ok(o):
+            return o
+    return None
+
+
+def paid_links_live():
+    return any(_offer_ok(o) and AFFILIATE_PAGES.intersection(o.get('pages') or [])
+               for o in AFFILIATES.get('offers', []))
+
 
 def state_conformity(kind):
     """Rows for "Does my state tax overtime/tips?" (kind = 'overtime' or 'tips').
@@ -404,7 +456,8 @@ def grouped_calculators():
 def inject_calculators():
     by_url = {c['url']: c for c in CALCULATORS}
     topic = [by_url[u] for u in TOPIC_LINKS.get(request.path, []) if u in by_url]
-    return {'calculators': CALCULATORS, 'site_url': SITE_URL, 'topic_links': topic}
+    return {'calculators': CALCULATORS, 'site_url': SITE_URL, 'topic_links': topic,
+            'paid_offer': affiliate_offer(request.path), 'paid_links_live': paid_links_live()}
 
 
 def new_law_cards():
@@ -2603,6 +2656,13 @@ def about():
                            rules=taxcalc.RULES)
 
 
+@app.route('/privacy')
+def privacy():
+    return render_template('privacy.html', ads_on=bool(site_config('adsense_client')),
+                           email_on=bool(site_config('buttondown_username')),
+                           updated='2026-12-19')
+
+
 @app.route('/all-calculators')
 def all_calculators():
     # Sort states alphabetically for the directory page
@@ -3216,6 +3276,7 @@ def sitemap():
     # 2. Add All-Calculators Directory
     xml += f'  <url><loc>{domain}/all-calculators</loc><priority>0.9</priority></url>\n'
     xml += f'  <url><loc>{domain}/about</loc><priority>0.5</priority></url>\n'
+    xml += f'  <url><loc>{domain}/privacy</loc><priority>0.3</priority></url>\n'
     
     # 3. Add Blog Index
     xml += f'  <url><loc>{domain}/blog</loc><priority>0.9</priority></url>\n'

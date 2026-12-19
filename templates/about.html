@@ -37,7 +37,11 @@
     <p>They are estimates for planning, not tax advice. Each calculator lists what it leaves out (for example, some credits or local taxes). Your actual tax depends on your whole return; for a decision that matters, check with the IRS, your state, or a tax professional.</p>
 
     <h2 class="h3 fw-bold mt-5">Money</h2>
+    {% if paid_links_live %}
+    <p>Paid links are labeled 'Paid link'; they never change a calculation.</p>
+    {% else %}
     <p>The site has no ads and no paid links today. If that changes, paid links will be labeled, and they will never change a calculator's result.</p>
+    {% endif %}
 
     <p class="mt-5"><a href="/all-calculators">See all calculators</a></p>
 </div>

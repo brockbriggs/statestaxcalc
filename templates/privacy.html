@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="What StatesTaxCalc collects and what it does not: no accounts, no cookies set by the site, no analytics. What you type into a calculator is not saved by us.">
+<link rel="canonical" href="{{ site_url }}/privacy">
+<style>
+    .ab-wrap { max-width: 820px; }
+    .ab-body p, .ab-body li { color: #e2e8f0; font-size: 1.1rem; }
+    .ab-body a { color: #22d3ee; }
+    .ab-body h2 { color: #fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ab-wrap py-4 ab-body">
+    <h1 class="fw-bold text-white">Privacy Policy</h1>
+    <p>Last updated {{ updated }}.</p>
+    <p>This page explains what happens to information when you use StatesTaxCalc. It describes what the site does today.</p>
+
+    <h2 class="h3 fw-bold mt-5">The short version</h2>
+    <ul>
+        <li>There are no accounts. You never sign up or log in.</li>
+        <li>The site does not set any cookies.</li>
+        <li>There is no analytics or tracking script on the site.</li>
+        <li>We do not sell or share information about you.</li>
+    </ul>
+
+    <h2 class="h3 fw-bold mt-5">What you type into a calculator</h2>
+    <p>When you use a calculator, the numbers you enter (such as pay, hours or tips) are sent to our server to work out the result, or they appear in the page address so you can share or bookmark it. We do not save them to a database and we do not tie them to you.</p>
+
+    <h2 class="h3 fw-bold mt-5">The &ldquo;Compare States&rdquo; list</h2>
+    <p>If you add states to compare, that list is kept only in your own browser (in its local storage, under the name &ldquo;compareStates&rdquo;). It is never sent to us unless you open the compare page, where the state names appear in the page address. You can remove it with the &ldquo;Clear Comparison&rdquo; button on the compare page, or by clearing your browser&rsquo;s site data.</p>
+
+    <h2 class="h3 fw-bold mt-5">Server logs</h2>
+    <p>Like nearly every website, our web host keeps standard server logs. A log line can include your IP address, the page you asked for, the date and time, and your browser type. Because calculator numbers can be part of the page address, they can show up in these logs too. We use these logs only to keep the site running and secure.</p>
+
+    {% if email_on %}
+    <h2 class="h3 fw-bold mt-5">Our email list</h2>
+    <p>If you choose to join our email list, your email address goes to Buttondown, the email service we use to send it. We use your address only for that list. Every email has an unsubscribe link, and you can leave at any time.</p>
+    {% endif %}
+
+    {% if ads_on %}
+    <h2 class="h3 fw-bold mt-5">Ads</h2>
+    <p>Some pages show ads from Google. Google and its partners may use cookies to show ads based on your visits to this and other websites. You can read how Google uses information from sites that use its services, and your choices, at <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">How Google uses information from sites or apps that use our services</a>. Ads never change a calculator&rsquo;s result.</p>
+    {% endif %}
+
+    <h2 class="h3 fw-bold mt-5">Links to other websites</h2>
+    <p>Our pages link to sources like the IRS and state revenue departments. When you follow a link, that website&rsquo;s own privacy policy applies.</p>
+
+    <h2 class="h3 fw-bold mt-5">Changes</h2>
+    <p>If what the site collects changes, we will update this page and the date at the top.</p>
+
+    <p class="mt-5"><a href="/about">About us and how we check numbers</a></p>
+</div>
+{% endblock %}

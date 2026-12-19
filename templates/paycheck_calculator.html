@@ -91,7 +91,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     {% else %}
     <p class="mb-4" id="pc-covers">Your check loses only federal income tax withholding, Social Security and Medicare (plus any pre-tax benefits you choose).</p>
     {% endif %}
-    {% set ns = next_steps("paycheck", state) %}<div class="mb-4">{% include "_next_steps.html" %}</div>
+    {% set ns = next_steps("paycheck", state) %}<div class="mb-4">{% include "_next_steps.html" %}{% include "_email_capture.html" %}</div>
 
     <form class="pc-card mb-4" id="calcForm" data-live method="get" action="/paycheck-calculator/{{ page_slug }}">
         {% if yr != default_year %}<input type="hidden" name="year" value="{{ yr }}">{% endif %}
