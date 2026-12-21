@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-20 (nightly, agent/2026-12-20) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-21 (nightly, agent/2026-12-21) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Money (monetization mandate, Brock 2026-12-18)
@@ -21,8 +21,8 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 
 ## Code state (2026-12-20)
 
+- Run 2026-12-21 (agent/2026-12-21): L3 done — 15 embed resource-page prospects in data/outreach/prospects.csv (rows 21–35, 13 with published contact; outreach OFF, nothing sent). R38 rechecked: 2027 mileage rate not on irs.gov (recheck 12-28). R13 rechecked: no 2027 tables for HI, MS, MT, NM, ND, WV, DE, RI TDI (recheck 12-28; RI booklet waits on #65). 645 tests pass.
 - Run 2026-12-20 (agent/2026-12-20): housekeeping only (5 checked BACKLOG items → docs/BACKLOG_DONE.md; BACKLOG 57→53 KB, rest is unchecked/blocked). No item work: 1 unblocked Agent item (L3), preflight needs 2; not Tuesday. No Brock answers on Inbox #29. 645 tests pass.
-- Run 2026-12-19 (agent/2026-12-19): housekeeping (310 checked BACKLOG items → docs/BACKLOG_DONE.md; BACKLOG 266→56 KB); M1 paid-link slot (app.affiliate_offer, tests/test_affiliates.py); M2 /privacy (app.site_config, tests/test_privacy.py, no Set-Cookie on any sitemap page); M3 email capture hidden (templates/_email_capture.html, tests/test_email_capture.py); L1 data/outreach/prospects.csv 20 rows (6 with published address; 4 LINK_TARGETS rows not re-checked); L2 5 drafts in data/outreach/drafts/ (text only, outreach OFF, nothing sent). 645 tests pass.
 - main @ PR #64 (self-merged 2026-12-16) before this run. Agent PRs self-merge when checks pass and the diff has no major change (DECISIONS.md 2026-12-11). Hourly PA task deploys main within the hour.
 - 41 standalone calculators/guides (incl. W-4, refund, bonus, AMT, Saver's Match, scholarship credit, contribution limits, kiddie tax, RMD) (+ /2026-tax-brackets) + tracker + /about + /mileage-deduction-calculator + paycheck hub + 41 state paycheck pages (now incl. MA, OH, MD, AZ, IA, AL; gate = sourced withholding, R14) + NYC paycheck page (all verified income-tax states except DC; SC is 2027-only) + /1099-tax-calculator/california; 38 of 51 state tax pages verified (Iowa added 2026-12-13).
 - Blog: app.blog_helpers renders posts marked live=True through Jinja (numbers from taxcalc/rules at request time; unverified states raise). 19 of 20 posts live; Illinois post has an engine-checked static table.
@@ -39,17 +39,17 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Not modeled: most credits (CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
 ## Backlog
-2026-12-20: 1 unblocked Agent item left (L3 resource-page prospects) + 6 Design items (Tuesdays). M4/M5 wait on Inbox #29 items 11/12/13; R38/R13 recheck 12-21; R90 12-28; Ahrefs reset 12-29 (R54, R101, R102).
+2026-12-21: 0 unblocked Agent items + 6 Design items (Tuesdays). M4/M5 wait on Inbox #29 items 11/12/13; R38/R13/R90 recheck 12-28; Ahrefs reset 12-29 (R54, R101, R102).
 
 ## Decisions (newest first, keep)
 - 2026-12-11 e: paycheck pages gate on sourced withholding (R14); MD uses guide table-rate round-up for local rates, AA/Frederick not modeled; OH uses Aug 2026 tables; CA 2027 tables verified cell-by-cell via fetch tool.
 - 2026-12-11: Tracker lists a state only with an official source (revenue dept, legislature, fiscal office); AGI starting point alone is not proof. MT rests on the Legislative Fiscal Division estimate. Embeds noindex/out of sitemap. ND follows table math over its one printed example ($13 vs $14). Self-merge rule logged.
 
 ## Chain
-chain_date: 2026-12-20
+chain_date: 2026-12-21
 chain_count: 0
 last_refill_fired: 2026-12-18T14:22Z
-decision: NO CHAIN 2026-12-20 — 0 items done; 1 unblocked Agent item (preflight needs 2).
+decision: NO CHAIN 2026-12-21 — 1 item done (L3; R38/R13 were rechecks); 0 unblocked Agent items remain.
 
 ## Waiting on Brock
 1. Inbox #29: 11 Keeper/FlyFin signup, 12 AdSense decide, 13 Buttondown signup; 1 TaxAct approval (CJ).
