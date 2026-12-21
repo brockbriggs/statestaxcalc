@@ -107,3 +107,11 @@ Rows 2026-12-11 and earlier were backfilled from data/raw file headers on 2026-1
 | 2026-12-21 | WebSearch | county payroll employees qualified overtime premium W-2 explanation no tax on overtime | data/outreach/prospects.csv | used: Pinellas County, Ohio University HR; NYC OPA FAQ (no email) skipped |
 | 2026-12-21 | WebSearch | site:irs.gov 2027 standard mileage rate | BACKLOG.md R38 | not out: only 2026 pages (IR-2025-128, Notice 2026-10, Standard Mileage Rates page last updated 28-Jul-2026, latest row 2026 Jul-Dec) |
 | 2026-12-21 | WebSearch | IRS 2027 standard mileage rates notice | BACKLOG.md R38 | not out: same 2026 irs.gov pages + third-party 2026 coverage; no 2027 notice |
+| 2026-12-21 | WebSearch | Hawaii Booklet A employer's tax guide 2027 withholding tables | BACKLOG.md R13 | not out: only 2025 Booklet A, 2026 Employer Payroll Updates page, Ann. 24-05/25-07 |
+| 2026-12-21 | WebSearch | Montana 2027 withholding tax guide MW-1 revenue.mt.gov | BACKLOG.md R13 | not out: Publication 1 2026, 2026 withholding updates news, undated employer guide |
+| 2026-12-21 | WebSearch | North Dakota 2027 income tax withholding rates and instructions | BACKLOG.md R13 | not out: 2026 withholding rates booklet and 2026 news only |
+| 2026-12-21 | WebSearch | Mississippi 2027 withholding tables Pub 89-700 | BACKLOG.md R13 | not out: 89-700 2025 edition (89700251), payroll flowchart 8-13-25 |
+| 2026-12-21 | WebSearch | New Mexico FYI-104 withholding tax tables 2027 | BACKLOG.md R13 | not out: FYI-104 2025 newest |
+| 2026-12-21 | WebSearch | West Virginia IT-100.1A 2027 employer withholding tables | BACKLOG.md R13 | not out: tax.wv.gov withholding page, 2025/2026 items only |
+| 2026-12-21 | WebSearch | Delaware withholding tax tables 2027 revenue.delaware.gov | BACKLOG.md R13 | not out: employers guide page, 2026 WH date table only |
+| 2026-12-21 | WebSearch | Rhode Island TDI 2027 taxable wage base rate dlt.ri.gov | BACKLOG.md R13 | not out: DLT 2026 UI/TDI press release + 7.1.26 quick reference; no 2027 release |
