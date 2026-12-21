@@ -49,7 +49,7 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 chain_date: 2026-12-21
 chain_count: 0
 last_refill_fired: 2026-12-21T04:10Z
-decision: NO CHAIN 2026-12-21 c — 0 unblocked Agent items remain (need >= 3).
+decision: NO CHAIN 2026-12-21 d (manual fire-all) — no Brock answers on Inbox #29; 0 unblocked Agent items (preflight needs 2, not Tuesday): housekeeping only (5 checked items → docs/BACKLOG_DONE.md).
 
 ## Waiting on Brock
 1. Inbox #29: 11 Keeper/FlyFin signup, 12 AdSense decide, 13 Buttondown signup, 15 FlexOffers signup; 1 TaxAct approval (CJ).
