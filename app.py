@@ -46,31 +46,61 @@ AFFILIATE_PAGES = frozenset({
     '/doordash-tax-calculator', '/uber-tax-calculator', '/1099-tax-calculator',
     '/self-employment-tax-calculator', '/quarterly-estimated-tax-calculator',
 })
+# State pages (BACKLOG M6): every /tax-calculator/<state> and
+# /paycheck-calculator/<state> path. An offer lists them one by one or with
+# the pages value STATE_WILDCARD.
+STATE_PAGE_PREFIXES = ('/tax-calculator/', '/paycheck-calculator/')
+STATE_WILDCARD = 'state:*'
 _PRESSURE_WORDS = ('best', 'free', 'today only', 'limited time', 'act now', 'hurry')
 
 
 def _offer_ok(o):
-    if not (o.get('url') and o.get('approved_date') and o.get('name') and o.get('description')):
+    if not (o.get('url') and o.get('approved_date') and o.get('source_url')
+            and o.get('name') and o.get('description')):
         return False
     words = (o['name'] + ' ' + o['description']).lower()
     return not any(re.search(r'\b' + re.escape(w) + r'\b', words) for w in _PRESSURE_WORDS)
 
 
+def is_state_page(page):
+    """True for /tax-calculator/<state> and /paycheck-calculator/<state>
+    (plus /paycheck-calculator/new-york-city) when the state exists."""
+    for prefix in STATE_PAGE_PREFIXES:
+        if page.startswith(prefix):
+            slug = page[len(prefix):]
+            if prefix == '/paycheck-calculator/' and slug == 'new-york-city':
+                return True
+            return any(s['slug'] == slug for s in STATES)
+    return False
+
+
+def _offer_covers(o, page):
+    pages = o.get('pages') or []
+    return page in pages or (STATE_WILDCARD in pages and is_state_page(page))
+
+
 def affiliate_offer(page):
     """The paid offer for this exact path, or None. Returns an offer only when
-    url and approved_date are set, the page is listed on the offer, the page is
-    one of AFFILIATE_PAGES, and the copy has no pressure words."""
-    if page not in AFFILIATE_PAGES:
+    url, approved_date and source_url are set, the page is listed on the offer
+    (or the offer lists 'state:*' and this is a state page), the page is one of
+    AFFILIATE_PAGES or a state page, and the copy has no pressure words."""
+    if page not in AFFILIATE_PAGES and not is_state_page(page):
         return None
     for o in AFFILIATES.get('offers', []):
-        if page in (o.get('pages') or []) and _offer_ok(o):
+        if _offer_covers(o, page) and _offer_ok(o):
             return o
     return None
 
 
 def paid_links_live():
-    return any(_offer_ok(o) and AFFILIATE_PAGES.intersection(o.get('pages') or [])
-               for o in AFFILIATES.get('offers', []))
+    for o in AFFILIATES.get('offers', []):
+        if not _offer_ok(o):
+            continue
+        pages = o.get('pages') or []
+        if (AFFILIATE_PAGES.intersection(pages) or STATE_WILDCARD in pages
+                or any(is_state_page(p) for p in pages)):
+            return True
+    return False
 
 
 def state_conformity(kind):
