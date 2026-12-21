@@ -115,3 +115,6 @@ Rows 2026-12-11 and earlier were backfilled from data/raw file headers on 2026-1
 | 2026-12-21 | WebSearch | West Virginia IT-100.1A 2027 employer withholding tables | BACKLOG.md R13 | not out: tax.wv.gov withholding page, 2025/2026 items only |
 | 2026-12-21 | WebSearch | Delaware withholding tax tables 2027 revenue.delaware.gov | BACKLOG.md R13 | not out: employers guide page, 2026 WH date table only |
 | 2026-12-21 | WebSearch | Rhode Island TDI 2027 taxable wage base rate dlt.ri.gov | BACKLOG.md R13 | not out: DLT 2026 UI/TDI press release + 7.1.26 quick reference; no 2027 release |
+| 2026-12-21 | GSC | gsc-pages + gsc-keywords, 2026-11-23..2026-12-20 (weekly refill b) | data/raw/gsc_statestaxcalc_2026-11-23_2026-12-20.csv | used: 59 pages, 16 clicks, 7,675 impr; "tax calculator" moved to /tax-calculator/florida (3,656 impr pos 7.3) → M6, C1; brackets MFJ pos 1.0 → C2; substantial presence 7 impr → R106 (gate). 0 units |
+| 2026-12-21 | Ahrefs | subscription-info-limits-and-usage | — | 176,526/200,000 (88%): keyword/SERP tools skipped; reset 2026-12-29 |
+| 2026-12-21 | WebSearch | IRS news release December 2026 tax year 2026 guidance individuals; site:irs.gov IR-2026 December 2026 | — | read irs.gov news-releases-for-current-month (updated 17-Dec-2026): IR-2026-146..152, no new individual guidance or 2027 figures |
