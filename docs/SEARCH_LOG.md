@@ -105,3 +105,5 @@ Rows 2026-12-11 and earlier were backfilled from data/raw file headers on 2026-1
 | 2026-12-21 | WebSearch | firefighters union local overtime tax deduction 2025 return members FAQ | data/outreach/prospects.csv | used: IAFF, Firefighters First CU, LAAPOA |
 | 2026-12-21 | WebSearch | credit union financial education no tax on tips servers bartenders tax refund 2026 | data/outreach/prospects.csv | used: American Airlines FCU |
 | 2026-12-21 | WebSearch | county payroll employees qualified overtime premium W-2 explanation no tax on overtime | data/outreach/prospects.csv | used: Pinellas County, Ohio University HR; NYC OPA FAQ (no email) skipped |
+| 2026-12-21 | WebSearch | site:irs.gov 2027 standard mileage rate | BACKLOG.md R38 | not out: only 2026 pages (IR-2025-128, Notice 2026-10, Standard Mileage Rates page last updated 28-Jul-2026, latest row 2026 Jul-Dec) |
+| 2026-12-21 | WebSearch | IRS 2027 standard mileage rates notice | BACKLOG.md R38 | not out: same 2026 irs.gov pages + third-party 2026 coverage; no 2027 notice |
