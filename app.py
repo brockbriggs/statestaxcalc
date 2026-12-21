@@ -2601,8 +2601,14 @@ def brackets_2026():
                         'base': taxcalc.bracket_tax(lo, r26['federal_brackets'][f])})
             lo = u
         rows[f] = out
+    mfj65 = None
+    for y in senior_std_table()['years']:
+        if y['year'] == r26['tax_year']:
+            mj = [x for x in y['rows'] if x['label'].startswith('Married filing jointly')]
+            mfj65 = {'one': next(x for x in mj if 'one spouse' in x['label']),
+                     'both': next(x for x in mj if 'both' in x['label'])}
     return render_template('brackets_2026.html', c=c, inp=inp, is_example=is_example,
-                           rows=rows, r26=r26, fs=r26['filing_status_keys'])
+                           rows=rows, r26=r26, fs=r26['filing_status_keys'], mfj65=mfj65)
 
 
 BRACKETS_2027_EXAMPLE = {'filing': 'single', 'income': 75000.0}
