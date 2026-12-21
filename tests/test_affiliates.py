@@ -82,3 +82,51 @@ def test_page_must_be_listed_on_offer(monkeypatch):
     monkeypatch.setattr(app_module, 'AFFILIATES', {'offers': [offer]})
     assert app_module.affiliate_offer('/uber-tax-calculator')['id'] == 'fixture'
     assert app_module.affiliate_offer('/doordash-tax-calculator') is None
+
+
+# M6: state calculator and state paycheck pages (85% of impressions, GSC 11-23..12-20).
+STATE_OFFER = dict(FIXTURE['offers'][0], id='state-fixture', pages=['state:*'])
+STATE_PATHS = ['/tax-calculator/florida', '/paycheck-calculator/texas']
+
+
+def _paid_box(html):
+    box = html.split('class="next-steps-list"', 1)[1]
+    assert box.index('next-steps-paid') < box.index('<li>')
+    return box
+
+
+@pytest.mark.parametrize('pages', [['state:*'], STATE_PATHS])
+def test_state_offer_shows_on_state_pages(monkeypatch, pages):
+    monkeypatch.setattr(app_module, 'AFFILIATES', {'offers': [dict(STATE_OFFER, pages=pages)]})
+    for path in STATE_PATHS:
+        resp = client.get(path)
+        assert resp.status_code == 200, path
+        html = resp.get_data(as_text=True)
+        assert 'Paid link' in html, path
+        assert 'href="https://example.com/go" rel="sponsored nofollow noopener"' in html, path
+        assert 'This link does not change any number on this page.' in html, path
+        _paid_box(html)
+        # never inside a calculator form
+        for form in re.findall(r'<form\b.*?</form>', html, re.S):
+            assert 'example.com/go' not in form and 'Paid link' not in form, path
+    about = client.get('/about').get_data(as_text=True)
+    assert LIVE in about and NO_ADS not in about
+
+
+def test_state_wildcard_does_not_reach_other_pages(monkeypatch):
+    monkeypatch.setattr(app_module, 'AFFILIATES', {'offers': [STATE_OFFER]})
+    for path in ['/doordash-tax-calculator', '/no-tax-on-overtime-calculator',
+                 '/1099-tax-calculator/california', '/paycheck-calculator', '/']:
+        html = client.get(path).get_data(as_text=True)
+        assert 'example.com/go' not in html and 'sponsored' not in html, path
+    assert app_module.affiliate_offer('/tax-calculator/not-a-state') is None
+
+
+@pytest.mark.parametrize('change', [{'approved_date': ''}, {'approved_date': None},
+                                    {'source_url': ''}, {'url': ''},
+                                    {'description': 'Hurry, file now.'}])
+def test_state_offer_hidden_when_incomplete(monkeypatch, change):
+    monkeypatch.setattr(app_module, 'AFFILIATES', {'offers': [dict(STATE_OFFER, **change)]})
+    html = client.get('/tax-calculator/florida').get_data(as_text=True)
+    assert 'Paid link' not in html and 'example.com/go' not in html
+    assert NO_ADS in client.get('/about').get_data(as_text=True)

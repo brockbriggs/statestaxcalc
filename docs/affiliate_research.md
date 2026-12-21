@@ -72,3 +72,38 @@ Why: FreeTaxUSA declined 2026-12-09, TurboTax declined 2026-12-16, TaxAct still 
 2. Google AdSense: the only ad network with no traffic minimum; needs a privacy page first (agent builds it) → Decide item for Brock.
 3. FlexOffers (Jackson Hewitt $20/sale, TaxSlayer): optional backup; terms look unreliable, not asked yet.
 4. Email: Buttondown (only tool with a documented no-JS form) → Inbox item; the form ships hidden until Brock gives the username.
+
+# Round 3 (2026-12-21) — FlexOffers application packet
+
+Searches: `site:flexoffers.com publisher requirements`, `site:flexoffers.com H&R Block affiliate program`, plus one `site:flexoffers.com <name> affiliate program` search each for TaxSlayer, Jackson Hewitt, Liberty Tax and MileIQ. Only FlexOffers pages that appeared in those results were read. All facts checked 2026-12-21.
+
+## Publisher requirements (as FlexOffers states them)
+
+| Requirement | What FlexOffers says | Source (checked 2026-12-21) |
+|---|---|---|
+| Traffic minimum | Not stated (no visitor or pageview minimum). Terms §11.3 instead expects clicks to convert "at an average rate of 1.0% or greater"; a traffic source below that may be deactivated. | https://www.flexoffers.com/terms-and-conditions |
+| Site age | Not stated | https://www.flexoffers.com/terms-and-conditions, https://flexoffers.com/publishers/ |
+| Tax / financial category rules | Not stated. Prohibited content (§4.1) is adult material, gambling, hate, propaganda, illegal activity or violence; a tax calculator site is not in that list. | https://www.flexoffers.com/terms-and-conditions |
+| Approval | Two steps. Each site ("traffic source") must be added and "approved by the Network" (§10.1); then "Approval for the Publisher's account does not grant or guarantee approval for the Advertiser programs" (§11.1), so each program is applied to separately. | https://www.flexoffers.com/terms-and-conditions |
+| Payout minimum | $25/month by ACH, check, eCheck or PayPal; $1,000 by wire (§6). NET 60 terms require continued reported sales (§6.3). | https://www.flexoffers.com/terms-and-conditions |
+| Signup URL | https://www.flexoffers.com/sign-up/ ("Join Now"); also https://publisherpro.flexoffers.com/Registration | https://flexoffers.com/publishers/ |
+
+## The five programs
+
+"Open now" = the program page says it is active and taking publishers. Every page shows both "Active" and "Deactivated" labels without marking one, so no program is confirmed open; each page does show an Apply / Join button.
+
+| Program | On FlexOffers? | Open now? | Commission as listed | Cookie | EPC as listed | Source (checked 2026-12-21) |
+|---|---|---|---|---|---|---|
+| H&R Block | Yes; listed and "featured" on the Tax Services ranking, date added 12/14/2026 | Not stated | "0.4% on software download purchases. Restrictions apply." (Round 1 saw 3.2–9.6%; the rate has changed) | 30 days | 7d $0.16 / 30d $0.23 / 90d $0.19 (page also shows $0.00 placeholders) | https://www.flexoffers.com/affiliate-programs/hr-block-affiliate-program/, https://flexoffers.com/affiliate-program-ranking/Tax-Services |
+| TaxSlayer | Yes; listed on the Tax Services ranking | Not stated | "0.8% of paid e-files. Restrictions apply." | 30 days | 7d $0.09 / 30d $0.11 / 90d $0.07 (also $0.00 placeholders) | https://www.flexoffers.com/affiliate-programs/taxslayer-affiliate-program/, https://flexoffers.com/affiliate-program-ranking/Tax-Services |
+| Jackson Hewitt | Program page exists; not in the visible top 10 of the Tax Services ranking | Not stated | "$20 per sale" | 7 days | $0.00 all periods | https://www.flexoffers.com/affiliate-programs/jackson-hewitt-affiliate-program/ |
+| Liberty Tax | Program page exists; not in the visible top 10 of the ranking | Not stated | "0.8% of online sales ($0.08 per appointment)" | 45 days | $0.00 all periods | https://www.flexoffers.com/affiliate-programs/libertytax-affiliate-program |
+| MileIQ | Program page exists | Not stated | "$6.00-$240.00 per lead. Restrictions apply." | Not stated | 90d $0.05, 7d/30d $0.00 | https://www.flexoffers.com/affiliate-programs/mileiq-affiliate-program/ |
+
+Approval type per program: Jackson Hewitt and MileIQ pages say to wait for approval from the FlexOffers team; H&R Block, TaxSlayer and Liberty Tax pages: not stated.
+
+## Takeaways for the packet
+- No traffic minimum or site-age rule is stated, so a new site can apply. The one numeric bar is the 1.0% conversion expectation after approval.
+- H&R Block (newly re-added 12/14/2026, featured) and TaxSlayer are the only two with non-zero EPC, so they are the likeliest to be live. Jackson Hewitt and Liberty Tax show $0.00 EPC everywhere (possibly inactive).
+- The H&R Block rate is now 0.4%, far below what Round 1 saw. "Restrictions apply" is never explained, so actual terms will only be visible inside the publisher account.
+- What Brock does: one signup at https://www.flexoffers.com/sign-up/ adding statestaxcalc.com as the traffic source, then apply to H&R Block, TaxSlayer and MileIQ (Jackson Hewitt and Liberty Tax optional). The signup accepts FlexOffers' terms, so it goes through Brock.

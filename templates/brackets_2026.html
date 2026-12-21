@@ -8,10 +8,13 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
 {% set a65 = r26.additional_standard_deduction_65 %}
 {% set sr = r26.senior_deduction %}
 
-{% block title %}2026 Tax Brackets, Standard Deduction + Tax Rate Calculator | StatesTaxCalc{% endblock %}
+{# C2 2026-12-21: every number in title/meta renders from data/rules_2026.json.
+   Tax year, MFJ 10%/12% bracket tops, top rate: Rev. Proc. 2025-32 sec. 4.01, https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
+   Standard deduction $32,200 MFJ / $16,100 single: IR-2025-103, https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill #}
+{% block title %}{{ r26.tax_year }} Tax Brackets: Single & Married Filing Jointly + Deduction | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="2026 tax brackets (10% to 37%), standard deduction {{ usd(sd26.single) }} single, {{ usd(sd26.married) }} married (Rev. Proc. 2025-32). Example: {{ usd(c.income) }} → {{ pct(c.marginal) }}, {{ usd(c.tax) }} tax.">
+<meta name="description" content="{{ r26.tax_year }} married filing jointly brackets: {{ pct(b26.married[0][1]) }} up to {{ usd(b26.married[0][0]) }}, {{ pct(b26.married[1][1]) }} up to {{ usd(b26.married[1][0]) }}. Standard deduction {{ usd(sd26.married) }} joint, {{ usd(sd26.single) }} single (Rev. Proc. 2025-32).">
 <link rel="canonical" href="{{ site_url }}/2026-tax-brackets">
 <style>
     .ot-wrap { max-width: 980px; }
@@ -103,6 +106,12 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
             {% endfor %}
         </tbody>
     </table>
+    {% if k == 'married' and mfj65 %}
+    {# 65+ totals from app.senior_std_table(): standard deduction (IR-2025-103, https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill)
+       + 63(f) extra per spouse 65+ (Rev. Proc. 2025-32 sec. 4.14(3), https://www.irs.gov/irb/2025-45_IRB)
+       + senior deduction per spouse 65+ (26 U.S.C. 151(d)(5)(C), https://www.law.cornell.edu/uscode/text/26/151) #}
+    <p id="mfj-65">Married filing jointly, 65 or older: {{ usd(mfj65.both.total) }} in deductions if both spouses are 65+, {{ usd(mfj65.one.total) }} if one is ({{ usd(mfj65.both.std) }} standard deduction + {{ usd(mfj65.one.extra) }} extra and {{ usd(mfj65.one.senior) }} senior deduction per spouse 65+; the senior deduction shrinks above {{ usd(sr.phaseout_start.married) }} of income). See the <a href="/senior-tax-deduction-calculator">senior tax deduction calculator</a>.</p>
+    {% endif %}
     {% endfor %}
     <p class="ot-src">IRS (<a href="{{ b26.news_release }}" rel="nofollow">IR-2025-103</a>): &ldquo;{{ b26.quotes[0] }}&rdquo;; &ldquo;{{ b26.quotes[1] }}&rdquo;; &ldquo;{{ b26.quotes[2] }}&rdquo;. Full tables: <a href="{{ b26.source }}" rel="nofollow">{{ b26.source_name }}</a>. Each rate applies only to the part of taxable income inside its range.</p>
 
