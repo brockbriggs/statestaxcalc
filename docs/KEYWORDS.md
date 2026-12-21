@@ -57,3 +57,9 @@ Exported from Ahrefs Keywords Explorer (US, Matching terms, Terms match) on 2026
 | california standard deduction | california standard deduction 2025 | 1200 | 10 | 1600 | 3 |
 | hiby w4 | hiby w4 | 1100 | 0 |  | 1 |
 | standard deduction married couple | irs standard deduction 2025 single official | 1100 | 0 | 0 | 1 |
+
+
+## Second pass (2026-12-21, later)
+
+Added 0 keywords (0 not seen anywhere in this repo) from: volume-floor tails, the Questions report, and extra seeds. File now 3648 rows, lowest volume 20. New rows have `source` = tail / questions / localseeds / extraseeds; first-pass rows are `matching`.
+
