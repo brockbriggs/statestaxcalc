@@ -352,6 +352,15 @@ def test_state_pages_canonical_and_description():
     # R89 (2026-12-14): Illinois title/meta lead with the generic "tax calculator" intent.
     assert 'content="2026 tax calculator: federal + Illinois 4.95% income tax and FICA. Example: $150,000 married' in html
     assert '<title>Tax Calculator 2026: Federal + Illinois Income Tax (4.95%)</title>' in html
+    # C1 (2026-12-21): Florida title/meta lead with the generic federal intent; Texas unchanged.
+    html = client.get('/tax-calculator/florida').get_data(as_text=True)
+    assert '<title>Tax Calculator 2026: Federal Tax + FICA (Florida, No State Tax)</title>' in html
+    # $150,000 MFJ: $15,340 federal (IRS Rev. Proc. 2025-32), $11,475 FICA (SSA cbb + 26 U.S.C. 3101)
+    assert 'content="2026 tax calculator: federal income tax + FICA, no Florida state tax. Example: $150,000 married → $15,340 federal tax, $11,475 FICA, $123,185 take-home.' in html
+    assert html.count('name="description"') == 1
+    html = client.get('/tax-calculator/texas').get_data(as_text=True)
+    assert '<title>Texas (TX) Income Tax Calculator 2026 | StatesTaxCalc</title>' in html
+    assert 'content="Texas has no state income tax on wages.' in html
     # Unverified state never claims its state tax is included
     html = client.get('/tax-calculator/idaho').get_data(as_text=True)
     assert 'Idaho state tax is not included yet.' in html
