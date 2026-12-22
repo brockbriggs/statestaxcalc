@@ -50,6 +50,18 @@
         line-height: 1;
     }
     @media (max-width: 575.98px) { #takehome { font-size: 3.25rem; } }
+    /* Design 2026-12-22 (phone/tablet only, desktop unchanged): the "What to do with this number" box sits
+       right under the take-home number and bar; the tax table and math card follow it. DOM order is unchanged. */
+    @media (max-width: 991.98px) {
+        .calculator-hero { padding-top: 1.5rem !important; }
+        .sr-col { display: flex; flex-direction: column; }
+        .sr-col > #resultsContainer { display: contents; }
+        .sr-top, .sr-rest { background: #1e2937; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); padding: 1.5rem; position: relative; z-index: 1; }
+        .sr-top { order: -2; }
+        .sr-top .bd { margin-bottom: 0; }
+        .sr-col > .next-steps { order: -1; }
+        .sr-rest { margin-top: 1rem; }
+    }
     /* Blog card styling for the bottom section */
     .blog-card {
         background: #1e2937;
@@ -83,8 +95,8 @@
     <div class="map-bg" data-html2canvas-ignore="true"></div>
     <div class="container position-relative">
         <h1 class="fw-bold text-white mb-1">{{ state.name }} Income Tax Calculator (2026)</h1>
-        <p class="text-light mb-1">{% if state_verified %}2026 federal and {{ state.name }} rules, with the sources shown below.{% else %}2026 federal rules. {{ state.name }} state tax is not included yet.{% endif %}</p>
-        <p class="text-light mb-4" id="example_note">Example: ${{ "{:,.0f}".format(ex.income) }} W-2, {{ rules.filing_status_keys[ex.filing_status]|lower }}</p>
+        {# Design 2026-12-22: the rules line is folded into the example line (one line less above the result on phone). calculator.js rewrites only #example_note. #}
+        <p class="text-light mb-4"><span id="example_note">Example: ${{ "{:,.0f}".format(ex.income) }} W-2, {{ rules.filing_status_keys[ex.filing_status]|lower }}.</span> <span id="rules_note">{% if state_verified %}2026 federal and {{ state.name }} rules, with the sources shown below.{% else %}2026 federal rules. {{ state.name }} state tax is not included yet.{% endif %}</span></p>
         <div class="row g-4 align-items-start">
             <div class="col-lg-5 order-2 order-lg-1">
                 <div class="left-panel p-4 p-lg-5">
@@ -157,7 +169,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-7 order-1 order-lg-2">
+            <div class="col-lg-7 order-1 order-lg-2 sr-col">
                 <div id="resultsContainer" class="right-panel p-4 p-lg-5">
                     {% include "results_partial.html" %}
                 </div>
