@@ -1,5 +1,6 @@
 <!-- templates/results_partial.html -->
 {% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
+<div class="sr-top">
 <div>
     <h5 class="text-light mb-2">Estimated take-home pay</h5>
     <div id="takehome" class="mb-2" data-minibar-hero>{{ usd(ex.take_home) }}</div>
@@ -9,6 +10,8 @@
 {% if state_verified and state.has_income_tax %}<p class="fw-bold fs-5 mb-3" id="state_refund_line" data-state="{{ state.name }}" aria-live="polite" hidden></p>{% endif %}
 
 {% set bd_id = "state_breakdown" %}{% set bd_no_legend = true %}{% include "_breakdown_bar.html" %}
+</div>{# /sr-top: on phone the next-steps box shows here (state_calculator.html, design 2026-12-22) #}
+<div class="sr-rest">
 
 {% include "_tax_table.html" %}
 
@@ -36,3 +39,4 @@
         Compare States
     </a>
 </div>
+</div>{# /sr-rest #}
