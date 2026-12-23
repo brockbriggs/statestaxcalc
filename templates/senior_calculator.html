@@ -22,11 +22,15 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
     .ot-src { font-size: .9rem; color: #94a3b8; }
     .ot-src a, .ot-body a { color: #22d3ee; }
     .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+    .std65-line { background: #1e2937; border-radius: 16px; padding: .9rem 1.25rem; margin: 1rem 0 0; }
+    .std65-line a { font-weight: 600; white-space: nowrap; }
+    /* Design 2026-12-22 c (phone/tablet only, desktop unchanged): same hero top space as the state pages. */
+    @media (max-width: 991.98px) { .senior-wrap { padding-top: 1.5rem !important; } }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container ot-wrap py-5 ot-body">
+<div class="container ot-wrap py-5 ot-body senior-wrap">
     <h1 class="fw-bold text-white">New Senior Tax Deduction Calculator (2026)</h1>
     <p>Age 65+: your {{ usd(sd.amount_per_person) }} deduction, taxable Social Security and {{ rules.tax_year }} tax.</p>
 
@@ -80,6 +84,15 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="ot-big">{{ usd(r.new_law_savings) }}</div>
 
             </div>
+            {# Design 2026-12-22 c: 65+ standard deduction totals from app.senior_std_table() (no typed numbers):
+               standard deduction (IR-2025-103, https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill)
+               + 63(f) extra per person 65+ (Rev. Proc. 2025-32 sec. 4.14(3), https://www.irs.gov/irb/2025-45_IRB)
+               + senior deduction per person 65+ (26 U.S.C. 151(d)(5)(C), https://www.law.cornell.edu/uscode/text/26/151).
+               Outside #results so the live swap leaves it alone (it does not depend on the inputs). #}
+            {% set yl = (senior_std.years | selectattr('year', 'equalto', rules.tax_year) | first) %}
+            {% if yl %}{% set r_single = yl.rows | selectattr('label', 'equalto', 'Single, 65 or older') | first %}{% set r_both = yl.rows | selectattr('label', 'equalto', 'Married filing jointly, both 65+') | first %}
+            <p class="std65-line" id="std65-line">{{ yl.year }} standard + senior deduction at 65+: <strong data-std65="single">{{ usd(r_single.total) }}</strong> single · <strong data-std65="mfj-both">{{ usd(r_both.total) }}</strong> married, both 65+ (senior part shrinks at higher income) <a href="#senior-std-answer">→ full table</a></p>
+            {% endif %}
             {% set ns = next_steps("deduction") %}{% include "_next_steps.html" %}{% include "_email_capture.html" %}
         </div>
 
