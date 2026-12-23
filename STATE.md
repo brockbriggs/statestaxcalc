@@ -53,7 +53,7 @@ decision: NO CHAIN 2026-12-23 — 0 Agent items finished (needs 2), 0 unblocked 
 
 ## Waiting on Brock
 1. Inbox #29: 11 Keeper/FlyFin signup, 12 AdSense decide, 13 Buttondown signup, 15 FlexOffers signup; 1 TaxAct approval (CJ).
-2. Browser batch #65: nothing until 8 pages (2 now).
+2. Browser batch done 2026-12-23: Rhode Island 2027 (R13) and Oregon 2026 (R16) source text in data/raw/, ready to build.
 
 ## Links
 Site: statestaxcalc.com | Repo: github.com/brockbriggs/statestaxcalc | GSC: in Ahrefs project 10840874
