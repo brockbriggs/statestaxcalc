@@ -1,0 +1,66 @@
+SOURCE: https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf (150-206-436, Rev. 12-31-25, effective Jan 1, 2026)
+CAPTURED: 2026-12-23, built-in browser, text layer of the PDF (8 pages)
+NOTE: Computer formula (pp. 5-7) and the FAQ answers that affect the math. Tables laid out one per line, wording and figures as printed.
+The source is internally inconsistent in places (kept as printed): page 5 intro says "$8,500 per year in 2025" and Example 1's sentence says base $21,165 / $1,798, but its formula lines and steps 1-10 use 2026 figures ($21,090 -> $1,789). Example 1 step 9 says $256 (x 0 allowances) while the formulas say $263. FAQ 3 says $8,500; FAQ 11 and pages 6-7 say $8,750.
+=====TEXT=====
+--- page 4 ---
+When employers use the percentage method, the tax for the pay period may be rounded to the nearest dollar, but it's not required.
+
+--- page 5 ---
+To figure Oregon withholding amounts, you may use the formulas shown below. If you use your own formula, it must be approved by the Oregon Department of Revenue before use.
+To use the formulas, you must figure a "base wage" (BASE) amount. The base is the employee's wage minus the federal tax withheld minus standard deduction. The federal tax adjustment in the formula can't be more than $8,500 per year in 2025. That's because Oregon personal income tax law limits the amount of federal income tax that is subtracted from federal adjusted gross income (AGI). For payroll periods of less than a year, figure the annual withholding divided by the number of pay periods (see page 6 or 7).
+Example 1: A single employee has an annual wage of $25,000 and claims 0 allowances. If the federal withholding for this employee is $1,000 and standard deduction is $2,910, then the base is $21,165 = ($25,000 – $1,000 – $2,910). The amount of annual Oregon withholding from the table below would be $1,798.
+WH = $941 + [(BASE – $11,400) x 0.0875] – ($263 x allowances)
+WH = $941 + [($21,090 – $11,400) x 0.0875] – ($263 x 0) = $1,789)
+1. Wage $25,000
+2. Less federal withholding – $1,000
+3. Less standard deduction – $2,910
+4. BASE $21,090
+5. Amount of BASE over $11,400 $9,690
+6. Tax on first $11,400 of BASE $941
+7. Tax on excess (0.0875 × $9,690) $848
+8. Total tax from rates (lines 6 + 7) $1,789
+9. Less personal exemption credit ($256 × 0) – $0
+10. Net tax to be withheld annually $1,789
+Example 2: take the annual "net tax to be withheld" ($1,789) and divide by 12 = $149. Divide by 24 = $75. By 26 = $69. By 52 = $34. By 260 = $7.
+Example 3: A single employee earns $132,000 a year and claims four allowances on her federal W-4. Because the employee makes more than $125,000 annually, the employee's subtraction for federal withholding is limited. For example, if the employee's federal tax withheld is $21,098 for the year, they may only subtract $5,100 of that amount.
+Example 4: A married employee earns $175,000 a year and claims four allowances on his federal W-4 but he is choosing to withhold at the higher single rate even though he is married. Because his annual income is higher than $145,000 which is the final step in the phase-out for the single withholding rates, his employer wouldn't give any subtraction for federal tax withheld. His employer would also not allow any allowances in the formula because his income is over $100,000 for a single individual.
+
+--- page 6 --- Annual wages up to $50,000
+Single with fewer than 3 allowances
+BASE = wages – federal tax withheld (not to exceed $8,750) – standard deduction ($2,910[S])
+BASE 0 – 4,550: WH = 263 + [BASE × 0.0475] – (263 × allowances)
+BASE 4,550 – 11,400: WH = 479 + [(BASE – 4,550) × 0.0675] – (263 × allowances)
+BASE 11,400 – 50,000: WH = 941 + [(BASE – 11,400) × 0.0875] – (263 × allowances)
+Single with 3 or more allowances, or married
+BASE = wages – federal tax withheld (not to exceed $8,750) – standard deduction ($5,820[M])
+BASE 0 – 9,100: WH = 263 + [BASE × 0.0475] – (263 × allowances)
+BASE 9,100 – 22,800: WH = 695 + [(BASE – 9,100) × 0.0675] – (263 × allowances)
+BASE 22,800 – 50,000: WH = 1,620 + [(BASE – 22,800) × 0.0875] – (263 × allowances)
+Other pay periods: figure the annual formula, then Monthly divide by 12; Twice a month 24; Every two weeks 26; Weekly 52; Daily 260.
+
+--- page 7 --- Annual wages of $50,000 or higher
+Single with fewer than 3 allowances
+—If single and wages are greater than $100,000 then allowances = 0.
+BASE = wages – federal tax withheld (not to exceed [PHASE OUT]) – standard deduction ($2,910[S])
+[S] PHASE OUT: wages ≥ $50,000 and <$125,000 = $8,750; ≥ $125,000 and <$130,000 = $7,000; ≥ $130,000 and <$135,000 = $5,250; ≥ $135,000 and <$140,000 = $3,500; ≥ $140,000 and <$145,000 = $1,750; ≥ $145,000 = $0
+BASE 38,340 – 125,000: WH = 678 + [(BASE – 11,400) × 0.0875] – (263 × allowances)
+BASE 125,000 and over: WH = 10,618 + [(BASE – 125,000) × 0.099] – (263 × allowances)
+Single with 3 or more allowances, or married
+—If single and wages are greater than $100,000 then allowances = 0.
+—If married and wages are greater than $200,000 then allowances = 0.
+BASE = wages – federal tax withheld (not to exceed [PHASE OUT]) – standard deduction ($5,820[M])
+[M] PHASE OUT: wages ≥ $50,000 and <$250,000 = $8,750; ≥ $250,000 and <$260,000 = $7,000; ≥ $260,000 and <$270,000 = $5,250; ≥ $270,000 and <$280,000 = $3,500; ≥ $280,000 and <$290,000 = $1,750; ≥ $290,000 = $0
+(the [S] PHASE OUT list is repeated here as above)
+BASE 35,430 – 250,000: WH = 1,357 + [(BASE – 22,800) × 0.0875] – (263 × allowances)
+BASE 250,000 and over: WH = 21,237 + [(BASE – 250,000) × 0.099] – (263 × allowances)
+
+--- page 8 --- FAQ
+1. Federal withholding subtracted does not include FICA.
+2. For single or head of household, use $2,910 divided by the number of pay periods; married $5,820; single with three or more allowances $5,820.
+3. If federal withholding exceeds $8,500 on an annual basis, use $8,500 (or the phased-out amount).
+4. Married but withheld at the higher single rate: use the single phase-out amounts.
+6. Not in "wages": pre-tax deductions for insurance, section 125 plans, retirement plans (401k etc.), health savings accounts, etc.
+10. If the withholding amount is negative, use zero.
+11. Subtracting federal withholding: yes, up to $8,750 on an annual basis.
+12. The personal exemption credit is subtracted after.

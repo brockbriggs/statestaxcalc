@@ -1,0 +1,37 @@
+SOURCE: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-12/2027%20Withholding%20Tax%20Booklet.pdf (linked from https://tax.ri.gov/forms/business-tax-forms/withholding-tax-forms; "Updated as of 12/11/2026")
+CAPTURED: 2026-12-23, built-in browser; PDF text layer, pages 9-10 also read on screen
+NOTE: Percentage method (pp. 9-10), surtax and supplemental items (p. 8), and a few wage-bracket rows for tests. Not the whole 22-page booklet. Layout of tables rearranged one bracket per line; figures as printed.
+=====TEXT=====
+--- page 8 ---
+12. HIGH-INCOME SURTAX. For tax years beginning on or after January 1, 2027, until the tax year beginning January 1, 2028, there is a tax of one percent (1%) imposed on Rhode Island taxable income over one million dollars ($1,000,000). The 2027 Withholding Tax Tables have been updated to account for the one percent (1%) High-Income Surtax.
+13. The supplemental withholding rate is 6.99%.
+
+--- page 9 --- PERCENTAGE METHOD, FOR THE PERIOD BEGINNING ON OR AFTER JANUARY 1, 2027
+Amount of one withholding exemption / $0.00 if wages are more than:
+Weekly $19.23 / $5,775.96
+Biweekly $38.46 / $11,551.92
+Semimonthly $41.67 / $12,514.58
+Monthly $83.33 / $25,029.17
+Quarterly $250.00 / $75,087.50
+Semiannually $500.00 / $150,175.00
+Annually $1,000.00 / $300,350.00
+Daily or Miscellaneous $3.85 / $1,155.19
+EXAMPLE: unmarried employee, weekly, paid $2,195.00, one exemption: $2,195.00 - $19.23 = $2,175.77; tax on $1,629.00 @ 3.75% $61.09; on remainder $546.77 @ 4.75% $25.97; total $87.06
+
+--- page 10 --- TABLES ARE FOR ALL FILING STATUS TYPES (over / but not over / tax = base PLUS rate of excess over)
+TABLE 1 WEEKLY: 0-1,629: 0.00+3.75% | 1,629-3,703: 61.09+4.75% | 3,703-19,231: 159.61+5.99% | over 19,231: 1,089.74+6.99%
+TABLE 2 BIWEEKLY: 0-3,258: 0.00+3.75% | 3,258-7,406: 122.18+4.75% | 7,406-38,462: 319.21+5.99% | over 38,462: 2,179.46+6.99%
+TABLE 3 SEMIMONTHLY: 0-3,529: 0.00+3.75% | 3,529-8,023: 132.34+4.75% | 8,023-41,667: 345.81+5.99% | over 41,667: 2,361.09+6.99%
+TABLE 4 MONTHLY: 0-7,058: 0.00+3.75% | 7,058-16,046: 264.68+4.75% | 16,046-83,333: 691.61+5.99% | over 83,333: 4,722.10+6.99%
+TABLE 5 QUARTERLY: 0-21,175: 0.00+3.75% | 21,175-48,138: 794.06+4.75% | 48,138-250,000: 2,074.80+5.99% | over 250,000: 14,166.33+6.99%
+TABLE 6 SEMIANNUAL: 0-42,350: 0.00+3.75% | 42,350-96,275: 1,588.13+4.75% | 96,275-500,000: 4,149.57+5.99% | over 500,000: 28,332.70+6.99%
+TABLE 7 ANNUAL: 0-84,700: 0.00+3.75% | 84,700-192,550: 3,176.25+4.75% | 192,550-1,000,000: 8,299.13+5.99% | over 1,000,000: 56,665.39+6.99%
+TABLE 8 DAILY: 0-325.77: 0.00+3.75% | 325.77-740.58: 12.22+4.75% | 740.58-3,846.15: 31.92+5.99% | over 3,846.15: 217.94+6.99%
+
+--- wage-bracket rows (at least, under, tax for 0,1,2 exemptions) ---
+p.11 weekly: 200-210: 7.69, 6.97, 6.25
+p.11 weekly: 300-310: 11.44, 10.72, 10.00
+p.11 weekly: 590-600: 22.31, 21.59, 20.87
+p.12 weekly: 600-610: 22.69, 21.97, 21.25
+p.13 biweekly: 500-520: 19.13, 17.68, 16.24
+p.13 biweekly: 1,000-1,020: 37.88, 36.43, 34.99
