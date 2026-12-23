@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-22 (nightly c, agent/2026-12-22-c) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-23 (nightly, agent/2026-12-23) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Money (monetization mandate, Brock 2026-12-18)
@@ -20,9 +20,9 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Ahrefs units: 2026-12-21 c 0; 2026-12-21 refill b 0 (88%, keyword tools skipped); 2026-12-18 refill b 0 (176,526/200,000 = 88%, keyword/SERP tools skipped; resets 2026-12-29); every run since 12-11 used 0; 12-10 j 465.
 
 ## Code state (2026-12-20)
+- Run 2026-12-23 (agent/2026-12-23, Wednesday): housekeeping only (1 checked item → docs/BACKLOG_DONE.md; BACKLOG 52 KB, rest unchecked). 0 unblocked Agent items (19 open, all blocked) → no item work. No Brock answers on #29. 658 tests pass.
 - Run 2026-12-22 c (agent/2026-12-22-c, Tuesday): housekeeping (3 checked items → docs/BACKLOG_DONE.md; BACKLOG 53 KB, all rest unchecked) + 1 Design item — P2 senior page: "2026 standard + senior deduction at 65+: $24,150 single · $47,500 married, both 65+" line under the result card from app.senior_std_table (label corrected: totals include the $6,000 senior deduction), phone top space 1.5rem (tests/test_senior_std65_line.py; shots docs/design/shots/2026-12-22-c/). Side effect: Schedule 1-A button now just below first phone screen. 0 unblocked Agent items; no Brock answers on #29. 658 tests pass.
 - Run 2026-12-22 b (agent/2026-12-22-b, Tuesday): housekeeping (1 checked item → docs/BACKLOG_DONE.md) + 1 Design item — P2 gig pages: next-step button under the two hero numbers on phone (CSS order via [data-gig-split]; bar stays in #results, live; numbers unchanged; 1099/california button just below first screen). Shots docs/design/shots/2026-12-22-b/. 0 unblocked Agent items; no Brock answers on #29. 656 tests pass.
-- Run 2026-12-22 (agent/2026-12-22, Tuesday): 1 Design item — P1 state pages on phone: next-step box now directly under take-home number + bar below 992px (CSS order; numbers unchanged), H1 top space matched, subtitle folded into example line (shots docs/design/shots/2026-12-22/). 0 unblocked Agent items; no Brock answers on #29. 656 tests pass.
 - main @ PR #64 (self-merged 2026-12-16) before this run. Agent PRs self-merge when checks pass and the diff has no major change (DECISIONS.md 2026-12-11). Hourly PA task deploys main within the hour.
 - 41 standalone calculators/guides (incl. W-4, refund, bonus, AMT, Saver's Match, scholarship credit, contribution limits, kiddie tax, RMD) (+ /2026-tax-brackets) + tracker + /about + /mileage-deduction-calculator + paycheck hub + 41 state paycheck pages (now incl. MA, OH, MD, AZ, IA, AL; gate = sourced withholding, R14) + NYC paycheck page (all verified income-tax states except DC; SC is 2027-only) + /1099-tax-calculator/california; 38 of 51 state tax pages verified (Iowa added 2026-12-13).
 - Blog: app.blog_helpers renders posts marked live=True through Jinja (numbers from taxcalc/rules at request time; unverified states raise). 19 of 20 posts live; Illinois post has an engine-checked static table.
@@ -39,17 +39,17 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Not modeled: most credits (CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
 ## Backlog
-2026-12-22 c: 0 unblocked Agent items; Design left: P1 affiliate button (blocked #29), P2 refund picture, P3 Schedule 1-A outline, P3 re-audit for Tuesdays. M4/M5 wait on Inbox #29; R38/R13/R90 recheck 12-28; Ahrefs reset 12-29 (R54, R101, R102, R106).
+2026-12-23: unchanged from 12-22 c — 0 unblocked Agent items; Design left: P1 affiliate button (blocked #29), P2 refund picture, P3 Schedule 1-A outline, P3 re-audit for Tuesdays. M4/M5 wait on Inbox #29; R38/R13/R90 recheck 12-28; Ahrefs reset 12-29 (R54, R101, R102, R106).
 
 ## Decisions (newest first, keep)
 - 2026-12-11 e: paycheck pages gate on sourced withholding (R14); MD uses guide table-rate round-up for local rates, AA/Frederick not modeled; OH uses Aug 2026 tables; CA 2027 tables verified cell-by-cell via fetch tool.
 - 2026-12-11: Tracker lists a state only with an official source (revenue dept, legislature, fiscal office); AGI starting point alone is not proof. MT rests on the Legislative Fiscal Division estimate. Embeds noindex/out of sitemap. ND follows table math over its one printed example ($13 vs $14). Self-merge rule logged.
 
 ## Chain
-chain_date: 2026-12-22
+chain_date: 2026-12-23
 chain_count: 0
 last_refill_fired: 2026-12-21T04:10Z
-decision: NO CHAIN 2026-12-22 c — 0 Agent items finished (needs 2), 0 unblocked Agent items remain (needs 3). Tuesday Design item + housekeeping only.
+decision: NO CHAIN 2026-12-23 — 0 Agent items finished (needs 2), 0 unblocked Agent items remain (needs 3). Housekeeping only.
 
 ## Waiting on Brock
 1. Inbox #29: 11 Keeper/FlyFin signup, 12 AdSense decide, 13 Buttondown signup, 15 FlexOffers signup; 1 TaxAct approval (CJ).
