@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-22 (nightly, agent/2026-12-22) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-22 (nightly b, agent/2026-12-22-b) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Money (monetization mandate, Brock 2026-12-18)
@@ -20,9 +20,9 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Ahrefs units: 2026-12-21 c 0; 2026-12-21 refill b 0 (88%, keyword tools skipped); 2026-12-18 refill b 0 (176,526/200,000 = 88%, keyword/SERP tools skipped; resets 2026-12-29); every run since 12-11 used 0; 12-10 j 465.
 
 ## Code state (2026-12-20)
+- Run 2026-12-22 b (agent/2026-12-22-b, Tuesday): housekeeping (1 checked item → docs/BACKLOG_DONE.md) + 1 Design item — P2 gig pages: next-step button under the two hero numbers on phone (CSS order via [data-gig-split]; bar stays in #results, live; numbers unchanged; 1099/california button just below first screen). Shots docs/design/shots/2026-12-22-b/. 0 unblocked Agent items; no Brock answers on #29. 656 tests pass.
 - Run 2026-12-22 (agent/2026-12-22, Tuesday): 1 Design item — P1 state pages on phone: next-step box now directly under take-home number + bar below 992px (CSS order; numbers unchanged), H1 top space matched, subtitle folded into example line (shots docs/design/shots/2026-12-22/). 0 unblocked Agent items; no Brock answers on #29. 656 tests pass.
 - Run 2026-12-21 c (agent/2026-12-21-c): 5 items — M6 state-page paid-link slot (tests/test_affiliates.py), M7 FlexOffers Round 3 (docs/affiliate_research.md; no traffic minimum stated → Inbox #29 item 15), C1 Florida federal-first title/meta (judge in R104), C2 /2026-tax-brackets MFJ title/meta + 65+ married line (R104), L4 10 outreach text drafts (data/outreach/drafts/; outreach OFF, nothing sent). Housekeeping moved 1 checked item (BACKLOG still 60 KB: all unchecked/blocked). 656 tests pass.
-- Refill 2026-12-21 b (agent/2026-12-21-b): planning only; 6 tasks added (M6, M7, C1, C2, L4 unblocked; R106 gated on 12-29). Backlog depth: 5 (ran out of justified work).
 - main @ PR #64 (self-merged 2026-12-16) before this run. Agent PRs self-merge when checks pass and the diff has no major change (DECISIONS.md 2026-12-11). Hourly PA task deploys main within the hour.
 - 41 standalone calculators/guides (incl. W-4, refund, bonus, AMT, Saver's Match, scholarship credit, contribution limits, kiddie tax, RMD) (+ /2026-tax-brackets) + tracker + /about + /mileage-deduction-calculator + paycheck hub + 41 state paycheck pages (now incl. MA, OH, MD, AZ, IA, AL; gate = sourced withholding, R14) + NYC paycheck page (all verified income-tax states except DC; SC is 2027-only) + /1099-tax-calculator/california; 38 of 51 state tax pages verified (Iowa added 2026-12-13).
 - Blog: app.blog_helpers renders posts marked live=True through Jinja (numbers from taxcalc/rules at request time; unverified states raise). 19 of 20 posts live; Illinois post has an engine-checked static table.
@@ -39,7 +39,7 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Not modeled: most credits (CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
 ## Backlog
-2026-12-22: 0 unblocked Agent items; 5 Design items left (P1 affiliate button blocked on #29; P2 refund picture, P3 Schedule 1-A outline, P2 gig button, P2 senior line, P3 re-audit) for Tuesdays. M4/M5 wait on Inbox #29; R38/R13/R90 recheck 12-28; Ahrefs reset 12-29 (R54, R101, R102, R106).
+2026-12-22 b: 0 unblocked Agent items; 4 Design items left (P1 affiliate button blocked on #29; P2 refund picture, P3 Schedule 1-A outline, P2 senior line, P3 re-audit) for Tuesdays. M4/M5 wait on Inbox #29; R38/R13/R90 recheck 12-28; Ahrefs reset 12-29 (R54, R101, R102, R106).
 
 ## Decisions (newest first, keep)
 - 2026-12-11 e: paycheck pages gate on sourced withholding (R14); MD uses guide table-rate round-up for local rates, AA/Frederick not modeled; OH uses Aug 2026 tables; CA 2027 tables verified cell-by-cell via fetch tool.
@@ -49,7 +49,7 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 chain_date: 2026-12-22
 chain_count: 0
 last_refill_fired: 2026-12-21T04:10Z
-decision: NO CHAIN 2026-12-22 — 0 Agent items finished (needs 2) and 0 unblocked Agent items remain (needs 3). Tuesday Design item only.
+decision: NO CHAIN 2026-12-22 b — 0 Agent items finished (needs 2) and 0 unblocked Agent items remain (needs 3). Tuesday Design item only.
 
 ## Waiting on Brock
 1. Inbox #29: 11 Keeper/FlyFin signup, 12 AdSense decide, 13 Buttondown signup, 15 FlexOffers signup; 1 TaxAct approval (CJ).

@@ -186,6 +186,20 @@ small, .small {
     .calc-layout .ot-card { padding: 1.25rem !important; }
     .calc-layout .ot-big { font-size: 2.6rem !important; }
 }
+/* Gig pages (design 2026-12-22 b, phone/tablet only; desktop unchanged): the "What to do with this number"
+   box with its green button sits right under the two hero numbers, and the breakdown bar follows it.
+   DOM order is unchanged: the bar stays inside #results, so live.js still swaps it. */
+@media (max-width: 991.98px) {
+    [data-gig-split] { display: flex; flex-direction: column; }
+    [data-gig-split] > #results { display: contents; }
+    [data-gig-split] .gig-top, [data-gig-split] .gig-bar { background: #1e2937; border-radius: 16px; padding: 1.25rem; }
+    [data-gig-split] .gig-top { order: -3; }
+    [data-gig-split] > .next-steps { order: -2; }
+    [data-gig-split] .gig-bar { order: -1; margin-top: 1rem; }
+    [data-gig-split] .gig-bar > .text-light:first-child { margin-top: 0 !important; }
+    [data-gig-split] .gig-bar .bd { margin-bottom: 0; }
+    [data-gig-split] #results.is-updating > div { opacity: .75; transition: opacity .15s; }
+}
 
 /* Sticky mini-result bar: phone only, shown while the inputs are on screen and the result card is not. */
 .calc-minibar {
