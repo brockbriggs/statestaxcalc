@@ -61,7 +61,8 @@ class _InResults(HTMLParser):
                 break
 
 
-def test_no_form_with_empty_config():
+def test_no_form_with_empty_config(monkeypatch):
+    monkeypatch.setattr(app_module, 'SITE_CONFIG', dict(app_module.SITE_CONFIG, buttondown_username=''))
     assert app_module.site_config('buttondown_username') == ''
     for path in all_paths():
         r = client.get(path)
@@ -119,3 +120,9 @@ def test_unverified_state_page_has_no_form(monkeypatch):
         assert 'embed-subscribe' not in client.get(f'/tax-calculator/{slug}').get_data(as_text=True), slug
     verified = sorted(VERIFIED)[0]
     assert 'embed-subscribe' in client.get(f'/tax-calculator/{verified}').get_data(as_text=True)
+
+
+def test_live_config_points_at_statestaxcalc():
+    # Brock, Inbox #29 item 13 (2026-12-23): Buttondown username "statestaxcalc".
+    html = client.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
+    assert 'action="https://buttondown.com/api/emails/embed-subscribe/statestaxcalc"' in html

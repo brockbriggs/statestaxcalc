@@ -44,11 +44,12 @@ def test_footer_link_and_no_cookies_on_every_sitemap_page():
     assert not cookies, cookies
 
 
-def test_site_config_ships_empty():
+def test_site_config_live_values():
+    # Buttondown switched on 2026-12-24 (Brock, Inbox #29 item 13: username statestaxcalc); AdSense still off.
     assert app_module.site_config('adsense_client') == ''
-    assert app_module.site_config('buttondown_username') == ''
+    assert app_module.site_config('buttondown_username') == 'statestaxcalc'
     html = client.get('/privacy').get_data(as_text=True)
-    assert 'Buttondown' not in html
+    assert 'Buttondown' in html
     assert GOOGLE not in html
 
 
