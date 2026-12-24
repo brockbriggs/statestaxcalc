@@ -1127,7 +1127,7 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     exemptions). Oregon: 150-206-436 (Rev. 12-31-25) yearly formula with
     federal withholding subtracted (federal_wh = this check's federal
     withholding; allowances = OR-W-4 allowances). year=2027 uses rules_2027.json state_withholding (California
-    EDD 2027 Method B, Missouri, New York, Connecticut (TPG-211 2027 = 2026 tables); South Carolina WH-1603F 2027 formula
+    EDD 2027 Method B, Missouri, New York, Connecticut (TPG-211 2027 = 2026 tables), Rhode Island (2027 booklet, new 6.99% band); South Carolina WH-1603F 2027 formula
     (2027 only: allowances = SC W-4 allowances, filing status unused));
     other states return None for 2027."""
     rule = _year_rules(year).get('state_withholding', {}).get(slug)
@@ -1497,7 +1497,7 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'row_plus': row[2], 'zero_up_to': rows[1][0], 'annual_tax': _r(annual_tax),
                 'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
     if rule['method'] == 'ri_percentage':
-        # RI 2026 withholding booklet, percentage method: wages - RI W-4
+        # RI 2026/2027 withholding booklet (2027 adds a 6.99% band), percentage method: wages - RI W-4
         # exemptions x per-period amount (none if yearly wages > $290,800),
         # one table for all filing statuses, base + rate x excess, to the cent.
         each = rule['exemption'][frequency]
