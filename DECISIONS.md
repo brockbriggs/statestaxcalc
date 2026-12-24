@@ -137,3 +137,5 @@ What the agent decided on its own (with how to reverse it) and what's been close
 - 2026-12-04 — Source fetching note → no action needed.
 
 - 2026-12-22 c: Senior 65+ line labeled "standard + senior deduction" (not "standard deduction") because app.senior_std_table totals include the $6,000 senior deduction (151(d)(5)(C)), which phases out above $75k/$150k MAGI. Took the senior line over the refund picture: the senior page has GSC impressions (pos 9.3) and the refund page does not lead any query.
+
+- 2026-12-24: Email box switched on with Buttondown username `statestaxcalc` (Brock, Inbox #29 item 13). Keeper and FlyFin treated as unavailable (Brock, item 11: Keeper signup "Account Not Active", FlyFin form "You need access"); M4 blocked, recheck 2027-02-15.

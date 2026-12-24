@@ -1347,6 +1347,33 @@
     "note": "Pre-tax health premiums are modeled as paid through a section 125 plan (no income tax withholding, no FICA). 401(k) deferrals lower income tax withholding only. Withholding is a prepayment; the tax on the return can differ."
   },
   "state_payroll": {
+    "oregon": [
+      {
+        "key": "or_stt",
+        "short": "statewide transit tax",
+        "name": "Oregon statewide transit tax",
+        "rate": 0.001,
+        "employee_share": 1.0,
+        "wage_cap": null,
+        "source": "https://www.oregon.gov/dor/programs/businesses/Pages/Statewide-transit-tax.aspx",
+        "source_name": "Oregon Department of Revenue, Statewide Transit Tax (checked 2026-12-24; Measure 120 did not pass May 19, 2026)",
+        "note": "0.1% of wages, withheld by the employer from Oregon residents (wherever they work) and nonresidents working in Oregon. No wage cap. Measure 120 (a proposed increase) failed on May 19, 2026, so the rate stays 0.1%.",
+        "quotes": [
+          {
+            "url": "https://www.oregon.gov/dor/programs/businesses/Pages/Statewide-transit-tax.aspx",
+            "text": "one-tenth of 1 percent or .001"
+          },
+          {
+            "url": "https://www.oregon.gov/dor/programs/businesses/Pages/Statewide-transit-tax.aspx",
+            "text": "the employer is responsible for withholding, reporting, and remitting the Statewide Transit Tax"
+          },
+          {
+            "url": "https://www.oregon.gov/dor/programs/businesses/Pages/Statewide-transit-tax.aspx",
+            "text": "Measure 120 did not pass in the May 19, 2026 primary election"
+          }
+        ]
+      }
+    ],
     "massachusetts": [
       {
         "key": "ma_pfml",
@@ -1691,6 +1718,177 @@
     ]
   },
   "state_withholding": {
+    "oregon": {
+      "method": "or_formula",
+      "name": "Oregon income tax withholding (computer formula, publication 150-206-436, Rev. 12-31-25)",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+      "source_name": "Oregon Department of Revenue, Oregon Withholding Tax Formulas, publication 150-206-436 (Rev. 12-31-25, effective January 1, 2026), formulas pp. 5-7 and FAQ p. 8",
+      "verified": "2026-12-24",
+      "standard_deduction": {
+        "single": 2910,
+        "married": 5820
+      },
+      "standard_deduction_note": "Single or head of household with fewer than 3 allowances: $2,910; married, or single with 3 or more allowances: $5,820 (formula pp. 6-7; FAQ 2).",
+      "federal_subtraction_max": 8750,
+      "federal_subtraction_phase_out": {
+        "single": [
+          [
+            125000,
+            7000
+          ],
+          [
+            130000,
+            5250
+          ],
+          [
+            135000,
+            3500
+          ],
+          [
+            140000,
+            1750
+          ],
+          [
+            145000,
+            0
+          ]
+        ],
+        "married": [
+          [
+            250000,
+            7000
+          ],
+          [
+            260000,
+            5250
+          ],
+          [
+            270000,
+            3500
+          ],
+          [
+            280000,
+            1750
+          ],
+          [
+            290000,
+            0
+          ]
+        ]
+      },
+      "federal_subtraction_note": "Yearly federal income tax withheld (not FICA), up to $8,750. From $50,000 of wages the cap steps down by wages: single $7,000 at $125,000 down to $0 at $145,000; married $7,000 at $250,000 down to $0 at $290,000 (p. 7). Married employees withheld at the single rate use the single steps (FAQ 4). The PDF's p. 5 intro and FAQ 3 still print the 2025 cap of $8,500; the 2026 formula pages 6-7 and FAQ 11 say $8,750, which is used here.",
+      "allowance_credit": 263,
+      "allowances_zero_over": {
+        "single": 100000,
+        "married": 200000
+      },
+      "high_wage_threshold": 50000,
+      "brackets_low": {
+        "single": [
+          [
+            0,
+            0.0475,
+            263,
+            0
+          ],
+          [
+            4550,
+            0.0675,
+            479,
+            4550
+          ],
+          [
+            11400,
+            0.0875,
+            941,
+            11400
+          ]
+        ],
+        "married": [
+          [
+            0,
+            0.0475,
+            263,
+            0
+          ],
+          [
+            9100,
+            0.0675,
+            695,
+            9100
+          ],
+          [
+            22800,
+            0.0875,
+            1620,
+            22800
+          ]
+        ]
+      },
+      "brackets_high": {
+        "single": [
+          [
+            0,
+            0.0875,
+            678,
+            11400
+          ],
+          [
+            125000,
+            0.099,
+            10618,
+            125000
+          ]
+        ],
+        "married": [
+          [
+            0,
+            0.0875,
+            1357,
+            22800
+          ],
+          [
+            250000,
+            0.099,
+            21237,
+            250000
+          ]
+        ]
+      },
+      "brackets_note": "Rows are [BASE over, rate, plus, minus]: WH = plus + (BASE - minus) x rate - $263 x allowances. brackets_low for yearly wages under $50,000 (p. 6), brackets_high for $50,000 or more (p. 7). Column: 'single' = single or head of household with fewer than 3 allowances; 'married' = married, or single with 3 or more allowances.",
+      "quotes": [
+        {
+          "url": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+          "text": "BASE = wages – federal tax withheld (not to exceed $8,750) – standard deduction ($2,910[S])"
+        },
+        {
+          "url": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+          "text": "BASE 11,400 – 50,000: WH = 941 + [(BASE – 11,400) × 0.0875] – (263 × allowances)"
+        },
+        {
+          "url": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+          "text": "[S] PHASE OUT: wages ≥ $50,000 and <$125,000 = $8,750; ≥ $125,000 and <$130,000 = $7,000; ≥ $130,000 and <$135,000 = $5,250; ≥ $135,000 and <$140,000 = $3,500; ≥ $140,000 and <$145,000 = $1,750; ≥ $145,000 = $0"
+        },
+        {
+          "url": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+          "text": "If single and wages are greater than $100,000 then allowances = 0."
+        },
+        {
+          "url": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+          "text": "BASE 125,000 and over: WH = 10,618 + [(BASE – 125,000) × 0.099] – (263 × allowances)"
+        },
+        {
+          "url": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+          "text": "Subtracting federal withholding: yes, up to $8,750 on an annual basis."
+        },
+        {
+          "url": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+          "text": "If the withholding amount is negative, use zero."
+        }
+      ],
+      "table_note": "How it works: Oregon's formula is yearly. Your check times the number of pay periods is your yearly wage. From it come the federal income tax withheld from you this year (this check's federal withholding times the pay periods, not Social Security or Medicare), capped at $8,750 and phased out for high wages, and the standard deduction. The rest (BASE) goes through the 4.75% / 6.75% / 8.75% / 9.9% formula, then $263 comes off for each allowance on your Form OR-W-4 (none over $100,000 of wages if single, $200,000 if married). The year's tax is divided back over your checks. Head of household uses the single amounts. Not included: the Portland Metro Supportive Housing Services (SHS) and Multnomah County Preschool for All (PFA) personal income taxes. If you live or work in those areas they may apply to you, but no withholding for them is modeled here.",
+      "federal_input_note": "Our assumption: the federal withholding the formula subtracts is the federal income tax this calculator figures for the same check (2026 Pub. 15-T), times the pay periods. Your employer uses what it actually withholds."
+    },
     "massachusetts": {
       "method": "ma_formula",
       "name": "Massachusetts income tax withholding (Circular M percentage method, 2026)",

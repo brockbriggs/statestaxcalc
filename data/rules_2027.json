@@ -4321,6 +4321,242 @@
         }
       ],
       "verification_note": "Read 2026-12-18 through a fetch tool after the PDF appeared in a WebSearch result. DRS states the 2027 rules and tables are unchanged from 2026, so Tables A-E are the 2026 TPG-211 (Rev. 12/25) tables; the fetch also confirmed Table A starting exemptions ($12,000 / $19,000 / $24,000 / $15,000 for codes A/B/C/F), Table B code A/D/F rates 2%-6.99% from $10,000 to $500,000, Table C top add-back $250 at $72,750 (A/D) and Table D A/D/F recapture $0 at $105,000 to $3,400 at $540,000 and up. The CT-W4 link is the 2026 form (Rev. 12/25)."
+    },
+    "rhode-island": {
+      "method": "ri_percentage",
+      "name": "Rhode Island income tax withholding (percentage method, 2027)",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-12/2027%20Withholding%20Tax%20Booklet.pdf",
+      "source_name": "Rhode Island Division of Taxation, 2027 Withholding Tax Booklet (percentage method for the period beginning on or after January 1, 2027; updated as of 12/11/2026)",
+      "page": "https://tax.ri.gov/forms/business-tax-forms/withholding-tax-forms",
+      "verified": "2026-12-24",
+      "raw": "data/raw/rhode_island_withholding_2027_2026-12-23.txt",
+      "exemption": {
+        "weekly": 19.23,
+        "biweekly": 38.46,
+        "semimonthly": 41.67,
+        "monthly": 83.33,
+        "quarterly": 250.0,
+        "semiannual": 500.0,
+        "annual": 1000.0,
+        "daily": 3.85
+      },
+      "exemption_source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-12/2027%20Withholding%20Tax%20Booklet.pdf (p. 9)",
+      "exemption_phaseout_wages": 300350,
+      "exemption_phaseout_per_period": {
+        "weekly": 5775.96,
+        "biweekly": 11551.92,
+        "semimonthly": 12514.58,
+        "monthly": 25029.17,
+        "quarterly": 75087.5,
+        "semiannual": 150175.0,
+        "annual": 300350.0,
+        "daily": 1155.19
+      },
+      "exemption_phaseout_source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-12/2027%20Withholding%20Tax%20Booklet.pdf (p. 9)",
+      "rate_tables": {
+        "weekly": [
+          [
+            0,
+            0.0375,
+            0.0
+          ],
+          [
+            1629,
+            0.0475,
+            61.09
+          ],
+          [
+            3703,
+            0.0599,
+            159.61
+          ],
+          [
+            19231,
+            0.0699,
+            1089.74
+          ]
+        ],
+        "biweekly": [
+          [
+            0,
+            0.0375,
+            0.0
+          ],
+          [
+            3258,
+            0.0475,
+            122.18
+          ],
+          [
+            7406,
+            0.0599,
+            319.21
+          ],
+          [
+            38462,
+            0.0699,
+            2179.46
+          ]
+        ],
+        "semimonthly": [
+          [
+            0,
+            0.0375,
+            0.0
+          ],
+          [
+            3529,
+            0.0475,
+            132.34
+          ],
+          [
+            8023,
+            0.0599,
+            345.81
+          ],
+          [
+            41667,
+            0.0699,
+            2361.09
+          ]
+        ],
+        "monthly": [
+          [
+            0,
+            0.0375,
+            0.0
+          ],
+          [
+            7058,
+            0.0475,
+            264.68
+          ],
+          [
+            16046,
+            0.0599,
+            691.61
+          ],
+          [
+            83333,
+            0.0699,
+            4722.1
+          ]
+        ],
+        "quarterly": [
+          [
+            0,
+            0.0375,
+            0.0
+          ],
+          [
+            21175,
+            0.0475,
+            794.06
+          ],
+          [
+            48138,
+            0.0599,
+            2074.8
+          ],
+          [
+            250000,
+            0.0699,
+            14166.33
+          ]
+        ],
+        "semiannual": [
+          [
+            0,
+            0.0375,
+            0.0
+          ],
+          [
+            42350,
+            0.0475,
+            1588.13
+          ],
+          [
+            96275,
+            0.0599,
+            4149.57
+          ],
+          [
+            500000,
+            0.0699,
+            28332.7
+          ]
+        ],
+        "daily": [
+          [
+            0,
+            0.0375,
+            0.0
+          ],
+          [
+            325.77,
+            0.0475,
+            12.22
+          ],
+          [
+            740.58,
+            0.0599,
+            31.92
+          ],
+          [
+            3846.15,
+            0.0699,
+            217.94
+          ]
+        ]
+      },
+      "rate_tables_source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-12/2027%20Withholding%20Tax%20Booklet.pdf (p. 10, Tables 1-8)",
+      "annual_table": [
+        [
+          0,
+          0.0375,
+          0.0
+        ],
+        [
+          84700,
+          0.0475,
+          3176.25
+        ],
+        [
+          192550,
+          0.0599,
+          8299.13
+        ],
+        [
+          1000000,
+          0.0699,
+          56665.39
+        ]
+      ],
+      "supplemental_rate": 0.0699,
+      "supplemental_rate_source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-12/2027%20Withholding%20Tax%20Booklet.pdf (p. 8, item 13)",
+      "example": {
+        "frequency": "weekly",
+        "wages": 2195.0,
+        "exemptions": 1,
+        "net": 2175.77,
+        "withholding": 87.06,
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-12/2027%20Withholding%20Tax%20Booklet.pdf (p. 9)"
+      },
+      "table_note": "How it works: each exemption on your Form RI W-4 takes $1,000 a year off your taxed wages (the booklet's per-check amount, e.g. $38.46 every two weeks). If your yearly wages are over $300,350, the exemptions drop to zero. One table is used for every filing status; it is the 3.75% / 4.75% / 5.99% tax schedule split over the year's checks, plus a new 6.99% band for 2027 on taxable income over $1,000,000 a year (Rhode Island's 1% high-income surtax for tax year 2027). The tax is the row's base amount plus its rate on the rest, to the cent (the booklet's worked example: $2,195 weekly with one exemption = $87.06). Wages here follow the federal rule, so pre-tax 401(k) and cafeteria-plan health premiums are left out. Not included: extra withholding you ask for on the RI W-4 and bonus withholding at the 6.99% supplemental rate.",
+      "quotes": [
+        {
+          "url": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-12/2027%20Withholding%20Tax%20Booklet.pdf",
+          "text": "PERCENTAGE METHOD, FOR THE PERIOD BEGINNING ON OR AFTER JANUARY 1, 2027"
+        },
+        {
+          "url": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-12/2027%20Withholding%20Tax%20Booklet.pdf",
+          "text": "For tax years beginning on or after January 1, 2027, until the tax year beginning January 1, 2028, there is a tax of one percent (1%) imposed on Rhode Island taxable income over one million dollars ($1,000,000). The 2027 Withholding Tax Tables have been updated to account for the one percent (1%) High-Income Surtax."
+        },
+        {
+          "url": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-12/2027%20Withholding%20Tax%20Booklet.pdf",
+          "text": "The supplemental withholding rate is 6.99%."
+        }
+      ]
     }
   },
   "state_payroll": {

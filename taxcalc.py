@@ -1124,8 +1124,10 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
     2.0%). Maryland: 2026 Withholding Guide percentage method, state +
     local (allowances = MW507 exemptions, county = rules counties key).
     Ohio: percentage method from Aug. 1, 2026 (allowances = IT-4
-    exemptions). year=2027 uses rules_2027.json state_withholding (California
-    EDD 2027 Method B, Missouri, New York, Connecticut (TPG-211 2027 = 2026 tables); South Carolina WH-1603F 2027 formula
+    exemptions). Oregon: 150-206-436 (Rev. 12-31-25) yearly formula with
+    federal withholding subtracted (federal_wh = this check's federal
+    withholding; allowances = OR-W-4 allowances). year=2027 uses rules_2027.json state_withholding (California
+    EDD 2027 Method B, Missouri, New York, Connecticut (TPG-211 2027 = 2026 tables), Rhode Island (2027 booklet, new 6.99% band); South Carolina WH-1603F 2027 formula
     (2027 only: allowances = SC W-4 allowances, filing status unused));
     other states return None for 2027."""
     rule = _year_rules(year).get('state_withholding', {}).get(slug)
@@ -1495,7 +1497,7 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'row_plus': row[2], 'zero_up_to': rows[1][0], 'annual_tax': _r(annual_tax),
                 'exact': _r(exact), 'withholding': float(math.floor(_r(exact) + 0.5))}
     if rule['method'] == 'ri_percentage':
-        # RI 2026 withholding booklet, percentage method: wages - RI W-4
+        # RI 2026/2027 withholding booklet (2027 adds a 6.99% band), percentage method: wages - RI W-4
         # exemptions x per-period amount (none if yearly wages > $290,800),
         # one table for all filing statuses, base + rate x excess, to the cent.
         each = rule['exemption'][frequency]
@@ -1509,6 +1511,42 @@ def state_withholding(slug, wages, frequency='biweekly', filing='single',
                 'exemption_each': each, 'exemption_total': _r(allow), 'phased_out': phased_out,
                 'net': _r(net), 'row_over': row[0], 'row_rate': row[1], 'row_plus': row[2],
                 'withholding': _r(exact)}
+    if rule['method'] == 'or_formula':
+        # Oregon 150-206-436 (Rev. 12-31-25) yearly formula: BASE = wages -
+        # federal tax withheld (capped at $8,750, phased out from $125k single /
+        # $250k married) - standard deduction; WH = plus + (BASE - minus) x rate
+        # - $263 x allowances (none over $100k single / $200k married); not
+        # below $0; / periods. Column: married, or single with 3+ allowances,
+        # uses the married formula; head of household = single (FAQ 2).
+        status = 'married' if filing == 'married' else 'single'
+        col = 'married' if (status == 'married' or allowances >= 3) else 'single'
+        annual = wages * periods
+        cap = rule['federal_subtraction_max']
+        if annual >= rule['high_wage_threshold']:
+            for lim, amt in rule['federal_subtraction_phase_out'][status]:
+                if annual >= lim:
+                    cap = amt
+        fed_annual = max(0.0, federal_wh) * periods
+        fed = min(fed_annual, cap)
+        std = rule['standard_deduction'][col]
+        base = max(0.0, annual - fed - std)
+        high = annual >= rule['high_wage_threshold']
+        rows = rule['brackets_high' if high else 'brackets_low'][col]
+        row = [r for r in rows if base >= r[0]][-1]
+        tax = row[2] + (base - row[3]) * row[1]
+        allow_used = 0 if annual > rule['allowances_zero_over'][status] else allowances
+        credit = allow_used * rule['allowance_credit']
+        annual_tax = max(0.0, tax - credit)
+        return {'method': 'or_formula', 'wages': _r(wages), 'periods': periods, 'column': col,
+                'status': status, 'annual_wages': _r(annual), 'high': high,
+                'federal_annual': _r(fed_annual), 'federal_cap': cap, 'federal_subtracted': _r(fed),
+                'standard_deduction': std, 'base': _r(base), 'row_over': row[0],
+                'row_rate': row[1], 'row_plus': row[2], 'row_minus': row[3],
+                'excess': _r(base - row[3]), 'excess_tax': _r((base - row[3]) * row[1]),
+                'tax': _r(tax), 'allowances_used': allow_used,
+                'credit_each': rule['allowance_credit'], 'credit': _r(credit),
+                'annual_tax': _r(annual_tax),
+                'withholding': _r(annual_tax / periods + 1e-9)}
     if rule['method'] == 'al_formula':
         # Alabama booklet (rev. Jan 2026) formula: yearly gross - standard
         # deduction (status, income steps) - yearly federal withholding

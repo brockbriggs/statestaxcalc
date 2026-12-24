@@ -156,3 +156,58 @@ def test_2027_connecticut_tpg211_unchanged_from_2026():
     assert 'id="state-year-note"' not in h
     assert 'use the 2027 withholding calculation rules (TPG-211)' in h
     assert 'tpg-211_1226.pdf' in h
+
+
+def test_2027_rhode_island_booklet():
+    """RI Division of Taxation 2027 Withholding Tax Booklet (updated 12/11/2026),
+    percentage method pp. 9-10: new 6.99% band (1% surtax over $1M, tax year
+    2027), exemption $1,000 a year, phased out over $300,350.
+    Raw text: data/raw/rhode_island_withholding_2027_2026-12-23.txt."""
+    import json
+    from taxcalc import state_withholding
+    r27 = json.load(open('data/rules_2027.json'))['state_withholding']['rhode-island']
+    assert '2026-12/2027%20Withholding%20Tax%20Booklet.pdf' in r27['source']
+    assert r27['verified'] == '2026-12-24' and r27['exemption_phaseout_wages'] == 300350
+    assert r27['rate_tables']['weekly'][-1] == [19231, 0.0699, 1089.74]
+    assert r27['annual_table'][-1] == [1000000, 0.0699, 56665.39]
+    # Booklet p. 9 example: weekly $2,195, one exemption: $2,175.77; $61.09 +
+    # 4.75% x $546.77 = $87.06.
+    r = state_withholding('rhode-island', 2195, 'weekly', 'single', 1, year=2027)
+    assert r['net'] == 2175.77 and r['row_plus'] == 61.09 and r['withholding'] == 87.06
+    # 2026 rules still give the 2026 booklet's $87.57.
+    assert state_withholding('rhode-island', 2195, 'weekly', 'single', 1, year=2026)['withholding'] == 87.57
+    # Wage-bracket cells (row midpoint), 0/1/2 exemptions, booklet pp. 11-13.
+    # Midpoints like $510 biweekly land on an exact half cent (19.125): the
+    # table rounds up, Python rounds half to even, so compare the unrounded tax to half a cent.
+    cells = [('weekly', 200, 210, (7.69, 6.97, 6.25)), ('weekly', 300, 310, (11.44, 10.72, 10.00)),
+             ('weekly', 590, 600, (22.31, 21.59, 20.87)), ('weekly', 600, 610, (22.69, 21.97, 21.25)),
+             ('biweekly', 500, 520, (19.13, 17.68, 16.24)), ('biweekly', 1000, 1020, (37.88, 36.43, 34.99))]
+    for freq, lo, hi, want in cells:
+        for ex, amt in enumerate(want):
+            r = state_withholding('rhode-island', (lo + hi) / 2, freq, 'married', ex, year=2027)
+            exact = r['row_plus'] + (r['net'] - r['row_over']) * r['row_rate']
+            assert abs(exact - amt) <= 0.005 + 1e-9, (freq, lo, ex, exact)
+            assert abs(r['withholding'] - amt) <= 0.01 + 1e-9, (freq, lo, ex)
+    # Each printed table is continuous: base = previous base + previous rate x
+    # (start - previous start), to the cent; starts = annual / periods (+-$1).
+    tables = dict(r27['rate_tables'], annual=r27['annual_table'])
+    for rows in tables.values():
+        assert [r[1] for r in rows] == [0.0375, 0.0475, 0.0599, 0.0699]
+        for (po, pr, pb), (o, rate, base) in zip(rows, rows[1:]):
+            assert abs(pb + (o - po) * pr - base) <= 0.005 + 1e-9, (rows, o)
+    for freq, n in (('weekly', 52), ('biweekly', 26), ('semimonthly', 24), ('monthly', 12)):
+        for (o, _, _), (ao, _, _) in zip(r27['rate_tables'][freq], r27['annual_table']):
+            assert abs(o - ao / n) <= 1
+    # Exemptions vanish over $300,350 a year (11,551.92 biweekly).
+    assert not state_withholding('rhode-island', 11551.92, 'biweekly', 'single', 2, year=2027)['phased_out']
+    r = state_withholding('rhode-island', 11552, 'biweekly', 'single', 2, year=2027)
+    assert r['phased_out'] and r['exemption_total'] == 0
+    # Top band: $20,000 weekly, 0 exemptions = 1,089.74 + 6.99% x 769.
+    assert state_withholding('rhode-island', 20000, 'weekly', 'single', 0, year=2027)['withholding'] == \
+        round(1089.74 + 0.0699 * 769, 2)
+    h = client.get('/paycheck-calculator/rhode-island?year=2027').get_data(as_text=True)
+    assert 'id="state-year-note"' not in h
+    assert "Division of Taxation's 2027 withholding booklet" in h
+    assert '2027%20Withholding%20Tax%20Booklet.pdf' in h and 'over $300,350' in h
+    h26 = client.get('/paycheck-calculator/rhode-island?year=2026').get_data(as_text=True)
+    assert "Division of Taxation's 2026 withholding booklet" in h26 and 'over $290,800' in h26
