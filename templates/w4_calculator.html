@@ -128,7 +128,7 @@
             </div>
         </div>
     </div>
-    <p class="mt-4">This calculator checks whether the tax taken out will cover your {{ yr }} federal income tax, and finds the W-4 change that gets you to the refund you want.</p>
+    <p class="mt-4">This calculator checks whether the tax taken out will cover your {{ yr }} federal income tax, and finds the W-4 change that gets you to the refund you want. Once the year is over and you have your W-2, the <a href="/tax-refund-calculator">tax refund calculator</a> estimates the refund from your actual wages and withholding.</p>
     {% set mb_label = 'Refund now' if p.refund_now >= 0 else 'Owe now' %}{% set mb_value = usd(p.refund_now|abs) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
     <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
 

@@ -1532,8 +1532,11 @@ def tax_refund_calculator():
     p = taxcalc.refund_estimate(inp['filing'], inp['wages'], inp['withheld'], inp['children'],
                                 inp['others'], inp['overtime'], inp['tips'], inp['seniors'],
                                 inp['other'])
+    # C4: the meta description quotes the worked example, always from the engine.
+    ex = p if is_example else taxcalc.refund_estimate(*[REFUND_EXAMPLE[k] for k in (
+        'filing', 'wages', 'withheld', 'children', 'others', 'overtime', 'tips', 'seniors', 'other')])
     return render_template('tax_refund_calculator.html', p=p, inp=inp, is_example=is_example,
-                           rules=taxcalc.RULES)
+                           rules=taxcalc.RULES, ex=ex, ex_inp=REFUND_EXAMPLE)
 
 
 # W-4 check-up (R41). Fictional single worker paid $2,000 every two weeks,
