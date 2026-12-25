@@ -10213,5 +10213,161 @@
         }
       ]
     }
+  },
+  "education_credits": {
+    "verified": "2026-12-25",
+    "statute": "26 U.S.C. 25A (U.S. Code online, current through P.L. 119-162), as amended by P.L. 116-260 sec. 104 (income limits) and P.L. 119-21 (SSN rule); Instructions for Form 8863 (2025)",
+    "aotc": {
+      "first_tier": 2000,
+      "first_rate": 1.0,
+      "second_tier_top": 4000,
+      "second_rate": 0.25,
+      "max_per_student": 2500,
+      "refundable_rate": 0.4,
+      "max_years": 4,
+      "source": "https://uscode.house.gov/us/usc/t26/s25A/"
+    },
+    "llc": {
+      "rate": 0.2,
+      "expense_cap": 10000,
+      "max_per_return": 2000,
+      "source": "https://uscode.house.gov/us/usc/t26/s25A/"
+    },
+    "phaseout_start": {
+      "single": 80000,
+      "married": 160000,
+      "hoh": 80000
+    },
+    "phaseout_range": {
+      "single": 10000,
+      "married": 20000,
+      "hoh": 10000
+    },
+    "phaseout_source": "https://uscode.house.gov/us/usc/t26/s25A/",
+    "phaseout_indexed": false,
+    "phaseout_indexed_source": "https://uscode.house.gov/us/usc/t26/s25A/",
+    "mfs_allowed": false,
+    "mfs_source": "https://uscode.house.gov/us/usc/t26/s25A/",
+    "quotes": {
+      "aotc": [
+        {
+          "url": "https://uscode.house.gov/us/usc/t26/s25A/",
+          "text": "100 percent of so much of the qualified tuition and related expenses paid by the taxpayer",
+          "note": "26 U.S.C. 25A(b)(1)(A) (on the first $2,000)"
+        },
+        {
+          "url": "https://uscode.house.gov/us/usc/t26/s25A/",
+          "text": "25 percent of such expenses so paid as exceeds $2,000 but does not exceed $4,000",
+          "note": "26 U.S.C. 25A(b)(1)(B)"
+        },
+        {
+          "url": "https://uscode.house.gov/us/usc/t26/s25A/",
+          "text": "Credit allowed only for first 4 years of postsecondary education",
+          "note": "26 U.S.C. 25A(b)(2)(C), heading"
+        },
+        {
+          "url": "https://www.govinfo.gov/link/uscode/26/25A?link-type=html",
+          "text": "Credit allowed only for 4 taxable years",
+          "note": "26 U.S.C. 25A(b)(2)(A), heading"
+        },
+        {
+          "url": "https://irs.gov/instructions/i8863",
+          "text": "Available ONLY if the student had not completed the first 4 years of postsecondary education before 2025",
+          "note": "Instructions for Form 8863 (2025), Table 1"
+        }
+      ],
+      "refundable": [
+        {
+          "url": "https://uscode.house.gov/us/usc/t26/s25A/",
+          "text": "Forty percent of so much of the credit allowed under subsection (a)",
+          "note": "26 U.S.C. 25A(i) (the refundable part of the American opportunity credit)"
+        },
+        {
+          "url": "https://www.govinfo.gov/link/uscode/26/25A?link-type=html",
+          "text": "a child to whom subsection (g) of section 1 applies",
+          "note": "26 U.S.C. 25A(i): the refundable part does not apply to such a taxpayer"
+        }
+      ],
+      "llc": [
+        {
+          "url": "https://uscode.house.gov/us/usc/t26/s25A/",
+          "text": "The Lifetime Learning Credit for any taxpayer for any taxable year is an amount equal to 20 percent of so much of",
+          "note": "26 U.S.C. 25A(c)(1)"
+        },
+        {
+          "url": "https://www.govinfo.gov/link/uscode/26/25A?link-type=html",
+          "text": "does not exceed $10,000",
+          "note": "26 U.S.C. 25A(c)(1)"
+        },
+        {
+          "url": "https://irs.gov/instructions/i8863",
+          "text": "The lifetime learning credit equals 20% of adjusted qualified education expenses",
+          "note": "Instructions for Form 8863 (2025) (up to $10,000 of expenses per return)"
+        }
+      ],
+      "phaseout": [
+        {
+          "url": "https://uscode.house.gov/us/usc/t26/s25A/",
+          "text": "$80,000 ($160,000 in the case of a joint return)",
+          "note": "26 U.S.C. 25A(d)(1)(A)(ii), MAGI where the reduction starts"
+        },
+        {
+          "url": "https://uscode.house.gov/us/usc/t26/s25A/",
+          "text": "$10,000 ($20,000 in the case of a joint return)",
+          "note": "26 U.S.C. 25A(d)(1)(B), the phase-out range"
+        },
+        {
+          "url": "https://uscode.house.gov/us/usc/t26/s25A/",
+          "text": "shall apply to taxable years beginning after December 31, 2020",
+          "note": "Effective-date note to P.L. 116-260 sec. 104, which set one income limit for both credits; subsection (h), the old inflation adjustment, is repealed"
+        },
+        {
+          "url": "https://irs.gov/instructions/i8863",
+          "text": "You cannot claim a credit if your MAGI is $90,000 or more ($180,000 or more if you file a joint return)",
+          "note": "Instructions for Form 8863 (2025)"
+        }
+      ],
+      "joint": [
+        {
+          "url": "https://uscode.house.gov/us/usc/t26/s25A/",
+          "text": "this section shall apply only if the taxpayer and the taxpayer's spouse file a joint return",
+          "note": "26 U.S.C. 25A(g)(6) (no credit when married filing separately)"
+        }
+      ],
+      "nonrefundable": [
+        {
+          "url": "https://irs.gov/instructions/i8863",
+          "text": "Nonrefundable—credit limited to the amount of tax you must pay on your taxable income",
+          "note": "Instructions for Form 8863 (2025), Table 1"
+        },
+        {
+          "url": "https://irs.gov/instructions/i8863",
+          "text": "A nonrefundable credit can reduce your tax, but any excess isn't refunded to you",
+          "note": "Instructions for Form 8863 (2025)"
+        }
+      ],
+      "ssn": [
+        {
+          "url": "https://uscode.house.gov/us/usc/t26/s25A/",
+          "text": "such individual's social security number, and",
+          "note": "26 U.S.C. 25A(g)(1)(A)(i), amended by P.L. 119-21 for taxable years beginning after December 31, 2025"
+        },
+        {
+          "url": "https://www.irs.gov/tax-professionals/eitc-central/new-social-security-number-requirements-for-education-tax-credits",
+          "text": "must have a valid SSN issued by the Social Security Administration before the due date of the tax return",
+          "note": "IRS, New Social Security number requirements for education tax credits (reviewed 2026-10-08): taxpayer, spouse if filing jointly, and the student"
+        },
+        {
+          "url": "https://www.irs.gov/tax-professionals/eitc-central/new-social-security-number-requirements-for-education-tax-credits",
+          "text": "Taxpayers cannot claim an education credit if their SSN was issued solely to apply for or receive a federally funded benefit",
+          "note": "IRS, same page"
+        },
+        {
+          "url": "https://www.irs.gov/tax-professionals/eitc-central/new-social-security-number-requirements-for-education-tax-credits",
+          "text": "are no longer eligible unless they meet the new SSN requirement",
+          "note": "IRS, same page (taxpayers with an ITIN who claimed the credits before)"
+        }
+      ]
+    }
   }
 }

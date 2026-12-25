@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% macro usd(x) -%}
+${{ "{:,.0f}".format(x) }}
+{%- endmacro %}
+{% macro quotes(list) -%}
+<ul>{% for q in list %}<li>"{{ q.text }}" ({{ q.note }}; <a href="{{ q.url }}" rel="nofollow">source</a>)</li>{% endfor %}</ul>
+{%- endmacro %}
+{% set Q = R.quotes %}
+{% set A = R.aotc %}{% set L = R.llc %}
+
+{% block title %}American Opportunity Credit Calculator 2026 + Lifetime Learning | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="2026 American opportunity tax credit calculator (up to {{ usd(A.max_per_student) }} per student, {{ (A.refundable_rate * 100)|round|int }}% refundable) and lifetime learning credit (up to {{ usd(L.max_per_return) }}). AOTC vs LLC, income limits.">
+<link rel="canonical" href="{{ site_url }}/education-tax-credit-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 3rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+    @media (max-width: 576px) { .ot-card { padding: 1.25rem; } .ot-big { font-size: 2.2rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">American Opportunity Credit Calculator 2026 (+ Lifetime Learning)</h1>
+    <p>Two federal credits help pay for college. The American opportunity tax credit (AOTC) is up to {{ usd(A.max_per_student) }} per student for the first {{ A.max_years }} years, and up to {{ usd(A.max_per_student * A.refundable_rate) }} of it can come back as a refund. The lifetime learning credit (LLC) is up to {{ usd(L.max_per_return) }} per tax return, for any year of school. Both shrink when income is between {{ usd(R.phaseout_start.single) }} and {{ usd(R.phaseout_start.single + R.phaseout_range.single) }} ({{ usd(R.phaseout_start.married) }} to {{ usd(R.phaseout_start.married + R.phaseout_range.married) }} on a joint return).</p>
+    <p class="example-note mb-2" id="example_note" data-live-swap>{% if is_example %}<strong>Example:</strong> married filing jointly, {{ usd(inp.wages) }} pay, one student with {{ usd(inp.exp) }} of tuition and fees <span class="text-secondary">(fictional)</span>{% else %}<strong>Your estimate:</strong> {{ filings[inp.filing] }}, {{ usd(inp.wages) }} pay, {{ inp.students }} AOTC student{% if inp.students != 1 %}s{% endif %}{% if inp.llc %}, {{ usd(inp.llc) }} lifetime learning expenses{% endif %}{% endif %}</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/education-tax-credit-calculator">
+                <div class="mb-3">
+                    <label for="filing" class="form-label">Filing status</label>
+                    <select id="filing" name="filing" class="form-select form-select-lg">
+                        {% for k, v in filings.items() %}
+                        <option value="{{ k }}" {% if inp.filing == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="wages" class="form-label">Total yearly pay ($)</label>
+                    <input id="wages" name="wages" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.wages }}" required>
+                    <div class="form-text">W-2 wages for 2026 (both spouses if joint). Used as your income for the limit.</div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label for="students" class="form-label">AOTC students</label>
+                        <input id="students" name="students" type="number" min="0" max="6" step="1" class="form-control form-control-lg" value="{{ inp.students }}">
+                    </div>
+                    <div class="col-6">
+                        <label for="exp" class="form-label">Expenses per student ($)</label>
+                        <input id="exp" name="exp" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.exp }}">
+                    </div>
+                    <div class="form-text">Students in their first {{ A.max_years }} years of college, at least half-time. Tuition, required fees and course materials, minus tax-free scholarships.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="llc" class="form-label">Lifetime learning expenses ($)</label>
+                    <input id="llc" name="llc" type="number" min="0" step="1" class="form-control form-control-lg" value="{{ '%.0f' % inp.llc }}">
+                    <div class="form-text">Total for students you are not claiming the AOTC for (grad school, job courses, year 5 and later). Only the first {{ usd(L.expense_cap) }} counts.</div>
+                </div>
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" id="nr" name="nr" value="1" {% if inp.nr %}checked{% endif %}>
+                    <label class="form-check-label" for="nr">I can't take the refundable part (a student under 24 filing their own return; see below)</label>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Calculate</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                <div class="text-light">Education credits you get</div>
+                <div class="ot-big" id="edu_total">{{ usd(e.total) }}</div>
+                {% if e.mfs %}
+                <p class="mt-3 mb-0">Married couples filing separately can't claim either credit. You need a joint return.</p>
+                {% else %}
+                <div class="text-light mt-3">Part paid as a refund, even with no tax owed</div>
+                <div class="ot-big" id="edu_refundable">{{ usd(e.refundable) }}</div>
+                {% if e.cut_ratio >= 1 and (e.aotc_tentative or e.llc_tentative) %}<p class="small text-warning mt-2 mb-0">Your income is {{ usd(e.phaseout_end) }} or more, so both credits are zero.</p>
+                {% elif e.cut_ratio > 0 %}<p class="small text-warning mt-2 mb-0">Your income is over {{ usd(e.phaseout_start) }}, so the credits are cut by {{ '%.1f' % (e.cut_ratio * 100) }}% (step 3).</p>{% endif %}
+                {% if e.lost > 0 %}<p class="small text-warning mt-2 mb-0">{{ usd(e.lost) }} goes unused: the nonrefundable part is more than your income tax (step 5).</p>{% endif %}
+                {% endif %}
+            </div>
+            {% set ns = next_steps("education_credit") %}{% include "_next_steps.html" %}
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">The math</h2>
+                <table class="table ot-table mb-2">
+                    <tbody>
+                    {% for st in e.students %}
+                    <tr><td>1. AOTC student {{ loop.index }}: 100% of {{ usd([st.expenses, A.first_tier]|min) }} + 25% of {{ usd(st.second / A.second_rate) }}</td><td class="text-end">{{ usd(st.credit) }}</td></tr>
+                    {% else %}
+                    <tr><td>1. AOTC students</td><td class="text-end">$0</td></tr>
+                    {% endfor %}
+                    <tr><td>2. Lifetime learning: 20% of {{ usd(e.llc_counted) }}{% if e.llc_expenses > e.llc_counted %} (capped at {{ usd(L.expense_cap) }}){% endif %}</td><td class="text-end">{{ usd(e.llc_tentative) }}</td></tr>
+                    {% if e.mfs %}
+                    <tr><td>3. Married filing separately: no credit</td><td class="text-end">$0</td></tr>
+                    {% else %}
+                    <tr><td>3. Income {{ usd(e.magi) }}: {% if e.excess > 0 %}over {{ usd(e.phaseout_start) }} by {{ usd(e.excess) }}; cut = {{ usd(e.excess) }} ÷ {{ usd(e.phaseout_range) }}, max 100%{% else %}not over {{ usd(e.phaseout_start) }}, so no cut{% endif %}</td><td class="text-end">{{ '%.1f' % (e.cut_ratio * 100) }}%</td></tr>
+                    <tr><td>&nbsp;&nbsp;&nbsp;AOTC after the cut / LLC after the cut</td><td class="text-end">{{ usd(e.aotc) }} / {{ usd(e.llc) }}</td></tr>
+                    <tr><td>4. Refundable: {% if e.refundable_ok %}{{ (A.refundable_rate * 100)|round|int }}% of the AOTC{% else %}none (box checked){% endif %}</td><td class="text-end">{{ usd(e.refundable) }}</td></tr>
+                    <tr><td>5. Nonrefundable: rest of the AOTC {{ usd(e.aotc_nonrefundable) }} + LLC {{ usd(e.llc) }}, up to your income tax of {{ usd(e.tax_before_credits) }}</td><td class="text-end">{{ usd(e.nonrefundable) }}</td></tr>
+                    {% endif %}
+                    <tr><td><strong>Total credits</strong></td><td class="text-end"><strong>{{ usd(e.total) }}</strong></td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Income tax is figured with the standard deduction on your pay. Sources and quotes below. Estimate only, not tax advice.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Education credits' %}{% set mb_value = usd(e.total) %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">American opportunity credit vs lifetime learning credit</h2>
+    <p>You can't take both credits for the same student in the same year. You can take the AOTC for one student and the LLC for another on the same return.</p>
+    <table class="table ot-table mt-3">
+        <thead><tr><th></th><th>American opportunity (AOTC)</th><th>Lifetime learning (LLC)</th></tr></thead>
+        <tbody>
+        <tr><td>Most you can get</td><td>{{ usd(A.max_per_student) }} per student</td><td>{{ usd(L.max_per_return) }} per return</td></tr>
+        <tr><td>How it is figured</td><td>100% of the first {{ usd(A.first_tier) }} + 25% of the next {{ usd(A.second_tier_top - A.first_tier) }}</td><td>20% of up to {{ usd(L.expense_cap) }}</td></tr>
+        <tr><td>Refund if you owe no tax</td><td>{{ (A.refundable_rate * 100)|round|int }}%, up to {{ usd(A.max_per_student * A.refundable_rate) }}</td><td>None</td></tr>
+        <tr><td>Years you can claim it</td><td>{{ A.max_years }} per student, first {{ A.max_years }} years of college only</td><td>No limit</td></tr>
+        <tr><td>Enrollment</td><td>At least half-time, working toward a degree or credential</td><td>One or more courses, degree not needed</td></tr>
+        <tr><td>Drug felony</td><td>Not allowed</td><td>Allowed</td></tr>
+        <tr><td>Course materials</td><td>Counted, wherever you buy them</td><td>Only if the school requires you pay it</td></tr>
+        <tr><td>Income limit (single / joint)</td><td colspan="2">Cut between {{ usd(R.phaseout_start.single) }}–{{ usd(R.phaseout_start.single + R.phaseout_range.single) }} / {{ usd(R.phaseout_start.married) }}–{{ usd(R.phaseout_start.married + R.phaseout_range.married) }}, same for both credits</td></tr>
+        </tbody>
+    </table>
+    <p>The same expenses for one student, before the income limit:</p>
+    <table class="table ot-table">
+        <thead><tr><th class="text-end">Expenses</th><th class="text-end">AOTC</th><th class="text-end">of which refundable</th><th class="text-end">LLC</th></tr></thead>
+        <tbody>
+        {% for c in cmp_rows %}<tr><td class="text-end">{{ usd(c.expenses) }}</td><td class="text-end">{{ usd(c.aotc) }}</td><td class="text-end">{{ usd(c.aotc_refundable) }}</td><td class="text-end">{{ usd(c.llc) }}</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    <p>For a student in the first {{ A.max_years }} years, the AOTC is larger at every amount up to {{ usd(L.expense_cap) }}. The LLC fits grad school, job-skill courses and year 5 and later. Table rows are a plain-English summary of Table 1 in the <a href="https://irs.gov/instructions/i8863" rel="nofollow">Form 8863 instructions (2025)</a>.</p>
+
+    <h2 class="fw-bold text-white mt-5">The American opportunity credit, word for word</h2>
+    <p>The credit is in the tax code at 26 U.S.C. 25A. Each student's credit is 100% of the first {{ usd(A.first_tier) }} of qualified expenses and 25% of the next {{ usd(A.second_tier_top - A.first_tier) }}, so {{ usd(A.second_tier_top) }} of expenses gives the full {{ usd(A.max_per_student) }}.</p>
+    {{ quotes(Q.aotc) }}
+
+    <h2 class="fw-bold text-white mt-5">The refundable part ({{ (A.refundable_rate * 100)|round|int }}%)</h2>
+    <p>{{ (A.refundable_rate * 100)|round|int }}% of the AOTC is paid to you even if you owe no income tax, so the most you can get back is {{ usd(A.max_per_student * A.refundable_rate) }} per student. The rest works like the LLC: it can only lower your tax. A student under 24 who files their own return and is covered by the kiddie tax rules gets no refundable part; check the box above in that case.</p>
+    {{ quotes(Q.refundable) }}
+
+    <h2 class="fw-bold text-white mt-5">The lifetime learning credit</h2>
+    <p>The LLC is 20% of up to {{ usd(L.expense_cap) }} of expenses per return, so {{ usd(L.max_per_return) }} at most, no matter how many students. It is not refundable.</p>
+    {{ quotes(Q.llc) }}
+    {{ quotes(Q.nonrefundable) }}
+
+    <h2 class="fw-bold text-white mt-5">Income limits for 2026</h2>
+    <p>Both credits use your modified adjusted gross income (MAGI). For most people that is the AGI on Form 1040. The credit is cut by the share of the phase-out range your income has used: (MAGI − {{ usd(R.phaseout_start.single) }}) ÷ {{ usd(R.phaseout_range.single) }}, or (MAGI − {{ usd(R.phaseout_start.married) }}) ÷ {{ usd(R.phaseout_range.married) }} on a joint return. These amounts are written into the law and are not raised for inflation, so they are the same for 2026 as for 2021 through 2025.</p>
+    <table class="table ot-table">
+        <tbody>
+        <tr><td>Example: married filing jointly, MAGI {{ usd(po.magi) }}, one student, AOTC before the limit</td><td class="text-end">{{ usd(po.aotc_tentative) }}</td></tr>
+        <tr><td>Cut: ({{ usd(po.magi) }} − {{ usd(po.phaseout_start) }}) ÷ {{ usd(po.phaseout_range) }}</td><td class="text-end">{{ '%.0f' % (po.cut_ratio * 100) }}%</td></tr>
+        <tr><td>AOTC after the cut (refundable part {{ usd(po.refundable) }})</td><td class="text-end">{{ usd(po.aotc) }}</td></tr>
+        </tbody>
+    </table>
+    {{ quotes(Q.phaseout) }}
+    <p>Married filing separately: no credit at all.</p>
+    {{ quotes(Q.joint) }}
+
+    <h2 class="fw-bold text-white mt-5">New for 2026: a Social Security number is required</h2>
+    <p>Starting with 2026 returns, the law change known as the One Big Beautiful Bill Act (P.L. 119-21; the IRS calls it the Working Families Tax Cuts Act) requires a Social Security number for these credits. You, your spouse if you file jointly, and the student need a valid SSN issued by the due date of the return. An ITIN is no longer enough, and an SSN issued only to get a benefit like Medicaid does not count.</p>
+    {{ quotes(Q.ssn) }}
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>It uses your pay as your income and the standard deduction. It does not check who may claim the student, whether a course or school qualifies, scholarships or 529 money you must subtract from expenses, MAGI add-backs for income earned abroad, other credits that also use up your tax, or the age and support tests for the refundable part (use the checkbox). Claim the credits on Form 8863 with Form 1098-T from the school.</p>
+    <p class="ot-src">Rules checked {{ R.verified }}. Law: {{ R.statute }}. The 2026 Form 8863 instructions are not out yet; the 2025 instructions use the same dollar amounts, which the law does not adjust for inflation.</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}

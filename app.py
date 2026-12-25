@@ -257,6 +257,8 @@ CALCULATORS = [
      'blurb': 'New deduction for interest on a new U.S.-built car, up to $10,000.'},
     {'url': '/child-tax-credit-calculator', 'name': 'Child Tax Credit Calculator',
      'blurb': 'The 2026 $2,200-per-child credit, and how much comes back as a refund.'},
+    {'url': '/education-tax-credit-calculator', 'name': 'American Opportunity + Lifetime Learning Credit Calculator',
+     'blurb': 'College credits for 2026: up to $2,500 per student or $2,000 per return, and the part you get back.'},
     {'url': '/overtime-calculator', 'name': 'Overtime Pay Calculator',
      'blurb': 'Time-and-a-half pay per week and year, and how much is tax-free.'},
     {'url': '/paycheck-calculator', 'name': 'Paycheck Calculator (by state)',
@@ -463,6 +465,15 @@ for _src in ('/w4-calculator', '/tax-refund-calculator', '/2026-tax-brackets'):
     if '/substantial-presence-test-calculator' not in TOPIC_LINKS[_src]:
         TOPIC_LINKS[_src].append('/substantial-presence-test-calculator')
 
+# R54b (2026-12-25): education credits page and its neighbors (families
+# with students: child tax credit, kiddie tax, refund, 2026 brackets).
+TOPIC_LINKS['/education-tax-credit-calculator'] = ['/child-tax-credit-calculator', '/tax-refund-calculator',
+                                                    '/kiddie-tax-calculator', '/2026-tax-brackets']
+for _src in ('/child-tax-credit-calculator', '/tax-refund-calculator', '/kiddie-tax-calculator'):
+    TOPIC_LINKS.setdefault(_src, [])
+    if '/education-tax-credit-calculator' not in TOPIC_LINKS[_src]:
+        TOPIC_LINKS[_src].append('/education-tax-credit-calculator')
+
 CALC_GROUPS = [
     ('New deductions 2025–2028', [
         '/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator', '/senior-tax-deduction-calculator',
@@ -541,6 +552,9 @@ _NS_1099 = _ns('See your total 1099 tax', 'Income tax plus self-employment tax o
 # plain guidance only: no tax numbers, rules or sources live here.
 PAGE_NEXT_STEPS = {
     'amt': [_NS_W4, _NS_QUARTERLY, _NS_BRACKETS],
+    'education_credit': [_NS_REFUND, _NS_CTC,
+        _ns('Paid tuition for a child with a job?', 'A student with investment income may owe tax at the parents\' rate.',
+            '/kiddie-tax-calculator', 'Kiddie tax calculator')],
     'substantial_presence': [
         _ns('Resident? Set your withholding', 'A resident alien generally files Form 1040 and fills out a W-4 like a U.S. citizen.',
             '/w4-calculator', 'W-4 calculator'),
@@ -2561,6 +2575,44 @@ def substantial_presence_test():
     irs = taxcalc.substantial_presence(120, 120, 120)
     return render_template('substantial_presence.html', r=r, inp=inp, is_example=is_example,
                            irs=irs, R=taxcalc.RULES['substantial_presence'])
+
+
+# R54b. Fictional married couple: $120,000 of W-2 pay, one child in her
+# second year of college with $4,000 of tuition and required fees, no
+# lifetime learning expenses. Below $160,000, so the full $2,500 AOTC.
+EDU_EXAMPLE = {'filing': 'married', 'wages': 120000.0, 'students': 1, 'exp': 4000.0,
+               'llc': 0.0, 'nr': False}
+EDU_FILINGS = {'single': 'Single', 'married': 'Married filing jointly', 'hoh': 'Head of household',
+               'mfs': 'Married filing separately'}
+
+
+@app.route('/education-tax-credit-calculator')
+def education_credit_calculator():
+    a = request.args
+    is_example = 'wages' not in a
+    inp = dict(EDU_EXAMPLE)
+    if not is_example:
+        f = a.get('filing', 'single')
+        inp = {'filing': f if f in EDU_FILINGS else 'single',
+               'wages': _num(a, 'wages', 0.0),
+               'students': int(_num(a, 'students', 0.0, hi=6.0)),
+               'exp': _num(a, 'exp', 0.0, hi=1_000_000.0),
+               'llc': _num(a, 'llc', 0.0, hi=1_000_000.0),
+               'nr': a.get('nr') == '1'}
+    # MAGI = AGI here (W-2 pay only; foreign income add-backs not modeled).
+    # Married filing separately gets no credit (25A(g)(6)); tax is not shown.
+    mfs = inp['filing'] == 'mfs'
+    r = None if mfs else taxcalc.calculate(inp['wages'], inp['filing'])
+    magi = inp['wages'] if mfs else r['agi']
+    tax = 0.0 if mfs else r['federal_income_tax']
+    e = taxcalc.education_credit(inp['filing'], magi, [inp['exp']] * inp['students'], inp['llc'],
+                                 tax_before_credits=tax, refundable_ok=not inp['nr'])
+    # Phase-out example: the same family at $170,000 of MAGI keeps half.
+    po = taxcalc.education_credit('married', 170000, [4000], 0, tax_before_credits=1e9)
+    cmp_rows = [taxcalc.education_credit_compare(x) for x in (2000, 4000, 10000)]
+    return render_template('education_credit_calculator.html', e=e, r=r, inp=inp,
+                           is_example=is_example, filings=EDU_FILINGS, po=po, cmp_rows=cmp_rows,
+                           R=taxcalc.RULES['education_credits'])
 
 
 # Fictional bettor: single, $60,000 pay, $10,000 won and $10,000 lost on

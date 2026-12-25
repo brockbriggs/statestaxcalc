@@ -389,6 +389,13 @@ def car_loan_interest_deduction(interest, magi, filing):
     return max(0.0, amount - math.ceil(excess / 1000) * c['phaseout_per_1000'])
 
 
+def cap_to_tax(allowed, tax_before_credits):
+    """Nonrefundable credit limit: the part of a credit that can be used is at
+    most the income tax before credits (never below zero). Shared by the child
+    tax credit and the education credits."""
+    return min(float(allowed or 0), max(0.0, float(tax_before_credits or 0)))
+
+
 def child_tax_credit(filing, magi, children, other_dependents=0, earned_income=0.0,
                      tax_before_credits=0.0, social_security_taxes=None, eic=0.0, year=2026):
     """2026 child tax credit + $500 credit for other dependents (26 U.S.C. 24,
@@ -413,7 +420,7 @@ def child_tax_credit(filing, magi, children, other_dependents=0, earned_income=0
     units = math.ceil(excess / 1000) if excess > 0 else 0   # "or fraction thereof"
     reduction = min(full, units * c['phaseout_per_1000'])
     allowed = full - reduction
-    nonrefundable = min(allowed, max(0.0, float(tax_before_credits or 0)))
+    nonrefundable = cap_to_tax(allowed, tax_before_credits)
     unused = allowed - nonrefundable
     refundable_cap = children * c['refundable_max_per_child']
     earned_formula = max(0.0, float(earned_income or 0) - c['earned_income_threshold']) \
@@ -2682,3 +2689,71 @@ def substantial_presence(days_current, days_prior1, days_prior2,
             'meets': meets, 'current_counted': current, 'min_current': need31,
             'needed': need183, 'short_by_text': _frac_text(max(Fraction(0), need183 - total)),
             'closer_connection_possible': meets and current < R['closer_connection_max_current_days']}
+
+
+def education_credit(filing, magi, aotc_expenses=(), llc_expenses=0.0,
+                     tax_before_credits=0.0, refundable_ok=True):
+    """2026 American opportunity credit (AOTC) + lifetime learning credit (LLC),
+    26 U.S.C. 25A, in Form 8863 order (rules_2026.json education_credits).
+    aotc_expenses: qualified expenses per AOTC student (one number each).
+    AOTC per student = 100% of the first $2,000 + 25% of the next $2,000
+    (25A(b)(1)). LLC = 20% of up to $10,000 of expenses per return (25A(c)(1)),
+    for students not claimed for the AOTC. Both are cut by the same ratio:
+    (MAGI - $80,000) / $10,000, or ($160,000 / $20,000) on a joint return
+    (25A(d)(1), not indexed since P.L. 116-260). 40% of the AOTC left after
+    the cut is refundable (25A(i)), unless refundable_ok is False (a child to
+    whom section 1(g) applies). The rest of the AOTC plus the LLC is
+    nonrefundable, capped at income tax (cap_to_tax, as for the child tax
+    credit). filing 'mfs' gets nothing (25A(g)(6))."""
+    R = RULES['education_credits']
+    a, l = R['aotc'], R['llc']
+    exps = [min(max(0.0, float(e or 0)), 1e9) for e in (aotc_expenses or [])]
+    students = []
+    for e in exps:
+        first = min(e, a['first_tier']) * a['first_rate']
+        second = max(0.0, min(e, a['second_tier_top']) - a['first_tier']) * a['second_rate']
+        students.append({'expenses': _r(e), 'first': _r(first), 'second': _r(second),
+                         'credit': _r(first + second)})
+    aotc_tent = sum(st['credit'] for st in students)
+    llc_exp = max(0.0, float(llc_expenses or 0))
+    llc_counted = min(llc_exp, l['expense_cap'])
+    llc_tent = llc_counted * l['rate']
+    mfs = filing == 'mfs'
+    f = filing if filing in R['phaseout_start'] else 'single'
+    start, rng = R['phaseout_start'][f], R['phaseout_range'][f]
+    magi = max(0.0, float(magi or 0))
+    excess = max(0.0, magi - start)
+    cut_ratio = 1.0 if mfs else min(1.0, excess / rng)
+    keep = 1.0 - cut_ratio
+    aotc = aotc_tent * keep
+    llc = llc_tent * keep
+    refundable = aotc * a['refundable_rate'] if refundable_ok else 0.0
+    aotc_nonref = aotc - refundable
+    nonref_allowed = aotc_nonref + llc
+    nonref_used = cap_to_tax(nonref_allowed, tax_before_credits)
+    lost = nonref_allowed - nonref_used
+    tax = max(0.0, float(tax_before_credits or 0))
+    return {
+        'filing': filing, 'mfs': mfs, 'magi': _r(magi), 'students': students,
+        'aotc_tentative': _r(aotc_tent), 'llc_expenses': _r(llc_exp),
+        'llc_counted': _r(llc_counted), 'llc_tentative': _r(llc_tent),
+        'phaseout_start': start, 'phaseout_end': start + rng, 'phaseout_range': rng,
+        'excess': _r(excess), 'cut_ratio': cut_ratio, 'keep_ratio': keep,
+        'aotc': _r(aotc), 'llc': _r(llc), 'refundable': _r(refundable),
+        'refundable_ok': refundable_ok, 'aotc_nonrefundable': _r(aotc_nonref),
+        'nonrefundable_allowed': _r(nonref_allowed), 'nonrefundable': _r(nonref_used),
+        'lost': _r(lost), 'tax_before_credits': _r(tax),
+        'tax_after_credits': _r(tax - nonref_used),
+        'total': _r(nonref_used + refundable),
+    }
+
+
+def education_credit_compare(expenses):
+    """The same expenses for one student under each credit, before the income
+    limit (for the AOTC vs LLC comparison): 25A(b)(1) vs 25A(c)(1)."""
+    R = RULES['education_credits']
+    e = max(0.0, float(expenses or 0))
+    aotc = education_credit('single', 0, [e])['aotc_tentative']
+    llc = min(e, R['llc']['expense_cap']) * R['llc']['rate']
+    return {'expenses': _r(e), 'aotc': _r(aotc), 'llc': _r(llc),
+            'aotc_refundable': _r(aotc * R['aotc']['refundable_rate'])}
