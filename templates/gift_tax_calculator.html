@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% macro usd(x) -%}${{ "{:,.0f}".format(x) }}{%- endmacro %}
 
-{% block title %}Gift Tax Calculator 2026: ${{ '{:,.0f}'.format(g.annual_exclusion) }} Exclusion, ${{ '%g' % (g.basic_exclusion / 1000000) }}M Exemption | StatesTaxCalc{% endblock %}
+{% block title %}Gift Tax Calculator 2026–2027: ${{ '{:,.0f}'.format(g.annual_exclusion) }} / ${{ '{:,.0f}'.format(g27.amount) }} Exclusion | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
 <meta name="description" content="2026 gift tax calculator: whether your gift needs Form 709, how much of the $15 million lifetime exclusion it uses, and any tax due. $19,000 annual exclusion.">
@@ -24,6 +24,7 @@
 <div class="container ot-wrap py-4 ot-body">
     <h1 class="fw-bold text-white">Gift Tax Calculator (2026)</h1>
     <p>Whether a 2026 gift needs a gift tax return (Form 709), how much of your {{ usd(g.basic_exclusion) }} lifetime amount it uses, and whether any tax is due.</p>
+    <p id="gift-2027"><strong>2027:</strong> the annual gift exclusion is {{ usd(g27.amount) }} per person (up from {{ usd(g.annual_exclusion) }} in 2026), and the lifetime estate and gift exemption is {{ usd(be27.amount) }} (<a href="{{ be27.source }}" rel="nofollow">{{ be27.source_name }}</a>: &ldquo;{{ be27.quote }}&rdquo;).</p>
 
     <div class="calc-layout mt-2">
         <div class="calc-form">

@@ -1658,7 +1658,8 @@ def gift_tax_calculator():
     ladder = [taxcalc.gift_tax(x) for x in (19000, 25000, 50000, 100000, 1000000)]
     return render_template('gift_tax_calculator.html', r=r, inp=inp, g=g, ladder=ladder,
                            is_example=is_example, rules=taxcalc.RULES,
-                           g27=taxcalc.RULES_2027['gift_annual_exclusion'])
+                           g27=taxcalc.RULES_2027['gift_annual_exclusion'],
+                           be27=taxcalc.RULES_2027['gift_estate_basic_exclusion'])
 
 
 # Underpayment penalty. Fictional freelancer: 2026 tax $12,000, 2025 tax

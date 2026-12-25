@@ -146,6 +146,13 @@
     "amount": 20000,
     "amount_2026": 19000
   },
+  "gift_estate_basic_exclusion": {
+    "source": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+    "source_name": "IRS Rev. Proc. 2026-35 sec. 3.44",
+    "quote": "For calendar year 2027, the basic exclusion amount under \u00a7 2010(c)(3) is $15,480,000.",
+    "amount": 15480000,
+    "verified": "2026-12-25"
+  },
   "elective_deferral_401k": {
     "source": "https://irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500",
     "source_name": "IRS IR-2026-136 / Notice 2026-66",
