@@ -1259,7 +1259,9 @@ def contribution_limits_page():
                                        inp['age'], inp['year'])
     return render_template('contribution_limits.html', r=r, inp=inp, is_example=is_example,
                            l26=taxcalc.RULES['contribution_limits'],
-                           l27=taxcalc.RULES_2027['contribution_limits'], rules=taxcalc.RULES)
+                           l27=taxcalc.RULES_2027['contribution_limits'], rules=taxcalc.RULES,
+                           hsa27_quotes=[q for q in taxcalc.RULES_2027['contribution_limits']['quotes']
+                                         if 'HSA' in q['where']])
 
 
 # Federal scholarship tax credit (R64). Fictional married couple, $90,000 AGI,

@@ -5,7 +5,7 @@
 {% block title %}401(k) Contribution Limits 2026 and 2027 (+ IRA, HSA) | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="401(k) limit {{ usd(l26.deferral) }} in 2026, {{ usd(l27.deferral) }} in 2027; IRA {{ usd(l26.ira) }}; HSA {{ usd(l26.hsa_self) }}/{{ usd(l26.hsa_family) }}. Catch-ups for 50+ and 60–63, and the tax a 401(k) saves.">
+<meta name="description" content="401(k) limit {{ usd(l26.deferral) }} in 2026, {{ usd(l27.deferral) }} in 2027; IRA {{ usd(l26.ira) }}; HSA {{ usd(l26.hsa_self) }}/{{ usd(l26.hsa_family) }} in 2026, {{ usd(l27.hsa_self) }}/{{ usd(l27.hsa_family) }} in 2027. Catch-ups and the tax a 401(k) saves.">
 <link rel="canonical" href="{{ site_url }}/401k-contribution-limits">
 <style>
     .ot-wrap { max-width: 980px; }
@@ -105,6 +105,10 @@
     </table>
     </div>
     <p>Total 401(k) contributions you can make: {{ usd(l26.deferral) }} under 50, {{ usd(l26.deferral + l26.catch_up_50) }} at 50 to 59 or 64 and older, and {{ usd(l26.deferral + l26.catch_up_60_63) }} at 60 to 63 in 2026 ({{ usd(l27.deferral) }}, {{ usd(l27.deferral + l27.catch_up_50) }} and {{ usd(l27.deferral + l27.catch_up_60_63) }} in 2027). The 60–63 catch-up is for workplace plans only, not IRAs.</p>
+
+    <h2 class="fw-bold text-white mt-5" id="hsa-2027">HSA contribution limit 2027</h2>
+    <p>For 2027 you can put up to {{ usd(l27.hsa_self) }} in an HSA with self-only coverage, or {{ usd(l27.hsa_family) }} with family coverage (up from {{ usd(l26.hsa_self) }} and {{ usd(l26.hsa_family) }} in 2026).</p>
+    {% if hsa27_quotes %}<p class="ot-src">Source: {% for x in hsa27_quotes %}{{ x.where }} (<a href="{{ x.url }}" rel="nofollow">source</a>){% if not loop.last %}; {% endif %}{% endfor %}. Checked {{ l27.verified }}.</p>{% endif %}
 
     <h2 class="fw-bold text-white mt-5">Catch-ups may have to go in as Roth</h2>
     <p>If your wages from the employer were over {{ usd(l26.roth_catch_up_wage_threshold) }} in 2025, your 2026 catch-up contributions to that employer's plan must be Roth (after-tax) money. For 2027 catch-ups the line is {{ usd(l27.roth_catch_up_wage_threshold) }} of 2026 wages. The regular limit is not affected. Final IRS rules apply from 2027; for 2026, plans follow a good-faith reading of the law.</p>

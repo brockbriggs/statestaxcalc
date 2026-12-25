@@ -99,7 +99,7 @@
                 <div class="ot-big" id="w4_now">{{ usd(p.refund_now|abs) }}</div>
                 <div class="text-light mt-3" id="w4_fix">{% set fix = [] %}{% if p.new4c > p.step4c or p.new4c < p.step4c %}{% set _ = fix.append('Step 4(c) ' ~ usd(p.new4c) ~ ' per check') %}{% endif %}{% if p.new3 > p.step3 %}{% set _ = fix.append('Step 3 ' ~ usd(p.new3)) %}{% endif %}{% if p.new4b > p.step4b %}{% set _ = fix.append('Step 4(b) ' ~ usd(p.new4b)) %}{% endif %}{% if p.change == 'none' %}Your W-4 already hits your target.{% else %}{% if p.change == 'more' %}You are short of your target by {{ usd(p.gap) }}.{% else %}You are on track for {{ usd(p.refund_now - p.target) }} more back than you want.{% endif %} New W-4: <strong>{{ fix|join(', ') }}</strong>. Then you {{ 'get back' if p.refund_new >= 0 else 'owe' }} about {{ usd(p.refund_new|abs) }}.{% endif %}</div>
             </div>
-            {% set ns = next_steps("w4") %}{% include "_next_steps.html" %}
+            {% set ns = next_steps("w4") %}{% include "_next_steps.html" %}{% include "_email_capture.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

@@ -1,11 +1,12 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-24 (weekly refill b, agent/2026-12-24-b) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-25 (nightly, agent/2026-12-25) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Money (monetization mandate, Brock 2026-12-18)
 - Shortest path to first dollar (target: ads or affiliate live by 2027-01-15): a tax-software paid link (FlexOffers → H&R Block / TaxSlayer) in the built, hidden slot on the state tax + paycheck pages, where 14,586 of 19,225 impressions and 23 of 33 clicks are (TX + FL, GSC 11-26..12-23); AdSense as the second path; a mileage/gig app (M8: Everlance/Found via Impact, MileIQ via FlexOffers) for the gig pages.
 - 2026-12-24: email box LIVE (Buttondown `statestaxcalc`, Brock #29 item 13). Keeper + FlyFin signups dead (Brock #29 item 11, 12-23) → M4 blocked, recheck 2027-02-15.
-- Blocking it: accounts only Brock can open — Inbox #29 item 15 (FlexOffers signup, numbers refreshed 2026-12-24 b) and item 12 (AdSense yes/no); TaxAct (CJ) still pending; TurboTax, FreeTaxUSA declined; Keeper/FlyFin dead (recheck 2027-02-15). Paid-link slot, /privacy and email box are built; the email box is live.
+- 2026-12-25: M8 round 4 — Found (Impact) accepts publishers, no traffic minimum stated, payout not stated on its page → Inbox #29 item 16 (Impact signup); Everlance unconfirmed (no first-party page); MileIQ still on FlexOffers ($6–$240/lead). Email box added to /2026-tax-brackets, /w4-calculator, /tax-refund-calculator (C3). 6 link prospects + drafts (L1, outreach OFF, nothing sent).
+- Blocking it: accounts only Brock can open — Inbox #29 item 16 (Impact → Found), item 15 (FlexOffers signup, numbers refreshed 2026-12-24 b) and item 12 (AdSense yes/no); TaxAct (CJ) still pending; TurboTax, FreeTaxUSA declined; Keeper/FlyFin dead (recheck 2027-02-15). Paid-link slot, /privacy and email box are built; the email box is live.
 
 ## Thesis
 New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 taxes and state paycheck calculators create searches with weak competition. Filing season Jan–Apr 2027 is the window.
@@ -20,10 +21,10 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Ahrefs units: 2026-12-24 refill b 0 (178,732/200,000 = 89%, API keyword tools skipped; 12-24 interactive UI sweep 0 units, data/raw/ahrefs_ui_gap_sweep_2026-12-24.md); every run since 12-11 used 0; resets 2026-12-29.
 
 ## Code state (2026-12-20)
+- Run 2026-12-25 (agent/2026-12-25, Friday): no Brock answers. Housekeeping (6 checked → docs/BACKLOG_DONE.md). 5 items: M8 (docs/affiliate_research.md Round 4, Inbox #29 item 16), C3 (email box on 3 pages; tests/test_email_capture.py), L1 (6 prospects + 6 drafts in data/outreach/, 18 searches logged; 10 not reached, no padding), B1 (bonus link on all paycheck pages, rate from rules supplemental_wages; /bonus-tax-calculator 5 → 48 contextual inbound), N2 (HSA 2027 H2 + meta on /401k-contribution-limits from rules_2027, Rev. Proc. 2026-24). S1 STATE fixes. 669 tests pass.
 - Run 2026-12-24 (agent/2026-12-24, Thursday): Brock answers acted on (#29 items 11, 13). 3 items: email box switched on (data/site_config.json); R16 Oregon paycheck page /paycheck-calculator/oregon (150-206-436 Rev. 12-31-25 formula, Example 1 $1,789 + Example 2 reproduced, transit tax 0.1% line; tests/test_oregon_withholding.py); R13 Rhode Island 2027 withholding in rules_2027.json (booklet weekly example $87.06; test_2027_rhode_island_booklet; 2 half-cent wage-table cells round 19.12 vs booklet 19.13 — shared rounding left alone). Preflight note: R16/R13 lines still carried old 'blocked:' text but their 12-23 notes say UNBLOCKED; treated as unblocked. 665 tests pass.
-- Run 2026-12-23 (agent/2026-12-23, Wednesday): housekeeping only (1 checked item → docs/BACKLOG_DONE.md; BACKLOG 52 KB, rest unchecked). 0 unblocked Agent items (19 open, all blocked) → no item work. No Brock answers on #29. 658 tests pass.
 - Refill 2026-12-24 b (agent/2026-12-24-b): design audit 13/16 (docs/DESIGN.md); 10 Agent + 6 Design items added; R106/R54 gates passed (UI sweep), R102 done, R101 dropped; Inbox #29 numbers refreshed.
-- main @ PR #64 (self-merged 2026-12-16) before this run. Agent PRs self-merge when checks pass and the diff has no major change (DECISIONS.md 2026-12-11). Hourly PA task deploys main within the hour.
+- main @ PR #86 (2026-12-25) before this run. Agent PRs self-merge when checks pass and the diff has no major change (DECISIONS.md 2026-12-11). Hourly PA task deploys main within the hour.
 - 41 standalone calculators/guides (incl. W-4, refund, bonus, AMT, Saver's Match, scholarship credit, contribution limits, kiddie tax, RMD) (+ /2026-tax-brackets) + tracker + /about + /mileage-deduction-calculator + paycheck hub + 41 state paycheck pages (now incl. MA, OH, MD, AZ, IA, AL; gate = sourced withholding, R14) + NYC paycheck page (all verified income-tax states except DC; SC is 2027-only) + /1099-tax-calculator/california; 38 of 51 state tax pages verified (Iowa added 2026-12-13).
 - Blog: app.blog_helpers renders posts marked live=True through Jinja (numbers from taxcalc/rules at request time; unverified states raise). 19 of 20 posts live; Illinois post has an engine-checked static table.
 - Live results: static/js/live.js fetches the same GET URL and swaps #results, [data-live-steps] and the mini-bar; server stays the only place math runs. Used on overtime, tips, senior, car-loan, Trump account, Social Security, 1099 threshold.
@@ -34,25 +35,25 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Underpayment penalty: taxcalc.underpayment_penalty (Form 2210 regular method, rules underpayment_penalty rates 6/7/7/8% through 2027-03-31; Apr–Jun 2027 rate not out → backlog item dated 2027-03-01).
 - Dependent care: taxcalc.care_credit_rate / dependent_care (21(a)(2) 50%→35%→20%, $3k/$6k minus FSA, FSA $7,500, credit capped at income tax per 26(a)). SALT: taxcalc.salt_deduction ($40,400 − 30% over $505k, floor $10k; itemize vs standard; 37%-bracket §68 trim not modeled). Child tax credit: taxcalc.child_tax_credit (3+ children Part II-B method when SS taxes passed). Schedule 1-A: taxcalc.schedule_1a (draft form). Trump account: taxcalc.trump_account.
 - Held states (14, docs/state_research.md): waiting on 2026 forms — ID, AZ, LA, MD, ME, NE, VT, OR, AR, AL, CO (final 2026 rate); need engine work — OH, MA. (IA verified 2026-12-13.) NY: taxcalc.ny_recapture_tax (601(d-5)). IN: county_tax (92 counties, picker).
-- 2027: data/rules_2027.json (Rev. Proc. 2026-35 brackets/std deduction/65+ extra, gift $20k, 401(k) $25.5k); taxcalc.brackets_2027_compare. 2027 EITC + SS wage base not stored yet. Home office: taxcalc.home_office (simplified vs Form 8829, tax via 1099 engine). EITC: taxcalc.eitc (Rev. Proc. 2025-32 via IRB 2025-45; not wired into calculate()). Gift: taxcalc.transfer_tax/gift_tax (2001(c), $19k/$15M). Roth: taxcalc.roth_conversion (engine with/without; no basis).
+- 2027: data/rules_2027.json (Rev. Proc. 2026-35 brackets/std deduction/65+ extra, gift $20k, 401(k) $25.5k); taxcalc.brackets_2027_compare. rules_2027.json also has eitc and fica (SS wage base $192,300, SSA 2027 COLA fact sheet). Home office: taxcalc.home_office (simplified vs Form 8829, tax via 1099 engine). EITC: taxcalc.eitc (Rev. Proc. 2025-32 via IRB 2025-45; not wired into calculate()). Gift: taxcalc.transfer_tax/gift_tax (2001(c), $19k/$15M). Roth: taxcalc.roth_conversion (engine with/without; no basis).
 - New engines: taxcalc.w4_plan, refund_estimate (CTC + EITC), bonus_tax (rules supplemental_wages), amt (rules amt). EITC 2027 via eitc(year=2027).
-- Not modeled: most credits (CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
+- Not modeled: most credits (CDCC), MFS, blindness deduction, state subtractions, local taxes, capital losses, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
 ## Backlog
-2026-12-24 b: Backlog depth: 10 unblocked Agent items (ran out of justified work) — M8, C3, C4, L1, R106b, R54b, N1–N4; 8 unblocked Design items (2 P1 form-on-phone). Blocked: M4/M5 (Inbox #29), R38/R13/R90 recheck 12-28, R103 2027-01-05, R104 2027-01-15.
+2026-12-25: 7 unblocked Agent items left (C4, R106b, R54b, N1, N3, N4 + design). 2026-12-24 b: Backlog depth: 10 unblocked Agent items (ran out of justified work) — M8, C3, C4, L1, R106b, R54b, N1–N4; 8 unblocked Design items (2 P1 form-on-phone). Blocked: M4/M5 (Inbox #29), R38/R13/R90 recheck 12-28, R103 2027-01-05, R104 2027-01-15.
 
 ## Decisions (newest first, keep)
 - 2026-12-11 e: paycheck pages gate on sourced withholding (R14); MD uses guide table-rate round-up for local rates, AA/Frederick not modeled; OH uses Aug 2026 tables; CA 2027 tables verified cell-by-cell via fetch tool.
 - 2026-12-11: Tracker lists a state only with an official source (revenue dept, legislature, fiscal office); AGI starting point alone is not proof. MT rests on the Legislative Fiscal Division estimate. Embeds noindex/out of sitemap. ND follows table math over its one printed example ($13 vs $14). Self-merge rule logged.
 
 ## Chain
-chain_date: 2026-12-24
-chain_count: 0
+chain_date: 2026-12-25
+chain_count: 1
 last_refill_fired: 2026-12-25T06:00Z
-decision: CHAIN 2026-12-24 b — 10 unblocked Agent items (>= 3).
+decision: CHAIN 2026-12-25 — 5 items done, 6 unblocked Agent items left (>= 3), count 0 < 2.
 
 ## Waiting on Brock
-1. Inbox #29: 12 AdSense decide, 15 FlexOffers signup; 1 TaxAct approval (CJ).
+1. Inbox #29: 12 AdSense decide, 15 FlexOffers signup, 16 Impact signup → Found; 1 TaxAct approval (CJ).
 
 ## Links
 Site: statestaxcalc.com | Repo: github.com/brockbriggs/statestaxcalc | GSC: in Ahrefs project 10840874
