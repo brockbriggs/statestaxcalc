@@ -11,6 +11,30 @@ CSS/JS are self-hosted in static/vendor/ since 2026-12-08, so no --route flags a
 
 ## Audit log
 
+### 2026-12-24 b — 13/16 (weekly refill; local build of main @ ec16bdb; GSC-top page set)
+Pages (11): the 7 pages with the most Search Console impressions 2026-11-26..12-23 (/tax-calculator/texas 7,829, /florida 6,757, /illinois 973, /2026-tax-brackets 577, /tax-refund-calculator 455, /tax-calculator/oklahoma 320, /w4-calculator 148) + /, /no-tax-on-overtime-calculator, /senior-tax-deduction-calculator, /paycheck-calculator/texas. Run because the Design section had 3 unblocked items (stage 4), not the 28-day trigger. shots.py: no sideways scroll, H1 on every first screen, largest HTML 61 KB (overtime).
+
+| # | Line | Score |
+|---|---|---|
+| 1 | Answer first | 2 |
+| 2 | Next step | 1 |
+| 3 | Fewest steps | 1 |
+| 4 | Show, don't tell | 2 |
+| 5 | Scannable | 1 |
+| 6 | Trust | 2 |
+| 7 | One look | 2 |
+| 8 | Fast and self-contained | 2 |
+
+Score 14 → 13: line 3 to 1. Not a regression in code: the next-step box (12-21) and email box (12-24) were added between the result and the form, and the audit now weighs the pages Google actually sends people to. Texas + Florida = 14,586 of 19,225 impressions, mostly for "tax calculator" (10,441 impr, pos 6.2) — people who came to type their own income.
+Top problems:
+1. State tax pages on phone: the "Your numbers" form sits about 2.5 screens down, below the result, the 5-row tax table, Compare, the email box and "Add to compare" (line 3). Shot: tax-calculator-texas-audit-phone-full.jpg (form at ~y 1,900 of a 375-wide page).
+2. State paycheck pages on phone: same, the "Your pay" form is about 3 screens down (~y 2,250) under the per-check table, next steps and email box (line 3). Shot: paycheck-calculator-texas-audit-phone-full.jpg.
+3. No-income-tax state pages (Texas, Florida): the subtitle reads "2026 federal and Texas rules, with the sources shown below." — the one fact searchers want ("Texas has no state income tax, so this is federal tax + FICA") is not said until the table row "$0" (line 5). The paycheck page already says it ("Texas has no state income tax on wages."). Shot: tax-calculator-texas-audit-phone-top.jpg.
+4. /2026-tax-brackets: queries are for the tables ("married filing jointly tax brackets 2026" 242 impr at pos 1.0, 1 click), but the phone first screen is a single-filer example and the MFJ table is 4+ screens down; no next-step box at all (shots.py found no call to action), unlike /2027-tax-brackets (lines 2, 5). Shot: 2026-tax-brackets-audit-phone-top.jpg.
+5. Still no money step (line 2): FlexOffers (Inbox #29 item 15) and AdSense (item 12) wait on Brock; TaxAct pending.
+Did not improve: line 2 (needs an approved offer). Research (stage 2) skipped: Ahrefs API at 89% until 2026-12-29 (the 12-24 interactive Ahrefs UI sweep, data/raw/ahrefs_ui_gap_sweep_2026-12-24.md, covers the SERP: three DR 0–18 exact-match sites on page one of "overtime tax calculator"). Plan unchanged; rule 1 gets a clarification: result first, then the inputs, then next steps.
+Shots: docs/design/shots/2026-12-24/*-audit-{phone-top,desktop-top,phone-full}.jpg.
+
 ### 2026-12-18 b — 14/16 (weekly refill; local build of main @ 5ac3468; money-first page set)
 Pages (11): the 6 pages with the most Search Console impressions 2026-11-20..12-17 (/tax-calculator/illinois, /california, /new-york, /oklahoma, /no-tax-on-overtime-calculator, /senior-tax-deduction-calculator) + /, /w4-calculator, /tax-refund-calculator, /doordash-tax-calculator, /paycheck-calculator/texas. Run because the Design section had 3 unblocked items (stage 4), not the 28-day trigger. shots.py: no sideways scroll, H1 on every first screen, largest HTML 60 KB (overtime).
 
@@ -208,7 +232,7 @@ Visual check 2026-12-08 (phone, Chrome): jupid (#2 "no tax on overtime calculato
 ## Plan
 
 ### Rules
-1. Result first on phone: a result card directly under the H1, filled with the worked example, updating as inputs change.
+1. Result first on phone: a result card directly under the H1, filled with the worked example, updating as inputs change. (2026-12-24 b) On phone the order is: result card → the inputs → next-step box → email box → long tables; the inputs stay within the first two phone screens.
 2. No Calculate buttons: recalculate on input; the server-rendered default result is complete (every line has a number).
 3. Two hero numbers per calculator (what you keep, what the new law saves), then 3 summary stats, then the step table.
 4. A breakdown bar (take-home / federal / state / FICA) on state, compare, paycheck and gig pages.
