@@ -1,6 +1,7 @@
 {# Email capture (BACKLOG M3). Renders only when data/site_config.json buttondown_username is set.
    Buttondown's documented no-JS form: plain POST to embed-subscribe/<username> with name="email".
-   Included after the next-step box on verified state pages, paycheck pages and the overtime, tips
+   Included after the next-step box on verified state pages, paycheck pages, /2026-tax-brackets,
+   /w4-calculator, /tax-refund-calculator and the overtime, tips
    and senior calculators only; never inside #results or on /embed. No pop-ups, no pre-ticked boxes. #}
 {% set bd_user = site_config('buttondown_username') %}
 {% if bd_user %}

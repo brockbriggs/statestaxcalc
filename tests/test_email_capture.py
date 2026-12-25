@@ -1,6 +1,7 @@
 """Email capture (BACKLOG M3): ships hidden. With an empty buttondown_username
 no page has the form; with a fixture username it shows only on verified state
-pages, paycheck pages and the overtime, tips and senior calculators, after the
+pages, paycheck pages, the overtime, tips and senior calculators and (C3)
+/2026-tax-brackets, /w4-calculator and /tax-refund-calculator, after the
 next-step box, never inside #results and never on /embed."""
 import os
 import re
@@ -15,6 +16,8 @@ import app as app_module  # noqa: E402
 client = app_module.app.test_client()
 ACTION_RE = r'action="https://buttondown\.com/api/emails/embed-subscribe/'
 FIXTURE = 'fixture-user'
+# BACKLOG C3 (2026-12-25): non-state pages with GSC clicks.
+C3_PAGES = {'/2026-tax-brackets', '/w4-calculator', '/tax-refund-calculator'}
 VERIFIED = {s['slug'] for s in app_module.STATES if app_module.state_is_verified(s)}
 
 
@@ -36,7 +39,7 @@ def expected(path):
     if re.fullmatch(r'/paycheck-calculator/[\w-]+', path):
         return True
     return bool(re.fullmatch(r'/(no-tax-on-overtime-calculator|no-tax-on-tips-calculator)(/[\w-]+)?', path)
-                or path == '/senior-tax-deduction-calculator')
+                or path in C3_PAGES or path == '/senior-tax-deduction-calculator')
 
 
 class _InResults(HTMLParser):
@@ -107,6 +110,7 @@ def test_form_only_on_target_pages_with_fixture(monkeypatch):
     assert '/no-tax-on-overtime-calculator' in shown
     assert '/no-tax-on-tips-calculator' in shown
     assert '/senior-tax-deduction-calculator' in shown
+    assert C3_PAGES <= shown, C3_PAGES - shown
     assert any(p.startswith('/paycheck-calculator/') for p in shown)
     assert any(p.startswith('/tax-calculator/') for p in shown)
 
