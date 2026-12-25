@@ -3,10 +3,10 @@
 {% set fs = {'single': 'single', 'hoh': 'head of household', 'married': 'married filing jointly'} %}
 {% set r = p.calc %}{% set ctc = p.ctc %}{% set e = p.eitc %}
 
-{% block title %}Tax Refund Calculator (2026): Estimate Your Federal Refund | StatesTaxCalc{% endblock %}
+{% block title %}Tax Refund Calculator 2027 (2026 Tax Year): Estimate Your Refund{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="2026 tax refund calculator: federal refund or amount owed from your W-2, with the child tax credit, EITC and the new overtime, tips and senior deductions.">
+<meta name="description" content="Tax refund calculator 2027 for your 2026 income. Example: {{ fs[ex_inp.filing] }}, {{ ex_inp.children }} children, {{ usd(ex_inp.wages) }} wages gets a {{ usd(ex.refund) }} federal refund. Math shown.">
 <link rel="canonical" href="{{ site_url }}/tax-refund-calculator">
 <style>
     .ot-wrap { max-width: 980px; }
@@ -25,8 +25,8 @@
 
 {% block content %}
 <div class="container ot-wrap py-4 ot-body">
-    <h1 class="fw-bold text-white">Tax Refund Calculator (2026)</h1>
-    <p>For the return you file in early 2027.</p>
+    <h1 class="fw-bold text-white">Tax Refund Calculator 2027</h1>
+    <p>For 2026 income — the return you file in early 2027.</p>
     <p class="example-note mb-2" id="example_note" data-live-swap>{% if is_example %}<strong>Example:</strong> head of household, 2 children, {{ usd(inp.wages) }} wages, {{ usd(inp.withheld) }} withheld <span class="text-secondary">(fictional)</span>{% else %}<strong>Your estimate:</strong> {{ fs[p.filing] }}, {{ usd(p.wages) }} wages, {{ usd(p.withheld) }} withheld{% endif %}</p>
 
     <div class="calc-layout mt-2">

@@ -146,6 +146,13 @@
     "amount": 20000,
     "amount_2026": 19000
   },
+  "gift_estate_basic_exclusion": {
+    "source": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+    "source_name": "IRS Rev. Proc. 2026-35 sec. 3.44",
+    "quote": "For calendar year 2027, the basic exclusion amount under \u00a7 2010(c)(3) is $15,480,000.",
+    "amount": 15480000,
+    "verified": "2026-12-25"
+  },
   "elective_deferral_401k": {
     "source": "https://irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500",
     "source_name": "IRS IR-2026-136 / Notice 2026-66",
@@ -5104,5 +5111,16 @@
       "the 37% mandatory flat rate withholding"
     ],
     "note": "Pub. 15-T (2027) is final and names both flat rates; the $1 million threshold is statutory and is restated in Pub. 15 (2026) section 7. Pub. 15 (2027) is only a draft (posted 12/10/2026); Pub. 15 (2026) says the law 'permanently extends the individual income tax rates enacted by the Tax Cuts and Jobs Act.'"
+  },
+  "dependent_care_fsa": {
+    "source": "https://uscode.house.gov/us/usc/t26/s129/",
+    "source_name": "26 U.S.C. 129(a)(2)(A), as amended by P.L. 119-21 sec. 70404 (U.S. Code current through P.L. 119-162)",
+    "verified": "2026-12-25",
+    "limit": 7500,
+    "limit_mfs": 3750,
+    "indexed": false,
+    "quote": "shall not exceed $7,500 ($3,750 in the case of a separate return by a married individual).",
+    "effective_quote": "shall apply to taxable years beginning after December 31, 2025.",
+    "note": "Fixed dollar amount in the statute: section 129 has no cost-of-living adjustment for (a)(2)(A) (checked the full section text 2026-12-25), so 2027 = 2026 = $7,500 unless Congress changes it. Effective-date quote is the note to P.L. 119-21 sec. 70404(b) on the same page."
   }
 }

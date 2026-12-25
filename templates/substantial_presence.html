@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% macro quotes(list) -%}
+<ul>{% for q in list %}<li>"{{ q.text }}" ({{ q.note }}; <a href="{{ q.url }}" rel="nofollow">source</a>)</li>{% endfor %}</ul>
+{%- endmacro %}
+{% set Q = R.quotes %}
+
+{% block title %}Substantial Presence Test Calculator 2026 | StatesTaxCalc{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="Substantial presence test calculator for 2026: at least {{ R.min_current_days }} days this year and {{ R.weighted_days_needed }} weighted days (all of 2026, 1/3 of 2025, 1/6 of 2024). Law and IRS quoted.">
+<link rel="canonical" href="{{ site_url }}/substantial-presence-test-calculator">
+<style>
+    .ot-wrap { max-width: 980px; }
+    .ot-card { background: #1e2937; border-radius: 16px; padding: 2rem; }
+    .ot-card label { color: #e2e8f0; font-weight: 600; }
+    .ot-card .form-text { color: #cbd5e1; }
+    .ot-big { font-size: 2.4rem; font-weight: 800; color: #10b981; line-height: 1.15; }
+    .ot-big.no { color: #fbbf24; }
+    .ot-table td, .ot-table th { color: #e2e8f0; background: transparent; border-color: #334155; }
+    .ot-src { font-size: .9rem; color: #94a3b8; }
+    .ot-src a, .ot-body a { color: #22d3ee; }
+    .ot-body p, .ot-body li { color: #e2e8f0; font-size: 1.05rem; }
+    @media (max-width: 576px) { .ot-card { padding: 1.25rem; } .ot-big { font-size: 2rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container ot-wrap py-5 ot-body">
+    <h1 class="fw-bold text-white">Substantial Presence Test Calculator (2026)</h1>
+    <p>If you are not a U.S. citizen or green card holder, this test decides whether you count as a U.S. resident for federal income tax in 2026. You pass if you were in the U.S. at least {{ R.min_current_days }} days in 2026 and your weighted days for 2026, 2025 and 2024 add up to {{ R.weighted_days_needed }} or more.</p>
+
+    <div class="calc-layout mt-2">
+        <div class="calc-form">
+            <form class="ot-card" id="calcForm" data-live method="get" action="/substantial-presence-test-calculator">
+                {% for y, cap in [(2026, 365), (2025, 365), (2024, 366)] %}
+                <div class="mb-3">
+                    <label for="d{{ y }}" class="form-label">Days in the U.S. in {{ y }}</label>
+                    <input id="d{{ y }}" name="d{{ y }}" type="number" min="0" max="{{ cap }}" step="1" class="form-control form-control-lg" value="{{ inp['d%d' % y] }}" required>
+                    {% if loop.first %}<div class="form-text">Any part of a day counts as a full day. For 2026, count the days so far plus the days you expect to be here.</div>{% endif %}
+                </div>
+                {% endfor %}
+                <fieldset class="mb-4">
+                    <legend class="h6 fw-bold text-white">Days that don't count (exempt days)</legend>
+                    <div class="form-text mb-2">Days as an exempt individual (for example an F or J student), days you could not leave because of a medical problem that started here, and the other days listed below.</div>
+                    <div class="row g-2">
+                    {% for y, cap in [(2026, 365), (2025, 365), (2024, 366)] %}
+                        <div class="col">
+                            <label for="x{{ y }}" class="form-label">{{ y }}</label>
+                            <input id="x{{ y }}" name="x{{ y }}" type="number" min="0" max="{{ cap }}" step="1" class="form-control form-control-lg" value="{{ inp['x%d' % y] }}">
+                        </div>
+                    {% endfor %}
+                    </div>
+                </fieldset>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">Check</button>
+            </form>
+        </div>
+
+        <div class="calc-result">
+            <div class="ot-card" id="results" data-minibar-hero>
+                {% if is_example %}
+                <p class="mb-2"><strong>Worked example</strong> (a fictional consultant): {{ inp.d2026 }} days in 2026, {{ inp.d2025 }} in 2025, {{ inp.d2024 }} in 2024, no exempt days.</p>
+                {% else %}
+                <p class="mb-2"><strong>Your answer</strong> ({{ inp.d2026 }} days in 2026, {{ inp.d2025 }} in 2025, {{ inp.d2024 }} in 2024)</p>
+                {% endif %}
+                <div class="text-light">Weighted days: <span id="spt_total">{{ r.total_text }}</span> ({{ r.needed }} needed)</div>
+                <div class="ot-big{% if not r.meets %} no{% endif %}" id="verdict">{% if r.meets %}Meets the test{% else %}Does not meet the test{% endif %}</div>
+                <p class="mt-3 mb-2">
+                {% if not r.meets_31 %}
+                    You counted {{ r.current_counted }} days in 2026. The test needs at least {{ r.min_current }}, so you do not meet it for 2026 no matter how many days you had in 2025 and 2024.
+                {% elif not r.meets_183 %}
+                    You had at least {{ r.min_current }} days in 2026, but your weighted total is {{ r.total_text }}, which is {{ r.short_by_text }} short of {{ r.needed }}. Under this test you are a nonresident for 2026.
+                {% else %}
+                    You had at least {{ r.min_current }} days in 2026 and {{ r.total_text }} weighted days, which is at least {{ r.needed }}. Under this test you are treated as a U.S. resident for 2026 unless an exception applies.
+                {% endif %}
+                </p>
+                {% if r.closer_connection_possible %}
+                <p class="mb-0">You were here fewer than {{ R.closer_connection_max_current_days }} days in 2026, so you may be able to stay a nonresident under the closer connection exception (Form 8840), if you kept a tax home in another country. See below.</p>
+                {% endif %}
+            </div>
+            {% set ns = next_steps("substantial_presence") %}{% include "_next_steps.html" %}
+        </div>
+
+        <div class="calc-steps" data-live-steps>
+            <div class="ot-card">
+                <h2 class="h5 fw-bold text-white mt-0">The math</h2>
+                <table class="table ot-table mb-2">
+                    <thead><tr><th>Year</th><th class="text-end">Days</th><th class="text-end">Exempt</th><th class="text-end">Counted</th><th class="text-end">×</th><th class="text-end">Weighted</th></tr></thead>
+                    <tbody>
+                    {% for row in r.rows %}
+                        <tr><td>{{ row.year }}</td><td class="text-end">{{ row.days }}</td><td class="text-end">{{ row.exempt }}</td><td class="text-end">{{ row.counted }}</td><td class="text-end">{{ row.multiplier }}</td><td class="text-end">{{ row.weighted_text }}</td></tr>
+                    {% endfor %}
+                        <tr><td colspan="5"><strong>Total weighted days</strong> (need {{ r.needed }} or more)</td><td class="text-end"><strong>{{ r.total_text }}</strong></td></tr>
+                        <tr><td colspan="5">2026 days counted (need {{ r.min_current }} or more)</td><td class="text-end">{{ r.current_counted }} → {{ 'yes' if r.meets_31 else 'no' }}</td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-light mb-0">Fractions are not rounded, as the regulation says. Sources and quotes below. Estimate only, not tax advice.</p>
+            </div>
+        </div>
+    </div>
+    {% set mb_label = 'Substantial presence' %}{% set mb_value = 'Meets the test' if r.meets else 'Does not meet' %}{% set mb_form = "calcForm" %}{% include "_minibar.html" %}
+    <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+
+    <h2 class="fw-bold text-white mt-5">The rule, word for word</h2>
+    <p>The test is in the tax code at 26 U.S.C. 7701(b)(3). You need both parts: at least {{ R.min_current_days }} days in the current year, and {{ R.weighted_days_needed }} or more days when you add all of this year's days, 1/3 of last year's days and 1/6 of the days from the year before that.</p>
+    {{ quotes(Q.rule) }}
+
+    <h2 class="fw-bold text-white mt-5">Partial days and fractions</h2>
+    <p>Being in the U.S. for any part of a day counts as a full day. The 1/3 and 1/6 shares are not rounded: 122 days last year counts as 40 2/3, not 41. This calculator keeps the exact fraction, so a total of 182 2/3 does not meet the test.</p>
+    {{ quotes(Q.day_counts) }}
+    {{ quotes(Q.rounding) }}
+
+    <h2 class="fw-bold text-white mt-5">The IRS example: 120 days a year is not enough</h2>
+    <p>The IRS uses someone who was in the U.S. 120 days in each of three years. Run through the same math:</p>
+    <table class="table ot-table mt-3">
+        <thead><tr><th>Year</th><th class="text-end">Days</th><th class="text-end">×</th><th class="text-end">Weighted</th></tr></thead>
+        <tbody>
+        {% for row in irs.rows %}<tr><td>{{ ['Current year', 'First year before', 'Second year before'][loop.index0] }}</td><td class="text-end">{{ row.counted }}</td><td class="text-end">{{ row.multiplier }}</td><td class="text-end">{{ row.weighted_text }}</td></tr>{% endfor %}
+        <tr><td colspan="3"><strong>Total</strong></td><td class="text-end"><strong>{{ irs.total_text }}</strong> ({{ 'meets' if irs.meets else 'short of' }} {{ irs.needed }})</td></tr>
+        </tbody>
+    </table>
+    {{ quotes(Q.irs_example) }}
+    <p>The regulation's own example lands exactly on the line: 122 days in each of three years gives 122 + 40 2/3 + 20 1/3 = 183, which meets the test.</p>
+
+    <h2 class="fw-bold text-white mt-5">Days that don't count</h2>
+    <p>Put these in the exempt days boxes. The IRS lists:</p>
+    {{ quotes(Q.not_counted) }}
+    <p>Days you could not leave because of a medical problem that started while you were here, and days as an exempt individual (the groups below), are also left out.</p>
+    <p>"Exempt individual" does not mean exempt from tax. It means these days are left out of the count:</p>
+    {{ quotes(Q.exempt) }}
+    {{ quotes(Q.medical) }}
+    <p>Each group has its own limits. For example, students and teachers can only exclude days for a set number of years, and athletes exclude only the days they compete in a charity event. Excluding these days generally means filing Form 8843. Check the IRS pages before you enter exempt days.</p>
+
+    <h2 class="fw-bold text-white mt-5">The closer connection exception (Form 8840)</h2>
+    <p>Meeting the test does not always make you a resident. If you were in the U.S. fewer than {{ R.closer_connection_max_current_days }} days in 2026, kept your tax home in another country all year, and had closer ties to that country than to the U.S., you can be treated as a nonresident. You claim this on Form 8840, filed on time with your return.</p>
+    {{ quotes(Q.closer_connection) }}
+
+    <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
+    <p>It applies only the day count and the exempt days you enter. It does not check whether you qualify as an exempt individual, the closer connection exception beyond flagging when it might apply, tax treaty tie-breaker rules, the green card test, the first-year choice, or dual-status years. If the result is close to the line or you are on a student or work visa, check IRS Publication 519 or ask a tax professional.</p>
+    <p class="ot-src">Rules checked {{ R.verified }}. Law: {{ R.statute }}. The 2026 edition of Pub. 519 is not out yet; the 2025 edition describes the same statute, which has not changed, so we apply it to 2026, 2025 and 2024. Days per year are capped at 365 (366 for 2024, a leap year).</p>
+    {% include "_related_calculators.html" %}
+</div>
+{% endblock %}
