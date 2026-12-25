@@ -107,3 +107,22 @@ Approval type per program: Jackson Hewitt and MileIQ pages say to wait for appro
 - H&R Block (newly re-added 12/14/2026, featured) and TaxSlayer are the only two with non-zero EPC, so they are the likeliest to be live. Jackson Hewitt and Liberty Tax show $0.00 EPC everywhere (possibly inactive).
 - The H&R Block rate is now 0.4%, far below what Round 1 saw. "Restrictions apply" is never explained, so actual terms will only be visible inside the publisher account.
 - What Brock does: one signup at https://www.flexoffers.com/sign-up/ adding statestaxcalc.com as the traffic source, then apply to H&R Block, TaxSlayer and MileIQ (Jackson Hewitt and Liberty Tax optional). The signup accepts FlexOffers' terms, so it goes through Brock.
+
+## Round 4 (2026-12-25)
+
+Second network for the gig, mileage and 1099 pages after Keeper and FlyFin turned out unavailable. Searched first, then read only pages the search returned. No account created.
+
+| Program | Network | Payout as stated | Publisher requirements (traffic min / site age / paid-search brand bidding) | Tax/finance calculator site allowed? | Signup URL | Source URL | Checked |
+|---|---|---|---|---|---|---|---|
+| Found (found.com, banking + bookkeeping + tax tools for the self-employed) | Not named on Found's page; its "Apply now" button goes to app.impact.com, so Impact. A secondary listing (LinkClicky, updated 2024-03-10) also says "Affiliate Platform: Impact". | Found's own page: not stated ("earn commissions"). Secondary (LinkClicky, 2024-03-10): "$40 per funded accounts". | Not stated / not stated / not stated. Found's page says the program is for "a publisher, content creator, or other small business expert". | Not excluded; the page invites publishers promoting "Found's banking solutions to your audience". | https://app.impact.com/signup/none/create-new-mediapartner-account-flow.ihtml?execution=e1s1#/?viewkey=signUpPreStart (from Found's "Apply now") | https://found.com/partners ; secondary https://linkclicky.com/affiliate-program/found-banking/ | 2026-12-25 |
+| Everlance (mileage tracker) | Impact, per a secondary source only; no Everlance-owned affiliate page found (searches `everlance affiliate program impact`, `everlance.com affiliate partner program apply`, `site:everlance.com partners` returned no Everlance page). | Secondary only (LinkClicky, 2024-03-10): "$2 per iOS app and $2 per Android app". | Not stated / not stated / not stated. LinkClicky adds generically that "brand-new sites may be rejected". | Not stated | Not confirmed (LinkClicky gives only Impact's generic signup page) | https://linkclicky.com/affiliate-program/everlance/ | 2026-12-25 |
+| MileIQ (mileage tracker) | FlexOffers; still listed as "MileIQ Affiliate Program" | "$6.00-$240.00 per lead. Restrictions apply." (unchanged from Round 3) | Not stated on the program page; FlexOffers terms state no traffic or site-age minimum (Round 3). Paid-search rules: not stated. Approval by the FlexOffers team. | Not excluded (FlexOffers prohibited list does not cover tax sites, Round 3) | https://www.flexoffers.com/sign-up/ (same account as Inbox item 15) | https://www.flexoffers.com/affiliate-programs/mileiq-affiliate-program/ | 2026-12-25 |
+
+Notes
+- Do not confuse Found (found.com banking) with Found Health (weight care), which Acceleration Partners also runs on Impact ($4 CPL, Health & Beauty): https://www.accelerationpartners.com/affiliate-programs/found/ . Not relevant to this site.
+- MileIQ page still shows both "Active" and "Deactivated" labels and EPC 90d $0.05, 7d/30d $0.00, same as Round 3.
+
+Outcome
+- Found is the one new program that openly invites publishers through Impact with no stated traffic or age minimum. It fits the 1099, self-employment, quarterly, DoorDash and Uber pages (Found is a business bank account with tax-saving tools for self-employed people). Payout is not stated on Found's page; the only figure ($40 per funded account) is a 2024 secondary source, so treat it as unconfirmed until the Impact listing is visible.
+- Everlance: not confirmed. No program page of its own was found; only a 2024 secondary listing. Skip for now; Found covers Impact.
+- MileIQ: still listed on FlexOffers; apply under the same FlexOffers account as Inbox item 15.
