@@ -2632,3 +2632,53 @@ def rmd(balance, birth_year, filing='single', other_income=0.0, ss_benefits=0.0,
             'keep': _r(amount - t['extra_tax']), 'filing': t['filing'],
             'extra_taxable_ss': t['extra_taxable_ss'], 'lost_senior': t['lost_senior'],
             'penalty_25': _r(amount * R['excise_rate']), 'penalty_10': _r(amount * R['excise_rate_corrected'])}
+
+
+SPT_YEAR = 2026
+SPT_DAYS_IN_YEAR = {2026: 365, 2025: 365, 2024: 366}
+
+
+def _frac_text(f):
+    """Exact day count as text, e.g. Fraction(122, 3) -> '40 2/3' (no rounding)."""
+    whole, rem = divmod(f.numerator, f.denominator)
+    if rem == 0:
+        return str(whole)
+    return (f'{whole} ' if whole else '') + f'{rem}/{f.denominator}'
+
+
+def substantial_presence(days_current, days_prior1, days_prior2,
+                         exempt_current=0, exempt_prior1=0, exempt_prior2=0):
+    """Substantial presence test for 2026 (current year), 2025 and 2024.
+    rules_2026.json substantial_presence: 26 U.S.C. 7701(b)(3)(A): at least 31
+    days in the current year AND current days x 1 + first prior year x 1/3 +
+    second prior year x 1/6 >= 183. Treas. Reg. 301.7701(b)-1(c)(1): fractional
+    days are not rounded, so the sum uses exact fractions. Exempt days
+    (7701(b)(3)(D), (b)(5)) are subtracted from each year's days; nothing else
+    (treaties, closer connection, first-year choice) changes the result."""
+    from fractions import Fraction
+    R = RULES['substantial_presence']
+    years = [SPT_YEAR, SPT_YEAR - 1, SPT_YEAR - 2]
+    raw = [days_current, days_prior1, days_prior2]
+    ex = [exempt_current, exempt_prior1, exempt_prior2]
+    mults = [Fraction(*R['multipliers'][k]) for k in ('current', 'first_prior', 'second_prior')]
+    rows, total = [], Fraction(0)
+    for y, d, e, m in zip(years, raw, ex, mults):
+        cap = SPT_DAYS_IN_YEAR.get(y, 366)
+        d = min(max(int(d or 0), 0), cap)
+        e = min(max(int(e or 0), 0), d)
+        counted = d - e
+        w = counted * m
+        total += w
+        rows.append({'year': y, 'days': d, 'exempt': e, 'counted': counted,
+                     'multiplier': _frac_text(m), 'weighted': w, 'weighted_text': _frac_text(w)})
+    need31 = R['min_current_days']
+    need183 = R['weighted_days_needed']
+    current = rows[0]['counted']
+    meets31 = current >= need31
+    meets183 = total >= need183
+    meets = meets31 and meets183
+    return {'rows': rows, 'total': total, 'total_text': _frac_text(total),
+            'total_float': float(total), 'meets_31': meets31, 'meets_183': meets183,
+            'meets': meets, 'current_counted': current, 'min_current': need31,
+            'needed': need183, 'short_by_text': _frac_text(max(Fraction(0), need183 - total)),
+            'closer_connection_possible': meets and current < R['closer_connection_max_current_days']}

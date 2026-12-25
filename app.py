@@ -241,6 +241,8 @@ CALCULATORS = [
      'blurb': 'Sole proprietor vs S corp: what you would save.'},
     {'url': '/1099-tax-calculator', 'name': '1099 Tax Calculator',
      'blurb': 'Self-employment and income tax for any 1099 income.'},
+    {'url': '/substantial-presence-test-calculator', 'name': 'Substantial Presence Test Calculator (2026)',
+     'blurb': 'Are you a U.S. resident for tax? The 31-day and 183-day test, with the 1/3 and 1/6 math.'},
     {'url': '/1099-threshold-2026', 'name': '1099 Threshold 2026 Checker',
      'blurb': 'Will you get a 1099-NEC, 1099-MISC or 1099-K? New $2,000 rule.'},
     {'url': '/self-employment-tax-calculator', 'name': 'Self-Employment Tax Calculator',
@@ -452,6 +454,15 @@ for _src, _extra in {
     TOPIC_LINKS.setdefault(_src, [])
     TOPIC_LINKS[_src] += [u for u in _extra if u not in TOPIC_LINKS[_src] and u != _src]
 
+# R106b (2026-12-25): the substantial presence test page and its neighbors
+# (people who work in the U.S. and need withholding, a refund or the brackets).
+TOPIC_LINKS['/substantial-presence-test-calculator'] = ['/w4-calculator', '/tax-refund-calculator',
+                                                         '/paycheck-calculator', '/2026-tax-brackets']
+for _src in ('/w4-calculator', '/tax-refund-calculator', '/2026-tax-brackets'):
+    TOPIC_LINKS.setdefault(_src, [])
+    if '/substantial-presence-test-calculator' not in TOPIC_LINKS[_src]:
+        TOPIC_LINKS[_src].append('/substantial-presence-test-calculator')
+
 CALC_GROUPS = [
     ('New deductions 2025–2028', [
         '/no-tax-on-overtime-calculator', '/no-tax-on-tips-calculator', '/senior-tax-deduction-calculator',
@@ -530,6 +541,12 @@ _NS_1099 = _ns('See your total 1099 tax', 'Income tax plus self-employment tax o
 # plain guidance only: no tax numbers, rules or sources live here.
 PAGE_NEXT_STEPS = {
     'amt': [_NS_W4, _NS_QUARTERLY, _NS_BRACKETS],
+    'substantial_presence': [
+        _ns('Resident? Set your withholding', 'A resident alien generally files Form 1040 and fills out a W-4 like a U.S. citizen.',
+            '/w4-calculator', 'W-4 calculator'),
+        _NS_REFUND,
+        _ns('See your bracket', 'Residents are taxed on the 2026 brackets for their filing status.',
+            '/2026-tax-brackets', '2026 tax brackets')],
     'bonus': [_NS_REFUND,
               _ns('See a regular paycheck', 'Your normal take-home pay, with federal, FICA and state lines.',
                   '/paycheck-calculator', 'Paycheck calculator'),
@@ -2524,6 +2541,26 @@ def threshold_1099():
     t = taxcalc.RULES['form_1099_thresholds']
     return render_template('threshold_1099.html', c=c, inp=inp, is_example=is_example,
                            t=t, kinds=KIND_NAMES_1099, rules=taxcalc.RULES)
+
+
+# R106b. Fictional consultant: 150 days in the U.S. in 2026, 120 in 2025, 90 in 2024,
+# no exempt days. 150 + 40 + 15 = 205 weighted days.
+SPT_EXAMPLE = {'d2026': 150, 'd2025': 120, 'd2024': 90, 'x2026': 0, 'x2025': 0, 'x2024': 0}
+
+
+@app.route('/substantial-presence-test-calculator')
+def substantial_presence_test():
+    a = request.args
+    is_example = 'd2026' not in a
+    inp = dict(SPT_EXAMPLE)
+    if not is_example:
+        inp = {k: int(_num(a, k, 0.0, hi=float(taxcalc.SPT_DAYS_IN_YEAR[int(k[1:])])))
+               for k in SPT_EXAMPLE}
+    r = taxcalc.substantial_presence(inp['d2026'], inp['d2025'], inp['d2024'],
+                                     inp['x2026'], inp['x2025'], inp['x2024'])
+    irs = taxcalc.substantial_presence(120, 120, 120)
+    return render_template('substantial_presence.html', r=r, inp=inp, is_example=is_example,
+                           irs=irs, R=taxcalc.RULES['substantial_presence'])
 
 
 # Fictional bettor: single, $60,000 pay, $10,000 won and $10,000 lost on

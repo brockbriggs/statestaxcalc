@@ -10002,5 +10002,216 @@
     "excise_source_name": "26 U.S.C. 4974(a), (e)",
     "excise_rate": 0.25,
     "excise_rate_corrected": 0.1
+  },
+  "substantial_presence": {
+    "verified": "2026-12-25",
+    "statute": "26 U.S.C. 7701(b)(3) and (b)(5); Treas. Reg. 301.7701(b)-1(c); IRS Pub. 519 (2025)",
+    "min_current_days": 31,
+    "min_current_days_source": "https://www.govinfo.gov/link/uscode/26/7701?link-type=html",
+    "weighted_days_needed": 183,
+    "weighted_days_needed_source": "https://www.govinfo.gov/link/uscode/26/7701?link-type=html",
+    "multipliers": {
+      "current": [
+        1,
+        1
+      ],
+      "first_prior": [
+        1,
+        3
+      ],
+      "second_prior": [
+        1,
+        6
+      ]
+    },
+    "multipliers_source": "https://www.govinfo.gov/link/uscode/26/7701?link-type=html",
+    "rounding": "none",
+    "rounding_source": "https://www.law.cornell.edu/cfr/text/26/301.7701(b)-1",
+    "closer_connection_max_current_days": 183,
+    "closer_connection_compare": "<",
+    "closer_connection_source": "https://www.govinfo.gov/link/uscode/26/7701?link-type=html",
+    "quotes": {
+      "rule": [
+        {
+          "url": "https://www.govinfo.gov/link/uscode/26/7701?link-type=html",
+          "text": "such individual was present in the United States on at least 31 days during the calendar year",
+          "note": "26 U.S.C. 7701(b)(3)(A)(i)"
+        },
+        {
+          "url": "https://www.govinfo.gov/link/uscode/26/7701?link-type=html",
+          "text": "the sum of the number of days … equals or exceeds 183 days",
+          "note": "26 U.S.C. 7701(b)(3)(A)(ii)"
+        },
+        {
+          "url": "https://www.govinfo.gov/link/uscode/26/7701?link-type=html",
+          "text": "Current year: 1; 1st preceding year: 1/3; 2nd preceding year: 1/6",
+          "note": "26 U.S.C. 7701(b)(3)(A), table of applicable multipliers"
+        },
+        {
+          "url": "https://www.irs.gov/node/41771",
+          "text": "31 days during 2025; and",
+          "note": "IRS Pub. 519 (2025), Substantial Presence Test"
+        },
+        {
+          "url": "https://www.irs.gov/node/41771",
+          "text": "183 days during the 3-year period that includes 2025, 2024, and 2023, counting:",
+          "note": "IRS Pub. 519 (2025)"
+        },
+        {
+          "url": "https://www.irs.gov/node/41771",
+          "text": "All the days you were present in 2025,",
+          "note": "IRS Pub. 519 (2025)"
+        },
+        {
+          "url": "https://www.irs.gov/node/41771",
+          "text": "1/3 of the days you were present in 2024, and",
+          "note": "IRS Pub. 519 (2025)"
+        },
+        {
+          "url": "https://www.irs.gov/node/41771",
+          "text": "1/6 of the days you were present in 2023.",
+          "note": "IRS Pub. 519 (2025)"
+        }
+      ],
+      "rounding": [
+        {
+          "url": "https://www.law.cornell.edu/cfr/text/26/301.7701(b)-1",
+          "text": "any fractional days resulting from the above calculations will not be rounded to the nearest whole number",
+          "note": "Treas. Reg. 301.7701(b)-1(c)(1)"
+        },
+        {
+          "url": "https://www.law.cornell.edu/cfr/text/26/301.7701(b)-1",
+          "text": "The total of 122 + 40 2/3 + 20 1/3 equals 183 days.",
+          "note": "Treas. Reg. 301.7701(b)-1(c)(3), Example 1"
+        }
+      ],
+      "day_counts": [
+        {
+          "url": "https://www.irs.gov/node/41771",
+          "text": "You are treated as present in the United States on any day you are physically present in the country",
+          "note": "IRS Pub. 519 (2025)"
+        },
+        {
+          "url": "https://www.irs.gov/node/41771",
+          "text": "at any time during the day.",
+          "note": "IRS Pub. 519 (2025), continued"
+        }
+      ],
+      "irs_example": [
+        {
+          "url": "https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test",
+          "text": "You were physically present in the U.S. on 120 days in each of the years 2023, 2024 and 2025.",
+          "note": "IRS, Substantial presence test (page reviewed 2026-03-14)"
+        },
+        {
+          "url": "https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test",
+          "text": "40 days in 2024 (1/3 of 120), and 20 days in 2023 (1/6 of 120).",
+          "note": "IRS, Substantial presence test"
+        },
+        {
+          "url": "https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test",
+          "text": "Since the total for the 3-year period is 180 days, you are not considered a resident",
+          "note": "IRS, Substantial presence test"
+        }
+      ],
+      "exempt": [
+        {
+          "url": "https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test",
+          "text": "The term \"exempt individual\" does not refer to someone exempt from U.S. tax, but to anyone in the following categories:",
+          "note": "IRS, Substantial presence test"
+        },
+        {
+          "url": "https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test",
+          "text": "An individual temporarily present in the U.S. as a foreign government-related individual",
+          "note": "IRS, Substantial presence test"
+        },
+        {
+          "url": "https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test",
+          "text": "A teacher or trainee temporarily present in the U.S. under a \"J\" or \"Q\" visa,",
+          "note": "IRS, Substantial presence test"
+        },
+        {
+          "url": "https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test",
+          "text": "A student temporarily present in the U.S. under an \"F,\" \"J,\" \"M,\" or \"Q\" visa,",
+          "note": "IRS, Substantial presence test"
+        },
+        {
+          "url": "https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test",
+          "text": "A professional athlete temporarily in the U.S. to compete in a charitable sports event.",
+          "note": "IRS, Substantial presence test"
+        },
+        {
+          "url": "https://www.govinfo.gov/link/uscode/26/7701?link-type=html",
+          "text": "An individual is an exempt individual for any day if, for such day, such individual is—",
+          "note": "26 U.S.C. 7701(b)(5)(A)"
+        }
+      ],
+      "medical": [
+        {
+          "url": "https://www.govinfo.gov/link/uscode/26/7701?link-type=html",
+          "text": "such individual was unable to leave the United States on such day because of a medical condition",
+          "note": "26 U.S.C. 7701(b)(3)(D)(ii)"
+        },
+        {
+          "url": "https://www.irs.gov/node/41771",
+          "text": "Do not count the days you intended to leave, but could not leave, the United States",
+          "note": "IRS Pub. 519 (2025)"
+        },
+        {
+          "url": "https://www.irs.gov/node/41771",
+          "text": "because of a medical condition or problem that arose while you were in the United States.",
+          "note": "IRS Pub. 519 (2025), continued"
+        }
+      ],
+      "not_counted": [
+        {
+          "url": "https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test",
+          "text": "Days you commute to work in the U.S. from a residence in Canada or Mexico if you regularly commute from Canada or Mexico.",
+          "note": "IRS, Substantial presence test: days not counted"
+        },
+        {
+          "url": "https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test",
+          "text": "Days you are in the U.S. for less than 24 hours, when you are in transit between two places outside the United States.",
+          "note": "IRS, Substantial presence test: days not counted"
+        },
+        {
+          "url": "https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test",
+          "text": "Days you are in the U.S. as a crew member of a foreign vessel.",
+          "note": "IRS, Substantial presence test: days not counted"
+        },
+        {
+          "url": "https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test",
+          "text": "you must include Form 8843, Statement for Exempt Individuals and Individuals With a Medical Condition",
+          "note": "IRS, Substantial presence test: to exclude exempt or medical days"
+        }
+      ],
+      "closer_connection": [
+        {
+          "url": "https://www.govinfo.gov/link/uscode/26/7701?link-type=html",
+          "text": "such individual is present in the United States on fewer than 183 days during the current year",
+          "note": "26 U.S.C. 7701(b)(3)(B)(i)"
+        },
+        {
+          "url": "https://www.irs.gov/node/41771",
+          "text": "Even if you meet the substantial presence test, you can be treated as a nonresident alien if you:",
+          "note": "IRS Pub. 519 (2025), Closer Connection to a Foreign Country"
+        },
+        {
+          "url": "https://www.irs.gov/node/41771",
+          "text": "Are present in the United States for less than 183 days during the year,",
+          "note": "IRS Pub. 519 (2025)"
+        },
+        {
+          "url": "https://www.irs.gov/node/41771",
+          "text": "Maintain a tax home in a foreign country during the year, and",
+          "note": "IRS Pub. 519 (2025)"
+        },
+        {
+          "url": "https://www.irs.gov/node/41771",
+          "text": "Have a closer connection during the year to one foreign country in which you have a tax home than to the United States",
+          "note": "IRS Pub. 519 (2025); claimed on Form 8840"
+        }
+      ]
+    }
   }
 }
