@@ -61,3 +61,16 @@ def test_page_example_and_sources():
     html = client.get('/dependent-care-fsa-calculator?filing=hoh&wages=30000&children=1&expenses=4000&fsa=4000').get_data(as_text=True)
     assert 'Better choice: the $4,000 FSA' in html and '$121 more' in html
     assert '/dependent-care-fsa-calculator<' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_2027_limit_line_from_rules_2027():
+    import re
+    f = taxcalc.RULES_2027['dependent_care_fsa']
+    assert f['limit'] == 7500 and f['limit_mfs'] == 3750 and f['indexed'] is False
+    assert f['source'].startswith('https://uscode.house.gov/') and '$7,500 ($3,750' in f['quote']
+    html = client.get('/dependent-care-fsa-calculator').get_data(as_text=True)
+    assert ('2027 limit: $7,500 per household ($3,750 married filing separately) '
+            '— same as 2026') in html
+    assert f['source'] in html and f['quote'] in html
+    title = re.search(r'<title>(.*?)</title>', html).group(1)
+    assert '(2026 & 2027)' in title or '(2026 &amp; 2027)' in title

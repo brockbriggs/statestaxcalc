@@ -1431,6 +1431,7 @@ def dependent_care_calculator():
     d = taxcalc.RULES['dependent_care']
     return render_template('dependent_care_calculator.html', r=r, inp=inp, d=d,
                            q={x['key']: x for x in d['quotes']},
+                           f27=taxcalc.RULES_2027['dependent_care_fsa'],
                            is_example=is_example, rules=taxcalc.RULES)
 
 

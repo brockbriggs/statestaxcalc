@@ -3,7 +3,7 @@
 {% set fs = {'single': 'single', 'hoh': 'head of household', 'married': 'married filing jointly'} %}
 {% set A = r.credit_only %}{% set B = r.with_fsa %}
 
-{% block title %}Dependent Care FSA vs Credit Calculator 2026 ($7,500) | StatesTaxCalc{% endblock %}
+{% block title %}Dependent Care FSA Limit {{ usd(f27.limit) }} (2026 & 2027) + Calculator | StatesTaxCalc{% endblock %}
 
 {% block head_extra %}
 <meta name="description" content="2026 dependent care FSA vs. credit calculator: $7,500 FSA or a credit up to 50%. Example: a $90,000 couple saves {{ usd(A.saved) }} with the credit vs. {{ usd(B.saved) }} with the FSA.">
@@ -24,7 +24,8 @@
 
 {% block content %}
 <div class="container ot-wrap py-4 ot-body">
-    <h1 class="fw-bold text-white">Dependent Care FSA vs. Credit Calculator (2026)</h1>
+    <h1 class="fw-bold text-white">Dependent Care FSA vs. Credit Calculator (2026 &amp; 2027)</h1>
+    <p><strong>2027 limit: {{ usd(f27.limit) }} per household ({{ usd(f27.limit_mfs) }} married filing separately){% if f27.limit == d.fsa_limit and f27.limit_mfs == d.fsa_limit_mfs %} — same as 2026{% endif %}.</strong> The law sets a fixed dollar amount with no inflation adjustment — <a href="{{ f27.source }}" rel="nofollow">{{ f27.source_name }}</a>: “{{ f27.quote }}”</p>
     <p>For 2026 the dependent care FSA limit rises to {{ usd(d.fsa_limit) }} and the child care credit to as much as 50%. See which saves you more.</p>
 
     <div class="calc-layout mt-2">
