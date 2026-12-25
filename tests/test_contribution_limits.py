@@ -27,3 +27,19 @@ def test_caps_by_age_and_year():
 def test_page():
     html = appmod.app.test_client().get('/401k-contribution-limits').get_data(as_text=True)
     assert '$1,070' in html and '$24,500' in html and '$25,500' in html and '$9,000' in html
+
+
+def test_hsa_2027_h2_and_meta_from_rules():
+    """N2: HSA 2027 answer + meta render from rules_2027 (no hand-typed numbers)."""
+    import re
+    l26, l27 = RULES['contribution_limits'], RULES_2027['contribution_limits']
+    usd = lambda x: '${:,.0f}'.format(x)
+    html = appmod.app.test_client().get('/401k-contribution-limits').get_data(as_text=True)
+    assert '>HSA contribution limit 2027</h2>' in html
+    sec = html.split('>HSA contribution limit 2027</h2>', 1)[1].split('<h2', 1)[0]
+    assert usd(l27['hsa_self']) in sec and usd(l27['hsa_family']) in sec
+    assert 'https://www.irs.gov/pub/irs-drop/rp-26-24.pdf' in sec
+    meta = re.search(r'<meta name="description" content="(.*?)"', html, re.S).group(1)
+    for v in (l26['hsa_self'], l26['hsa_family'], l27['hsa_self'], l27['hsa_family']):
+        assert usd(v) in meta
+    assert len(meta) <= 165
