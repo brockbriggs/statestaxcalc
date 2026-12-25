@@ -1,11 +1,11 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-24 (nightly, agent/2026-12-24) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-24 (weekly refill b, agent/2026-12-24-b) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Money (monetization mandate, Brock 2026-12-18)
-- Shortest path to first dollar (target: ads or affiliate live by 2027-01-15): a tax-software paid link on the state pages, where 85% of impressions and 14 of 16 clicks now are (M6 slot + M7 FlexOffers packet), plus the gig-app link (Keeper/FlyFin) on the 5 gig pages and AdSense (no traffic minimum).
+- Shortest path to first dollar (target: ads or affiliate live by 2027-01-15): a tax-software paid link (FlexOffers → H&R Block / TaxSlayer) in the built, hidden slot on the state tax + paycheck pages, where 14,586 of 19,225 impressions and 23 of 33 clicks are (TX + FL, GSC 11-26..12-23); AdSense as the second path; a mileage/gig app (M8: Everlance/Found via Impact, MileIQ via FlexOffers) for the gig pages.
 - 2026-12-24: email box LIVE (Buttondown `statestaxcalc`, Brock #29 item 13). Keeper + FlyFin signups dead (Brock #29 item 11, 12-23) → M4 blocked, recheck 2027-02-15.
-- Blocking it: accounts only Brock can open (Inbox #29 items 12 AdSense decide, 15 FlexOffers → H&R Block 0.4% / TaxSlayer 0.8%, added 12-21); TaxAct pending; TurboTax + FreeTaxUSA declined. Paid-link slot now also allowed on every state tax + state paycheck page (offer pages "state:*"; offer needs url + approved_date + source_url). Paid-link slot, /privacy and email form are built and hidden until switched on (data/affiliates.json, data/site_config.json).
+- Blocking it: accounts only Brock can open — Inbox #29 item 15 (FlexOffers signup, numbers refreshed 2026-12-24 b) and item 12 (AdSense yes/no); TaxAct (CJ) still pending; TurboTax, FreeTaxUSA declined; Keeper/FlyFin dead (recheck 2027-02-15). Paid-link slot, /privacy and email box are built; the email box is live.
 
 ## Thesis
 New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 taxes and state paycheck calculators create searches with weak competition. Filing season Jan–Apr 2027 is the window.
@@ -15,15 +15,14 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 
 ## Current numbers (dated)
 - 2026-12-21 GSC (11-23..12-20, data/raw/gsc_statestaxcalc_2026-11-23_2026-12-20.csv): 59 pages, 7,675 impressions, 16 clicks (8x the 12-18 pull). FL 2,686 impr / 8 clicks / pos 11.4; IL 1,326 / 2; TX 931 / 4; CA 708 pos 44; OK 329 pos 15; /2026-tax-brackets 310 / 2 (MFJ query pos 1.0). "tax calculator" 3,656 impr pos 7.3, 14 clicks, now on Florida (was Illinois).
-- 2026-12-18 GSC (11-20..12-17, data/raw/gsc_statestaxcalc_2026-11-20_2026-12-17.csv): 23 pages, 3,495 impressions, 2 clicks. IL 1,194 pos 10.7 ("tax calculator" 971 pos 6.0); CA 652 pos 43.5; NY 391 pos 21.9 (627/15.6 before the 12-16 meta change; judge 2027-01-15); OK 301 pos 15.5; senior "tax deductions for seniors over 65" pos 9.3.
-- 2026-11-30 GSC (6 mo): 10.4k impressions, 6 clicks. DR 0.
+- 2026-12-24 GSC (11-26..12-23, data/raw/gsc_statestaxcalc_2026-11-26_2026-12-23.csv): 72 pages, 19,225 impressions, 33 clicks. TX 7,829 / 11 / pos 7.4; FL 6,757 / 12 / pos 8.6; IL 973 / 1; CA 728 pos 46; /2026-tax-brackets 577 / 5; /tax-refund-calculator 455 pos 65; OK 320 pos 14; /w4-calculator 148 / 3. "tax calculator" 10,441 impr pos 6.2, 24 clicks. DR 0.
 - Ahrefs US 12-06..12-10 (data/raw/): capital gains calc 15k/KD5; no tax on overtime calc 13k/KD2; overtime calculator 17k/KD2; 157 state paycheck kw 579K/mo at KD<=20.
-- Ahrefs units: 2026-12-21 c 0; 2026-12-21 refill b 0 (88%, keyword tools skipped); 2026-12-18 refill b 0 (176,526/200,000 = 88%, keyword/SERP tools skipped; resets 2026-12-29); every run since 12-11 used 0; 12-10 j 465.
+- Ahrefs units: 2026-12-24 refill b 0 (178,732/200,000 = 89%, API keyword tools skipped; 12-24 interactive UI sweep 0 units, data/raw/ahrefs_ui_gap_sweep_2026-12-24.md); every run since 12-11 used 0; resets 2026-12-29.
 
 ## Code state (2026-12-20)
 - Run 2026-12-24 (agent/2026-12-24, Thursday): Brock answers acted on (#29 items 11, 13). 3 items: email box switched on (data/site_config.json); R16 Oregon paycheck page /paycheck-calculator/oregon (150-206-436 Rev. 12-31-25 formula, Example 1 $1,789 + Example 2 reproduced, transit tax 0.1% line; tests/test_oregon_withholding.py); R13 Rhode Island 2027 withholding in rules_2027.json (booklet weekly example $87.06; test_2027_rhode_island_booklet; 2 half-cent wage-table cells round 19.12 vs booklet 19.13 — shared rounding left alone). Preflight note: R16/R13 lines still carried old 'blocked:' text but their 12-23 notes say UNBLOCKED; treated as unblocked. 665 tests pass.
 - Run 2026-12-23 (agent/2026-12-23, Wednesday): housekeeping only (1 checked item → docs/BACKLOG_DONE.md; BACKLOG 52 KB, rest unchecked). 0 unblocked Agent items (19 open, all blocked) → no item work. No Brock answers on #29. 658 tests pass.
-- Run 2026-12-22 c (agent/2026-12-22-c, Tuesday): housekeeping (3 checked items → docs/BACKLOG_DONE.md; BACKLOG 53 KB, all rest unchecked) + 1 Design item — P2 senior page: "2026 standard + senior deduction at 65+: $24,150 single · $47,500 married, both 65+" line under the result card from app.senior_std_table (label corrected: totals include the $6,000 senior deduction), phone top space 1.5rem (tests/test_senior_std65_line.py; shots docs/design/shots/2026-12-22-c/). Side effect: Schedule 1-A button now just below first phone screen. 0 unblocked Agent items; no Brock answers on #29. 658 tests pass.
+- Refill 2026-12-24 b (agent/2026-12-24-b): design audit 13/16 (docs/DESIGN.md); 10 Agent + 6 Design items added; R106/R54 gates passed (UI sweep), R102 done, R101 dropped; Inbox #29 numbers refreshed.
 - main @ PR #64 (self-merged 2026-12-16) before this run. Agent PRs self-merge when checks pass and the diff has no major change (DECISIONS.md 2026-12-11). Hourly PA task deploys main within the hour.
 - 41 standalone calculators/guides (incl. W-4, refund, bonus, AMT, Saver's Match, scholarship credit, contribution limits, kiddie tax, RMD) (+ /2026-tax-brackets) + tracker + /about + /mileage-deduction-calculator + paycheck hub + 41 state paycheck pages (now incl. MA, OH, MD, AZ, IA, AL; gate = sourced withholding, R14) + NYC paycheck page (all verified income-tax states except DC; SC is 2027-only) + /1099-tax-calculator/california; 38 of 51 state tax pages verified (Iowa added 2026-12-13).
 - Blog: app.blog_helpers renders posts marked live=True through Jinja (numbers from taxcalc/rules at request time; unverified states raise). 19 of 20 posts live; Illinois post has an engine-checked static table.
@@ -40,7 +39,7 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Not modeled: most credits (CDCC), MFS, blindness deduction, state subtractions, local taxes, Form 2210 penalty, capital losses, RMDs, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
 ## Backlog
-2026-12-24: 0 unblocked Agent items left (R13 rest dated 12-28); Design left: P1 affiliate button (blocked #29), P2 refund picture, P3 Schedule 1-A outline, P3 re-audit for Tuesdays. M4/M5 wait on Inbox #29; R38/R13/R90 recheck 12-28; Ahrefs reset 12-29 (R54, R101, R102, R106).
+2026-12-24 b: Backlog depth: 10 unblocked Agent items (ran out of justified work) — M8, C3, C4, L1, R106b, R54b, N1–N4; 8 unblocked Design items (2 P1 form-on-phone). Blocked: M4/M5 (Inbox #29), R38/R13/R90 recheck 12-28, R103 2027-01-05, R104 2027-01-15.
 
 ## Decisions (newest first, keep)
 - 2026-12-11 e: paycheck pages gate on sourced withholding (R14); MD uses guide table-rate round-up for local rates, AA/Frederick not modeled; OH uses Aug 2026 tables; CA 2027 tables verified cell-by-cell via fetch tool.
@@ -49,8 +48,8 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 ## Chain
 chain_date: 2026-12-24
 chain_count: 0
-last_refill_fired: 2026-12-21T04:10Z
-decision: NO CHAIN 2026-12-24 — 2 Agent items finished but 0 unblocked Agent items remain (needs 3).
+last_refill_fired: 2026-12-25T06:00Z
+decision: CHAIN 2026-12-24 b — 10 unblocked Agent items (>= 3).
 
 ## Waiting on Brock
 1. Inbox #29: 12 AdSense decide, 15 FlexOffers signup; 1 TaxAct approval (CJ).
