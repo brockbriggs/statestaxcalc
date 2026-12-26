@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-25 (chain run 1, agent/2026-12-25-b) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-26 (agent/2026-12-26, housekeeping only) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Money (monetization mandate, Brock 2026-12-18)
@@ -21,10 +21,10 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Ahrefs units: 2026-12-24 refill b 0 (178,732/200,000 = 89%, API keyword tools skipped; 12-24 interactive UI sweep 0 units, data/raw/ahrefs_ui_gap_sweep_2026-12-24.md); every run since 12-11 used 0; resets 2026-12-29.
 
 ## Code state (2026-12-20)
+- Run 2026-12-26 (agent/2026-12-26, Saturday): no Brock answers. Housekeeping only (5 checked → docs/BACKLOG_DONE.md). No item work: 1 unblocked Agent item (N4) < 2 and not Tuesday.
 - Run 2026-12-25 b (agent/2026-12-25-b, chain run 1): no Brock answers. Housekeeping (6 checked → docs/BACKLOG_DONE.md). 5 items: C4 (/tax-refund-calculator title/H1/meta "2027 (2026 Tax Year)", W-4 link; title trimmed to 65 chars), R106b (/substantial-presence-test-calculator, taxcalc.substantial_presence exact fractions, 7701(b)/Reg. 301.7701(b)-1/Pub. 519 2025), R54b (/education-tax-credit-calculator, taxcalc.education_credit + shared cap_to_tax; 25A phase-outs $80k–$90k/$160k–$180k not indexed; SSN rule 25A(g) per P.L. 119-21), N1 (dependent care FSA 2027 $7,500/$3,750 in rules_2027.json, 26 U.S.C. 129), N3 (gift title 2026–2027, 2027 basic exclusion $15,480,000 Rev. Proc. 2026-35 sec. 3.44). 685 tests pass.
 - Run 2026-12-25 (agent/2026-12-25, Friday): no Brock answers. Housekeeping (6 checked → docs/BACKLOG_DONE.md). 5 items: M8 (docs/affiliate_research.md Round 4, Inbox #29 item 16), C3 (email box on 3 pages; tests/test_email_capture.py), L1 (6 prospects + 6 drafts in data/outreach/, 18 searches logged; 10 not reached, no padding), B1 (bonus link on all paycheck pages, rate from rules supplemental_wages; /bonus-tax-calculator 5 → 48 contextual inbound), N2 (HSA 2027 H2 + meta on /401k-contribution-limits from rules_2027, Rev. Proc. 2026-24). S1 STATE fixes. 669 tests pass.
-- Refill 2026-12-24 b (agent/2026-12-24-b): design audit 13/16 (docs/DESIGN.md); 10 Agent + 6 Design items added; R106/R54 gates passed (UI sweep), R102 done, R101 dropped; Inbox #29 numbers refreshed.
-- main @ PR #87 (2026-12-25) before this run. Agent PRs self-merge when checks pass and the diff has no major change (DECISIONS.md 2026-12-11). Hourly PA task deploys main within the hour.
+- main @ PR #88 (2026-12-25). Agent PRs self-merge when checks pass and the diff has no major change (DECISIONS.md 2026-12-11). Hourly PA task deploys main within the hour.
 - 43 standalone calculators/guides (incl. substantial presence test, education credits, W-4, refund, bonus, AMT, Saver's Match, scholarship credit, contribution limits, kiddie tax, RMD) (+ /2026-tax-brackets) + tracker + /about + /mileage-deduction-calculator + paycheck hub + 41 state paycheck pages (now incl. MA, OH, MD, AZ, IA, AL; gate = sourced withholding, R14) + NYC paycheck page (all verified income-tax states except DC; SC is 2027-only) + /1099-tax-calculator/california; 38 of 51 state tax pages verified (Iowa added 2026-12-13).
 - Blog: app.blog_helpers renders posts marked live=True through Jinja (numbers from taxcalc/rules at request time; unverified states raise). 19 of 20 posts live; Illinois post has an engine-checked static table.
 - Live results: static/js/live.js fetches the same GET URL and swaps #results, [data-live-steps] and the mini-bar; server stays the only place math runs. Used on overtime, tips, senior, car-loan, Trump account, Social Security, 1099 threshold.
@@ -40,6 +40,7 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Not modeled: most credits (CDCC), MFS, blindness deduction, state subtractions, local taxes, capital losses, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
 ## Backlog
+2026-12-26: same as 12-25 b.
 2026-12-25 b: 1 unblocked Agent item left (N4) + Design items (Tuesdays). Next refill Monday. Blocked: M4/M5 (Inbox #29), R38/R13/R90 recheck 12-28, R103 2027-01-05, R104 2027-01-15.
 
 ## Decisions (newest first, keep)
@@ -47,10 +48,10 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - 2026-12-11: Tracker lists a state only with an official source (revenue dept, legislature, fiscal office); AGI starting point alone is not proof. MT rests on the Legislative Fiscal Division estimate. Embeds noindex/out of sitemap. ND follows table math over its one printed example ($13 vs $14). Self-merge rule logged.
 
 ## Chain
-chain_date: 2026-12-25
-chain_count: 1
+chain_date: 2026-12-26
+chain_count: 0
 last_refill_fired: 2026-12-25T06:00Z
-decision: NO CHAIN 2026-12-25 b — 5 items done but only 1 unblocked Agent item left (< 3).
+decision: NO CHAIN 2026-12-26 — no item work (1 unblocked Agent item, below 2; not Tuesday). Monday refill owns the backlog.
 
 ## Waiting on Brock
 1. Inbox #29: 12 AdSense decide, 15 FlexOffers signup, 16 Impact signup → Found; 1 TaxAct approval (CJ).
