@@ -349,15 +349,21 @@ def test_state_pages_canonical_and_description():
     assert 'content="Nevada has no state income tax on wages.' in html
     assert '$150,000 married → $123,185' in html
     html = client.get('/tax-calculator/illinois').get_data(as_text=True)
-    # R89 (2026-12-14): Illinois title/meta lead with the generic "tax calculator" intent.
-    assert 'content="2026 tax calculator: federal + Illinois 4.95% income tax and FICA. Example: $150,000 married' in html
-    assert '<title>Tax Calculator 2026: Federal + Illinois Income Tax (4.95%)</title>' in html
+    # C6 (2026-12-28): R89 reverted. Google moved "tax calculator" to /tax-calculator/florida, so only
+    # Florida keeps a generic "Tax Calculator 2026:" title; Illinois is back on its own state intent.
+    assert '<title>Illinois (IL) Income Tax Calculator 2026 | StatesTaxCalc</title>' in html
+    assert 'content="2026 Illinois (IL) income tax calculator. Example: $150,000 married' in html
+    assert html.count('name="description"') == 1
     # C1 (2026-12-21): Florida title/meta lead with the generic federal intent; Texas unchanged.
     html = client.get('/tax-calculator/florida').get_data(as_text=True)
     assert '<title>Tax Calculator 2026: Federal Tax + FICA (Florida, No State Tax)</title>' in html
     # $150,000 MFJ: $15,340 federal (IRS Rev. Proc. 2025-32), $11,475 FICA (SSA cbb + 26 U.S.C. 3101)
     assert 'content="2026 tax calculator: federal income tax + FICA, no Florida state tax. Example: $150,000 married → $15,340 federal tax, $11,475 FICA, $123,185 take-home.' in html
     assert html.count('name="description"') == 1
+    # C6: no two state pages share the generic "Tax Calculator 2026:" title lead (query split).
+    generic = [s for s in (st['slug'] for st in __import__('app').STATES)
+               if '<title>Tax Calculator 2026:' in client.get(f'/tax-calculator/{s}').get_data(as_text=True)]
+    assert generic == ['florida'], generic
     html = client.get('/tax-calculator/texas').get_data(as_text=True)
     assert '<title>Texas (TX) Income Tax Calculator 2026 | StatesTaxCalc</title>' in html
     assert 'content="Texas has no state income tax on wages.' in html
