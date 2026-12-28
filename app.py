@@ -45,6 +45,10 @@ app.jinja_env.globals['site_config'] = site_config
 AFFILIATE_PAGES = frozenset({
     '/doordash-tax-calculator', '/uber-tax-calculator', '/1099-tax-calculator',
     '/self-employment-tax-calculator', '/quarterly-estimated-tax-calculator',
+    # M9: filing-season pages (GSC 11-30..12-27, data/raw/gsc_statestaxcalc_pages_
+    # 2026-11-30_2026-12-27.csv: 1,846 impressions, 8 clicks across the four).
+    '/2026-tax-brackets', '/tax-refund-calculator', '/w4-calculator',
+    '/child-tax-credit-calculator',
 })
 # State pages (BACKLOG M6): every /tax-calculator/<state> and
 # /paycheck-calculator/<state> path. An offer lists them one by one or with
