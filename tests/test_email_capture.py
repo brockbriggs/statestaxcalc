@@ -1,8 +1,11 @@
 """Email capture (BACKLOG M3): ships hidden. With an empty buttondown_username
 no page has the form; with a fixture username it shows only on verified state
 pages, paycheck pages, the overtime, tips and senior calculators and (C3)
-/2026-tax-brackets, /w4-calculator and /tax-refund-calculator, after the
-next-step box, never inside #results and never on /embed."""
+/2026-tax-brackets, /w4-calculator and /tax-refund-calculator, and (C5)
+/child-tax-credit-calculator, /1099-tax-calculator (+ its state pages),
+/401k-withdrawal-tax-calculator, /social-security-tax-calculator and the home
+page, after the next-step box (home: end of page), never inside #results and
+never on /embed."""
 import os
 import re
 import sys
@@ -18,6 +21,9 @@ ACTION_RE = r'action="https://buttondown\.com/api/emails/embed-subscribe/'
 FIXTURE = 'fixture-user'
 # BACKLOG C3 (2026-12-25): non-state pages with GSC clicks.
 C3_PAGES = {'/2026-tax-brackets', '/w4-calculator', '/tax-refund-calculator'}
+# BACKLOG C5 (2026-12-28): pages with GSC impressions (11-30..12-27) that lacked it.
+C5_PAGES = {'/child-tax-credit-calculator', '/', '/1099-tax-calculator',
+            '/401k-withdrawal-tax-calculator', '/social-security-tax-calculator'}
 VERIFIED = {s['slug'] for s in app_module.STATES if app_module.state_is_verified(s)}
 
 
@@ -36,10 +42,10 @@ def expected(path):
     m = re.fullmatch(r'/tax-calculator/([\w-]+)', path)
     if m:
         return m.group(1) in VERIFIED
-    if re.fullmatch(r'/paycheck-calculator/[\w-]+', path):
+    if re.fullmatch(r'/paycheck-calculator/[\w-]+', path) or re.fullmatch(r'/1099-tax-calculator/[\w-]+', path):
         return True
     return bool(re.fullmatch(r'/(no-tax-on-overtime-calculator|no-tax-on-tips-calculator)(/[\w-]+)?', path)
-                or path in C3_PAGES or path == '/senior-tax-deduction-calculator')
+                or path in C3_PAGES or path in C5_PAGES or path == '/senior-tax-deduction-calculator')
 
 
 class _InResults(HTMLParser):
@@ -99,7 +105,12 @@ def test_form_only_on_target_pages_with_fixture(monkeypatch):
         assert 'checked' not in form and 'type="checkbox"' not in form, path
         assert 'Get one email when the 2027 tax numbers or filing dates change.' in form, path
         assert 'href="/privacy"' in form, path
-        assert html.index('id="next-steps-h"') < html.index('embed-subscribe'), path
+        if path == '/':
+            # Home has no result or next-step box: the form sits after all page content.
+            assert 'id="next-steps-h"' not in html
+            assert html.index('id="statePick"') < html.index('embed-subscribe'), path
+        else:
+            assert html.index('id="next-steps-h"') < html.index('embed-subscribe'), path
         p = _InResults()
         p.feed(html)
         if p.form_in_results:
@@ -111,6 +122,7 @@ def test_form_only_on_target_pages_with_fixture(monkeypatch):
     assert '/no-tax-on-tips-calculator' in shown
     assert '/senior-tax-deduction-calculator' in shown
     assert C3_PAGES <= shown, C3_PAGES - shown
+    assert C5_PAGES <= shown, C5_PAGES - shown
     assert any(p.startswith('/paycheck-calculator/') for p in shown)
     assert any(p.startswith('/tax-calculator/') for p in shown)
 
@@ -130,3 +142,15 @@ def test_live_config_points_at_statestaxcalc():
     # Brock, Inbox #29 item 13 (2026-12-23): Buttondown username "statestaxcalc".
     html = client.get('/no-tax-on-overtime-calculator').get_data(as_text=True)
     assert 'action="https://buttondown.com/api/emails/embed-subscribe/statestaxcalc"' in html
+
+
+def test_c5_pages_render_form_once_and_embed_has_none(monkeypatch):
+    monkeypatch.setattr(app_module, 'SITE_CONFIG',
+                        dict(app_module.SITE_CONFIG, buttondown_username=FIXTURE))
+    for path in sorted(C5_PAGES):
+        html = client.get(path).get_data(as_text=True)
+        assert html.count('embed-subscribe') == 1, path
+    for path in ['/embed/'] + [f'/embed/{k}' for k in app_module.EMBEDS]:
+        r = client.get(path)
+        if r.status_code == 200:
+            assert 'embed-subscribe' not in r.get_data(as_text=True), path

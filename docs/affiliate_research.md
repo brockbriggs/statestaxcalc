@@ -126,3 +126,31 @@ Outcome
 - Found is the one new program that openly invites publishers through Impact with no stated traffic or age minimum. It fits the 1099, self-employment, quarterly, DoorDash and Uber pages (Found is a business bank account with tax-saving tools for self-employed people). Payout is not stated on Found's page; the only figure ($40 per funded account) is a 2024 secondary source, so treat it as unconfirmed until the Impact listing is visible.
 - Everlance: not confirmed. No program page of its own was found; only a 2024 secondary listing. Skip for now; Found covers Impact.
 - MileIQ: still listed on FlexOffers; apply under the same FlexOffers account as Inbox item 15.
+
+## Ready to paste (2026-12-28, BACKLOG M10)
+
+One `data/affiliates.json` offer per pending program. Each stays out of the live file until the program approves the site. When it does: paste the block into the `offers` list, fill `url` with the tracking link from the network dashboard and `approved_date` with the approval date (YYYY-MM-DD). With `url` or `approved_date` empty the site shows nothing (`app._offer_ok`). `source_url` is the program page already recorded in Round 3 / Round 4 above. Descriptions are factual: no savings, price or "free" claims. `tests/test_affiliate_snippets.py` parses these blocks and checks each passes `_offer_ok` once a dummy url/date is filled in.
+
+H&R Block (FlexOffers, Round 3): state pages plus the four M9 filing-season pages.
+
+```json
+{"id": "hrblock-flexoffers", "name": "H&R Block", "description": "Tax filing software from H&R Block for federal and state returns.", "pages": ["state:*", "/2026-tax-brackets", "/tax-refund-calculator", "/w4-calculator", "/child-tax-credit-calculator"], "source_url": "https://www.flexoffers.com/affiliate-programs/hr-block-affiliate-program/", "url": "", "approved_date": ""}
+```
+
+TaxSlayer (FlexOffers, Round 3): same pages as H&R Block. Only the first matching offer shows on a page, so paste only the one that is approved (or order them by preference).
+
+```json
+{"id": "taxslayer-flexoffers", "name": "TaxSlayer", "description": "Online tax filing from TaxSlayer for federal and state returns.", "pages": ["state:*", "/2026-tax-brackets", "/tax-refund-calculator", "/w4-calculator", "/child-tax-credit-calculator"], "source_url": "https://www.flexoffers.com/affiliate-programs/taxslayer-affiliate-program/", "url": "", "approved_date": ""}
+```
+
+MileIQ (FlexOffers, Round 3 and 4): the five gig pages.
+
+```json
+{"id": "mileiq-flexoffers", "name": "MileIQ", "description": "A phone app from MileIQ that logs business miles for drivers and other self-employed workers.", "pages": ["/doordash-tax-calculator", "/uber-tax-calculator", "/1099-tax-calculator", "/self-employment-tax-calculator", "/quarterly-estimated-tax-calculator"], "source_url": "https://www.flexoffers.com/affiliate-programs/mileiq-affiliate-program/", "url": "", "approved_date": ""}
+```
+
+Found (Impact, Round 4): the five gig pages. Same pages as MileIQ; paste the one that is approved first.
+
+```json
+{"id": "found-impact", "name": "Found", "description": "A business bank account from Found with bookkeeping and tax tools for self-employed people.", "pages": ["/doordash-tax-calculator", "/uber-tax-calculator", "/1099-tax-calculator", "/self-employment-tax-calculator", "/quarterly-estimated-tax-calculator"], "source_url": "https://found.com/partners", "url": "", "approved_date": ""}
+```

@@ -81,7 +81,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 <div class="ot-big" id="wd_keep">{{ usd(s.keep, True) }}</div>
                 <div class="text-light mt-3">Total federal tax on this withdrawal: <strong class="text-white">{{ usd(s.total, True) }}</strong> ({{ s.pct }}% of it)</div>
             </div>
-            {% set ns = next_steps("withdrawal") %}{% include "_next_steps.html" %}
+            {% set ns = next_steps("withdrawal") %}{% include "_next_steps.html" %}{% include "_email_capture.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

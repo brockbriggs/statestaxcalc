@@ -130,3 +130,39 @@ def test_state_offer_hidden_when_incomplete(monkeypatch, change):
     html = client.get('/tax-calculator/florida').get_data(as_text=True)
     assert 'Paid link' not in html and 'example.com/go' not in html
     assert NO_ADS in client.get('/about').get_data(as_text=True)
+
+
+# M9: filing-season pages (GSC 11-30..12-27: 1,846 impressions, 8 of 42 clicks).
+FILING_PAGES = ['/2026-tax-brackets', '/tax-refund-calculator', '/w4-calculator',
+                '/child-tax-credit-calculator']
+FILING_OFFER = dict(FIXTURE['offers'][0], id='filing-fixture', pages=FILING_PAGES)
+
+
+@pytest.mark.parametrize('path', FILING_PAGES)
+def test_filing_season_page_hidden_with_real_empty_file(path):
+    assert app_module.AFFILIATES == {'offers': []}
+    resp = client.get(path)
+    assert resp.status_code == 200, path
+    html = resp.get_data(as_text=True)
+    assert 'Paid link' not in html and 'next-steps-paid' not in html, path
+    assert 'sponsored' not in html, path
+
+
+@pytest.mark.parametrize('path', FILING_PAGES)
+def test_filing_season_page_shows_row_with_approved_offer(monkeypatch, path):
+    monkeypatch.setattr(app_module, 'AFFILIATES', {'offers': [FILING_OFFER]})
+    resp = client.get(path)
+    assert resp.status_code == 200, path
+    html = resp.get_data(as_text=True)
+    assert 'Paid link' in html, path
+    assert 'href="https://example.com/go" rel="sponsored nofollow noopener"' in html, path
+    _paid_box(html)
+    for form in re.findall(r'<form\b.*?</form>', html, re.S):
+        assert 'example.com/go' not in form and 'Paid link' not in form, path
+
+
+def test_filing_offer_does_not_reach_unlisted_pages(monkeypatch):
+    monkeypatch.setattr(app_module, 'AFFILIATES', {'offers': [FILING_OFFER]})
+    for path in ['/2027-tax-brackets', '/earned-income-credit-calculator', '/doordash-tax-calculator']:
+        html = client.get(path).get_data(as_text=True)
+        assert 'example.com/go' not in html and 'sponsored' not in html, path

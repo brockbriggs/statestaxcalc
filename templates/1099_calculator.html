@@ -81,7 +81,7 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
                 </div>
 
             </div>
-            {% set ns = next_steps("gig") %}{% include "_next_steps.html" %}
+            {% set ns = next_steps("gig") %}{% include "_next_steps.html" %}{% include "_email_capture.html" %}
         </div>
 
         <div class="calc-steps" data-live-steps>

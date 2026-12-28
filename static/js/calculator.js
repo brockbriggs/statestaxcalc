@@ -118,6 +118,12 @@ function updateResults(data, income) {
             nw.hidden = !sd.nyc;
             document.getElementById('sm_nyc').textContent = formatCurrency(sd.nyc ? sd.nyc.tax : 0);
         }
+        // C7: top state bracket (server: app.state_top_bracket; null hides the line).
+        const bl = document.getElementById('state_bracket_line');
+        if (bl) {
+            bl.hidden = !data.top_bracket;
+            document.getElementById('sb_rate').textContent = data.top_bracket ? data.top_bracket.pct : '';
+        }
         const cn = document.getElementById('sm_county');
         if (cn && sd.county) cn.textContent = sd.county.name + ' County, ' + (sd.county.rate * 100).toFixed(4).replace(/0+$/, '').replace(/\.$/, '') + '%';
     }
