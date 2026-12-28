@@ -778,6 +778,28 @@ def state_is_verified(state):
 
 app.jinja_env.globals['state_is_verified'] = state_is_verified
 
+
+def state_top_bracket(r, state, verified):
+    """C7: the state bracket row that the engine's own state taxable income
+    (r['state_detail']['taxable']) falls in, read from the same
+    state['brackets'][filing] rows taxcalc.state_bracket_tax uses (a row
+    [low, high, rate] covers low < taxable <= high). Display only; no new
+    numbers. None for unverified states, no-tax states, table-based states,
+    flat (one-row) states and $0 state taxable income."""
+    if not (verified and state and state.get('has_income_tax')) or state.get('tax_table'):
+        return None
+    rows = (state.get('brackets') or {}).get(r.get('filing_status')) or []
+    if len(rows) < 2:
+        return None
+    taxable = (r.get('state_detail') or {}).get('taxable') or 0.0
+    if taxable <= 0:
+        return None
+    for low, high, rate in rows:
+        if low < taxable <= high:
+            return {'rate': rate, 'low': low, 'high': high,
+                    'pct': ('%.3f' % (rate * 100)).rstrip('0').rstrip('.') + '%'}
+    return None
+
 TITLE_MAX = 65  # Google shows ~60 characters; R43 keeps every <title> at or under 65.
 
 
@@ -1029,6 +1051,7 @@ def state_page(slug):
         nyr=ny_recapture_example(state, STATE_EXAMPLE['income'], STATE_EXAMPLE['filing']) if verified and state.get('ny_recapture') else None,
         ot_tips_pages=OT_TIPS_STATE_PAGES,
         rate_answer=state_rate_answer(state) if verified and state.get('has_income_tax') else None,
+        top_bracket=state_top_bracket(example, state, verified),
     )
 
 @app.route('/calculate', methods=['POST'])
@@ -1069,6 +1092,7 @@ def calculate():
     r['state_verified'] = verified
     r['state_name'] = state['name'] if state else None
     r['table'] = tax_table(r, state, verified)
+    r['top_bracket'] = state_top_bracket(r, state, verified)  # C7
     # R61: optional state tax withheld (W-2 box 17) -> state refund (+) or amount owed (-).
     r['state_withheld'] = None
     r['state_refund'] = None
