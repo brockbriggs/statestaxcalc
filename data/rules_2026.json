@@ -8653,6 +8653,32 @@
     "w2g_threshold_2026": 2000,
     "w2g_source": "https://www.irs.gov/instructions/iw2g",
     "w2g_source_name": "IRS, Instructions for Forms W-2G and 5754 (01/2026)",
+    "lottery_withholding_threshold": 5000,
+    "lottery_statute": "26 U.S.C. 3402(q)(3)",
+    "lottery_statute_url": "https://www.law.cornell.edu/uscode/text/26/3402",
+    "lottery_verified": "2026-12-28",
+    "lottery_quotes": [
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/3402",
+        "name": "26 U.S.C. 3402(q)(3)(A)",
+        "text": "proceeds of more than $5,000 from a wagering transaction"
+      },
+      {
+        "url": "https://www.law.cornell.edu/uscode/text/26/3402",
+        "name": "26 U.S.C. 3402(q)(3)(B)",
+        "text": "a lottery conducted by an agency of a State acting under authority of State law"
+      },
+      {
+        "url": "https://www.irs.gov/instructions/iw2g",
+        "name": "IRS, Instructions for Forms W-2G and 5754 (01/2026)",
+        "text": "You must withhold federal income tax from the winnings if the winnings minus the wager exceed $5,000."
+      },
+      {
+        "url": "https://www.irs.gov/instructions/iw2g",
+        "name": "IRS, Instructions for Forms W-2G and 5754 (01/2026)",
+        "text": "If the winner chooses an annuity, file Form W-2G each year to report the annuity paid during that year."
+      }
+    ],
     "quotes": [
       {
         "url": "https://www.federalregister.gov/documents/2026/04/17/2026-07519/increase-in-threshold-for-requiring-information-reporting-with-respect-to-certain-payees-extension",
