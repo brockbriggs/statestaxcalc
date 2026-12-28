@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Paid link counts | StatesTaxCalc{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="container py-4 text-light">
+    <h1 class="h3 fw-bold text-white">Paid link counts</h1>
+    <p>Seen = the box was at least half on screen, once per page load. Today's layout: <strong>{{ layout }}</strong>. Previews and known bots are not counted.</p>
+    {% for title, rows in tables %}
+    <h2 class="h5 fw-bold text-white mt-4">By {{ title }}</h2>
+    <table class="table table-dark table-sm">
+        <thead><tr><th>{{ title|capitalize }}</th><th class="text-end">Seen</th><th class="text-end">Clicks</th><th class="text-end">Click rate</th></tr></thead>
+        <tbody>
+        {% for r in rows %}<tr><td>{{ r.key }}{% if r.offer != 'lazybooks' %} ({{ r.offer }}){% endif %}</td><td class="text-end">{{ r.view }}</td><td class="text-end">{{ r.click }}</td><td class="text-end">{{ "%.1f%%"|format(100 * r.click / r.view) if r.view else "–" }}</td></tr>
+        {% else %}<tr><td colspan="4">Nothing counted yet.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    {% endfor %}
+</div>
+{% endblock %}

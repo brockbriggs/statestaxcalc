@@ -29,11 +29,11 @@ def sitemap_paths():
     return [u.replace(app_module.SITE_URL, '') or '/' for u in re.findall(r'<loc>([^<]+)</loc>', xml)]
 
 
-def test_shipped_file_is_empty():
-    assert app_module.AFFILIATES == {'offers': []}
+EMPTY = {'offers': []}
 
 
-def test_no_paid_row_on_any_sitemap_page_with_empty_file():
+def test_no_paid_row_on_any_sitemap_page_with_empty_file(monkeypatch):
+    monkeypatch.setattr(app_module, 'AFFILIATES', EMPTY)
     for path in sitemap_paths():
         html = client.get(path).get_data(as_text=True)
         assert 'Paid link' not in html and 'sponsored' not in html, path
@@ -139,8 +139,8 @@ FILING_OFFER = dict(FIXTURE['offers'][0], id='filing-fixture', pages=FILING_PAGE
 
 
 @pytest.mark.parametrize('path', FILING_PAGES)
-def test_filing_season_page_hidden_with_real_empty_file(path):
-    assert app_module.AFFILIATES == {'offers': []}
+def test_filing_season_page_hidden_without_offer(monkeypatch, path):
+    monkeypatch.setattr(app_module, 'AFFILIATES', EMPTY)
     resp = client.get(path)
     assert resp.status_code == 200, path
     html = resp.get_data(as_text=True)

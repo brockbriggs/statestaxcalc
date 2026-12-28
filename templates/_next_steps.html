@@ -4,9 +4,7 @@
     <ul class="next-steps-list">
         {% if paid_offer %}
         <li class="next-steps-paid">
-            <div class="next-steps-title"><span class="badge bg-secondary">Paid link</span> {{ paid_offer.name }}</div>
-            <div class="next-steps-text">{{ paid_offer.description }} This link does not change any number on this page.</div>
-            <a class="next-steps-link" href="{{ paid_offer.url }}" rel="sponsored nofollow noopener" target="_blank">Go to {{ paid_offer.name }} &rarr;</a>
+            {% set po = paid_offer %}{% set pl = paid_layout %}{% include "_paid_offer.html" %}
         </li>
         {% endif %}
         {% for st in ns %}
@@ -18,3 +16,4 @@
         {% endfor %}
     </ul>
 </nav>
+{% if paid_offer or se_offer %}<script src="{{ url_for('static', filename='js/promo.js') }}" defer></script>{% endif %}
