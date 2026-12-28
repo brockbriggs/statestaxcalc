@@ -188,3 +188,11 @@ Rows 2026-12-11 and earlier were backfilled from data/raw file headers on 2026-1
 | 2026-12-28 | WebSearch | T8c: site:tax.vermont.gov 2026 rate schedules IN-111; site:dfa.arkansas.gov 2026 AR1000F tax tables; site:revenue.alabama.gov 2026 Form 40 booklet | docs/state_research.md | NOT YET: VT, AR, AL only 2025 or older; 0 stored |
 | 2026-12-28 | WebSearch | N4: site:law.cornell.edu 26 U.S. Code 3402 income tax collected at source lotteries $5,000 | data/rules_2026.json gambling.lottery_* | used: law.cornell.edu/uscode/text/26/3402, quotes from 3402(q)(3)(A) and (B), $5,000 lottery withholding threshold |
 | 2026-12-28 | WebSearch | N4: site:irs.gov instructions for forms W-2G and 5754 state-conducted lotteries withhold 24% proceeds more than $5,000 | data/rules_2026.json gambling.lottery_quotes | used: irs.gov/instructions/iw2g (01/2026), lottery $5,000 withholding sentence and annuity W-2G sentence |
+| 2026-12-28 | WebSearch | R13: site:tax.hawaii.gov 2027 booklet A; Hawaii 2027 Booklet A withholding tables announcement | docs/state_research.md | NOT YET: only 2026 Booklet A / ann26-06 (no tables) |
+| 2026-12-28 | WebSearch | R13: site:tax.nd.gov 2027 income tax withholding rates and instructions | docs/state_research.md | NOT YET: 2026 booklet; undated book is 2025 |
+| 2026-12-28 | WebSearch | R13: site:mtrevenue.gov 2027 withholding tax guide | docs/state_research.md | NOT YET: Pub 1 2026, guide V2 Nov 2023 |
+| 2026-12-28 | WebSearch | R13: site:tax.newmexico.gov FYI-104 2027 withholding | docs/state_research.md | NOT YET: FYI-104 2025 only |
+| 2026-12-28 | WebSearch | R13: site:dor.ms.gov 2027 withholding tax rate tables guidelines | docs/state_research.md | NOT YET: flowchart 8-13-25 only |
+| 2026-12-28 | WebSearch | R13: site:tax.wv.gov 2027 withholding tables IT-100.1A | docs/state_research.md | NOT YET: no 2027 tables |
+| 2026-12-28 | WebSearch | R13: site:revenue.delaware.gov 2027 withholding tables | docs/state_research.md | NOT YET: archived undated tables page |
+| 2026-12-28 | WebSearch | R13: site:dlt.ri.gov 2027 TDI rate wage base; dlt.ri.gov "2027 tax rates" UI TDI press release | docs/state_research.md | close: DLT 2027 UI/TDI release (Dec. 21, 2026) found via dlt.ri.gov/media, fetch refused; nothing stored |
