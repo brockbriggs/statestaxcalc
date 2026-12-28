@@ -14,6 +14,15 @@ A site with no traffic and no money path gets items 1 and 3, not more pages or d
 Agents may on their own: build offer, pricing, checkout and lead-capture code (payment and auth code goes on an `agent/major-<date>` PR that Brock merges), on-site experiments, email capture, prospect lists, drafted emails, affiliate research (programs that auto-approve or accept new sites).
 Always through Brock (one Inbox item, one tap): sending any email; anything that spends money, signs or accepts terms, creates an account, or touches Stripe, DNS, hosting or production data; price changes on a live checkout (agent proposes the next ladder step, Brock applies it).
 Outreach (OFF for this repo): never email or contact anyone until Brock says otherwise. Prospect lists and drafts as text in `data/outreach/` are fine; nothing is sent and no Gmail drafts are created.
+
+Email draft format (Brock, 2026-12-28; every Gmail draft, every run; if outreach is OFF here, it applies the day it is turned on, and to draft text saved in the repo): a draft must be ready to send with no edits.
+- Subject: only words the recipient should read. No square brackets, prospect names used as labels, "contact form at ...", status or notes to Brock.
+- Nothing internal in the body either. If the prospect publishes no address, leave "To" empty and write where it goes (form or page URL) next to the draft's subject in `data/outreach/` and in the Inbox batch list.
+- Always pass the message to create_draft / update_draft as `htmlBody` (simple `<div>` and `<br>`). Never pass only `body`: the Gmail connector then prints every web address as a long `https://www.google.com/url?q=...` string that the recipient sees.
+- Show a short address (`example.com/page`) or plain words as the link text (`<a href="https://...">our price table</a>`). Never show a long address or a tracking address.
+- Use as few links as the email needs, ideally one. Even in `htmlBody` the connector sends clicks through a Google "Redirect Notice" page. A stricter rule in this repo (such as no links at all) wins.
+- Check every draft after saving it: get_draft with FULL_CONTENT; the subject has no `[` or `]`, and with the HTML tags removed the text has no `google.com/url`. Fix it before listing it in the Inbox.
+
 Repo specifics: YMYL: tax figures stay sourced and dated; monetization never changes a calculation. Work: which ads or affiliate (payroll, tax software) programs accept a new site, email capture on calculators that already get traffic, and links to the overtime/tips/senior/paycheck pages. Deadline: ship the rest of the calculators by 2027-01-05.
 
 ## Audience
