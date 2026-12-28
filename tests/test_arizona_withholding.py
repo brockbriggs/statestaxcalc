@@ -21,5 +21,7 @@ def test_arizona_page_live():
     c = app.app.test_client()
     html = c.get('/paycheck-calculator/arizona?pay_type=salary&salary=52000&frequency=biweekly&filing=single&az_rate=3.5').get_data(as_text=True)
     assert 'Arizona income tax withheld per check' in html and '$70.00' in html
-    assert 'Arizona income tax calculator: not verified yet' in c.get('/paycheck-calculator/arizona').get_data(as_text=True)
+    # T8c (2026-12-28): Arizona state tax verified from the 2026 Form 140 instructions.
+    page = c.get('/paycheck-calculator/arizona').get_data(as_text=True)
+    assert 'Arizona income tax calculator</a>' in page and 'not verified yet' not in page
     assert '/paycheck-calculator/arizona<' in c.get('/sitemap.xml').get_data(as_text=True)

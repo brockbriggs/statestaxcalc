@@ -54,3 +54,26 @@ def test_page_user_inputs():
     html = client.get('/gambling-winnings-tax-calculator?filing=single&wages=60000'
                       '&winnings=10000&losses=10000&other_itemized=0&withheld=0').get_data(as_text=True)
     assert 'none of your losses count' in html and '$1,550.00' in html
+
+
+def test_lottery_section_worked_example_matches_engine():
+    """N4: lump sum vs annuity, federal only. Hand check (annuity year):
+    60,000 + 20,000 - 16,100 = 63,900 taxable -> 1,240 + 4,560 + 13,500 x 22%
+    = 8,770; without the prize 43,900 -> 5,020; prize adds 3,750.00, and 24%
+    withheld (4,800.00) is 1,050.00 more than that."""
+    from app import lottery_example
+    lot = lottery_example()
+    assert lot['ann']['extra_tax'] == 3750 and lot['ann_short'] == -1050
+    lump = taxcalc.gambling_tax(60000, 600000, 0, 'single')
+    assert lot['lump']['extra_tax'] == lump['extra_tax']
+    assert lot['lump_withheld'] == 144000 and lot['top_rate'] == 0.37
+    assert lot['lump_rate'] == 0.37
+    html = client.get('/gambling-winnings-tax-calculator').get_data(as_text=True)
+    assert '>Lottery winnings: federal tax</h2>' in html
+    assert 'proceeds of more than $5,000 from a wagering transaction' in html
+    assert 'the winnings minus the wager exceed $5,000.' in html
+    assert 'uscode/text/26/3402' in html and '/quarterly-estimated-tax-calculator' in html
+    assert '${:,.2f}'.format(lump['extra_tax']) in html
+    assert '$3,750.00' in html and '$1,050.00 back' in html
+    assert '${:,.2f} owed'.format(lump['extra_tax'] - 144000) in html
+    assert 'State lottery withholding is not included' in html

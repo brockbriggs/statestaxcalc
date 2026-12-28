@@ -134,6 +134,33 @@ ${{ "{:,.2f}".format(x) if cents else "{:,.0f}".format(x) }}
         <li>No W-2G? The winnings are still taxable and still go on your return.</li>
     </ul>
 
+    {% set lq = gr.lottery_quotes %}
+    <h2 class="fw-bold text-white mt-5" id="lottery">Lottery winnings: federal tax</h2>
+    <p>Lottery prizes are gambling winnings, so the same federal tax rules apply. Here is how federal withholding works on a lottery prize, and why it can fall short.</p>
+    <ul id="lottery-rules">
+        <li>Federal law requires the payer to withhold on a state lottery prize of more than {{ usd(gr.lottery_withholding_threshold) }}. The law covers "{{ lq[0].text }}" in "{{ lq[1].text }}" (<a href="{{ gr.lottery_statute_url }}" rel="nofollow">{{ gr.lottery_statute }}</a>).</li>
+        <li>The IRS tells lottery payers: "{{ lq[2].text }}" The rate is {{ "%.0f" % (lot.wh_rate * 100) }}%: "{{ q[4].text }}" (<a href="{{ lq[2].url }}" rel="nofollow">{{ lq[2].name }}</a>)</li>
+        <li>{{ "%.0f" % (lot.wh_rate * 100) }}% is not the top tax rate. In 2026 the top federal bracket is {{ "%.0f" % (lot.top_rate * 100) }}%, on single taxable income over {{ usd(lot.top_start) }} (<a href="{{ rules.federal_brackets.source }}" rel="nofollow">{{ rules.federal_brackets.source_name }}</a>). On a big prize, the {{ "%.0f" % (lot.wh_rate * 100) }}% taken out can be less than the tax due. A <a href="/quarterly-estimated-tax-calculator">quarterly estimated tax payment</a> is one way to cover the gap before you file.</li>
+        <li>Annuity winners get a Form W-2G every year: "{{ lq[3].text }}" (<a href="{{ lq[3].url }}" rel="nofollow">{{ lq[3].name }}</a>)</li>
+    </ul>
+
+    <h3 class="h5 fw-bold text-white mt-4">Example: lump sum vs. annuity (federal only)</h3>
+    <p>A fictional single winner earns {{ usd(lot.wages) }} a year and wins a {{ usd(lot.prize) }} prize. To keep the math simple, both choices pay the same total: all {{ usd(lot.prize) }} in 2026, or {{ lot.years }} yearly payments of {{ usd(lot.payment) }}. (In a real lottery the lump-sum choice is often smaller than the annuity total; the prize terms say how much.) Standard deduction, no other income, 2026 brackets for every year.</p>
+    <table class="table ot-table mt-3" id="lottery-example">
+        <thead><tr><th></th><th class="text-end">Lump sum (one year)</th><th class="text-end">Annuity (each year)</th></tr></thead>
+        <tbody>
+            <tr><td>Prize paid this year</td><td class="text-end">{{ usd(lot.prize) }}</td><td class="text-end">{{ usd(lot.payment) }}</td></tr>
+            <tr><td>Taxable income (pay + prize − {{ usd(lot.lump.standard_deduction) }})</td><td class="text-end">{{ usd(lot.lump.taxable_with) }}</td><td class="text-end">{{ usd(lot.ann.taxable_with) }}</td></tr>
+            <tr><td>Top bracket reached</td><td class="text-end">{{ "%.0f" % (lot.lump_rate * 100) }}%</td><td class="text-end">{{ "%.0f" % (lot.ann_rate * 100) }}%</td></tr>
+            <tr><td>Federal tax the prize adds</td><td class="text-end">{{ usd(lot.lump.extra_tax, True) }}</td><td class="text-end">{{ usd(lot.ann.extra_tax, True) }}</td></tr>
+            <tr><td>Withheld at {{ "%.0f" % (lot.wh_rate * 100) }}%</td><td class="text-end">{{ usd(lot.lump_withheld, True) }}</td><td class="text-end">{{ usd(lot.ann_withheld, True) }}</td></tr>
+            <tr><td>At tax time</td><td class="text-end">{{ usd(lot.lump_short|abs, True) }} {{ 'owed' if lot.lump_short > 0 else 'back' }}</td><td class="text-end">{{ usd(lot.ann_short|abs, True) }} {{ 'owed' if lot.ann_short > 0 else 'back' }}</td></tr>
+        </tbody>
+    </table>
+    <p>Over {{ lot.years }} years, the annuity adds {{ usd(lot.ann_total, True) }} of federal tax at 2026 rates, compared with {{ usd(lot.lump.extra_tax, True) }} for the lump sum. Spreading the prize out keeps more of it in lower brackets. Future brackets can change, and this ignores what money taken now could earn. Figures come from the same engine as the calculator above.</p>
+    <p><strong>State lottery withholding is not included.</strong> Many states also tax or withhold on lottery prizes; this page shows federal tax only.</p>
+    <p class="ot-src">Lottery rules checked {{ gr.lottery_verified }}. Estimate only, not tax advice.</p>
+
     <h2 class="fw-bold text-white mt-5">What this calculator leaves out</h2>
     <p>Professional gamblers; state income tax on winnings; married filing separately; other income besides pay; tax credits; the tips, overtime and senior deductions; and how higher income can change other tax items (like how much of your Social Security is taxed).</p>
     {% include "_related_calculators.html" %}

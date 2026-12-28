@@ -2651,6 +2651,35 @@ GAMBLING_EXAMPLE = {'filing': 'single', 'wages': 60000.0, 'winnings': 10000.0,
                     'losses': 10000.0, 'other_itemized': 20000.0, 'withheld': 0.0}
 
 
+# Fictional lottery winner (N4): single, $60,000 pay, a $600,000 prize taken
+# as one lump sum in 2026 or as 30 yearly payments of $20,000. Same total on
+# purpose, to keep the math plain (a real lump sum is usually smaller than the
+# annuity total). Federal tax by the existing gambling engine; no state tax.
+LOTTERY_EXAMPLE = {'filing': 'single', 'wages': 60000.0, 'prize': 600000.0, 'years': 30}
+
+
+def lottery_example():
+    """Lump sum vs annuity, federal only, via taxcalc.gambling_tax (no losses,
+    standard deduction). Each annuity year uses the 2026 brackets."""
+    e = LOTTERY_EXAMPLE
+    rate = taxcalc.RULES['gambling']['w2g_withholding_rate']
+    brackets = taxcalc.RULES['federal_brackets'][e['filing']]
+    payment = e['prize'] / e['years']
+    lump = taxcalc.gambling_tax(e['wages'], e['prize'], 0.0, e['filing'])
+    ann = taxcalc.gambling_tax(e['wages'], payment, 0.0, e['filing'])
+    lump_wh = round(e['prize'] * rate, 2)
+    ann_wh = round(payment * rate, 2)
+    return {**e, 'payment': payment, 'lump': lump, 'ann': ann,
+            'lump_withheld': lump_wh, 'ann_withheld': ann_wh,
+            'lump_short': round(lump['extra_tax'] - lump_wh, 2),
+            'ann_short': round(ann['extra_tax'] - ann_wh, 2),
+            'lump_rate': taxcalc.marginal_rate(lump['taxable_with'], e['filing']),
+            'ann_rate': taxcalc.marginal_rate(ann['taxable_with'], e['filing']),
+            'ann_total': round(ann['extra_tax'] * e['years'], 2),
+            'top_rate': brackets[-1][1], 'top_start': brackets[-2][0],
+            'wh_rate': rate}
+
+
 # Fictional worker for the 2027 brackets page: single, $75,000 of wages.
 # 2026 brackets page example: single, $75,000 of wages (fictional).
 BRACKETS_2026_EXAMPLE = {'filing': 'single', 'income': 75000.0}
@@ -2780,7 +2809,7 @@ def gambling_calculator():
                                  0.0, inp['withheld'])
     return render_template('gambling_calculator.html', g=g, g_std=g_std, inp=inp,
                            is_example=is_example, rules=taxcalc.RULES,
-                           gr=taxcalc.RULES['gambling'])
+                           gr=taxcalc.RULES['gambling'], lot=lottery_example())
 
 
 # Fictional worker: offered $70,000 as an employee or $70,000 as a contractor.
