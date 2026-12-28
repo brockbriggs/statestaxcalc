@@ -40,12 +40,52 @@
     "has_income_tax": true,
     "top_rate": "2.5%",
     "competitiveness_rank": 14,
-    "description": "Arizona now utilizes a flat 2.5% income tax rate for all taxpayers in 2026. This streamlined system makes it highly competitive with neighboring states and simplifies filing for individuals at all income levels.",
+    "description": "Arizona taxes 2026 income at a flat 2.5%. It starts from federal adjusted gross income, subtracts the federal tips, overtime and senior deductions (Arizona follows them for 2026), then takes its own standard deduction: $16,100 single, $32,200 married filing jointly, $24,150 head of household.",
     "brackets": {
       "single": [[0, 999999999, 0.025]],
       "married": [[0, 999999999, 0.025]],
       "hoh": [[0, 999999999, 0.025]]
-    }
+    },
+    "tax_year": 2026,
+    "verified": "2026-12-28",
+    "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2026_140_i.pdf",
+    "source_name": "Arizona Department of Revenue, 2026 Form 140 Resident Personal Income Tax instructions",
+    "std_deduction": {
+      "single": 16100,
+      "married": 32200,
+      "hoh": 24150
+    },
+    "exemption_per_person": 0,
+    "subtracts_schedule_1a": true,
+    "sources": [
+      {
+        "what": "2026 standard deduction (line 43)",
+        "url": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2026_140_i.pdf",
+        "quote": "Single $16,100; Married filing joint $32,200; Married filing separate $16,100; Head of Household $24,150"
+      },
+      {
+        "what": "Flat 2.5% rate (line 46)",
+        "url": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2026_140_i.pdf",
+        "quote": "Multiply line 45 by 2.5% (.025) and enter the result."
+      },
+      {
+        "what": "Subtractions for the federal tips, overtime and senior deductions (page 6, items T, U, V, to line 36)",
+        "url": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2026_140_i.pdf",
+        "quote": "Qualified Tips Deduction: Enter the amount from I.R.S. Schedule 1 – A. ... Qualified Overtime Compensation Deduction: Enter the amount from I.R.S. Schedule 1 – A. ... Enhanced Deduction for Seniors: Enter the amount from I.R.S. Schedule 1 – A."
+      },
+      {
+        "what": "Tips/overtime subtraction in law (HB 4168 as signed, Laws 2026 ch. 140)",
+        "url": "https://www.azleg.gov/legtext/57leg/2R/summary/H.HB4168_061726_SIGNED.DOCX.htm",
+        "quote": "the amount of qualified tips received during the TY that is deducted under Section 224 of the IRC;"
+      }
+    ],
+    "not_included": [
+      "the $2,100 exemption at age 65 or older, $1,500 if blind and $2,300 for other qualifying exemptions (lines 38-40)",
+      "the dependent tax credit ($125 per dependent under 17, $25 for 17 or older) and the family income tax credit",
+      "the higher standard deduction for charitable gifts (up to $1,000, or $2,000 joint)",
+      "the federal car loan interest deduction and other Arizona additions and subtractions",
+      "Arizona credits"
+    ]
   },
   {
     "name": "Arkansas",

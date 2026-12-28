@@ -579,7 +579,12 @@ def calculate(income, filing='single', is_1099=False, state=None,
     no_new = max(0.0, no_new_before - qbi_deduction(qbi, no_new_before, filing))
     new_law_savings = bracket_tax(no_new, TR['federal_brackets'][filing]) - income_tax
 
-    st = state_income_tax(agi, filing, state, income_tax, taxable)
+    state_agi = agi
+    if state and state.get('subtracts_schedule_1a'):
+        # Arizona 2026 Form 140, page 6 items T, U, V: subtract the federal
+        # Schedule 1-A tips, overtime and senior deduction amounts.
+        state_agi = max(0.0, agi - tips_ded - ot_ded - senior_ded)
+    st = state_income_tax(state_agi, filing, state, income_tax, taxable)
     state_tax = st['tax']
 
     federal_total = income_tax + pay['total']
