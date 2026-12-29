@@ -9,6 +9,7 @@ from config import SECRET_KEY
 import markdown
 from data.blog_posts import blogs
 from datetime import datetime, date as _date
+import promo
 import taxcalc
 
 app = Flask(__name__)
@@ -20,7 +21,7 @@ with open('data/states.json') as f:
 with open('data/state_conformity.json') as f:
     CONFORMITY = json.load(f)
 
-# Paid-link slot (BACKLOG M1). Ships empty. Each offer: id, name, url, pages,
+# Paid-link slot (BACKLOG M1). Each offer: id, name, url, pages,
 # description (one plain line), approved_date, source_url (the program's own
 # page). Monetization never touches taxcalc.py or data/rules_*.json.
 with open('data/affiliates.json') as f:
@@ -49,6 +50,7 @@ AFFILIATE_PAGES = frozenset({
     # 2026-11-30_2026-12-27.csv: 1,846 impressions, 8 clicks across the four).
     '/2026-tax-brackets', '/tax-refund-calculator', '/w4-calculator',
     '/child-tax-credit-calculator',
+    '/s-corp-tax-calculator',  # business owners (LazyBooks, 2026-12-28)
 })
 # State pages (BACKLOG M6): every /tax-calculator/<state> and
 # /paycheck-calculator/<state> path. An offer lists them one by one or with
@@ -96,12 +98,50 @@ def affiliate_offer(page):
     return None
 
 
+def self_employed_offer(page):
+    """Offer for /tax-calculator/<state>, shown only while the visitor has
+    self-employed (1099) mode on. Needs self_employed_state on the offer."""
+    if not (page.startswith('/tax-calculator/') and is_state_page(page)):
+        return None
+    return next((o for o in AFFILIATES.get('offers', [])
+                 if o.get('self_employed_state') and _offer_ok(o)), None)
+
+
+def paid_layout():
+    """Today's layout, or the one named in ?layout= (preview, not counted)."""
+    asked = request.args.get('layout')
+    return asked if asked in promo.LAYOUTS else promo.layout_for(promo.today())
+
+
+@app.route('/promo-count', methods=['POST'])
+def promo_count():
+    f = request.form
+    offer, layout, page, event = (f.get(k, '') for k in ('offer', 'layout', 'page', 'event'))
+    shown = affiliate_offer(page) or {}, self_employed_offer(page) or {}
+    if (event in promo.EVENTS and layout in promo.LAYOUTS and offer
+            and offer in [o.get('id') for o in shown]
+            and request.headers.get('Sec-Fetch-Site', 'same-origin') == 'same-origin'
+            and not promo.is_bot(request.headers.get('User-Agent'))):
+        promo.record(offer, layout, page, event)
+    return '', 204
+
+
+@app.route('/promo-stats')
+def promo_stats():
+    resp = app.make_response(render_template(
+        'promo_stats.html', layout=promo.layout_for(promo.today()),
+        tables=[('layout', promo.totals('layout')), ('page', promo.totals('page'))]))
+    resp.headers['X-Robots-Tag'] = 'noindex'
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
+
+
 def paid_links_live():
     for o in AFFILIATES.get('offers', []):
         if not _offer_ok(o):
             continue
         pages = o.get('pages') or []
-        if (AFFILIATE_PAGES.intersection(pages) or STATE_WILDCARD in pages
+        if (o.get('self_employed_state') or AFFILIATE_PAGES.intersection(pages) or STATE_WILDCARD in pages
                 or any(is_state_page(p) for p in pages)):
             return True
     return False
@@ -513,7 +553,8 @@ def inject_calculators():
     by_url = {c['url']: c for c in CALCULATORS}
     topic = [by_url[u] for u in TOPIC_LINKS.get(request.path, []) if u in by_url]
     return {'calculators': CALCULATORS, 'site_url': SITE_URL, 'topic_links': topic,
-            'paid_offer': affiliate_offer(request.path), 'paid_links_live': paid_links_live()}
+            'paid_offer': affiliate_offer(request.path), 'se_offer': self_employed_offer(request.path),
+            'paid_layout': paid_layout(), 'paid_links_live': paid_links_live()}
 
 
 def new_law_cards():
@@ -2849,7 +2890,7 @@ def about():
 def privacy():
     return render_template('privacy.html', ads_on=bool(site_config('adsense_client')),
                            email_on=bool(site_config('buttondown_username')),
-                           updated='2026-12-19')
+                           updated='2026-12-28', paid_on=paid_links_live())
 
 
 @app.route('/all-calculators')

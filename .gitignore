@@ -10,3 +10,6 @@ venv/
 
 # OS junk
 .DS_Store
+
+# Paid-link counts, written by the live server
+instance/

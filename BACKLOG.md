@@ -6,6 +6,10 @@ Priority order, top = next. Agent takes the top unchecked Agent item that isn't 
 Check off in the same commit that finishes it, with evidence. Never delete items; mark dropped ones `[x] ~~...~~ dropped: why`.
 Every task: `python -m pytest -q tests` passes; new math gets hand-checked tests; every number sourced in data/rules_2026.json.
 
+## Paid-link test
+- [x] P1 M11 (2026-12-28, Brock) — LazyBooks paid link, 3 rotating layouts, seen/clicked counter. Evidence: tests/test_promo.py, docs/design/shots/2026-12-28-lazybooks/.
+- [ ] P1 M12 — Read /promo-stats and pick a layout. Do not pick a winner below 300 seen per layout: with fewer, a gap is probably chance. Also recheck the price, trial and "does not do" facts at https://lazybooks.com/pricing and update facts_checked. blocked: date (2027-02-15).
+
 ## Design
 Design tasks. Process: docs/DESIGN_LOOP.md (one Design item per nightly run, done first). Plan + audit: docs/DESIGN.md. YMYL: design tasks never change a tax number, rule or source. Shots before/after at 375 and 1280 px in every PR.
 

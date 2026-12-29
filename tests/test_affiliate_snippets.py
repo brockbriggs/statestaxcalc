@@ -57,5 +57,6 @@ def test_pages_and_sources():
         assert s['source_url'] in doc, s['source_url']  # recorded in Round 3/4
 
 
-def test_live_file_unchanged():
-    assert app_module.AFFILIATES == {'offers': []}
+def test_pending_programs_are_not_live():
+    live = {o['name'] for o in app_module.AFFILIATES['offers']}
+    assert not live & {s['name'] for s in snippets()}

@@ -24,7 +24,7 @@ def test_privacy_in_sitemap_and_live():
     r = client.get('/privacy')
     assert r.status_code == 200
     html = r.get_data(as_text=True)
-    assert 'Last updated 2026-12-19' in html
+    assert 'Last updated 2026-12-28' in html
     assert 'compareStates' in html
     assert 'server logs' in html
 

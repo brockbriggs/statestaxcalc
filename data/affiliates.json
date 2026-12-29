@@ -1,1 +1,19 @@
-{"offers": []}
+{"offers": [
+  {"id": "lazybooks",
+   "name": "LazyBooks",
+   "url": "https://lazybooks.com?fpr=brock-8ea316",
+   "pages": ["/1099-tax-calculator", "/self-employment-tax-calculator", "/quarterly-estimated-tax-calculator", "/s-corp-tax-calculator"],
+   "self_employed_state": true,
+   "description": "Bookkeeping software for small businesses: links to your bank, sorts income and expenses, and makes a profit and loss report.",
+   "question": "Need the real profit number, not a guess?",
+   "answer": "This estimate is only as good as the income and expenses you typed. LazyBooks links to your bank account and keeps a running profit and loss report.",
+   "facts": [
+     ["Price", "$19 a month for up to 3 businesses"],
+     ["Trial", "30 days; card needed to sign up"],
+     ["Does", "Bank sync, invoices, profit and loss report"],
+     ["Does not do", "Payroll, mileage tracking, 1099 filing"]
+   ],
+   "facts_checked": "2026-12-28",
+   "approved_date": "2026-12-28",
+   "source_url": "https://lazybooks.com/pricing"}
+]}

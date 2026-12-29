@@ -1,0 +1,20 @@
+{# One paid link in one of three layouts (promo.py). Expects po = offer, pl = layout. The label, the "does not change" line and rel stay the same in all three. #}
+<div class="paid-box paid-{{ pl }}" data-paid="{{ po.id }}" data-layout="{{ pl }}">
+    {% if pl == 'question' and po.question %}
+    <div class="next-steps-title"><span class="badge bg-secondary">Paid link</span> {{ po.question }}</div>
+    <div class="next-steps-text">{{ po.answer }} This link does not change any number on this page.</div>
+    <a class="paid-btn" href="{{ po.url }}" rel="sponsored nofollow noopener" target="_blank">See how {{ po.name }} works &rarr;</a>
+    {% elif pl == 'facts' and po.facts %}
+    <div class="next-steps-title"><span class="badge bg-secondary">Paid link</span> {{ po.name }}: bookkeeping software</div>
+    <dl class="promo-facts">
+        {% for k, v in po.facts %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>
+        {% endfor %}
+    </dl>
+    <div class="next-steps-text">From {{ po.name }}'s own site, checked {{ po.facts_checked }}. This link does not change any number on this page.</div>
+    <a class="next-steps-link" href="{{ po.url }}" rel="sponsored nofollow noopener" target="_blank">Go to {{ po.name }} &rarr;</a>
+    {% else %}
+    <div class="next-steps-title"><span class="badge bg-secondary">Paid link</span> {{ po.name }}</div>
+    <div class="next-steps-text">{{ po.description }} This link does not change any number on this page.</div>
+    <a class="next-steps-link" href="{{ po.url }}" rel="sponsored nofollow noopener" target="_blank">Go to {{ po.name }} &rarr;</a>
+    {% endif %}
+</div>

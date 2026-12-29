@@ -301,3 +301,11 @@ small, .small {
 
 /* Example line under the H1 (design 2026-12-16): one short line instead of a sentence inside the result card. */
 .ot-body p.example-note, p.example-note { font-size: .95rem; line-height: 1.35; color: #cbd5e1; }
+/* Paid-link layouts (promo.py): question = button, facts = short table */
+.next-steps [hidden], .next-steps[hidden] { display: none; }
+.paid-btn { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: .6rem; padding: .6rem 1rem; border: 2px solid #34d399; border-radius: 10px; color: #34d399; font-weight: 700; text-align: center; text-decoration: none; }
+.paid-btn:hover, .paid-btn:focus { background: #064e3b; color: #fff; }
+.promo-facts { margin: .5rem 0; font-size: .95rem; }
+.promo-facts div { display: flex; gap: .75rem; padding: .3rem 0; border-top: 1px solid #334155; }
+.promo-facts dt { flex: 0 0 6.5rem; color: #94a3b8; font-weight: 600; }
+.promo-facts dd { margin: 0; color: #e2e8f0; }
