@@ -196,3 +196,6 @@ Rows 2026-12-11 and earlier were backfilled from data/raw file headers on 2026-1
 | 2026-12-28 | WebSearch | R13: site:tax.wv.gov 2027 withholding tables IT-100.1A | docs/state_research.md | NOT YET: no 2027 tables |
 | 2026-12-28 | WebSearch | R13: site:revenue.delaware.gov 2027 withholding tables | docs/state_research.md | NOT YET: archived undated tables page |
 | 2026-12-28 | WebSearch | R13: site:dlt.ri.gov 2027 TDI rate wage base; dlt.ri.gov "2027 tax rates" UI TDI press release | docs/state_research.md | close: DLT 2027 UI/TDI release (Dec. 21, 2026) found via dlt.ri.gov/media, fetch refused; nothing stored |
+| 2026-12-29 | WebSearch | R90: site:ftb.ca.gov 2026 exemption credits phaseout federal AGI | BACKLOG R90 | NOT YET: only 2026 tax tables, 2025 booklet, Tax News Oct 2026 |
+| 2026-12-29 | WebSearch | R38: IRS 2027 standard mileage rates notice | BACKLOG R38 | NOT YET: only 2026 pages (IR-2025-128, Notice 2026-10) |
+| 2026-12-29 | WebSearch+fetch | R13: Rhode Island 2027 TDI tax rate taxable wage base | BACKLOG R13 | page shows 2026 only; links Jan. 2027 Quick Reference PDF, fetch refused |
