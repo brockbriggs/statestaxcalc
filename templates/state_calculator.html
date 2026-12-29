@@ -59,6 +59,16 @@
         .sr-top .bd { margin-bottom: 0; }
         .sr-col > .next-steps { order: -1; }
         .sr-rest { margin-top: 1rem; }
+        /* Design 2026-12-29 (phone/tablet only): the "Your numbers" form sits right under the result card,
+           before the next-steps box, email box, tax table and Compare button. The results column is flattened
+           into the row (display: contents) so the form column (order-2) can sit between its pieces.
+           Gutter-x 0 keeps every piece at the container width, as before. DOM order and ids are unchanged. */
+        .sr-row { --bs-gutter-x: 0; }
+        .sr-row > .sr-col { display: contents; }
+        .sr-row > .sr-col > *, .sr-row .sr-col > #resultsContainer > * { flex: 0 0 100%; max-width: 100%; order: 4; }
+        .sr-row .sr-col > #resultsContainer > .sr-top { order: 1; margin-top: var(--bs-gutter-y); }
+        .sr-row > .sr-col > .next-steps { order: 3; }
+        .sr-row > .order-2 { margin-top: 1rem; }
     }
     /* Blog card styling for the bottom section */
     .blog-card {
@@ -95,7 +105,7 @@
         <h1 class="fw-bold text-white mb-1">{{ state.name }} Income Tax Calculator (2026)</h1>
         {# Design 2026-12-22: the rules line is folded into the example line (one line less above the result on phone). calculator.js rewrites only #example_note. #}
         <p class="text-light mb-4"><span id="example_note">Example: ${{ "{:,.0f}".format(ex.income) }} W-2, {{ rules.filing_status_keys[ex.filing_status]|lower }}.</span> <span id="rules_note">{% if state_verified %}2026 federal and {{ state.name }} rules, with the sources shown below.{% else %}2026 federal rules. {{ state.name }} state tax is not included yet.{% endif %}</span></p>
-        <div class="row g-4 align-items-start">
+        <div class="row g-4 align-items-start sr-row">
             <div class="col-lg-5 order-2 order-lg-1">
                 <div class="left-panel p-4 p-lg-5">
                     <h2 class="h5 fw-bold mb-0">Your numbers</h2>
