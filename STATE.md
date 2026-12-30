@@ -1,5 +1,5 @@
 # tax-calcs (statestaxcalc.com) — STATE
-Updated: 2026-12-29 (agent/2026-12-29, nightly) | Status: validating — ship by 2027-01-05
+Updated: 2026-12-30 (agent/2026-12-30, nightly) | Status: validating — ship by 2027-01-05
 Overwritten by every agent run. Max 60 lines. Numbers carry dates.
 
 ## Money (monetization mandate, Brock 2026-12-18)
@@ -19,9 +19,10 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - 2026-12-28 GSC (11-30..12-27, data/raw/gsc_statestaxcalc_pages_2026-11-30_2026-12-27.csv + _keywords_): 72 pages, 29,598 impressions, 42 clicks. FL 14,516 / 21 / pos 7.5; TX 9,923 / 12 / pos 7.4; /tax-refund-calculator 842 pos 68; CA 810 pos 49; /2026-tax-brackets 678 / 5 / pos 14; IL 321 pos 23 (weekly 14→51); NY 309 pos 44; OK 298 pos 15; overtime 204 pos 39 (weekly 24→58). "tax calculator" 18,095 impr pos 6.2, 33 clicks.
 - 2026-12-24 GSC (11-26..12-23, data/raw/gsc_statestaxcalc_2026-11-26_2026-12-23.csv): 72 pages, 19,225 impressions, 33 clicks. TX 7,829 / 11 / pos 7.4; FL 6,757 / 12 / pos 8.6; IL 973 / 1; CA 728 pos 46; /2026-tax-brackets 577 / 5; /tax-refund-calculator 455 pos 65; OK 320 pos 14; /w4-calculator 148 / 3. "tax calculator" 10,441 impr pos 6.2, 24 clicks. DR 0.
 - Ahrefs US 12-06..12-10 (data/raw/): capital gains calc 15k/KD5; no tax on overtime calc 13k/KD2; overtime calculator 17k/KD2; 157 state paycheck kw 579K/mo at KD<=20.
-- Ahrefs units: 2026-12-29 0. 2026-12-28 refill b 0 (183,599/200,000 = 92%, keyword tools skipped; GSC only). 2026-12-24 refill b 0 (178,732/200,000 = 89%, API keyword tools skipped; 12-24 interactive UI sweep 0 units, data/raw/ahrefs_ui_gap_sweep_2026-12-24.md); every run since 12-11 used 0; resets 2026-12-29.
+- Ahrefs units: 2026-12-30 0. 2026-12-29 0. 2026-12-28 refill b 0 (183,599/200,000 = 92%, keyword tools skipped; GSC only). 2026-12-24 refill b 0 (178,732/200,000 = 89%, API keyword tools skipped; 12-24 interactive UI sweep 0 units, data/raw/ahrefs_ui_gap_sweep_2026-12-24.md); every run since 12-11 used 0; resets 2026-12-29.
 
 ## Code state (2026-12-20)
+- Run 2026-12-30 (agent/2026-12-30): no Brock answers. Housekeeping: 1 checked item → docs/BACKLOG_DONE.md (BACKLOG still 56 KB: open items are long). R13: RI TDI 2027 stored, 1.2% to $100,000 (dlt.ri.gov/employers/employer-tax-unit, updated 2026-12-28; tests/test_paycheck_year.py::test_2027_rhode_island_tdi). R90 + rest of R13 marked blocked: date 2027-01-04. 746 tests pass.
 - Run 2026-12-29 (agent/2026-12-29): no Brock answers. Housekeeping: 9 checked BACKLOG items → docs/BACKLOG_DONE.md. Design: state tax pages on phone put the "Your numbers" form right under the result card (income field y 2,406→699 TX, 2,746→699 IL at 375 px; desktop pixel-identical; shots docs/design/shots/2026-12-29/). Rechecks NOT YET: R90 (CA phase-out), R38 (2027 mileage), R13 (RI TDI 2027: Jan. 2027 Quick Reference PDF linked on dlt.ri.gov, fetch refused, not in search index). 745 tests pass.
 - Run 2026-12-28 d (chain run 1, same PR #92): no Brock answers. Done: C6 (overtime drop = no site cause, single URL, tiny volume; Illinois drop = Google moved "tax calculator" to /tax-calculator/florida → IL generic R89 title reverted, test guards one "Tax Calculator 2026:" title), T8c (Arizona verified: 2026 Form 140 instructions $16,100/$32,200/$24,150, 2.5%, subtracts Schedule 1-A tips/overtime/senior via new subtracts_schedule_1a flag; OR, MD, ID, LA, ME, NE, VT, AR, AL NOT YET, recheck 2027-01-05), N4 (lottery H2 on /gambling-winnings-tax-calculator: 3402(q) $5,000 + W-2G 01/2026 quotes, $600k lump sum vs annuity from taxcalc.gambling_tax). Logged, held: R90 (FTB 2026 phase-out not on ftb.ca.gov; recheck 2027-01-04), R13 (HI, MS, MT, NM, ND, WV, DE 2027 NOT YET; RI TDI 2027 release exists at dlt.ri.gov but fetch refused). 714 tests pass.
 - main @ PR #91 (2026-12-28). Agent PRs self-merge when checks pass and the diff has no major change (DECISIONS.md 2026-12-11). Hourly PA task deploys main within the hour.
@@ -40,17 +41,17 @@ New federal deductions (overtime, tips, seniors, car loan interest), gig/1099 ta
 - Not modeled: most credits (CDCC), MFS, blindness deduction, state subtractions, local taxes, capital losses, car loan MAGI add-backs, Schedule 1 adjustments in the SS worksheet.
 
 ## Backlog
-2026-12-29: Design state-page phone form done; R90, R13, R38 rechecked NOT YET. Unblocked Agent left: 2 (R90, R13; both effectively held to 2027-01-04). Y1 dated 2027-01-01. Design items left unblocked: 6.
+2026-12-30: RI TDI 2027 done. Unblocked Agent left: 0 (R90, R13, R38 blocked to 2027-01-04; Y1 dated 2027-01-01). Design items left unblocked: 6 (Tuesdays only).
 
 ## Decisions (newest first, keep)
 - 2026-12-11 e: paycheck pages gate on sourced withholding (R14); MD uses guide table-rate round-up for local rates, AA/Frederick not modeled; OH uses Aug 2026 tables; CA 2027 tables verified cell-by-cell via fetch tool.
 - 2026-12-11: Tracker lists a state only with an official source (revenue dept, legislature, fiscal office); AGI starting point alone is not proof. MT rests on the Legislative Fiscal Division estimate. Embeds noindex/out of sitemap. ND follows table math over its one printed example ($13 vs $14). Self-merge rule logged.
 
 ## Chain
-chain_date: 2026-12-29
+chain_date: 2026-12-30
 chain_count: 0
 last_refill_fired: 2026-12-28T11:15Z
-decision: NO CHAIN — 0 Agent items finished this run (1 Design item + rechecks); 2 unblocked Agent items left, both held for source dates.
+decision: NO CHAIN — 1 Agent item finished (RI TDI part of R13); 0 unblocked Agent items left.
 
 ## Waiting on Brock
 1. Inbox #29: 12 AdSense decide, 15 FlexOffers signup, 16 Impact signup → Found; 1 TaxAct approval (CJ).
