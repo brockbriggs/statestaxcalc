@@ -4718,6 +4718,30 @@
         "note": "The WCB page states the employee rate (one-half of one percent) and the sixty-cents-a-week cap with no year attached; same source as 2026."
       }
     ],
+    "rhode-island": [
+      {
+        "key": "ri_tdi",
+        "short": "TDI (temporary disability insurance)",
+        "name": "Rhode Island Temporary Disability Insurance (TDI)",
+        "rate": 0.012,
+        "employee_share": 1.0,
+        "wage_cap": 100000,
+        "source": "https://dlt.ri.gov/employers/employer-tax-unit",
+        "source_name": "RI Department of Labor and Training, Employer Tax Unit page (2027 section; page last updated Dec. 28, 2026)",
+        "quotes": [
+          {
+            "url": "https://dlt.ri.gov/employers/employer-tax-unit",
+            "text": "The following information is effective for calendar year 2027."
+          },
+          {
+            "url": "https://dlt.ri.gov/employers/employer-tax-unit",
+            "text": "Temporary Disability Insurance ... Taxable Wage Base: $100,000 per employee ... Tax Rate: 1.2%",
+            "note": "Read 2026-12-30 via the fetch tool (TDI rows of the 2027 section; ellipses join the page's list items). TDI is paid entirely by employees through payroll deduction. DLT press release '2027 Tax Rates for Unemployment Insurance and Temporary Disability Insurance' (Dec. 21, 2026, https://dlt.ri.gov/press-releases/2027-tax-rates-unemployment-insurance-and-temporary-disability-insurance) not read (fetch refused)."
+          }
+        ],
+        "verified": "2026-12-30"
+      }
+    ],
     "washington": [
       {
         "key": "wa_pfml",

@@ -92,6 +92,20 @@ def test_2027_washington_pfml():
     assert pf['wage_cap'] == 192300
 
 
+
+def test_2027_rhode_island_tdi():
+    # RI DLT Employer Tax Unit page, 2027 section: TDI 1.2% of the first $100,000 (employee-paid).
+    # Hand check: $52,000 x 1.2% = $624.00; $150,000 is capped at $100,000 -> $1,200.00.
+    p = paycheck_for('rhode-island', dict(PAYCHECK_EXAMPLES['rhode-island'], pay_type='salary', salary=52000), 2027)
+    tdi = next(l for l in p['state_lines'] if l['key'] == 'ri_tdi')
+    assert tdi['rate'] == 0.012 and tdi['annual'] == 624.00
+    p = paycheck_for('rhode-island', dict(PAYCHECK_EXAMPLES['rhode-island'], pay_type='salary', salary=150000), 2027)
+    tdi = next(l for l in p['state_lines'] if l['key'] == 'ri_tdi')
+    assert tdi['wage_cap'] == 100000 and tdi['annual'] == 1200.00
+    # 2026 unchanged: 1.1% to $100,000
+    p = paycheck_for('rhode-island', dict(PAYCHECK_EXAMPLES['rhode-island'], pay_type='salary', salary=52000), 2026)
+    assert next(l for l in p['state_lines'] if l['key'] == 'ri_tdi')['annual'] == 572.00
+
 def test_hub_follows_default_year(monkeypatch):
     h = client.get('/paycheck-calculator').get_data(as_text=True)
     assert 'Hourly Paycheck Calculator by State (2026)' in h
